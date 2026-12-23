@@ -1,0 +1,11 @@
+CB-003 started 2026-12-20T19:54:07.962312+00:00
+Wilk healthy retained (14974, 24591); donors ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']; labels {'B cells': 1869, 'CD14+ Monocytes': 1722, 'CD4 T cells': 2788, 'CD8 T cells': 2846, 'Dendritic cells': 301, 'FCGR3A+ Monocytes': 727, 'NK cells': 4658, 'Platelet': 63}
+LODO donor H1: n=1723 acc=0.9060 macroF1=0.8107 ECE=0.0731 errAUROC=0.8736
+LODO donor H2: n=1788 acc=0.9413 macroF1=0.9210 ECE=0.0452 errAUROC=0.9128
+LODO donor H3: n=1996 acc=0.9163 macroF1=0.9099 ECE=0.0670 errAUROC=0.8710
+LODO donor H4: n=4891 acc=0.9119 macroF1=0.8516 ECE=0.0686 errAUROC=0.8748
+LODO donor H5: n=2853 acc=0.9401 macroF1=0.8442 ECE=0.0480 errAUROC=0.9010
+LODO donor H6: n=1723 acc=0.8601 macroF1=0.7731 ECE=0.1141 errAUROC=0.8154
+Random 5-fold acc=0.9199 vs LODO pooled acc=0.9147
+Transfer CB001->Wilk acc=0.8295 macroF1=0.8099; Kang->Wilk acc=0.8795 macroF1=0.8724; Wilk->CB001 acc=0.8212; Wilk->Kang acc=0.7678
+Completed in 612.1s LODO acc=0.9147 macroF1=0.8749 ECE=0.0660

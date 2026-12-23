@@ -1,0 +1,4 @@
+2026-12-20 download failure preserved: primary 10x URL returned HTTP 403 Forbidden via urllib. Fallback mirrors from published tutorials will be attempted and recorded in manifest.
+2026-12-20 label download failure preserved: CELLxGENE example host closed connection. Fallbacks: chanzuckerberg/cellxgene GitHub example-dataset/pbmc3k.h5ad and figshare file 40067737 from scverse tutorial.
+2026-12-20 CB-001 first run failed: scikit-learn 1.9.1 removed LogisticRegression multi_class keyword. Removed deprecated keyword; multinomial behaviour is default for lbfgs multiclass.
+2026-12-20 CB-001 runtime failure preserved: initial implementation refit panel models in every repeat and recomputed log-normalization per fold; run exceeded 4 minutes without completing on throttled CPU and was stopped. Optimized design keeps 3 repeats for primary model and evaluates panels/downsampling on repeat-0 OOF only.

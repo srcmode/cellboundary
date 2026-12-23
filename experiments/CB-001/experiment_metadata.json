@@ -1,0 +1,9 @@
+{
+  "experiment_id": "CB-001",
+  "title": "Uncertainty and failure structure in PBMC cell-type annotation",
+  "hypothesis": "Predictive confidence and entropy identify annotation errors, and failures concentrate in specific cell types, low-depth cells, reduced gene panels and technically downsampled counts.",
+  "started_utc": "2026-12-20T19:28:30.561728+00:00",
+  "runtime_seconds": 75.787668466568,
+  "seed": 20261220,
+  "hardware": "CPU only; see environment.txt"
+}

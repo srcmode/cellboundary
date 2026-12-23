@@ -1,0 +1,20 @@
+CB-002 started 2026-12-20T19:31:22.092179+00:00
+Kang control singlets (12315, 35635); donors ['101', '1015', '1016', '1039', '107', '1244', '1256', '1488']; labels {'B cells': 1307, 'CD14+ Monocytes': 2785, 'CD4 T cells': 5161, 'CD8 T cells': 1082, 'Dendritic cells': 203, 'FCGR3A+ Monocytes': 739, 'Megakaryocytes': 122, 'NK cells': 916}
+LODO donor 101: n=858 acc=0.9487 macroF1=0.8822 ECE=0.0426 errAUROC=0.9083
+LODO donor 1015: n=2738 acc=0.9310 macroF1=0.8385 ECE=0.0465 errAUROC=0.8994
+LODO donor 1016: n=1723 acc=0.9240 macroF1=0.8422 ECE=0.0544 errAUROC=0.8856
+LODO donor 1039: n=461 acc=0.8980 macroF1=0.8689 ECE=0.0568 errAUROC=0.9126
+LODO donor 107: n=517 acc=0.9478 macroF1=0.8529 ECE=0.0369 errAUROC=0.9294
+LODO donor 1244: n=1879 acc=0.9574 macroF1=0.8333 ECE=0.0318 errAUROC=0.9297
+LODO donor 1256: n=2108 acc=0.9602 macroF1=0.8609 ECE=0.0276 errAUROC=0.9246
+LODO donor 1488: n=2031 acc=0.9670 macroF1=0.8517 ECE=0.0261 errAUROC=0.9148
+Random 5-fold acc=0.9460 vs LODO pooled acc=0.9457
+Shared Ensembl genes 32738 of CB-001 32738
+Transfer CB001->Kang acc=0.8866 macroF1=0.7661; Kang->CB001 acc=0.9230 macroF1=0.8742
+Traceback (most recent call last):
+  File "scripts/run_cb002.py", line 295, in <module>
+    main()
+  File "scripts/run_cb002.py", line 227, in main
+    "cb001_cohort_for_transfer": {"dataset_id": man1["dataset_id"], "raw_sha256": man1["raw_sha256"],
+                                                ~~~~^^^^^^^^^^^^^^
+KeyError: 'dataset_id'

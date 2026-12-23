@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+title: CellBoundary
+message: If you use this software, please cite the repository and the original dataset publications listed in the experiment manifests.
+type: software
+license: MIT
+version: 0.1.0
+date-released: 2026-12-20

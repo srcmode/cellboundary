@@ -1,0 +1,177 @@
+{
+  "download_urls": {
+    "raw_tar": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE96nnn/GSE96583/suppl/GSE96583_RAW.tar",
+    "genes": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE96nnn/GSE96583/suppl/GSE96583_batch2.genes.tsv.gz",
+    "metadata": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE96nnn/GSE96583/suppl/GSE96583_batch2.total.tsne.df.tsv.gz"
+  },
+  "files": {
+    "raw_tar": {
+      "file": "GSE96583_RAW.tar",
+      "bytes": 76195840,
+      "sha256": "e5d41a3248a813f99d68fd5c9eb9773de7f46a83680a67f4a02d683b8955fe80"
+    },
+    "genes": {
+      "file": "GSE96583_batch2.genes.tsv.gz",
+      "bytes": 277054,
+      "sha256": "93aa4e9b530ef9d6411ca129b416324c5cc1cc5a01a1fa6ed4f4a845480ed3ca"
+    },
+    "metadata": {
+      "file": "GSE96583_batch2.total.tsne.df.tsv.gz",
+      "bytes": 756342,
+      "sha256": "1d57e72e92ca8695250e88cc0f1c3fa8c0be1175d974f8b427c58f1274dc6c09"
+    }
+  },
+  "inner_files": {
+    "GSM2560248_2.1.mtx.gz": {
+      "bytes_uncompressed": 113020746,
+      "sha256_uncompressed": "74d01d1ea0499a4dfd1f079aae68b7640d4993ce3763d91bd71f593b26761a05"
+    },
+    "GSM2560248_barcodes.tsv.gz": {
+      "bytes_uncompressed": 248523,
+      "sha256_uncompressed": "f56a66d7e05a30c7c5b1b1048cc852cb37c13c02aed3dcde49b7b99ee47bb6be"
+    }
+  },
+  "matrix_cells_before_filter": 14619,
+  "matrix_genes": 35635,
+  "metadata_rows_batch2": 29065,
+  "control_rows": 14619,
+  "control_singlets_retained": 12315,
+  "donors": [
+    "101",
+    "1015",
+    "1016",
+    "1039",
+    "107",
+    "1244",
+    "1256",
+    "1488"
+  ],
+  "cells_per_donor": {
+    "101": 858,
+    "1015": 2738,
+    "1016": 1723,
+    "1039": 461,
+    "107": 517,
+    "1244": 1879,
+    "1256": 2108,
+    "1488": 2031
+  },
+  "label_counts": {
+    "B cells": 1307,
+    "CD14+ Monocytes": 2785,
+    "CD4 T cells": 5161,
+    "CD8 T cells": 1082,
+    "Dendritic cells": 203,
+    "FCGR3A+ Monocytes": 739,
+    "Megakaryocytes": 122,
+    "NK cells": 916
+  },
+  "donor_label_counts": {
+    "101": {
+      "B cells": 107,
+      "CD14+ Monocytes": 202,
+      "CD4 T cells": 293,
+      "CD8 T cells": 74,
+      "Dendritic cells": 21,
+      "FCGR3A+ Monocytes": 80,
+      "Megakaryocytes": 11,
+      "NK cells": 70
+    },
+    "1015": {
+      "B cells": 453,
+      "CD14+ Monocytes": 779,
+      "CD4 T cells": 848,
+      "CD8 T cells": 179,
+      "Dendritic cells": 30,
+      "FCGR3A+ Monocytes": 252,
+      "Megakaryocytes": 20,
+      "NK cells": 177
+    },
+    "1016": {
+      "B cells": 126,
+      "CD14+ Monocytes": 369,
+      "CD4 T cells": 422,
+      "CD8 T cells": 536,
+      "Dendritic cells": 19,
+      "FCGR3A+ Monocytes": 115,
+      "Megakaryocytes": 8,
+      "NK cells": 128
+    },
+    "1039": {
+      "B cells": 27,
+      "CD14+ Monocytes": 126,
+      "CD4 T cells": 189,
+      "CD8 T cells": 26,
+      "Dendritic cells": 9,
+      "FCGR3A+ Monocytes": 34,
+      "Megakaryocytes": 31,
+      "NK cells": 19
+    },
+    "107": {
+      "B cells": 44,
+      "CD14+ Monocytes": 209,
+      "CD4 T cells": 158,
+      "CD8 T cells": 20,
+      "Dendritic cells": 8,
+      "FCGR3A+ Monocytes": 32,
+      "Megakaryocytes": 6,
+      "NK cells": 40
+    },
+    "1244": {
+      "B cells": 116,
+      "CD14+ Monocytes": 415,
+      "CD4 T cells": 1068,
+      "CD8 T cells": 58,
+      "Dendritic cells": 47,
+      "FCGR3A+ Monocytes": 56,
+      "Megakaryocytes": 14,
+      "NK cells": 105
+    },
+    "1256": {
+      "B cells": 216,
+      "CD14+ Monocytes": 390,
+      "CD4 T cells": 1001,
+      "CD8 T cells": 131,
+      "Dendritic cells": 26,
+      "FCGR3A+ Monocytes": 69,
+      "Megakaryocytes": 14,
+      "NK cells": 261
+    },
+    "1488": {
+      "B cells": 218,
+      "CD14+ Monocytes": 295,
+      "CD4 T cells": 1182,
+      "CD8 T cells": 58,
+      "Dendritic cells": 43,
+      "FCGR3A+ Monocytes": 101,
+      "Megakaryocytes": 18,
+      "NK cells": 116
+    }
+  },
+  "barcode_order_verified": true,
+  "dataset_id": "NCBI GEO GSE96583 batch 2 control sample GSM2560248",
+  "original_source": "NCBI Gene Expression Omnibus",
+  "dataset_page": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583",
+  "publication": "Kang et al., Nature Biotechnology 2018, Multiplexed droplet single-cell RNA-sequencing using natural genetic variation",
+  "doi": "10.1038/nbt.4042",
+  "pmid": "29227470",
+  "licence": "NCBI places no restrictions on use or distribution of GEO data; submitters may claim rights in their data (GEO disclaimer https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html). Raw data are not redistributed in this repository; cite Kang et al. 2018.",
+  "access_date": "2026-12-20",
+  "biological_context": "PBMCs from 8 systemic lupus erythematosus donors, pooled, cultured 6h without IFN-beta stimulation (control arm), 10x Chromium; donor identity by demuxlet genetic demultiplexing",
+  "annotations": "Author-deposited cell-type labels (cell column) and demuxlet donor assignments (ind column) and singlet/doublet calls (multiplets column) from GSE96583_batch2.total.tsne.df.tsv.gz",
+  "filtering": "Control arm only; deposited singlet calls only; doublets and ambiguous droplets excluded; no additional QC filter applied",
+  "preprocessing": "Raw deposited UMI counts retained; library-size normalization to 10,000 and log1p inside experiment; gene selection inside training donors only",
+  "known_data_issues": [
+    "Deposited matrix contains zero mitochondrial UMIs (chrM excluded upstream), so mitochondrial QC is impossible and depth is not directly comparable to CB-001",
+    "Stimulated-arm metadata contains 313 barcodes with a make.unique -11 suffix; the stimulated arm is not used in CB-002 and control barcodes matched the matrix exactly",
+    "Donors have lupus; CB-001 donor was healthy, so cross-cohort transfer mixes donor, disease and study effects",
+    "Author labels are annotation-derived, not independently sorted ground truth"
+  ],
+  "cb001_cohort_for_transfer": {
+    "dataset_id": "10x Genomics pbmc3k (CB-001 cohort)",
+    "raw_sha256": "847d6ebd9a1ec9a768f2be7e40ca42cbfe75ebeb6d76a4c24167041699dc28b5",
+    "label_sha256": "0db367b991dd95809732b218539ede489bea99113807f62ebd7ccc970025fe38",
+    "matched_cells": 2638,
+    "shared_ensembl_genes": 32738
+  }
+}

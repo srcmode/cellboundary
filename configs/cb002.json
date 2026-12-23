@@ -1,0 +1,1 @@
+{"bootstrap_donors":2000,"condition":"ctrl","downsample_fractions":[1.0,0.5,0.25],"experiment_id":"CB-002","logistic_C":1.0,"multiplets":"singlet","panel_sizes":[2000,500,100],"seed":20261220,"top_genes":2000}

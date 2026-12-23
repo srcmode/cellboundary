@@ -1,0 +1,10 @@
+{
+  "experiment_id": "CB-003",
+  "title": "Donor-held-out uncertainty in healthy multi-donor PBMCs with separately prepared libraries",
+  "hypothesis": "Confidence and entropy continue to identify annotation errors for an unseen healthy donor when libraries are prepared separately per donor, but accuracy, calibration and failure structure differ from the pooled lupus cohort (CB-002) because library batch effects are no longer removed by pooling.",
+  "started_utc": "2026-12-20T20:04:18.692594+00:00",
+  "runtime_seconds": 610.7305133342743,
+  "seed": 20261220,
+  "hardware": "CPU only; see environment.txt",
+  "splits": "Leave-one-donor-out over 6 healthy donors (primary); stratified random 5-fold comparator; cross-cohort transfer on 7 shared classes"
+}

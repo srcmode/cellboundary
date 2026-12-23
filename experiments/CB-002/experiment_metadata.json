@@ -1,0 +1,10 @@
+{
+  "experiment_id": "CB-002",
+  "title": "Donor-held-out uncertainty and failure structure in an independent PBMC cohort",
+  "hypothesis": "Confidence and entropy continue to identify annotation errors when the test donor was never seen in training, but accuracy and calibration degrade relative to random cell-level splits and vary by donor.",
+  "started_utc": "2026-12-20T19:46:14.376080+00:00",
+  "runtime_seconds": 476.5467836856842,
+  "seed": 20261220,
+  "hardware": "CPU only; see environment.txt",
+  "splits": "Leave-one-donor-out over 8 donors (primary); stratified random 5-fold comparator; cross-cohort transfer both directions"
+}

@@ -1,0 +1,11 @@
+.venv/
+data/raw/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+.research_state.db
+*.egg-info/
+build/
+dist/

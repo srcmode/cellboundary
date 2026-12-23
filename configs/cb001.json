@@ -1,0 +1,11 @@
+{
+  "experiment_id": "CB-001",
+  "seed": 20261220,
+  "n_splits": 5,
+  "repeats": 3,
+  "top_genes": 2000,
+  "panel_sizes": [2000, 500, 100],
+  "downsample_fractions": [1.0, 0.5, 0.25],
+  "logistic_C": 1.0,
+  "bootstrap": 1000
+}

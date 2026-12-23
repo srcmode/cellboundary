@@ -1,0 +1,32 @@
+CB-003 dataset search, 2026-12-20
+Requirement: healthy multi-donor PBMC, separately prepared libraries (no donor
+pooling before capture), accessible counts and cell-type labels mappable to
+the CB-001/CB-002 8-class protocol, CPU-feasible size.
+
+Candidates assessed and rejected:
+- Hao et al. 2021 CITE-seq PBMC (GSE164378): 8 healthy donors but samples are
+  hashtagged and pooled into shared 10x lanes before capture. Fails the
+  separately prepared library requirement, same pooling caveat as CB-002.
+- Stephenson et al. 2021 COVID PBMC (E-MTAB-10026): healthy controls exist but
+  Cambridge/UCL samples are pooled 4 donors per pool with genotype
+  demultiplexing. Fails separately prepared requirement.
+- Tabula Sapiens blood (CELLxGENE): multi-donor but deceased organ donors,
+  sorted/balanced compositions, and deposited counts are decontX-corrected
+  rather than plain raw UMI in the accessible object. Rejected for protocol
+  comparability.
+- Dominguez Conde et al. 2022 cross-tissue immune atlas: deceased organ
+  donors, sorted immune cells, blood subset composition distorted and
+  megakaryocyte/platelet class not reliably present. Rejected.
+- Terekhova et al. 2023 healthy atlas: 166 donors but hashtag/genotype
+  demultiplexed pools and very large. Fails separately prepared requirement
+  and CPU budget.
+- Allen Institute Sound Life: healthy but cell-hashed pools and multi-GB
+  files. Fails separately prepared requirement and CPU budget.
+
+Selected:
+- Wilk et al. 2020 (GSE150728): 6 healthy donors H1-H6, each its own Seq-Well
+  sample/library (13 per-sample RDS matrices in GEO primary archive,
+  including 6 healthy HIP samples). Accessible harmonized counts and labels
+  via CZ CELLxGENE Discover dataset version
+  b99d7006-3c5f-4c80-bbd9-3bd4b842b782 (201047155 bytes, CC BY 4.0).
+  Integer raw/X verified; X slot is SCTransform residuals and was not used.

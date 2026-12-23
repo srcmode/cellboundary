@@ -1,0 +1,26 @@
+{
+  "primary_model": "Multinomial logistic regression on log-normalized counts",
+  "implementation": "scikit-learn LogisticRegression lbfgs",
+  "config": {
+    "experiment_id": "CB-001",
+    "seed": 20261220,
+    "n_splits": 5,
+    "repeats": 3,
+    "top_genes": 2000,
+    "panel_sizes": [
+      2000,
+      500,
+      100
+    ],
+    "downsample_fractions": [
+      1.0,
+      0.5,
+      0.25
+    ],
+    "logistic_C": 1.0,
+    "bootstrap": 1000
+  },
+  "baseline": "Nearest class centroid with cosine similarity and temperature-scaled softmax (temperature factor 10)",
+  "foundation_model_executed": false,
+  "foundation_model_note": "Geneformer and scGPT were assessed but not executed in CB-001; see docs/foundation_model_feasibility.md"
+}
