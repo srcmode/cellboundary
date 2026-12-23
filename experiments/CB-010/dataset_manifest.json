@@ -1,0 +1,24 @@
+{
+  "cohorts": {
+    "kang": {
+      "dataset_manifest_ref": "experiments/CB-002/dataset_manifest.json",
+      "full_shape": [
+        12315,
+        35635
+      ],
+      "pilot_barcodes_sha256": "6c4a41a1b8f5dff91da818d188fe0dd6f031b71b9425117ab9e4c44ab0bbe17c",
+      "pilot_matches_cb004_barcodes": true
+    },
+    "wilk": {
+      "dataset_manifest_ref": "experiments/CB-003/dataset_manifest.json",
+      "full_shape": [
+        14974,
+        24591
+      ],
+      "pilot_barcodes_sha256": "ae8580cbd4ed0cdd84bc08af00848a3c3270012035240d7b62315d28c05e4228",
+      "pilot_matches_cb004_barcodes": true
+    }
+  },
+  "sampling": "Seeded stratified cap 50 per donor label stratum with seed 20261220. Pilot barcodes verified identical to CB004.",
+  "splits": "Leave one donor out identical to CB004 Kang and Wilk donor folds"
+}

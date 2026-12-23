@@ -1,0 +1,28 @@
+{
+  "repo": "perturblab/scgpt-blood",
+  "revision": "f750d986",
+  "licence": "MIT",
+  "checkpoint_hashes": {
+    "args.json": "1e7f50dd1229e9901a330e6ca1b6d1810748bfe37bca396a30407f742f50942c",
+    "best_model.pt": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+    "vocab.json": "9b8df99caf1da1d58f0b7c7f871c64b75f2c5fba256d1f18fe14b29c4529e64c",
+    "README.md": "ae8ad3511053360df5450cd957f6247d75fd0d346b24d49e3645963911e36513"
+  },
+  "parameters_loaded": 37927424,
+  "encoder_tensors_loaded": 153,
+  "ignored_non_encoder_tensors": [
+    "decoder.fc.0.bias",
+    "decoder.fc.0.weight",
+    "decoder.fc.2.bias",
+    "decoder.fc.2.weight",
+    "decoder.fc.4.bias",
+    "decoder.fc.4.weight",
+    "flag_encoder.weight",
+    "mvc_decoder.W.weight",
+    "mvc_decoder.gene2query.bias",
+    "mvc_decoder.gene2query.weight"
+  ],
+  "hardware": "CPU only",
+  "batch_size": 16,
+  "full_length_batch_size": 8
+}

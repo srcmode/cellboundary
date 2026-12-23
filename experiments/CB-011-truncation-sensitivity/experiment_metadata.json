@@ -1,0 +1,75 @@
+{
+  "experiment_id": "CB-011",
+  "title": "CB010 truncation sensitivity",
+  "started_utc": "2026-12-21T14:35:00.764396+00:00",
+  "finished_utc": "2026-12-21T16:44:06.147315+00:00",
+  "runtime_seconds": 7745.382918357849,
+  "research_question": "How much does gene selection under the 1199 gene cap change scGPT embeddings predictions calibration and donor held out accuracy for truncated CB010 pilot cells",
+  "hypothesis": "Alternative gene selection may materially change truncated cell predictions or cohort accuracy under prespecified materiality rule",
+  "design": {
+    "arms": [
+      "top_expression",
+      "random_replicate_1",
+      "random_replicate_2",
+      "random_replicate_3",
+      "random_replicate_4",
+      "random_replicate_5",
+      "expression_stratified",
+      "full_length_exploratory"
+    ],
+    "batch_size": 16,
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 20261222,
+    "cohorts": [
+      "kang",
+      "wilk"
+    ],
+    "experiment_id": "CB-011",
+    "full_length_batch_size": 8,
+    "logistic_C": 1.0,
+    "materiality": {
+      "absolute_accuracy_change": 0.01,
+      "donor_bootstrap_interval_excludes_zero": true,
+      "truncated_prediction_flip_rate": 0.02
+    },
+    "pilot_cells": 4667,
+    "reference_arm": "saved_cb010_seeded_random_sampling",
+    "replicate_seed": 20261221,
+    "seed": 20261220,
+    "title": "CB010 truncation sensitivity",
+    "truncated_cells": {
+      "kang": 47,
+      "total": 659,
+      "wilk": 612
+    }
+  },
+  "reference": "Saved CB010 embeddings from seeded random sampling. Non truncated embeddings reused unchanged in every arm.",
+  "full_length_gate": "Exploratory full length arm executed because Tier 1 identical tensor parity passed with limitations, encoder has no positional encoding in inspected path, benchmark memory was about 1.17 GiB RSS for longest Wilk cells, and historical CB010 code path was not modified. Full length is not official checkpoint protocol and must not be interpreted as official inference.",
+  "historical_cb010_hashes_unchanged": true,
+  "historical_cb010_hashes": {
+    "analysis_report.md": "5c02ad5e93d77c3cc986ea33a8c45e6f75cd312970cae2134f5c91805a7a427d",
+    "dataset_manifest.json": "130c745c1e525298e91309749a4153906f2a147f02775297d1e427280105b807",
+    "embeddings_pilot.npz": "1f142515b3625fdb4823fbbc0e87af71f28fd99f52e9c98f4781e7e2856e9978",
+    "environment.txt": "b1126274691691d7468766233a8cb535d9bf800d34e9002d43ef0ed263290110",
+    "run.log": "7ea2dbdb2e0610874e9b6851ff756e2ebdd65c849096f199f8f1a1201a4a3ca8",
+    "experiment_metadata.json": "897802993c174c77d2ebdc3490bd1a40ca92782a14f8a696776e4172d7a5679b",
+    "metrics.json": "f9a9d3b62569ba7ea62b7a67ea9acc632b2d02acc64f3cff027ebcab3ab7b5e4",
+    "model_manifest.json": "19b4a1fce40d6b0879e35cc0674bb5d7a324ca7f3223df22737c04efff4a4de9",
+    "predictions_lodo.csv.gz": "117a2e3009c919764d28a9baf88d366c3cb010368982382b4663e49364182f92"
+  },
+  "checkpoint_hashes": {
+    "args.json": "1e7f50dd1229e9901a330e6ca1b6d1810748bfe37bca396a30407f742f50942c",
+    "best_model.pt": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+    "vocab.json": "9b8df99caf1da1d58f0b7c7f871c64b75f2c5fba256d1f18fe14b29c4529e64c",
+    "README.md": "ae8ad3511053360df5450cd957f6247d75fd0d346b24d49e3645963911e36513"
+  },
+  "limitations": [
+    "Pilot cells only, not full cohorts.",
+    "Wilk pretraining overlap remains probable and Kang exclusion probable, so sensitivity does not establish unseen cohort generalization.",
+    "Tier 2 official preprocessing equivalence is not established. Arms test CB010 pipeline gene selection only.",
+    "Full length arm exceeds checkpoint max sequence length and is exploratory.",
+    "Reference raw CLS magnitude unavailable because CB010 saved normalized embeddings only.",
+    "Reference full probabilities were recomputed from saved embeddings in current solver stack. Prediction agreement with saved CB010 is reported per cohort.",
+    "Kang truncated subgroup has only 47 cells, so donor and label effects are imprecise."
+  ]
+}

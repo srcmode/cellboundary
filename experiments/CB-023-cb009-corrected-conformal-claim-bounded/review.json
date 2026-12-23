@@ -1,0 +1,266 @@
+{
+  "experiment": "CB023",
+  "verdict": "PASS",
+  "scope": "Only the named preregistration and the CB023 experiment folder were read.",
+  "method": "An independent script rebuilt scaled probabilities from raw probabilities and saved temperatures. It rebuilt marginal and Mondrian quantiles from inner validation probabilities with the preregistered kth smallest score rule. It rebuilt prediction sets coverage mean set size singleton rate empty rate and per class Mondrian coverage.",
+  "scaling_note": "Exact agreement required clipping raw probabilities at 0.000000000000001 before taking logs and dividing by temperature. That clip is not stated in the artifacts inside the audit scope. Unclipped power scaling differed from saved scaled probabilities by at most 0.00003254368902017024 and from saved marginal quantiles by at most 0.00000013569733670060202. Prediction sets coverage and mean set size were unchanged under that sensitivity check.",
+  "recomputed_results": {
+    "kang_geneformer": {
+      "marginal": {
+        "coverage": 0.9045578496299181,
+        "mean_set_size": 1.1943903389170238,
+        "singleton_rate": 0.8075574600701207,
+        "empty_rate": 0.0,
+        "covered_count": 2322,
+        "n": 2567
+      },
+      "mondrian": {
+        "coverage": 0.8994935722633425,
+        "mean_set_size": 1.5255161667315933,
+        "singleton_rate": 0.5395403194390339,
+        "empty_rate": 0.0007791195948578107,
+        "covered_count": 2309,
+        "n": 2567,
+        "per_class_coverage": {
+          "B cells": 0.9029649595687331,
+          "CD14+ Monocytes": 0.9025,
+          "CD4 T cells": 0.8875,
+          "CD8 T cells": 0.9046242774566474,
+          "Dendritic cells": 0.9211822660098522,
+          "FCGR3A+ Monocytes": 0.8879781420765027,
+          "Megakaryocytes": 0.8934426229508197,
+          "NK cells": 0.9025069637883009
+        },
+        "per_class_n": {
+          "B cells": 371,
+          "CD14+ Monocytes": 400,
+          "CD4 T cells": 400,
+          "CD8 T cells": 346,
+          "Dendritic cells": 203,
+          "FCGR3A+ Monocytes": 366,
+          "Megakaryocytes": 122,
+          "NK cells": 359
+        }
+      }
+    },
+    "kang_logistic": {
+      "marginal": {
+        "coverage": 0.8994935722633425,
+        "mean_set_size": 1.024542267238021,
+        "singleton_rate": 0.9505259057265291,
+        "empty_rate": 0.012465913517724971,
+        "covered_count": 2309,
+        "n": 2567
+      },
+      "mondrian": {
+        "coverage": 0.9033891702376314,
+        "mean_set_size": 1.090377873003506,
+        "singleton_rate": 0.8979353330736268,
+        "empty_rate": 0.007401636151149201,
+        "covered_count": 2319,
+        "n": 2567,
+        "per_class_coverage": {
+          "B cells": 0.9272237196765498,
+          "CD14+ Monocytes": 0.9,
+          "CD4 T cells": 0.9075,
+          "CD8 T cells": 0.8988439306358381,
+          "Dendritic cells": 0.8817733990147784,
+          "FCGR3A+ Monocytes": 0.8989071038251366,
+          "Megakaryocytes": 0.9262295081967213,
+          "NK cells": 0.8913649025069638
+        },
+        "per_class_n": {
+          "B cells": 371,
+          "CD14+ Monocytes": 400,
+          "CD4 T cells": 400,
+          "CD8 T cells": 346,
+          "Dendritic cells": 203,
+          "FCGR3A+ Monocytes": 366,
+          "Megakaryocytes": 122,
+          "NK cells": 359
+        }
+      }
+    },
+    "wilk_geneformer": {
+      "marginal": {
+        "coverage": 0.9033333333333333,
+        "mean_set_size": 1.062857142857143,
+        "singleton_rate": 0.9328571428571428,
+        "empty_rate": 0.002380952380952381,
+        "covered_count": 1897,
+        "n": 2100
+      },
+      "mondrian": {
+        "coverage": 0.9052380952380953,
+        "mean_set_size": 1.111904761904762,
+        "singleton_rate": 0.8533333333333334,
+        "empty_rate": 0.020476190476190478,
+        "covered_count": 1901,
+        "n": 2100,
+        "per_class_coverage": {
+          "B cells": 0.9133333333333333,
+          "CD14+ Monocytes": 0.9033333333333333,
+          "CD4 T cells": 0.8966666666666666,
+          "CD8 T cells": 0.9133333333333333,
+          "Dendritic cells": 0.9033457249070632,
+          "FCGR3A+ Monocytes": 0.914179104477612,
+          "NK cells": 0.8933333333333333,
+          "Platelet": 0.9047619047619048
+        },
+        "per_class_n": {
+          "B cells": 300,
+          "CD14+ Monocytes": 300,
+          "CD4 T cells": 300,
+          "CD8 T cells": 300,
+          "Dendritic cells": 269,
+          "FCGR3A+ Monocytes": 268,
+          "NK cells": 300,
+          "Platelet": 63
+        }
+      }
+    },
+    "wilk_logistic": {
+      "marginal": {
+        "coverage": 0.8995238095238095,
+        "mean_set_size": 1.006190476190476,
+        "singleton_rate": 0.9804761904761905,
+        "empty_rate": 0.006666666666666667,
+        "covered_count": 1889,
+        "n": 2100
+      },
+      "mondrian": {
+        "coverage": 0.9023809523809524,
+        "mean_set_size": 1.1952380952380952,
+        "singleton_rate": 0.7985714285714286,
+        "empty_rate": 0.015714285714285715,
+        "covered_count": 1895,
+        "n": 2100,
+        "per_class_coverage": {
+          "B cells": 0.9266666666666666,
+          "CD14+ Monocytes": 0.9033333333333333,
+          "CD4 T cells": 0.8933333333333333,
+          "CD8 T cells": 0.88,
+          "Dendritic cells": 0.9070631970260223,
+          "FCGR3A+ Monocytes": 0.9253731343283582,
+          "NK cells": 0.89,
+          "Platelet": 0.873015873015873
+        },
+        "per_class_n": {
+          "B cells": 300,
+          "CD14+ Monocytes": 300,
+          "CD4 T cells": 300,
+          "CD8 T cells": 300,
+          "Dendritic cells": 269,
+          "FCGR3A+ Monocytes": 268,
+          "NK cells": 300,
+          "Platelet": 63
+        }
+      }
+    }
+  },
+  "maximum_absolute_errors": {
+    "scaled_probability": 0.0,
+    "marginal_quantile": 0.0,
+    "mondrian_quantile": 0.0,
+    "coverage": 0.0,
+    "mean_set_size": 0.0,
+    "singleton_rate_where_stored": 0.0,
+    "empty_rate_where_stored": 0.0,
+    "per_class_mondrian_coverage": 0.0,
+    "probability_row_sum": 0.0000000000000004440892098500626,
+    "historical_comparison_corrected_values_against_metrics": 0.0,
+    "historical_comparison_difference_arithmetic": 0.0,
+    "prediction_csv_probabilities_against_npz": 0.0
+  },
+  "checks": {
+    "recomputation_within_preregistered_tolerance": true,
+    "prediction_set_cell_mismatches": 0,
+    "covered_flag_mismatches": 0,
+    "prediction_csv_mismatches": 0,
+    "prediction_csv_rows": 9334,
+    "cell_manifest_rows": 4667,
+    "cell_manifest_matches_saved_donors_and_labels": true,
+    "donor_leakage_problems_found": 0,
+    "fold_partition_problems_found": 0,
+    "outer_donor_absent_from_training_and_inner_validation": true,
+    "inner_donor_absent_from_its_own_training_fold": true,
+    "minimum_mondrian_calibration_count": 36,
+    "mondrian_fallback_cases": 0,
+    "logistic_unchanged_parts_within_preregistered_tolerance": true,
+    "geneformer_unchanged_parts_within_preregistered_bound": true,
+    "corrected_coverage_and_mean_set_size_not_above_historical": true,
+    "preregistration_hash_matches_recorded_hash": true,
+    "all_listed_cb023_file_hashes_match": true,
+    "historical_hash_records_consistent_inside_scope": true,
+    "claim_wording_bounded": true
+  },
+  "historical_recorded_comparison": {
+    "kang_geneformer": {
+      "unchanged_absolute_differences": {
+        "raw_accuracy": 0.00038955979742882896,
+        "raw_ece": 0.0006135888630523639,
+        "temperature_scaled_ece": 0.0021880691752850442,
+        "temperatures": 0.012739591368053471
+      },
+      "largest_unchanged_absolute_difference": 0.012739591368053471,
+      "corrected_coverage_not_above_historical": true,
+      "corrected_mean_set_size_not_above_historical": true,
+      "marginal_coverage_below_historical_by": 0.00038955979742894,
+      "marginal_mean_set_size_below_historical_by": 0.0015582391897155379,
+      "mondrian_coverage_below_historical_by": 0.005064277366575665,
+      "mondrian_mean_set_size_below_historical_by": 0.04285157771717962
+    },
+    "kang_logistic": {
+      "unchanged_absolute_differences": {
+        "raw_accuracy": 0.0,
+        "raw_ece": 0.0,
+        "temperature_scaled_ece": 0.0,
+        "temperatures": 0.0
+      },
+      "largest_unchanged_absolute_difference": 0.0,
+      "corrected_coverage_not_above_historical": true,
+      "corrected_mean_set_size_not_above_historical": true,
+      "marginal_coverage_below_historical_by": 0.00038955979742882896,
+      "marginal_mean_set_size_below_historical_by": 0.0007791195948576579,
+      "mondrian_coverage_below_historical_by": 0.0038955979742890667,
+      "mondrian_mean_set_size_below_historical_by": 0.013245033112582627
+    },
+    "wilk_geneformer": {
+      "unchanged_absolute_differences": {
+        "raw_accuracy": 0.0023809523809523725,
+        "raw_ece": 0.0024682356766067975,
+        "temperature_scaled_ece": 0.000015650754921511453,
+        "temperatures": 0.004232547390727648
+      },
+      "largest_unchanged_absolute_difference": 0.004232547390727648,
+      "corrected_coverage_not_above_historical": true,
+      "corrected_mean_set_size_not_above_historical": true,
+      "marginal_coverage_below_historical_by": 0.0009523809523809268,
+      "marginal_mean_set_size_below_historical_by": 0.0023809523809523725,
+      "mondrian_coverage_below_historical_by": 0.0033333333333332993,
+      "mondrian_mean_set_size_below_historical_by": 0.046666666666666634
+    },
+    "wilk_logistic": {
+      "unchanged_absolute_differences": {
+        "raw_accuracy": 0.0,
+        "raw_ece": 0.0,
+        "temperature_scaled_ece": 0.0,
+        "temperatures": 0.0
+      },
+      "largest_unchanged_absolute_difference": 0.0,
+      "corrected_coverage_not_above_historical": true,
+      "corrected_mean_set_size_not_above_historical": true,
+      "marginal_coverage_below_historical_by": 0.0,
+      "marginal_mean_set_size_below_historical_by": 0.0004761904761905189,
+      "mondrian_coverage_below_historical_by": 0.003809523809523818,
+      "mondrian_mean_set_size_below_historical_by": 0.023809523809523947
+    }
+  },
+  "claim_assessment": "The report limits coverage to the pilot distribution and one alpha level. It states that pooled coverage near the nominal level does not prove donor exchangeability. It warns that weak donors can hide inside pooled coverage. It keeps the historical flaw and the CB020 FAIL verdict visible. It discloses the Geneformer float64 head path before the results and does not credit the Geneformer historical difference to rank correction alone.",
+  "limitations": [
+    "Historical CB009 files were outside the read scope so their byte identity could not be checked directly in this audit. The historical hash records inside the CB023 folder agree with each other and the saved internal audit records byte identity.",
+    "The probability clip used for exact temperature scaling is inferred from exact agreement and is not stated in the artifacts inside the audit scope.",
+    "Mondrian singleton and empty rates are not stored in metrics.json. They were recomputed here from saved probabilities and quantiles."
+  ],
+  "conclusion": "PASS. The corrected conformal numbers recompute exactly under the inferred scaling operation. Donor separation is clean. The recorded historical comparison satisfies the preregistered bounds. The claim wording stays inside the preregistered boundary."
+}

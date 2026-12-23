@@ -1,0 +1,156 @@
+2026-12-21T13:30:42.586096+00:00 CB011 started 2026-12-21T13:30:42.586071+00:00
+2026-12-21T13:30:42.794890+00:00 checkpoint hashes {'args.json': '1e7f50dd1229e9901a330e6ca1b6d1810748bfe37bca396a30407f742f50942c', 'best_model.pt': '56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41', 'vocab.json': '9b8df99caf1da1d58f0b7c7f871c64b75f2c5fba256d1f18fe14b29c4529e64c', 'README.md': 'ae8ad3511053360df5450cd957f6247d75fd0d346b24d49e3645963911e36513'}
+2026-12-21T13:30:59.401999+00:00 kang pilot 2567 truncated 47 donors ['101', '1015', '1016', '1039', '107', '1244', '1256', '1488'] classes ['B cells', 'CD14+ Monocytes', 'CD4 T cells', 'CD8 T cells', 'Dendritic cells', 'FCGR3A+ Monocytes', 'Megakaryocytes', 'NK cells']
+2026-12-21T13:31:08.333716+00:00 kang reproduced reference prediction agreement 1.0
+2026-12-21T13:31:38.539795+00:00 kang top_expression embedded 16 of 47 truncated cells
+2026-12-21T13:32:07.316941+00:00 kang top_expression embedded 32 of 47 truncated cells
+2026-12-21T13:32:34.821743+00:00 kang top_expression embedded 47 of 47 truncated cells
+2026-12-21T13:32:45.772623+00:00 kang top_expression fixed_head acc 0.8625 trunc acc 0.7234 flips trunc 6 diff 0.0008 material True
+2026-12-21T13:32:55.881797+00:00 kang top_expression retrained_head acc 0.8633 trunc acc 0.7021 flips trunc 5 diff 0.0016 material True
+2026-12-21T13:33:25.836794+00:00 kang random_replicate_1 embedded 16 of 47 truncated cells
+2026-12-21T13:33:55.445450+00:00 kang random_replicate_1 embedded 32 of 47 truncated cells
+2026-12-21T13:34:23.059203+00:00 kang random_replicate_1 embedded 47 of 47 truncated cells
+2026-12-21T13:34:32.822418+00:00 kang random_replicate_1 fixed_head acc 0.8617 trunc acc 0.6809 flips trunc 4 diff 0.0000 material True
+2026-12-21T13:34:41.318553+00:00 kang random_replicate_1 retrained_head acc 0.8629 trunc acc 0.7021 flips trunc 5 diff 0.0012 material True
+2026-12-21T13:35:10.943618+00:00 kang random_replicate_2 embedded 16 of 47 truncated cells
+2026-12-21T13:35:40.120146+00:00 kang random_replicate_2 embedded 32 of 47 truncated cells
+2026-12-21T13:36:07.114897+00:00 kang random_replicate_2 embedded 47 of 47 truncated cells
+2026-12-21T13:36:17.958198+00:00 kang random_replicate_2 fixed_head acc 0.8629 trunc acc 0.7447 flips trunc 3 diff 0.0012 material True
+2026-12-21T13:36:27.266626+00:00 kang random_replicate_2 retrained_head acc 0.8637 trunc acc 0.7447 flips trunc 3 diff 0.0019 material True
+2026-12-21T13:36:56.742754+00:00 kang random_replicate_3 embedded 16 of 47 truncated cells
+2026-12-21T13:37:26.647433+00:00 kang random_replicate_3 embedded 32 of 47 truncated cells
+2026-12-21T13:37:55.111549+00:00 kang random_replicate_3 embedded 47 of 47 truncated cells
+2026-12-21T13:38:05.471724+00:00 kang random_replicate_3 fixed_head acc 0.8625 trunc acc 0.7234 flips trunc 6 diff 0.0008 material True
+2026-12-21T13:38:13.501971+00:00 kang random_replicate_3 retrained_head acc 0.8648 trunc acc 0.7447 flips trunc 5 diff 0.0031 material True
+2026-12-21T13:38:43.144917+00:00 kang random_replicate_4 embedded 16 of 47 truncated cells
+2026-12-21T13:39:12.514310+00:00 kang random_replicate_4 embedded 32 of 47 truncated cells
+2026-12-21T13:39:40.513810+00:00 kang random_replicate_4 embedded 47 of 47 truncated cells
+2026-12-21T13:39:49.978337+00:00 kang random_replicate_4 fixed_head acc 0.8625 trunc acc 0.7234 flips trunc 4 diff 0.0008 material True
+2026-12-21T13:39:58.616679+00:00 kang random_replicate_4 retrained_head acc 0.8648 trunc acc 0.7447 flips trunc 5 diff 0.0031 material True
+2026-12-21T13:40:27.627280+00:00 kang random_replicate_5 embedded 16 of 47 truncated cells
+2026-12-21T13:40:56.650515+00:00 kang random_replicate_5 embedded 32 of 47 truncated cells
+2026-12-21T13:41:24.037270+00:00 kang random_replicate_5 embedded 47 of 47 truncated cells
+2026-12-21T13:41:33.489089+00:00 kang random_replicate_5 fixed_head acc 0.8625 trunc acc 0.7234 flips trunc 4 diff 0.0008 material True
+2026-12-21T13:41:42.132563+00:00 kang random_replicate_5 retrained_head acc 0.8672 trunc acc 0.7447 flips trunc 5 diff 0.0055 material True
+2026-12-21T13:42:11.827297+00:00 kang expression_stratified embedded 16 of 47 truncated cells
+2026-12-21T13:42:41.514573+00:00 kang expression_stratified embedded 32 of 47 truncated cells
+2026-12-21T13:43:08.050522+00:00 kang expression_stratified embedded 47 of 47 truncated cells
+2026-12-21T13:43:17.915913+00:00 kang expression_stratified fixed_head acc 0.8637 trunc acc 0.7872 flips trunc 6 diff 0.0019 material True
+2026-12-21T13:43:28.034047+00:00 kang expression_stratified retrained_head acc 0.8637 trunc acc 0.7872 flips trunc 5 diff 0.0019 material True
+2026-12-21T13:43:46.742605+00:00 kang full_length_exploratory embedded 8 of 47 truncated cells
+2026-12-21T13:44:14.854736+00:00 kang full_length_exploratory embedded 16 of 47 truncated cells
+2026-12-21T13:44:39.553443+00:00 kang full_length_exploratory embedded 24 of 47 truncated cells
+2026-12-21T13:44:57.148345+00:00 kang full_length_exploratory embedded 32 of 47 truncated cells
+2026-12-21T13:45:14.728359+00:00 kang full_length_exploratory embedded 40 of 47 truncated cells
+2026-12-21T13:45:32.142804+00:00 kang full_length_exploratory embedded 47 of 47 truncated cells
+2026-12-21T13:45:41.684163+00:00 kang full_length_exploratory fixed_head acc 0.8629 trunc acc 0.7447 flips trunc 5 diff 0.0012 material True
+2026-12-21T13:45:51.347227+00:00 kang full_length_exploratory retrained_head acc 0.8640 trunc acc 0.7447 flips trunc 5 diff 0.0023 material True
+2026-12-21T13:45:58.511566+00:00 wilk pilot 2100 truncated 612 donors ['H1', 'H2', 'H3', 'H4', 'H5', 'H6'] classes ['B cells', 'CD14+ Monocytes', 'CD4 T cells', 'CD8 T cells', 'Dendritic cells', 'FCGR3A+ Monocytes', 'NK cells', 'Platelet']
+2026-12-21T13:46:02.025008+00:00 wilk reproduced reference prediction agreement 1.0
+2026-12-21T13:46:32.038736+00:00 wilk top_expression embedded 16 of 612 truncated cells
+2026-12-21T13:47:01.116930+00:00 wilk top_expression embedded 32 of 612 truncated cells
+2026-12-21T13:47:30.415472+00:00 wilk top_expression embedded 48 of 612 truncated cells
+2026-12-21T13:47:58.534714+00:00 wilk top_expression embedded 64 of 612 truncated cells
+2026-12-21T13:48:26.411494+00:00 wilk top_expression embedded 80 of 612 truncated cells
+2026-12-21T13:48:54.447673+00:00 wilk top_expression embedded 96 of 612 truncated cells
+2026-12-21T13:49:22.036389+00:00 wilk top_expression embedded 112 of 612 truncated cells
+2026-12-21T13:49:50.116183+00:00 wilk top_expression embedded 128 of 612 truncated cells
+2026-12-21T13:50:18.411653+00:00 wilk top_expression embedded 144 of 612 truncated cells
+2026-12-21T13:50:48.337298+00:00 wilk top_expression embedded 160 of 612 truncated cells
+2026-12-21T13:51:17.114652+00:00 wilk top_expression embedded 176 of 612 truncated cells
+2026-12-21T13:51:45.829539+00:00 wilk top_expression embedded 192 of 612 truncated cells
+2026-12-21T13:52:14.414506+00:00 wilk top_expression embedded 208 of 612 truncated cells
+2026-12-21T13:52:43.118853+00:00 wilk top_expression embedded 224 of 612 truncated cells
+2026-12-21T13:53:11.645637+00:00 wilk top_expression embedded 240 of 612 truncated cells
+2026-12-21T13:53:39.629802+00:00 wilk top_expression embedded 256 of 612 truncated cells
+2026-12-21T13:54:06.543582+00:00 wilk top_expression embedded 272 of 612 truncated cells
+2026-12-21T13:54:33.946522+00:00 wilk top_expression embedded 288 of 612 truncated cells
+2026-12-21T13:55:00.136874+00:00 wilk top_expression embedded 304 of 612 truncated cells
+2026-12-21T13:55:28.012192+00:00 wilk top_expression embedded 320 of 612 truncated cells
+2026-12-21T13:55:56.622855+00:00 wilk top_expression embedded 336 of 612 truncated cells
+2026-12-21T13:56:26.218898+00:00 wilk top_expression embedded 352 of 612 truncated cells
+2026-12-21T13:56:55.920552+00:00 wilk top_expression embedded 368 of 612 truncated cells
+2026-12-21T13:57:25.428579+00:00 wilk top_expression embedded 384 of 612 truncated cells
+2026-12-21T13:58:00.225879+00:00 wilk top_expression embedded 400 of 612 truncated cells
+2026-12-21T13:58:30.045792+00:00 wilk top_expression embedded 416 of 612 truncated cells
+2026-12-21T13:58:58.920096+00:00 wilk top_expression embedded 432 of 612 truncated cells
+2026-12-21T13:59:28.311625+00:00 wilk top_expression embedded 448 of 612 truncated cells
+2026-12-21T13:59:57.024402+00:00 wilk top_expression embedded 464 of 612 truncated cells
+2026-12-21T14:00:25.715055+00:00 wilk top_expression embedded 480 of 612 truncated cells
+2026-12-21T14:00:57.616750+00:00 wilk top_expression embedded 496 of 612 truncated cells
+2026-12-21T14:01:25.734584+00:00 wilk top_expression embedded 512 of 612 truncated cells
+2026-12-21T14:01:54.542057+00:00 wilk top_expression embedded 528 of 612 truncated cells
+2026-12-21T14:02:22.752974+00:00 wilk top_expression embedded 544 of 612 truncated cells
+2026-12-21T14:02:51.737710+00:00 wilk top_expression embedded 560 of 612 truncated cells
+2026-12-21T14:03:20.420045+00:00 wilk top_expression embedded 576 of 612 truncated cells
+2026-12-21T14:03:49.938633+00:00 wilk top_expression embedded 592 of 612 truncated cells
+2026-12-21T14:04:18.853181+00:00 wilk top_expression embedded 608 of 612 truncated cells
+2026-12-21T14:04:25.720622+00:00 wilk top_expression embedded 612 of 612 truncated cells
+2026-12-21T14:04:30.301019+00:00 wilk top_expression fixed_head acc 0.9233 trunc acc 0.9510 flips trunc 14 diff -0.0010 material True
+2026-12-21T14:04:34.173006+00:00 wilk top_expression retrained_head acc 0.9267 trunc acc 0.9559 flips trunc 11 diff 0.0024 material False
+2026-12-21T14:05:03.154711+00:00 wilk random_replicate_1 embedded 16 of 612 truncated cells
+2026-12-21T14:05:33.329903+00:00 wilk random_replicate_1 embedded 32 of 612 truncated cells
+2026-12-21T14:06:02.345607+00:00 wilk random_replicate_1 embedded 48 of 612 truncated cells
+2026-12-21T14:06:31.221205+00:00 wilk random_replicate_1 embedded 64 of 612 truncated cells
+2026-12-21T14:07:01.147647+00:00 wilk random_replicate_1 embedded 80 of 612 truncated cells
+2026-12-21T14:07:30.419716+00:00 wilk random_replicate_1 embedded 96 of 612 truncated cells
+2026-12-21T14:07:59.424944+00:00 wilk random_replicate_1 embedded 112 of 612 truncated cells
+2026-12-21T14:08:27.427584+00:00 wilk random_replicate_1 embedded 128 of 612 truncated cells
+2026-12-21T14:08:54.931992+00:00 wilk random_replicate_1 embedded 144 of 612 truncated cells
+2026-12-21T14:09:22.811570+00:00 wilk random_replicate_1 embedded 160 of 612 truncated cells
+2026-12-21T14:09:50.215076+00:00 wilk random_replicate_1 embedded 176 of 612 truncated cells
+2026-12-21T14:10:17.046188+00:00 wilk random_replicate_1 embedded 192 of 612 truncated cells
+2026-12-21T14:10:45.511670+00:00 wilk random_replicate_1 embedded 208 of 612 truncated cells
+2026-12-21T14:11:16.147949+00:00 wilk random_replicate_1 embedded 224 of 612 truncated cells
+2026-12-21T14:11:45.940801+00:00 wilk random_replicate_1 embedded 240 of 612 truncated cells
+2026-12-21T14:12:13.311522+00:00 wilk random_replicate_1 embedded 256 of 612 truncated cells
+2026-12-21T14:12:41.021926+00:00 wilk random_replicate_1 embedded 272 of 612 truncated cells
+2026-12-21T14:13:07.926909+00:00 wilk random_replicate_1 embedded 288 of 612 truncated cells
+2026-12-21T14:13:35.241671+00:00 wilk random_replicate_1 embedded 304 of 612 truncated cells
+2026-12-21T14:14:02.033064+00:00 wilk random_replicate_1 embedded 320 of 612 truncated cells
+2026-12-21T14:14:30.246211+00:00 wilk random_replicate_1 embedded 336 of 612 truncated cells
+2026-12-21T14:15:00.145757+00:00 wilk random_replicate_1 embedded 352 of 612 truncated cells
+2026-12-21T14:15:28.933827+00:00 wilk random_replicate_1 embedded 368 of 612 truncated cells
+2026-12-21T14:15:57.639755+00:00 wilk random_replicate_1 embedded 384 of 612 truncated cells
+2026-12-21T14:16:27.015442+00:00 wilk random_replicate_1 embedded 400 of 612 truncated cells
+2026-12-21T14:16:55.913283+00:00 wilk random_replicate_1 embedded 416 of 612 truncated cells
+2026-12-21T14:17:24.718200+00:00 wilk random_replicate_1 embedded 432 of 612 truncated cells
+2026-12-21T14:17:52.027368+00:00 wilk random_replicate_1 embedded 448 of 612 truncated cells
+2026-12-21T14:18:20.122753+00:00 wilk random_replicate_1 embedded 464 of 612 truncated cells
+2026-12-21T14:18:48.017904+00:00 wilk random_replicate_1 embedded 480 of 612 truncated cells
+2026-12-21T14:19:16.131844+00:00 wilk random_replicate_1 embedded 496 of 612 truncated cells
+2026-12-21T14:19:44.227744+00:00 wilk random_replicate_1 embedded 512 of 612 truncated cells
+2026-12-21T14:20:11.316997+00:00 wilk random_replicate_1 embedded 528 of 612 truncated cells
+2026-12-21T14:20:39.430909+00:00 wilk random_replicate_1 embedded 544 of 612 truncated cells
+2026-12-21T14:21:07.535970+00:00 wilk random_replicate_1 embedded 560 of 612 truncated cells
+2026-12-21T14:21:34.428506+00:00 wilk random_replicate_1 embedded 576 of 612 truncated cells
+2026-12-21T14:22:01.620552+00:00 wilk random_replicate_1 embedded 592 of 612 truncated cells
+2026-12-21T14:22:29.926090+00:00 wilk random_replicate_1 embedded 608 of 612 truncated cells
+2026-12-21T14:22:36.932221+00:00 wilk random_replicate_1 embedded 612 of 612 truncated cells
+2026-12-21T14:22:40.947454+00:00 wilk random_replicate_1 fixed_head acc 0.9224 trunc acc 0.9477 flips trunc 12 diff -0.0019 material False
+2026-12-21T14:22:44.563526+00:00 wilk random_replicate_1 retrained_head acc 0.9176 trunc acc 0.9428 flips trunc 17 diff -0.0067 material True
+2026-12-21T14:23:14.726925+00:00 wilk random_replicate_2 embedded 16 of 612 truncated cells
+2026-12-21T14:23:43.528716+00:00 wilk random_replicate_2 embedded 32 of 612 truncated cells
+2026-12-21T14:24:11.428480+00:00 wilk random_replicate_2 embedded 48 of 612 truncated cells
+2026-12-21T14:24:39.525209+00:00 wilk random_replicate_2 embedded 64 of 612 truncated cells
+2026-12-21T14:25:08.903471+00:00 wilk random_replicate_2 embedded 80 of 612 truncated cells
+2026-12-21T14:25:37.128696+00:00 wilk random_replicate_2 embedded 96 of 612 truncated cells
+2026-12-21T14:26:05.631034+00:00 wilk random_replicate_2 embedded 112 of 612 truncated cells
+2026-12-21T14:26:34.429748+00:00 wilk random_replicate_2 embedded 128 of 612 truncated cells
+2026-12-21T14:27:02.441792+00:00 wilk random_replicate_2 embedded 144 of 612 truncated cells
+2026-12-21T14:27:31.444556+00:00 wilk random_replicate_2 embedded 160 of 612 truncated cells
+2026-12-21T14:27:59.011450+00:00 wilk random_replicate_2 embedded 176 of 612 truncated cells
+2026-12-21T14:28:27.811546+00:00 wilk random_replicate_2 embedded 192 of 612 truncated cells
+2026-12-21T14:28:55.248488+00:00 wilk random_replicate_2 embedded 208 of 612 truncated cells
+2026-12-21T14:29:23.725746+00:00 wilk random_replicate_2 embedded 224 of 612 truncated cells
+2026-12-21T14:29:52.026036+00:00 wilk random_replicate_2 embedded 240 of 612 truncated cells
+2026-12-21T14:30:20.141914+00:00 wilk random_replicate_2 embedded 256 of 612 truncated cells
+2026-12-21T14:30:48.943180+00:00 wilk random_replicate_2 embedded 272 of 612 truncated cells
+2026-12-21T14:31:17.331934+00:00 wilk random_replicate_2 embedded 288 of 612 truncated cells
+2026-12-21T14:31:45.415968+00:00 wilk random_replicate_2 embedded 304 of 612 truncated cells
+2026-12-21T14:32:13.611543+00:00 wilk random_replicate_2 embedded 320 of 612 truncated cells
+2026-12-21T14:32:40.726253+00:00 wilk random_replicate_2 embedded 336 of 612 truncated cells
+2026-12-21T14:33:08.541588+00:00 wilk random_replicate_2 embedded 352 of 612 truncated cells
+2026-12-21T14:33:36.443640+00:00 wilk random_replicate_2 embedded 368 of 612 truncated cells
+2026-12-21T14:34:04.315725+00:00 wilk random_replicate_2 embedded 384 of 612 truncated cells
+2026-12-21T14:34:32.140211+00:00 wilk random_replicate_2 embedded 400 of 612 truncated cells

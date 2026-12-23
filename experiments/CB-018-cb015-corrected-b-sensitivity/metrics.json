@@ -1,0 +1,1527 @@
+{
+  "classes": [
+    "B cells",
+    "CD4 T cells",
+    "CD8 T cells",
+    "NK cells",
+    "CD14 monocytes",
+    "FCGR3A monocytes",
+    "dendritic cells",
+    "platelet or megakaryocyte lineage"
+  ],
+  "methods": {
+    "scgpt": {
+      "accuracy": 0.9405940594059405,
+      "balanced_accuracy": 0.9440838663512369,
+      "macro_f1": 0.9442090863610701,
+      "log_loss": 0.1880481318669877,
+      "brier": 0.09215527371871836,
+      "ece": 0.023867721767627394,
+      "mean_confidence": 0.9612972720078781,
+      "mean_entropy": 0.09459430505013548,
+      "calibration_bins": [
+        {
+          "bin": 4,
+          "n": 1,
+          "mean_confidence": 0.49083709716796875,
+          "accuracy": 1.0
+        },
+        {
+          "bin": 5,
+          "n": 74,
+          "mean_confidence": 0.5523613409416096,
+          "accuracy": 0.6081081081081081
+        },
+        {
+          "bin": 6,
+          "n": 57,
+          "mean_confidence": 0.6508621908070749,
+          "accuracy": 0.5614035087719298
+        },
+        {
+          "bin": 7,
+          "n": 91,
+          "mean_confidence": 0.7492710168545063,
+          "accuracy": 0.6263736263736264
+        },
+        {
+          "bin": 8,
+          "n": 127,
+          "mean_confidence": 0.8559574672556299,
+          "accuracy": 0.7874015748031497
+        },
+        {
+          "bin": 9,
+          "n": 2579,
+          "mean_confidence": 0.9927432057514538,
+          "accuracy": 0.97712291585886
+        }
+      ],
+      "error_detection_auroc_confidence": 0.9000834428520768,
+      "error_detection_auprc_confidence": 0.3348063828115411,
+      "error_detection_auroc_entropy": 0.8996036464526358,
+      "selective_accuracy_at_0.50_coverage": 0.9993169398907104,
+      "selective_accuracy_at_0.80_coverage": 0.9825010670081092,
+      "selective_accuracy_at_0.90_coverage": 0.9734446130500759,
+      "selective_accuracy_at_0.95_coverage": 0.9579590370104204,
+      "confusion_matrix_rows_true_cols_pred": [
+        [
+          400,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          342,
+          57,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          53,
+          336,
+          11,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          8,
+          390,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          382,
+          6,
+          11,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          9,
+          390,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          12,
+          1,
+          290,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          225
+        ]
+      ],
+      "per_donor": {
+        "JP_RIK_H010": {
+          "n": 140,
+          "accuracy": 0.9285714285714286
+        },
+        "JP_RIK_H072": {
+          "n": 141,
+          "accuracy": 0.950354609929078
+        },
+        "JP_RIK_H078": {
+          "n": 160,
+          "accuracy": 0.93125
+        },
+        "JP_RIK_H111": {
+          "n": 142,
+          "accuracy": 0.9295774647887324
+        },
+        "JP_RIK_H121": {
+          "n": 158,
+          "accuracy": 0.9177215189873418
+        },
+        "KR_SGI_H023": {
+          "n": 151,
+          "accuracy": 0.9668874172185431
+        },
+        "KR_SGI_H073": {
+          "n": 148,
+          "accuracy": 0.972972972972973
+        },
+        "KR_SGI_H103": {
+          "n": 145,
+          "accuracy": 0.9448275862068966
+        },
+        "KR_SGI_H108": {
+          "n": 160,
+          "accuracy": 0.94375
+        },
+        "KR_SGI_H156": {
+          "n": 150,
+          "accuracy": 0.9533333333333334
+        },
+        "SG_HEL_H074": {
+          "n": 141,
+          "accuracy": 0.950354609929078
+        },
+        "SG_HEL_H220": {
+          "n": 155,
+          "accuracy": 0.8774193548387097
+        },
+        "SG_HEL_H273": {
+          "n": 141,
+          "accuracy": 0.950354609929078
+        },
+        "SG_HEL_H323": {
+          "n": 145,
+          "accuracy": 0.9310344827586207
+        },
+        "SG_HEL_H365": {
+          "n": 130,
+          "accuracy": 0.8846153846153846
+        },
+        "SG_HEL_H443": {
+          "n": 134,
+          "accuracy": 0.9477611940298507
+        },
+        "TH_MAH_H007": {
+          "n": 144,
+          "accuracy": 0.9375
+        },
+        "TH_MAH_H023": {
+          "n": 130,
+          "accuracy": 0.9692307692307692
+        },
+        "TH_MAH_H039": {
+          "n": 154,
+          "accuracy": 0.987012987012987
+        },
+        "TH_MAH_H045": {
+          "n": 160,
+          "accuracy": 0.9375
+        }
+      },
+      "per_country": {
+        "JP": {
+          "n": 741,
+          "accuracy": 0.9311740890688259
+        },
+        "KR": {
+          "n": 754,
+          "accuracy": 0.9562334217506632
+        },
+        "SG": {
+          "n": 846,
+          "accuracy": 0.9231678486997635
+        },
+        "TH": {
+          "n": 588,
+          "accuracy": 0.9574829931972789
+        }
+      },
+      "per_label": {
+        "B cells": {
+          "n": 400,
+          "recall": 1.0,
+          "predicted_n": 400
+        },
+        "CD4 T cells": {
+          "n": 400,
+          "recall": 0.855,
+          "predicted_n": 397
+        },
+        "CD8 T cells": {
+          "n": 400,
+          "recall": 0.84,
+          "predicted_n": 402
+        },
+        "NK cells": {
+          "n": 400,
+          "recall": 0.975,
+          "predicted_n": 402
+        },
+        "CD14 monocytes": {
+          "n": 400,
+          "recall": 0.955,
+          "predicted_n": 403
+        },
+        "FCGR3A monocytes": {
+          "n": 400,
+          "recall": 0.975,
+          "predicted_n": 397
+        },
+        "dendritic cells": {
+          "n": 303,
+          "recall": 0.9570957095709571,
+          "predicted_n": 303
+        },
+        "platelet or megakaryocyte lineage": {
+          "n": 226,
+          "recall": 0.995575221238938,
+          "predicted_n": 225
+        }
+      },
+      "confidence_saturation_exact_1": 188,
+      "confidence_saturation_ge_0_999999": 498,
+      "confidence_saturation_exact_1_errors": 0
+    },
+    "geneformer": {
+      "accuracy": 0.9265961078866507,
+      "balanced_accuracy": 0.9306306039896025,
+      "macro_f1": 0.9312256048518899,
+      "log_loss": 0.21176220590755998,
+      "brier": 0.11057127950174192,
+      "ece": 0.029894731676835,
+      "mean_confidence": 0.9559798720205306,
+      "mean_entropy": 0.10934672699742248,
+      "calibration_bins": [
+        {
+          "bin": 3,
+          "n": 1,
+          "mean_confidence": 0.3807184100151062,
+          "accuracy": 1.0
+        },
+        {
+          "bin": 4,
+          "n": 6,
+          "mean_confidence": 0.4784949372212092,
+          "accuracy": 0.5
+        },
+        {
+          "bin": 5,
+          "n": 68,
+          "mean_confidence": 0.5533121745376026,
+          "accuracy": 0.5147058823529411
+        },
+        {
+          "bin": 6,
+          "n": 90,
+          "mean_confidence": 0.6504754900932312,
+          "accuracy": 0.5
+        },
+        {
+          "bin": 7,
+          "n": 97,
+          "mean_confidence": 0.7549331692076221,
+          "accuracy": 0.7525773195876289
+        },
+        {
+          "bin": 8,
+          "n": 135,
+          "mean_confidence": 0.8617746353149414,
+          "accuracy": 0.762962962962963
+        },
+        {
+          "bin": 9,
+          "n": 2532,
+          "mean_confidence": 0.9917366674396476,
+          "accuracy": 0.9691943127962085
+        }
+      ],
+      "error_detection_auroc_confidence": 0.9022861647615295,
+      "error_detection_auprc_confidence": 0.3839977066878544,
+      "error_detection_auroc_entropy": 0.9013967198505596,
+      "selective_accuracy_at_0.50_coverage": 0.9979508196721312,
+      "selective_accuracy_at_0.80_coverage": 0.9782330345710627,
+      "selective_accuracy_at_0.90_coverage": 0.9616843702579666,
+      "selective_accuracy_at_0.95_coverage": 0.9482572763205174,
+      "confusion_matrix_rows_true_cols_pred": [
+        [
+          400,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          339,
+          61,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          61,
+          322,
+          17,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          17,
+          383,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          375,
+          16,
+          9,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          14,
+          385,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          14,
+          2,
+          286,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          224
+        ]
+      ],
+      "per_donor": {
+        "JP_RIK_H010": {
+          "n": 140,
+          "accuracy": 0.9214285714285714
+        },
+        "JP_RIK_H072": {
+          "n": 141,
+          "accuracy": 0.9361702127659575
+        },
+        "JP_RIK_H078": {
+          "n": 160,
+          "accuracy": 0.925
+        },
+        "JP_RIK_H111": {
+          "n": 142,
+          "accuracy": 0.9154929577464789
+        },
+        "JP_RIK_H121": {
+          "n": 158,
+          "accuracy": 0.8987341772151899
+        },
+        "KR_SGI_H023": {
+          "n": 151,
+          "accuracy": 0.9337748344370861
+        },
+        "KR_SGI_H073": {
+          "n": 148,
+          "accuracy": 0.9324324324324325
+        },
+        "KR_SGI_H103": {
+          "n": 145,
+          "accuracy": 0.9655172413793104
+        },
+        "KR_SGI_H108": {
+          "n": 160,
+          "accuracy": 0.93125
+        },
+        "KR_SGI_H156": {
+          "n": 150,
+          "accuracy": 0.94
+        },
+        "SG_HEL_H074": {
+          "n": 141,
+          "accuracy": 0.9432624113475178
+        },
+        "SG_HEL_H220": {
+          "n": 155,
+          "accuracy": 0.832258064516129
+        },
+        "SG_HEL_H273": {
+          "n": 141,
+          "accuracy": 0.9432624113475178
+        },
+        "SG_HEL_H323": {
+          "n": 145,
+          "accuracy": 0.9448275862068966
+        },
+        "SG_HEL_H365": {
+          "n": 130,
+          "accuracy": 0.9
+        },
+        "SG_HEL_H443": {
+          "n": 134,
+          "accuracy": 0.9104477611940298
+        },
+        "TH_MAH_H007": {
+          "n": 144,
+          "accuracy": 0.8958333333333334
+        },
+        "TH_MAH_H023": {
+          "n": 130,
+          "accuracy": 0.9461538461538461
+        },
+        "TH_MAH_H039": {
+          "n": 154,
+          "accuracy": 0.974025974025974
+        },
+        "TH_MAH_H045": {
+          "n": 160,
+          "accuracy": 0.94375
+        }
+      },
+      "per_country": {
+        "JP": {
+          "n": 741,
+          "accuracy": 0.9190283400809717
+        },
+        "KR": {
+          "n": 754,
+          "accuracy": 0.9403183023872679
+        },
+        "SG": {
+          "n": 846,
+          "accuracy": 0.9113475177304965
+        },
+        "TH": {
+          "n": 588,
+          "accuracy": 0.9404761904761905
+        }
+      },
+      "per_label": {
+        "B cells": {
+          "n": 400,
+          "recall": 1.0,
+          "predicted_n": 400
+        },
+        "CD4 T cells": {
+          "n": 400,
+          "recall": 0.8475,
+          "predicted_n": 400
+        },
+        "CD8 T cells": {
+          "n": 400,
+          "recall": 0.805,
+          "predicted_n": 400
+        },
+        "NK cells": {
+          "n": 400,
+          "recall": 0.9575,
+          "predicted_n": 403
+        },
+        "CD14 monocytes": {
+          "n": 400,
+          "recall": 0.9375,
+          "predicted_n": 403
+        },
+        "FCGR3A monocytes": {
+          "n": 400,
+          "recall": 0.9625,
+          "predicted_n": 403
+        },
+        "dendritic cells": {
+          "n": 303,
+          "recall": 0.9438943894389439,
+          "predicted_n": 296
+        },
+        "platelet or megakaryocyte lineage": {
+          "n": 226,
+          "recall": 0.9911504424778761,
+          "predicted_n": 224
+        }
+      },
+      "confidence_saturation_exact_1": 59,
+      "confidence_saturation_ge_0_999999": 301,
+      "confidence_saturation_exact_1_errors": 0
+    },
+    "logistic": {
+      "accuracy": 0.9737111642198703,
+      "balanced_accuracy": 0.9746559752767312,
+      "macro_f1": 0.9749703170234953,
+      "log_loss": 0.08119429416178746,
+      "brier": 0.04111327765665607,
+      "ece": 0.008301839163670116,
+      "mean_confidence": 0.9793069831822464,
+      "mean_entropy": 0.05517860422494828,
+      "calibration_bins": [
+        {
+          "bin": 4,
+          "n": 6,
+          "mean_confidence": 0.47157231741581773,
+          "accuracy": 0.5
+        },
+        {
+          "bin": 5,
+          "n": 31,
+          "mean_confidence": 0.5602984916257067,
+          "accuracy": 0.5806451612903226
+        },
+        {
+          "bin": 6,
+          "n": 35,
+          "mean_confidence": 0.6525241791517997,
+          "accuracy": 0.7428571428571429
+        },
+        {
+          "bin": 7,
+          "n": 34,
+          "mean_confidence": 0.7553883792767886,
+          "accuracy": 0.6764705882352942
+        },
+        {
+          "bin": 8,
+          "n": 72,
+          "mean_confidence": 0.8592438080025695,
+          "accuracy": 0.7638888888888888
+        },
+        {
+          "bin": 9,
+          "n": 2751,
+          "mean_confidence": 0.9952033301541253,
+          "accuracy": 0.9912758996728462
+        }
+      ],
+      "error_detection_auroc_confidence": 0.9458889637711516,
+      "error_detection_auprc_confidence": 0.3502202591489984,
+      "error_detection_auroc_entropy": 0.946116646327025,
+      "selective_accuracy_at_0.50_coverage": 0.9993169398907104,
+      "selective_accuracy_at_0.80_coverage": 0.9974391805377721,
+      "selective_accuracy_at_0.90_coverage": 0.9954476479514416,
+      "selective_accuracy_at_0.95_coverage": 0.9892202659001078,
+      "confusion_matrix_rows_true_cols_pred": [
+        [
+          400,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          393,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          26,
+          364,
+          10,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          7,
+          391,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          388,
+          7,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          3,
+          397,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          7,
+          1,
+          295,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          224
+        ]
+      ],
+      "per_donor": {
+        "JP_RIK_H010": {
+          "n": 140,
+          "accuracy": 0.9857142857142858
+        },
+        "JP_RIK_H072": {
+          "n": 141,
+          "accuracy": 0.9716312056737588
+        },
+        "JP_RIK_H078": {
+          "n": 160,
+          "accuracy": 0.98125
+        },
+        "JP_RIK_H111": {
+          "n": 142,
+          "accuracy": 0.971830985915493
+        },
+        "JP_RIK_H121": {
+          "n": 158,
+          "accuracy": 0.9746835443037974
+        },
+        "KR_SGI_H023": {
+          "n": 151,
+          "accuracy": 0.9668874172185431
+        },
+        "KR_SGI_H073": {
+          "n": 148,
+          "accuracy": 0.9864864864864865
+        },
+        "KR_SGI_H103": {
+          "n": 145,
+          "accuracy": 0.993103448275862
+        },
+        "KR_SGI_H108": {
+          "n": 160,
+          "accuracy": 0.9625
+        },
+        "KR_SGI_H156": {
+          "n": 150,
+          "accuracy": 0.98
+        },
+        "SG_HEL_H074": {
+          "n": 141,
+          "accuracy": 0.9929078014184397
+        },
+        "SG_HEL_H220": {
+          "n": 155,
+          "accuracy": 0.896774193548387
+        },
+        "SG_HEL_H273": {
+          "n": 141,
+          "accuracy": 0.9716312056737588
+        },
+        "SG_HEL_H323": {
+          "n": 145,
+          "accuracy": 0.993103448275862
+        },
+        "SG_HEL_H365": {
+          "n": 130,
+          "accuracy": 0.9692307692307692
+        },
+        "SG_HEL_H443": {
+          "n": 134,
+          "accuracy": 0.9626865671641791
+        },
+        "TH_MAH_H007": {
+          "n": 144,
+          "accuracy": 0.9652777777777778
+        },
+        "TH_MAH_H023": {
+          "n": 130,
+          "accuracy": 0.9769230769230769
+        },
+        "TH_MAH_H039": {
+          "n": 154,
+          "accuracy": 0.987012987012987
+        },
+        "TH_MAH_H045": {
+          "n": 160,
+          "accuracy": 0.9875
+        }
+      },
+      "per_country": {
+        "JP": {
+          "n": 741,
+          "accuracy": 0.9770580296896086
+        },
+        "KR": {
+          "n": 754,
+          "accuracy": 0.9774535809018567
+        },
+        "SG": {
+          "n": 846,
+          "accuracy": 0.9633569739952719
+        },
+        "TH": {
+          "n": 588,
+          "accuracy": 0.9795918367346939
+        }
+      },
+      "per_label": {
+        "B cells": {
+          "n": 400,
+          "recall": 1.0,
+          "predicted_n": 400
+        },
+        "CD4 T cells": {
+          "n": 400,
+          "recall": 0.9825,
+          "predicted_n": 422
+        },
+        "CD8 T cells": {
+          "n": 400,
+          "recall": 0.91,
+          "predicted_n": 378
+        },
+        "NK cells": {
+          "n": 400,
+          "recall": 0.9775,
+          "predicted_n": 402
+        },
+        "CD14 monocytes": {
+          "n": 400,
+          "recall": 0.97,
+          "predicted_n": 398
+        },
+        "FCGR3A monocytes": {
+          "n": 400,
+          "recall": 0.9925,
+          "predicted_n": 405
+        },
+        "dendritic cells": {
+          "n": 303,
+          "recall": 0.9735973597359736,
+          "predicted_n": 300
+        },
+        "platelet or megakaryocyte lineage": {
+          "n": 226,
+          "recall": 0.9911504424778761,
+          "predicted_n": 224
+        }
+      },
+      "confidence_saturation_exact_1": 221,
+      "confidence_saturation_ge_0_999999": 870,
+      "confidence_saturation_exact_1_errors": 0
+    }
+  },
+  "paired": {
+    "scgpt_minus_logistic": {
+      "accuracy_diff_first_minus_second": -0.03311710481392971,
+      "donor_bootstrap_95ci_diff": [
+        -0.04270605693884758,
+        -0.023476900050809723
+      ],
+      "donor_bootstrap_resamples": 10000,
+      "donor_bootstrap_seed": 20261221,
+      "materiality_threshold": 0.01,
+      "decision": "material_disadvantage",
+      "mcnemar_discordant_first_only_correct": 30,
+      "mcnemar_discordant_second_only_correct": 127,
+      "mcnemar_binomial_p": 2.09110444002391e-15
+    },
+    "geneformer_minus_logistic": {
+      "accuracy_diff_first_minus_second": -0.04711505633321955,
+      "donor_bootstrap_95ci_diff": [
+        -0.05442427439547483,
+        -0.03973727520989256
+      ],
+      "donor_bootstrap_resamples": 10000,
+      "donor_bootstrap_seed": 20261221,
+      "materiality_threshold": 0.01,
+      "decision": "material_disadvantage",
+      "mcnemar_discordant_first_only_correct": 23,
+      "mcnemar_discordant_second_only_correct": 161,
+      "mcnemar_binomial_p": 1.0780781486081294e-26
+    }
+  },
+  "prediction_agreement": {
+    "scgpt_vs_geneformer": 0.9197678388528508,
+    "scgpt_vs_logistic": 0.9457152611812906,
+    "geneformer_vs_logistic": 0.9354728576305906
+  },
+  "status": "post hoc exploratory sensitivity, not confirmatory",
+  "head_and_baseline_wall_seconds": 125.7179901599884,
+  "folds": {
+    "JP_RIK_H010": {
+      "train_cells": 2789,
+      "test_cells": 140,
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "fb4273cfddc1dd56a1f23e3840c6ae80867238f775be8e909585488c73d83cfe"
+    },
+    "JP_RIK_H072": {
+      "train_cells": 2788,
+      "test_cells": 141,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "bb5cf3bdc13de201f74eceed1f27ac133d8c7f0b961db5a55ead1ad60f00464b"
+    },
+    "JP_RIK_H078": {
+      "train_cells": 2769,
+      "test_cells": 160,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "510ebef467091b90a2b3bfbb7231278e6a284fa6adaa2bcd5fb818efdca9eb0f"
+    },
+    "JP_RIK_H111": {
+      "train_cells": 2787,
+      "test_cells": 142,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "04a22a572d8829212d1556508541deb7a6f849cb3dbfb5f59a5d0b7af79c1c4f"
+    },
+    "JP_RIK_H121": {
+      "train_cells": 2771,
+      "test_cells": 158,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "7d03d15ce435229c180fff1b807235a192209cb13ef50ccf9e57482f34dca19a"
+    },
+    "KR_SGI_H023": {
+      "train_cells": 2778,
+      "test_cells": 151,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "9e13a2962b9bfed0cc302e3220270545d4c13a434cf8e6dba6acea1f00f11776"
+    },
+    "KR_SGI_H073": {
+      "train_cells": 2781,
+      "test_cells": 148,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "546f6d6fd87a87ecfa8fc4783420ffe1085058d6892ef8ab15353226c22f41ba"
+    },
+    "KR_SGI_H103": {
+      "train_cells": 2784,
+      "test_cells": 145,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "c9d5f224624b43678f4b32ba8cad985b15579bcba50293e4e9c0b6ab6e47728b"
+    },
+    "KR_SGI_H108": {
+      "train_cells": 2769,
+      "test_cells": 160,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "f3040446321e8a647be253b454ca6bead4046547db2e96cbb723e17bf66cbc2c"
+    },
+    "KR_SGI_H156": {
+      "train_cells": 2779,
+      "test_cells": 150,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "4bf8af50ee8efd06aa16d845eaf893a6c593dac7d20e78ff4b829091c8f09a0d"
+    },
+    "SG_HEL_H074": {
+      "train_cells": 2788,
+      "test_cells": 141,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "703134bbfc4cc6a43b6020f4bf7e4bfc28b25be0949555d8d651a592ffeafebc"
+    },
+    "SG_HEL_H220": {
+      "train_cells": 2774,
+      "test_cells": 155,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "8410b8312500282da5b3aedea2da6d346cacee5b62b5fb6dee09ca3012ff2b39"
+    },
+    "SG_HEL_H273": {
+      "train_cells": 2788,
+      "test_cells": 141,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "bbb6c0b2cd7b1cba79ef8379636756e2638694f755577f00c61b5fee5465ab70"
+    },
+    "SG_HEL_H323": {
+      "train_cells": 2784,
+      "test_cells": 145,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "4dfeb2377b2ec97c02f6f5871134678191054d67f4dcda5b756fd19c083c428b"
+    },
+    "SG_HEL_H365": {
+      "train_cells": 2799,
+      "test_cells": 130,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "523fae0eced282aa59a66fed1bec37f87907baa85560442ed23406f8269e8757"
+    },
+    "SG_HEL_H443": {
+      "train_cells": 2795,
+      "test_cells": 134,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "f36b47aac0f8fc1327223195d6edf291f56d0d67187e4925645f0033b1fb26b8"
+    },
+    "TH_MAH_H007": {
+      "train_cells": 2785,
+      "test_cells": 144,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "7112e85a3ffc0316566a1a0ce8e356267f559715ed73d76d35c05c13b2c65550"
+    },
+    "TH_MAH_H023": {
+      "train_cells": 2799,
+      "test_cells": 130,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "e82e277a2cde2c95cf8663edfadd807a727cd344a8791ec0b49bf7eea0070db5"
+    },
+    "TH_MAH_H039": {
+      "train_cells": 2775,
+      "test_cells": 154,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "1530c172b104ddd0016ed52d259b8de213d7ad60de32123ff0fe4c0507caf1c7"
+    },
+    "TH_MAH_H045": {
+      "train_cells": 2769,
+      "test_cells": 160,
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "baseline_selected_gene_count": 2000,
+      "baseline_selected_genes_sha256": "632f55fff270e81b27d909f999d31c07dcd8c2068eb94c9c41d8392a18062a93"
+    }
+  },
+  "selected_cells": 2929,
+  "donors": 20,
+  "b_author_label_recall": {
+    "scgpt": {
+      "B_unknown": {
+        "n": 17,
+        "recall_as_b_cells": 1.0
+      },
+      "atypical_B": {
+        "n": 27,
+        "recall_as_b_cells": 1.0
+      },
+      "memory_B_IGHMhi": {
+        "n": 50,
+        "recall_as_b_cells": 1.0
+      },
+      "memory_B_IGHMlo": {
+        "n": 126,
+        "recall_as_b_cells": 1.0
+      },
+      "memory_B_unknown": {
+        "n": 19,
+        "recall_as_b_cells": 1.0
+      },
+      "naive_B": {
+        "n": 161,
+        "recall_as_b_cells": 1.0
+      }
+    },
+    "geneformer": {
+      "B_unknown": {
+        "n": 17,
+        "recall_as_b_cells": 1.0
+      },
+      "atypical_B": {
+        "n": 27,
+        "recall_as_b_cells": 1.0
+      },
+      "memory_B_IGHMhi": {
+        "n": 50,
+        "recall_as_b_cells": 1.0
+      },
+      "memory_B_IGHMlo": {
+        "n": 126,
+        "recall_as_b_cells": 1.0
+      },
+      "memory_B_unknown": {
+        "n": 19,
+        "recall_as_b_cells": 1.0
+      },
+      "naive_B": {
+        "n": 161,
+        "recall_as_b_cells": 1.0
+      }
+    },
+    "logistic": {
+      "B_unknown": {
+        "n": 17,
+        "recall_as_b_cells": 1.0
+      },
+      "atypical_B": {
+        "n": 27,
+        "recall_as_b_cells": 1.0
+      },
+      "memory_B_IGHMhi": {
+        "n": 50,
+        "recall_as_b_cells": 1.0
+      },
+      "memory_B_IGHMlo": {
+        "n": 126,
+        "recall_as_b_cells": 1.0
+      },
+      "memory_B_unknown": {
+        "n": 19,
+        "recall_as_b_cells": 1.0
+      },
+      "naive_B": {
+        "n": 161,
+        "recall_as_b_cells": 1.0
+      }
+    }
+  }
+}

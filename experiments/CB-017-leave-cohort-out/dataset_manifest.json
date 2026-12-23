@@ -1,0 +1,118 @@
+{
+  "cohorts": {
+    "kang": {
+      "n_retained_7class": 2445,
+      "n_before_exclusion": 2567,
+      "excluded_label": "Megakaryocytes",
+      "donors": [
+        "101",
+        "1015",
+        "1016",
+        "1039",
+        "107",
+        "1244",
+        "1256",
+        "1488"
+      ],
+      "label_counts": {
+        "B cells": 371,
+        "CD14+ Monocytes": 400,
+        "CD4 T cells": 400,
+        "CD8 T cells": 346,
+        "Dendritic cells": 203,
+        "FCGR3A+ Monocytes": 366,
+        "NK cells": 359
+      }
+    },
+    "wilk": {
+      "n_retained_7class": 2037,
+      "n_before_exclusion": 2100,
+      "excluded_label": "Platelet",
+      "donors": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "H6"
+      ],
+      "label_counts": {
+        "B cells": 300,
+        "CD14+ Monocytes": 300,
+        "CD4 T cells": 300,
+        "CD8 T cells": 300,
+        "Dendritic cells": 269,
+        "FCGR3A+ Monocytes": 268,
+        "NK cells": 300
+      }
+    },
+    "aida": {
+      "n_retained_7class": 2674,
+      "n_before_exclusion": 2900,
+      "excluded_label": "platelet or megakaryocyte lineage",
+      "donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "label_counts": {
+        "B cells": 371,
+        "CD14+ Monocytes": 400,
+        "CD4 T cells": 400,
+        "CD8 T cells": 400,
+        "Dendritic cells": 303,
+        "FCGR3A+ Monocytes": 400,
+        "NK cells": 400
+      }
+    }
+  },
+  "classes_7": [
+    "B cells",
+    "CD14+ Monocytes",
+    "CD4 T cells",
+    "CD8 T cells",
+    "Dendritic cells",
+    "FCGR3A+ Monocytes",
+    "NK cells"
+  ],
+  "aida_label_map": {
+    "B cells": "B cells",
+    "CD4 T cells": "CD4 T cells",
+    "CD8 T cells": "CD8 T cells",
+    "NK cells": "NK cells",
+    "CD14 monocytes": "CD14+ Monocytes",
+    "FCGR3A monocytes": "FCGR3A+ Monocytes",
+    "dendritic cells": "Dendritic cells"
+  },
+  "input_files_sha256": {
+    "experiments/CB-004/embeddings_pilot.npz": "09a1038b66c8896f36579a1e08ae5b733b98935ab522c9ec6c06b7788329ba38",
+    "experiments/CB-004/predictions_lodo.csv.gz": "df2f07b5e57e63a6d87700b96aa67ea1e74c1189026ce7d85e5ae12918d01d2d",
+    "experiments/CB-010/embeddings_pilot.npz": "1f142515b3625fdb4823fbbc0e87af71f28fd99f52e9c98f4781e7e2856e9978",
+    "experiments/CB-010/predictions_lodo.csv.gz": "117a2e3009c919764d28a9baf88d366c3cb010368982382b4663e49364182f92",
+    "experiments/CB-015-aida-unseen-pilot/embeddings.npz": "5eea958210e9fbf83552cf582c4d0e6fdea3738b6b5fbd34cabe8e651e78de45",
+    "experiments/CB-015-aida-unseen-pilot/predictions_full_probabilities.csv.gz": "d4f96613c6d73be363c739bace6454ae6b247ef716fd96b3c519ae1e628803f5"
+  },
+  "known_label_issues": [
+    "AIDA B cells exclude memory_B_IGHMhi and memory_B_IGHMlo (CB015 REQUIRES_REVISION); 6 class sensitivity arm excludes B cells",
+    "Platelet and Megakaryocytes lineage excluded as non identical labels",
+    "Kang lupus pooled capture, Wilk healthy Seq-Well separate libraries, AIDA healthy 10x 5 prime v2 multi site",
+    "Pilot caps differ: Kang and Wilk cap 50 per donor label, AIDA cap 20"
+  ]
+}

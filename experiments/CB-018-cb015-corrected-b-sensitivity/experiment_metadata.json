@@ -1,0 +1,20 @@
+{
+  "experiment_id": "CB-018",
+  "title": "CB015 corrected B-map post hoc sensitivity",
+  "status": "post hoc exploratory sensitivity, not confirmatory",
+  "preregistration_sha256": "f7a9443b4e7638155052f6a5b0ce9dca1fb9f64d132da7d5e6a70617d6e912b4",
+  "selected_cells": 2929,
+  "donors": 20,
+  "classes": [
+    "B cells",
+    "CD4 T cells",
+    "CD8 T cells",
+    "NK cells",
+    "CD14 monocytes",
+    "FCGR3A monocytes",
+    "dendritic cells",
+    "platelet or megakaryocyte lineage"
+  ],
+  "full_cohort_extraction": "NO_GO",
+  "scope": "bounded pilot"
+}

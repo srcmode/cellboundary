@@ -1,0 +1,22 @@
+{
+  "status": "post hoc descriptive comparison only, not confirmatory",
+  "cb018_minus_cb015": {
+    "scgpt": {
+      "accuracy": 0.0009388869921473919,
+      "balanced_accuracy": 0.0005530973451327581,
+      "macro_f1": 0.00042664459423835677
+    },
+    "geneformer": {
+      "accuracy": 0.0017685216797541647,
+      "balanced_accuracy": 0.0009375000000000355,
+      "macro_f1": 0.000959370828324646
+    },
+    "logistic": {
+      "accuracy": 0.00026288835780130526,
+      "balanced_accuracy": 0.0003001237623763142,
+      "macro_f1": 0.00020304655145464423
+    }
+  },
+  "cb015_selected_cells": 2900,
+  "cb018_selected_cells": 2929
+}

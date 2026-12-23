@@ -1,0 +1,34 @@
+CB019 started 2026-12-22T01:03:40.051076+00:00
+preregistration sha256 7ba93cf03f9da9e27c9a772b8cdf6b31a2892df85b48a3b5c1a747f5a0365bbc
+subset n=1206 from CB-004 Kang pilot n=2567
+t_cell markers found ['CD3D', 'CD3E', 'CD3G', 'CD4', 'CD8A', 'CD8B', 'IL7R'] corrected tokens 7 historical tokens 7 omitted tokens restored []
+b_cell markers found ['MS4A1', 'CD79A', 'CD79B', 'CD74', 'HLA-DRA', 'CD37'] corrected tokens 8 historical tokens 6 omitted tokens restored [20034, 24034]
+monocyte markers found ['LYZ', 'S100A8', 'S100A9', 'CD14', 'FCGR3A', 'CST3', 'CTSS'] corrected tokens 7 historical tokens 7 omitted tokens restored []
+nk markers found ['NKG7', 'GNLY', 'PRF1', 'GZMB', 'KLRD1'] corrected tokens 5 historical tokens 5 omitted tokens restored []
+megakaryocyte markers found ['PPBP', 'PF4', 'GP9', 'TUBB1'] corrected tokens 4 historical tokens 4 omitted tokens restored []
+all marker tokens corrected 31 historical 29 omitted restored [20034, 24034]
+delete_t_cell: CB019 checkpoint exact key match, embeddings reused
+delete_t_cell: acc 0.9726 (base 0.9909, historical 0.9726) disp 0.174 source reused_cb019_checkpoint_exact_sequence_key_match
+delete_b_cell: CB019 checkpoint exact key match, embeddings reused
+delete_b_cell: acc 0.9643 (base 0.9909, historical 0.9643) disp 0.439 source reused_cb019_checkpoint_exact_sequence_key_match
+delete_monocyte: CB019 checkpoint exact key match, embeddings reused
+delete_monocyte: acc 0.9602 (base 0.9909, historical 0.9602) disp 0.285 source reused_cb019_checkpoint_exact_sequence_key_match
+delete_nk: CB019 checkpoint exact key match, embeddings reused
+delete_nk: acc 0.9527 (base 0.9909, historical 0.9527) disp 0.270 source reused_cb019_checkpoint_exact_sequence_key_match
+delete_megakaryocyte: CB019 checkpoint exact key match, embeddings reused
+delete_megakaryocyte: acc 0.9594 (base 0.9909, historical 0.9594) disp 0.078 source reused_cb019_checkpoint_exact_sequence_key_match
+delete_all_markers: CB019 checkpoint exact key match, embeddings reused
+delete_all_markers: acc 0.8806 (base 0.9909, historical 0.8806) disp 0.890 source reused_cb019_checkpoint_exact_sequence_key_match
+delete_random_matched: CB019 checkpoint exact key match, embeddings reused
+delete_random_matched: acc 0.9710 (base 0.9909, historical 0.9710) disp 0.595 source reused_cb019_checkpoint_exact_sequence_key_match
+audit cell_manifest: PASS rows 1206
+audit probability_rows: PASS max row sum error 3.331e-16
+audit accuracy_recompute: PASS max error 0.000e+00
+audit displacement_recompute: PASS max error 0.000e+00
+audit specificity_recompute: PASS max error 0.000e+00
+audit deletion_counts: PASS saved counts match execution; random count equals corrected all marker count per cell
+audit marker_tokens_removed: PASS zero corrected marker tokens remain in every marker variant
+audit reused_variants_reproduce_historical: PASS reused variants []
+audit historical_preserved: PASS CB-007 artifacts and historical caches byte identical
+audit sha256sums_provisional: PASS mismatches []
+Completed in 34.9s audit PASS

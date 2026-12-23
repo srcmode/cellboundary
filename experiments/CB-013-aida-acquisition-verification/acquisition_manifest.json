@@ -1,0 +1,88 @@
+{
+  "api_attempt": {
+    "endpoint": "https://api.cellxgene.cziscience.com/curation/v1/collections/ced320a1-29f3-47c1-a735-513c7084d508",
+    "next_action": "Read curation API at acquisition time, select exact v2 title, pin dataset and version IDs, HEAD asset for Content-Length ETag Last-Modified, then compute SHA256 after approved download.",
+    "result": "Page fetch timed out on 2026-12-21. No asset fields invented."
+  },
+    "cohort": "Asian Immune Diversity Atlas Phase 1 Data Freeze v2",
+  "collection_id": "ced320a1-29f3-47c1-a735-513c7084d508",
+  "collection_url": "https://cellxgene.cziscience.com/collections/ced320a1-29f3-47c1-a735-513c7084d508",
+  "decision": "CONDITIONAL_GO_METADATA_ONLY",
+  "download_decision": "NO_DOWNLOAD_YET",
+  "expected_fields_to_verify_in_asset": [
+    "donor_id",
+    "Country",
+    "author_cell_type",
+    "Annotation_Level1",
+    "Annotation_Level2",
+    "Annotation_Level3",
+    "Annotation_Level4",
+    "cell_type",
+    "cell_type_ontology_term_id",
+    "is_primary_data",
+    "sample_id",
+    "library_id"
+  ],
+  "full_cohort_extraction": "NO_GO",
+  "gates_before_download": [
+    "Large cohort download review",
+    "primary API asset pinning complete",
+    "free storage at least asset size plus 5 GiB",
+    "dataset and compute design review",
+    "independent audit of acquisition manifest and pilot design"
+  ],
+  "matrix": {
+    "access_route": "CZ CELLxGENE gene cell matrix and metadata",
+    "assay": "10x Chromium Single Cell 5 prime v2",
+    "cells": 1265624,
+    "common_controls": 6,
+    "countries": [
+      "India",
+      "Japan",
+      "Singapore",
+      "South Korea",
+      "Thailand"
+    ],
+    "country_subsets": "No separate open country matrix verified. Select donors after acquisition from Country and donor_id metadata or use Census slicing with matching dataset version provenance.",
+    "healthy_donors": 619,
+    "licence": "Expected CC BY 4.0 for public CELLxGENE data, pending exact v2 asset licence verification",
+    "licence_note": "Cell article licence CC BY-NC-ND 4.0 is separate from CELLxGENE data licence. HCA downloaded data policy also states CC BY 4.0.",
+    "population_groups": 7
+  },
+  "overlap": {
+    "controls": "Exclude 6 Lonza common controls from primary unseen analysis. Commercial controls could appear elsewhere.",
+    "geneformer_v1_corpus": "Genecorpus-30M assembled 2021",
+    "geneformer_v2": "Unseen claim does not transfer to Geneformer V2 corpus assembled 2024.",
+    "private_sharing_caveat": "Private pre-release sharing cannot be excluded from public evidence. Claim must be publicly post cutoff, not proven unseen by model developers.",
+    "public_evidence": "AIDA v1 entered first CELLxGENE Census assembled May 2023. v2 preprint 2024-07-01 and Cell paper 2025. No evidence of public availability before model cutoffs.",
+    "scgpt_blood_access_date": "2022-12-26"
+  },
+  "publication": {
+    "citation": "Kock et al. Asian diversity in human immune cells. Cell 2025",
+    "doi": "10.1016/j.cell.2025.02.017",
+    "preprint_date": "2024-07-01",
+    "preprint_doi": "10.1101/2024.06.30.601119"
+  },
+  "raw_counts": {
+    "acquisition_check": "Verify integer non negative counts, gene alignment, and slot identity before any inference. Refuse normalized residuals as counts.",
+    "expected": "CELLxGENE schema requires raw counts in raw.X or X depending on normalized matrix presence"
+  },
+  "restricted_data_not_needed": {
+    "fastq_genotypes": "Country dependent open, managed, transiting, or unavailable. Do not use for pilot.",
+    "japan_fastq_genotypes": "Managed access.",
+    "singapore_fastq": "Not publicly available. HELIOS DAC route stated. No contact made.",
+    "south_korea_thailand_fastq": "Transiting to managed access on AIDA page dated 2025-03-19."
+  },
+  "unverified_before_download": [
+    "exact v2 dataset_id from primary curation API",
+    "dataset_version_id",
+    "h5ad asset URL",
+    "asset byte size",
+    "asset checksum or MD5 exposed by API",
+    "CELLxGENE published_at and updated timestamps",
+    "actual obs columns and cardinalities in pinned asset",
+    "raw count slot in pinned asset",
+    "cell counts by country and donor after excluding controls"
+  ],
+  "verified_date": "2026-12-21"
+}

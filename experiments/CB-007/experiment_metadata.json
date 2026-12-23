@@ -1,0 +1,54 @@
+{
+  "experiment_id": "CB-007",
+  "title": "Mechanistic marker-deletion consistency",
+  "hypothesis": "Deleting canonical lineage markers selectively displaces and degrades the corresponding lineage beyond matched random deletion.",
+  "started_utc": "2026-12-20T21:01:11.209621+00:00",
+  "runtime_seconds": 2092.0014872550964,
+  "config": {
+    "seed": 20261220,
+    "cap_per_donor_label_subset": 20,
+    "markers": {
+      "t_cell": [
+        "CD3D",
+        "CD3E",
+        "CD3G",
+        "CD4",
+        "CD8A",
+        "CD8B",
+        "TRAC",
+        "IL7R"
+      ],
+      "b_cell": [
+        "MS4A1",
+        "CD79A",
+        "CD79B",
+        "CD74",
+        "HLA-DRA",
+        "CD37"
+      ],
+      "monocyte": [
+        "LYZ",
+        "S100A8",
+        "S100A9",
+        "CD14",
+        "FCGR3A",
+        "CST3",
+        "CTSS"
+      ],
+      "nk": [
+        "NKG7",
+        "GNLY",
+        "PRF1",
+        "GZMB",
+        "KLRD1"
+      ],
+      "megakaryocyte": [
+        "PPBP",
+        "PF4",
+        "GP9",
+        "TUBB1"
+      ]
+    }
+  },
+  "hardware": "CPU only, no GPU"
+}

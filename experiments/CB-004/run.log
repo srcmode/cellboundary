@@ -1,0 +1,15 @@
+CB-004 started 2026-12-20T20:56:07.880381+00:00
+Geneformer V1-10M loaded params=10288722 CPU
+kang: full (12315, 35635) pilot 2567 donors ['101', '1015', '1016', '1039', '107', '1244', '1256', '1488']
+embedding saved artifact found embeddings_kang_pilot50.npz
+kang: emb (2567, 256) norm mean 10.705 collapse {'input_genes': 35635, 'kept_genes': 21438, 'input_columns_mapped': 21438, 'collapsed_duplicate_columns': 0} tok {'cells': 2567, 'empty_cells': 0, 'truncated_cells': 0, 'token_length_median': 520.0, 'token_length_max': 2025}
+kang geneformer: acc=0.8337 bal=0.8134 macroF1=0.8201 ECE=0.1014 errAUROC=0.7830
+kang logistic: acc=0.8901 bal=0.8670 macroF1=0.8723 ECE=0.0597 errAUROC=0.8636
+kang paired diff {'accuracy_diff_geneformer_minus_logistic': -0.0564861706271913, 'donor_bootstrap_95ci_diff': [-0.07098491570541254, -0.04503104753017649], 'mcnemar_discordant_geneformer_only_correct': 102, 'mcnemar_discordant_logistic_only_correct': 247, 'mcnemar_binomial_p': 5.1622380158237084e-15}
+wilk: full (14974, 24591) pilot 2100 donors ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']
+embedding saved artifact found embeddings_wilk_pilot50.npz
+wilk: emb (2100, 256) norm mean 10.607 collapse {'input_genes': 24591, 'kept_genes': 17459, 'input_columns_mapped': 17459, 'collapsed_duplicate_columns': 0} tok {'cells': 2100, 'empty_cells': 0, 'truncated_cells': 0, 'token_length_median': 974.5, 'token_length_max': 1875}
+wilk geneformer: acc=0.8752 bal=0.8641 macroF1=0.8709 ECE=0.0749 errAUROC=0.8609
+wilk logistic: acc=0.8962 bal=0.8613 macroF1=0.8699 ECE=0.0661 errAUROC=0.8883
+wilk paired diff {'accuracy_diff_geneformer_minus_logistic': -0.020952380952380945, 'donor_bootstrap_95ci_diff': [-0.03510436432637576, -0.008345606283750695], 'mcnemar_discordant_geneformer_only_correct': 90, 'mcnemar_discordant_logistic_only_correct': 134, 'mcnemar_binomial_p': 0.003965230765294281}
+Completed in 117.5s

@@ -1,0 +1,7 @@
+CB-005 started 2026-12-20T20:59:43.936242+00:00
+kang pilot 2567 shared-class 2445
+wilk pilot 2100 shared-class 2037
+decomposition {"total_ss": 57797.71369702936, "marginal_label": 0.3952631019087682, "marginal_cohort": 0.2605398062519359, "marginal_donor_within_cohort": 0.2684464764716712, "sequential_label_cohort_donor": {"label": 0.3952631019087682, "cohort": 0.2607113928573387, "donor_within_cohort": 0.007199157353392298}, "residual_after_all": 0.3368263478805008, "unique_label": 0.3947271756478277, "unique_cohort": -1.258865991191861e-16, "unique_donor_within_cohort": 0.007199157353392298}
+transfer kang->wilk gf acc 0.8061 macroF1 0.8097 logistic acc 0.8586 macroF1 0.8590
+transfer wilk->kang gf acc 0.6744 macroF1 0.6416 logistic acc 0.6757 macroF1 0.6441
+Completed in 38.2s

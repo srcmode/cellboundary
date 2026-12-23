@@ -1,0 +1,97 @@
+{
+  "experiment_id": "CB-019",
+  "title": "Corrected CB007 marker deletion rerun",
+  "historical_experiment": "CB-007",
+  "started_utc": "2026-12-22T01:03:40.051076+00:00",
+  "runtime_seconds": 34.93714642524719,
+  "config": {
+    "seed": 20261220,
+    "cap_per_donor_label_subset": 20,
+    "markers": {
+      "t_cell": [
+        "CD3D",
+        "CD3E",
+        "CD3G",
+        "CD4",
+        "CD8A",
+        "CD8B",
+        "TRAC",
+        "IL7R"
+      ],
+      "b_cell": [
+        "MS4A1",
+        "CD79A",
+        "CD79B",
+        "CD74",
+        "HLA-DRA",
+        "CD37"
+      ],
+      "monocyte": [
+        "LYZ",
+        "S100A8",
+        "S100A9",
+        "CD14",
+        "FCGR3A",
+        "CST3",
+        "CTSS"
+      ],
+      "nk": [
+        "NKG7",
+        "GNLY",
+        "PRF1",
+        "GZMB",
+        "KLRD1"
+      ],
+      "megakaryocyte": [
+        "PPBP",
+        "PF4",
+        "GP9",
+        "TUBB1"
+      ]
+    },
+    "target_labels": {
+      "t_cell": [
+        "CD4 T cells",
+        "CD8 T cells"
+      ],
+      "b_cell": [
+        "B cells"
+      ],
+      "monocyte": [
+        "CD14+ Monocytes",
+        "FCGR3A+ Monocytes"
+      ],
+      "nk": [
+        "NK cells"
+      ],
+      "megakaryocyte": [
+        "Megakaryocytes"
+      ]
+    }
+  },
+  "hardware": "CPU only, no GPU",
+  "audit_verdict": "PASS",
+  "commit": "8d20cd1368436da3915cf7cedf91270b4c0a47b9",
+  "committed": false,
+  "preregistration_sha256": "7ba93cf03f9da9e27c9a772b8cdf6b31a2892df85b48a3b5c1a747f5a0365bbc",
+  "script_sha256": "7eaf3bd71c42fd29972a662512bf1d57cf05c2cb319d7ed45feff83804a6f6d6",
+  "fixed_cb007_script_sha256": "8bddb67057ca4a6c48e70a83b0d6202271a69895a5c681359c3990884b6f78a6",
+  "embeddings_pilot_sha256": "09a1038b66c8896f36579a1e08ae5b733b98935ab522c9ec6c06b7788329ba38",
+  "historical_hashes": {
+    "metrics.json": "70ba511679d7b58e9ecc5b2da374f78f2ca7161626fe07eccf6a1cf74a92d602",
+    "analysis_report.md": "b23cea034096259a7725368bc5595cce03c7368362ae009a7419d2e4d679d913",
+    "experiment_metadata.json": "1c7e3bc1967ef4be1025c443da68f896cbb4cfbd450f6489ec1f40def4dbc466",
+    "dataset_manifest.json": "3f02a5a8f416238ef7a82330a8ae0a595ea49edf6b18a4615e9f200f013b18c1",
+    "model_manifest.json": "84cc4350dbc3bc422048c07c189f7f8fe2376cae8d0bacd44da60f2379bde9c0",
+    "run.log": "11a860d353ca1ebc212a349d5a81097a0571bde0acc2a2faf79f97e56c302b04"
+  },
+  "historical_cache_hashes": {
+    "delete_t_cell": "2ed82b001174411238344e8f404be9db20b14650097727c40a7ab5f1cd57d5f4",
+    "delete_b_cell": "83bed9e65b90a7cb1ca61f48feae6aee2f43439cd50c5d17dd0ae8b006998f2c",
+    "delete_monocyte": "8213f50bb6e38d128ecfdc1eeef25e7be191f6ba8f8316c86a33430290019e49",
+    "delete_nk": "b6650c13137be30323e9f5b9f7593400138f4390cb0de75fa339a80939b59aab",
+    "delete_megakaryocyte": "7fc1a8e73c891be51422ffddb60b00265ed7c0ac6911f5b79b663b9a52be6fca",
+    "delete_all_markers": "651af4d9c4a313b14beb2e3154c66cfcdaa491499fb7615794d24d5ccc0047d5",
+    "delete_random_matched": "cea80ec99ec06124e8298f180f16266f34179c57fd439a5f2d70c216708c35eb"
+  }
+}

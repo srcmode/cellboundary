@@ -1,0 +1,1237 @@
+{
+  "experiment_id": "CB-015",
+  "amendment": "donor_selection_and_label_map",
+  "dated_utc": "2026-12-21T19:39:22.200559+00:00",
+  "before_sampling_or_performance": true,
+  "protocol_sha256": "8ff0f601ad9c70a54f5489e2a9ec6b4ce8699b943d166b5b1d9fd5ed445e6664",
+  "amendment01_sha256": "55b14538d4543d6ef660f46f6b4005c4cbfe6427ed2f643c80a54fc6c5614e83",
+  "design_review_sha256": "682d08bd7468359d44f0f4fa6164a672f4e0d003b8d9be4eb993215d70dfdf47",
+  "config": {
+    "fields": {
+      "donor_id": "donor_id",
+      "country": "Country",
+      "population_group": "self_reported_ethnicity",
+      "sample_id": "sample_id",
+      "library_id": "library_id",
+      "author_label": "author_cell_type",
+      "cell_type": "cell_type",
+      "cell_type_ontology_term_id": "cell_type_ontology_term_id",
+      "disease": "disease",
+      "sex": "sex",
+      "age": "development_stage",
+      "assay": "assay",
+      "tissue": "tissue",
+      "is_primary_data": "is_primary_data"
+    },
+    "var_gene_name_field": "feature_name",
+    "control_donor_ids": [
+      "LONZA3038016",
+      "LONZA3038099",
+      "LONZA3038097",
+      "LONZA3038306",
+      "LONZA3061635",
+      "LONZA3030004"
+    ],
+    "control_field_values": {},
+    "healthy_disease_values": [
+      "normal"
+    ],
+    "eighth_label": "platelet or megakaryocyte lineage",
+    "min_potential_cells": 128,
+    "min_labels_present": 8,
+    "author_label_map": {
+      "naive_B": "B cells",
+      "memory_B_unknown": "B cells",
+      "atypical_B": "B cells",
+      "B_unknown": "B cells",
+      "CD4+_T_naive": "CD4 T cells",
+      "CD4+_T_cm": "CD4 T cells",
+      "CD4+_T_em": "CD4 T cells",
+      "Treg": "CD4 T cells",
+      "CD4+_T_cyt": "CD4 T cells",
+      "CD4+_T_unknown": "CD4 T cells",
+      "CD8+_T_naive": "CD8 T cells",
+      "CD8+_T_GZMBhi": "CD8 T cells",
+      "CD8+_T_GZMKhi": "CD8 T cells",
+      "CD8+_T_unknown": "CD8 T cells",
+      "CD16+_NK": "NK cells",
+      "CD56+_NK": "NK cells",
+      "NK_unknown": "NK cells",
+      "CD14+_Monocyte": "CD14 monocytes",
+      "CD16+_Monocyte": "FCGR3A monocytes",
+      "cDC2": "dendritic cells",
+      "cDC1": "dendritic cells",
+      "pDC": "dendritic cells",
+      "DC_SIGLEC6hi": "dendritic cells",
+      "Platelet": "platelet or megakaryocyte lineage"
+    },
+    "country_allocation": {
+      "JP": 5,
+      "KR": 5,
+      "SG": 6,
+      "TH": 4
+    }
+  },
+  "config_sha256": "1c35c88c5d53b2b593accf60ba3bbc82d063d6bbd4960b41eaf5827961e9e5f6",
+  "acquisition_manifest_sha256": "130bafd85cd8621f89c53ed20ff6c30256e679552c752e39f083c1437e9036bc",
+  "metadata_inventory_sha256": "e876d68ff047efc2a6cd8deefb8f790577657cff302395367bb9673515645dbd",
+  "donor_summary_sha256": "e0acf13c9c2901577787f9b20331ed2f01dff0aa24734608e009335f2b72bd2d",
+  "classes": [
+    "B cells",
+    "CD4 T cells",
+    "CD8 T cells",
+    "NK cells",
+    "CD14 monocytes",
+    "FCGR3A monocytes",
+    "dendritic cells",
+    "platelet or megakaryocyte lineage"
+  ],
+  "eighth_support": {
+    "donors_at_least_1": 582,
+    "donors_at_least_5": 462,
+    "required_donors_at_least_1": 20,
+    "required_donors_at_least_5": 10
+  },
+  "control_and_label_proof": {
+    "control_donor_ids": [
+      "LONZA3030004",
+      "LONZA3038016",
+      "LONZA3038097",
+      "LONZA3038099",
+      "LONZA3038306",
+      "LONZA3061635"
+    ],
+    "control_cells_excluded": 87252,
+    "healthy_cells_before_label_map": 1178372,
+    "mapped_cells": 1021488,
+    "excluded_author_label_counts": {
+      "CD34_HSPC": 130,
+      "ILC": 640,
+      "MAIT": 21251,
+      "Myeloid_unknown": 24194,
+      "Plasma_Cell": 1584,
+      "T_unknown": 51271,
+      "dnT": 460,
+      "gdT_GZMBhi": 11631,
+      "gdT_GZMKhi": 16840,
+      "memory_B_IGHMhi": 10369,
+      "memory_B_IGHMlo": 18514
+    },
+    "author_ontology_crosstab": [
+      {
+        "author_label": "B_unknown",
+        "cell_type": "B cell",
+        "cell_type_ontology_term_id": "CL:0000236",
+        "cells": 8435
+      },
+      {
+        "author_label": "CD14+_Monocyte",
+        "cell_type": "CD14-positive monocyte",
+        "cell_type_ontology_term_id": "CL:0001054",
+        "cells": 183568
+      },
+      {
+        "author_label": "CD16+_Monocyte",
+        "cell_type": "CD14-low, CD16-positive monocyte",
+        "cell_type_ontology_term_id": "CL:0002396",
+        "cells": 42726
+      },
+      {
+        "author_label": "CD16+_NK",
+        "cell_type": "CD16-positive, CD56-dim natural killer cell, human",
+        "cell_type_ontology_term_id": "CL:0000939",
+        "cells": 146608
+      },
+      {
+        "author_label": "CD34_HSPC",
+        "cell_type": "hematopoietic stem cell",
+        "cell_type_ontology_term_id": "CL:0000037",
+        "cells": 130
+      },
+      {
+        "author_label": "CD4+_T_cm",
+        "cell_type": "central memory CD4-positive, alpha-beta T cell",
+        "cell_type_ontology_term_id": "CL:0000904",
+        "cells": 103687
+      },
+      {
+        "author_label": "CD4+_T_cyt",
+        "cell_type": "CD4-positive, alpha-beta cytotoxic T cell",
+        "cell_type_ontology_term_id": "CL:0000934",
+        "cells": 13482
+      },
+      {
+        "author_label": "CD4+_T_em",
+        "cell_type": "effector memory CD4-positive, alpha-beta T cell",
+        "cell_type_ontology_term_id": "CL:0000905",
+        "cells": 23690
+      },
+      {
+        "author_label": "CD4+_T_naive",
+        "cell_type": "naive thymus-derived CD4-positive, alpha-beta T cell",
+        "cell_type_ontology_term_id": "CL:0000895",
+        "cells": 145215
+      },
+      {
+        "author_label": "CD4+_T_unknown",
+        "cell_type": "CD4-positive, alpha-beta T cell",
+        "cell_type_ontology_term_id": "CL:0000624",
+        "cells": 35418
+      },
+      {
+        "author_label": "CD56+_NK",
+        "cell_type": "CD16-negative, CD56-bright natural killer cell, human",
+        "cell_type_ontology_term_id": "CL:0000938",
+        "cells": 5824
+      },
+      {
+        "author_label": "CD8+_T_GZMBhi",
+        "cell_type": "CD8-positive, alpha-beta cytotoxic T cell",
+        "cell_type_ontology_term_id": "CL:0000794",
+        "cells": 44841
+      },
+      {
+        "author_label": "CD8+_T_GZMKhi",
+        "cell_type": "CD8-positive, alpha-beta memory T cell",
+        "cell_type_ontology_term_id": "CL:0000909",
+        "cells": 27444
+      },
+      {
+        "author_label": "CD8+_T_naive",
+        "cell_type": "naive thymus-derived CD8-positive, alpha-beta T cell",
+        "cell_type_ontology_term_id": "CL:0000900",
+        "cells": 81743
+      },
+      {
+        "author_label": "CD8+_T_unknown",
+        "cell_type": "CD8-positive, alpha-beta T cell",
+        "cell_type_ontology_term_id": "CL:0000625",
+        "cells": 50425
+      },
+      {
+        "author_label": "DC_SIGLEC6hi",
+        "cell_type": "pre-conventional dendritic cell",
+        "cell_type_ontology_term_id": "CL:0002010",
+        "cells": 833
+      },
+      {
+        "author_label": "ILC",
+        "cell_type": "innate lymphoid cell",
+        "cell_type_ontology_term_id": "CL:0001065",
+        "cells": 640
+      },
+      {
+        "author_label": "MAIT",
+        "cell_type": "mucosal-associated invariant T cell",
+        "cell_type_ontology_term_id": "CL:0000940",
+        "cells": 21251
+      },
+      {
+        "author_label": "Myeloid_unknown",
+        "cell_type": "myeloid cell",
+        "cell_type_ontology_term_id": "CL:0000763",
+        "cells": 24194
+      },
+      {
+        "author_label": "NK_unknown",
+        "cell_type": "natural killer cell",
+        "cell_type_ontology_term_id": "CL:0000623",
+        "cells": 22405
+      },
+      {
+        "author_label": "Plasma_Cell",
+        "cell_type": "plasma cell",
+        "cell_type_ontology_term_id": "CL:0000786",
+        "cells": 1584
+      },
+      {
+        "author_label": "Platelet",
+        "cell_type": "platelet",
+        "cell_type_ontology_term_id": "CL:0000233",
+        "cells": 14471
+      },
+      {
+        "author_label": "T_unknown",
+        "cell_type": "T cell",
+        "cell_type_ontology_term_id": "CL:0000084",
+        "cells": 51271
+      },
+      {
+        "author_label": "Treg",
+        "cell_type": "regulatory T cell",
+        "cell_type_ontology_term_id": "CL:0000815",
+        "cells": 14359
+      },
+      {
+        "author_label": "atypical_B",
+        "cell_type": "mature B cell",
+        "cell_type_ontology_term_id": "CL:0000785",
+        "cells": 4567
+      },
+      {
+        "author_label": "cDC1",
+        "cell_type": "CD141-positive myeloid dendritic cell",
+        "cell_type_ontology_term_id": "CL:0002394",
+        "cells": 527
+      },
+      {
+        "author_label": "cDC2",
+        "cell_type": "CD1c-positive myeloid dendritic cell",
+        "cell_type_ontology_term_id": "CL:0002399",
+        "cells": 12225
+      },
+      {
+        "author_label": "dnT",
+        "cell_type": "double negative T regulatory cell",
+        "cell_type_ontology_term_id": "CL:0011024",
+        "cells": 460
+      },
+      {
+        "author_label": "gdT_GZMBhi",
+        "cell_type": "gamma-delta T cell",
+        "cell_type_ontology_term_id": "CL:0000798",
+        "cells": 11631
+      },
+      {
+        "author_label": "gdT_GZMKhi",
+        "cell_type": "gamma-delta T cell",
+        "cell_type_ontology_term_id": "CL:0000798",
+        "cells": 16840
+      },
+      {
+        "author_label": "memory_B_IGHMhi",
+        "cell_type": "memory B cell",
+        "cell_type_ontology_term_id": "CL:0000787",
+        "cells": 10369
+      },
+      {
+        "author_label": "memory_B_IGHMlo",
+        "cell_type": "memory B cell",
+        "cell_type_ontology_term_id": "CL:0000787",
+        "cells": 18514
+      },
+      {
+        "author_label": "memory_B_unknown",
+        "cell_type": "memory B cell",
+        "cell_type_ontology_term_id": "CL:0000787",
+        "cells": 3594
+      },
+      {
+        "author_label": "naive_B",
+        "cell_type": "naive B cell",
+        "cell_type_ontology_term_id": "CL:0000788",
+        "cells": 31744
+      },
+      {
+        "author_label": "pDC",
+        "cell_type": "plasmacytoid dendritic cell",
+        "cell_type_ontology_term_id": "CL:0000784",
+        "cells": 3657
+      }
+    ]
+  },
+  "inconsistent_metadata_donors_excluded": [],
+  "donor_selection": {
+    "seed": 20261221,
+    "n_donors": 20,
+    "min_potential_cells": 128,
+    "min_labels_present": 8,
+    "eligible_donors": 519,
+    "allocation_by_country": {
+      "JP": {
+        "eligible_donors": 127,
+        "allocated": 5,
+        "selected_donor_ids": [
+          "JP_RIK_H111",
+          "JP_RIK_H078",
+          "JP_RIK_H121",
+          "JP_RIK_H072",
+          "JP_RIK_H010"
+        ],
+        "population_counts_selected": {
+          "Japanese": 5
+        }
+      },
+      "KR": {
+        "eligible_donors": 163,
+        "allocated": 5,
+        "selected_donor_ids": [
+          "KR_SGI_H103",
+          "KR_SGI_H108",
+          "KR_SGI_H073",
+          "KR_SGI_H156",
+          "KR_SGI_H023"
+        ],
+        "population_counts_selected": {
+          "Korean": 5
+        }
+      },
+      "SG": {
+        "eligible_donors": 175,
+        "allocated": 6,
+        "selected_donor_ids": [
+          "SG_HEL_H443",
+          "SG_HEL_H365",
+          "SG_HEL_H323",
+          "SG_HEL_H074",
+          "SG_HEL_H273",
+          "SG_HEL_H220"
+        ],
+        "population_counts_selected": {
+          "Singaporean Chinese": 2,
+          "Singaporean Indian": 2,
+          "Singaporean Malay": 2
+        }
+      },
+      "TH": {
+        "eligible_donors": 54,
+        "allocated": 4,
+        "selected_donor_ids": [
+          "TH_MAH_H023",
+          "TH_MAH_H007",
+          "TH_MAH_H045",
+          "TH_MAH_H039"
+        ],
+        "population_counts_selected": {
+          "Thai": 4
+        }
+      }
+    },
+    "selected_donor_ids": [
+      "JP_RIK_H111",
+      "JP_RIK_H078",
+      "JP_RIK_H121",
+      "JP_RIK_H072",
+      "JP_RIK_H010",
+      "KR_SGI_H103",
+      "KR_SGI_H108",
+      "KR_SGI_H073",
+      "KR_SGI_H156",
+      "KR_SGI_H023",
+      "SG_HEL_H443",
+      "SG_HEL_H365",
+      "SG_HEL_H323",
+      "SG_HEL_H074",
+      "SG_HEL_H273",
+      "SG_HEL_H220",
+      "TH_MAH_H023",
+      "TH_MAH_H007",
+      "TH_MAH_H045",
+      "TH_MAH_H039"
+    ],
+    "algorithm": "equal country allocation as possible, remainder by eligible donor count with seeded tie break, population round robin within country, seeded shuffle within country population stratum after donor ID sort, skip sample or library conflicts"
+  },
+  "selected_donor_summary": [
+    {
+      "donor_id": "JP_RIK_H010",
+      "country": "JP",
+      "population_group": "Japanese",
+      "sex": "female",
+      "age": "46-year-old stage",
+      "sample_ids": [
+        "1d8a42c4-46fe-4b67-8823-9d3047b9adf2"
+      ],
+      "library_ids": [
+        "25e6ef7a-298c-42d5-9be8-b09932e1fd9d"
+      ],
+      "conflict_ids": [
+        "sample:1d8a42c4-46fe-4b67-8823-9d3047b9adf2",
+        "library:25e6ef7a-298c-42d5-9be8-b09932e1fd9d"
+      ],
+      "mapped_cells": 1177,
+      "potential_cells": 140,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 31,
+        "CD4 T cells": 425,
+        "CD8 T cells": 119,
+        "NK cells": 142,
+        "CD14 monocytes": 377,
+        "FCGR3A monocytes": 63,
+        "dendritic cells": 16,
+        "platelet or megakaryocyte lineage": 4
+      },
+      "countries_seen": [
+        "JP"
+      ],
+      "populations_seen": [
+        "Japanese"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "JP_RIK_H072",
+      "country": "JP",
+      "population_group": "Japanese",
+      "sex": "male",
+      "age": "44-year-old stage",
+      "sample_ids": [
+        "2cef8668-abf9-49a9-908b-b33ed8ab6cd1"
+      ],
+      "library_ids": [
+        "745201e8-508b-4484-b179-6a3dc332895a",
+        "db0a8252-6f37-47d4-98d6-806b181c1520"
+      ],
+      "conflict_ids": [
+        "sample:2cef8668-abf9-49a9-908b-b33ed8ab6cd1",
+        "library:745201e8-508b-4484-b179-6a3dc332895a",
+        "library:db0a8252-6f37-47d4-98d6-806b181c1520"
+      ],
+      "mapped_cells": 2011,
+      "potential_cells": 141,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 53,
+        "CD4 T cells": 806,
+        "CD8 T cells": 505,
+        "NK cells": 245,
+        "CD14 monocytes": 281,
+        "FCGR3A monocytes": 84,
+        "dendritic cells": 36,
+        "platelet or megakaryocyte lineage": 1
+      },
+      "countries_seen": [
+        "JP"
+      ],
+      "populations_seen": [
+        "Japanese"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "JP_RIK_H078",
+      "country": "JP",
+      "population_group": "Japanese",
+      "sex": "female",
+      "age": "26-year-old stage",
+      "sample_ids": [
+        "790c4426-d2da-4198-a95b-8d4bf9474bdf"
+      ],
+      "library_ids": [
+        "688adb38-2ca3-4efa-8183-a1130f6c7801",
+        "8eb9096b-f4be-4fbf-91a3-402621f6d7d2"
+      ],
+      "conflict_ids": [
+        "sample:790c4426-d2da-4198-a95b-8d4bf9474bdf",
+        "library:688adb38-2ca3-4efa-8183-a1130f6c7801",
+        "library:8eb9096b-f4be-4fbf-91a3-402621f6d7d2"
+      ],
+      "mapped_cells": 2146,
+      "potential_cells": 160,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 113,
+        "CD4 T cells": 745,
+        "CD8 T cells": 487,
+        "NK cells": 202,
+        "CD14 monocytes": 470,
+        "FCGR3A monocytes": 80,
+        "dendritic cells": 29,
+        "platelet or megakaryocyte lineage": 20
+      },
+      "countries_seen": [
+        "JP"
+      ],
+      "populations_seen": [
+        "Japanese"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "JP_RIK_H111",
+      "country": "JP",
+      "population_group": "Japanese",
+      "sex": "female",
+      "age": "29-year-old stage",
+      "sample_ids": [
+        "c1c58078-b495-4b80-a498-e682d3ed75bf"
+      ],
+      "library_ids": [
+        "7b848d92-f5d1-4b53-a681-889c581d5ec9",
+        "d43d2448-bf59-4267-a458-1ceb83096c67"
+      ],
+      "conflict_ids": [
+        "sample:c1c58078-b495-4b80-a498-e682d3ed75bf",
+        "library:7b848d92-f5d1-4b53-a681-889c581d5ec9",
+        "library:d43d2448-bf59-4267-a458-1ceb83096c67"
+      ],
+      "mapped_cells": 2234,
+      "potential_cells": 142,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 76,
+        "CD4 T cells": 727,
+        "CD8 T cells": 531,
+        "NK cells": 215,
+        "CD14 monocytes": 609,
+        "FCGR3A monocytes": 54,
+        "dendritic cells": 15,
+        "platelet or megakaryocyte lineage": 7
+      },
+      "countries_seen": [
+        "JP"
+      ],
+      "populations_seen": [
+        "Japanese"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "JP_RIK_H121",
+      "country": "JP",
+      "population_group": "Japanese",
+      "sex": "male",
+      "age": "39-year-old stage",
+      "sample_ids": [
+        "bcc112ce-2987-40ad-a432-76cab60eef39"
+      ],
+      "library_ids": [
+        "7da3c8a8-dfcf-4d98-bcdb-63281d8903f9",
+        "bb48421f-5cb1-4f12-b725-dcfa41bc700b"
+      ],
+      "conflict_ids": [
+        "sample:bcc112ce-2987-40ad-a432-76cab60eef39",
+        "library:7da3c8a8-dfcf-4d98-bcdb-63281d8903f9",
+        "library:bb48421f-5cb1-4f12-b725-dcfa41bc700b"
+      ],
+      "mapped_cells": 1698,
+      "potential_cells": 147,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 9,
+        "CD4 T cells": 347,
+        "CD8 T cells": 594,
+        "NK cells": 233,
+        "CD14 monocytes": 373,
+        "FCGR3A monocytes": 93,
+        "dendritic cells": 31,
+        "platelet or megakaryocyte lineage": 18
+      },
+      "countries_seen": [
+        "JP"
+      ],
+      "populations_seen": [
+        "Japanese"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "KR_SGI_H023",
+      "country": "KR",
+      "population_group": "Korean",
+      "sex": "female",
+      "age": "40-year-old stage",
+      "sample_ids": [
+        "640b3f92-e0f7-4dda-b960-8d2ba16cac2d"
+      ],
+      "library_ids": [
+        "acc5bec2-dd3f-44c3-bc54-6746e0295f2f",
+        "fab2de88-119e-40ea-b5c1-e7b616c8483d"
+      ],
+      "conflict_ids": [
+        "sample:640b3f92-e0f7-4dda-b960-8d2ba16cac2d",
+        "library:acc5bec2-dd3f-44c3-bc54-6746e0295f2f",
+        "library:fab2de88-119e-40ea-b5c1-e7b616c8483d"
+      ],
+      "mapped_cells": 1735,
+      "potential_cells": 151,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 92,
+        "CD4 T cells": 649,
+        "CD8 T cells": 335,
+        "NK cells": 424,
+        "CD14 monocytes": 159,
+        "FCGR3A monocytes": 45,
+        "dendritic cells": 14,
+        "platelet or megakaryocyte lineage": 17
+      },
+      "countries_seen": [
+        "KR"
+      ],
+      "populations_seen": [
+        "Korean"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "KR_SGI_H073",
+      "country": "KR",
+      "population_group": "Korean",
+      "sex": "female",
+      "age": "29-year-old stage",
+      "sample_ids": [
+        "e6ec79d3-2f1d-472f-8a60-862dfe9483af"
+      ],
+      "library_ids": [
+        "5b6184ee-60b3-4f4e-ad21-c8424f7a4a8b",
+        "dc6ba966-a025-4222-a671-ffb5519a0a24"
+      ],
+      "conflict_ids": [
+        "sample:e6ec79d3-2f1d-472f-8a60-862dfe9483af",
+        "library:5b6184ee-60b3-4f4e-ad21-c8424f7a4a8b",
+        "library:dc6ba966-a025-4222-a671-ffb5519a0a24"
+      ],
+      "mapped_cells": 1883,
+      "potential_cells": 148,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 128,
+        "CD4 T cells": 838,
+        "CD8 T cells": 467,
+        "NK cells": 156,
+        "CD14 monocytes": 219,
+        "FCGR3A monocytes": 21,
+        "dendritic cells": 46,
+        "platelet or megakaryocyte lineage": 8
+      },
+      "countries_seen": [
+        "KR"
+      ],
+      "populations_seen": [
+        "Korean"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "KR_SGI_H103",
+      "country": "KR",
+      "population_group": "Korean",
+      "sex": "female",
+      "age": "54-year-old stage",
+      "sample_ids": [
+        "4bd73ebd-d9b8-4b75-b656-13a59459a443"
+      ],
+      "library_ids": [
+        "60d897bb-bd81-4794-a1bd-f89200faa1c1",
+        "f2b4f75b-4de2-4894-bdaa-3cbae7efc951"
+      ],
+      "conflict_ids": [
+        "sample:4bd73ebd-d9b8-4b75-b656-13a59459a443",
+        "library:60d897bb-bd81-4794-a1bd-f89200faa1c1",
+        "library:f2b4f75b-4de2-4894-bdaa-3cbae7efc951"
+      ],
+      "mapped_cells": 2622,
+      "potential_cells": 145,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 140,
+        "CD4 T cells": 962,
+        "CD8 T cells": 277,
+        "NK cells": 697,
+        "CD14 monocytes": 108,
+        "FCGR3A monocytes": 119,
+        "dendritic cells": 5,
+        "platelet or megakaryocyte lineage": 314
+      },
+      "countries_seen": [
+        "KR"
+      ],
+      "populations_seen": [
+        "Korean"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "KR_SGI_H108",
+      "country": "KR",
+      "population_group": "Korean",
+      "sex": "female",
+      "age": "56-year-old stage",
+      "sample_ids": [
+        "354dbfb0-2ca6-4845-8922-ba535394d31a"
+      ],
+      "library_ids": [
+        "25561afb-5a09-4eb7-aebb-be2dc52258c1",
+        "62e4c041-4c8d-4b07-808d-e888b97ceab0"
+      ],
+      "conflict_ids": [
+        "sample:354dbfb0-2ca6-4845-8922-ba535394d31a",
+        "library:25561afb-5a09-4eb7-aebb-be2dc52258c1",
+        "library:62e4c041-4c8d-4b07-808d-e888b97ceab0"
+      ],
+      "mapped_cells": 1848,
+      "potential_cells": 160,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 54,
+        "CD4 T cells": 1016,
+        "CD8 T cells": 253,
+        "NK cells": 190,
+        "CD14 monocytes": 209,
+        "FCGR3A monocytes": 77,
+        "dendritic cells": 23,
+        "platelet or megakaryocyte lineage": 26
+      },
+      "countries_seen": [
+        "KR"
+      ],
+      "populations_seen": [
+        "Korean"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "KR_SGI_H156",
+      "country": "KR",
+      "population_group": "Korean",
+      "sex": "male",
+      "age": "47-year-old stage",
+      "sample_ids": [
+        "b454a973-4f2d-4bb7-a1b7-182c20456d0f"
+      ],
+      "library_ids": [
+        "2afec21c-9b5c-43e6-9bb2-cfb41181758c",
+        "f7b36e3c-39e1-4aac-88ce-12f31ef4bf33"
+      ],
+      "conflict_ids": [
+        "sample:b454a973-4f2d-4bb7-a1b7-182c20456d0f",
+        "library:2afec21c-9b5c-43e6-9bb2-cfb41181758c",
+        "library:f7b36e3c-39e1-4aac-88ce-12f31ef4bf33"
+      ],
+      "mapped_cells": 2395,
+      "potential_cells": 150,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 75,
+        "CD4 T cells": 1011,
+        "CD8 T cells": 370,
+        "NK cells": 567,
+        "CD14 monocytes": 203,
+        "FCGR3A monocytes": 120,
+        "dendritic cells": 10,
+        "platelet or megakaryocyte lineage": 39
+      },
+      "countries_seen": [
+        "KR"
+      ],
+      "populations_seen": [
+        "Korean"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "SG_HEL_H074",
+      "country": "SG",
+      "population_group": "Singaporean Chinese",
+      "sex": "male",
+      "age": "44-year-old stage",
+      "sample_ids": [
+        "d8ef6da1-7063-4cc7-94e2-d7ce18c7768f"
+      ],
+      "library_ids": [
+        "155f18d1-1754-4353-ba9d-7107adc68223",
+        "bc3f63cf-404c-4f5c-8e9b-15f00d830d84"
+      ],
+      "conflict_ids": [
+        "sample:d8ef6da1-7063-4cc7-94e2-d7ce18c7768f",
+        "library:155f18d1-1754-4353-ba9d-7107adc68223",
+        "library:bc3f63cf-404c-4f5c-8e9b-15f00d830d84"
+      ],
+      "mapped_cells": 1333,
+      "potential_cells": 133,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 12,
+        "CD4 T cells": 443,
+        "CD8 T cells": 296,
+        "NK cells": 266,
+        "CD14 monocytes": 178,
+        "FCGR3A monocytes": 117,
+        "dendritic cells": 19,
+        "platelet or megakaryocyte lineage": 2
+      },
+      "countries_seen": [
+        "SG"
+      ],
+      "populations_seen": [
+        "Singaporean Chinese"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "SG_HEL_H220",
+      "country": "SG",
+      "population_group": "Singaporean Malay",
+      "sex": "male",
+      "age": "53-year-old stage",
+      "sample_ids": [
+        "62205b23-8dfe-4f42-802c-2ae3824bfec0"
+      ],
+      "library_ids": [
+        "215f5ef8-70d9-4efd-8564-60b05a1a1a52",
+        "b9119f90-58cd-42ae-83f6-2f7f82827972"
+      ],
+      "conflict_ids": [
+        "sample:62205b23-8dfe-4f42-802c-2ae3824bfec0",
+        "library:215f5ef8-70d9-4efd-8564-60b05a1a1a52",
+        "library:b9119f90-58cd-42ae-83f6-2f7f82827972"
+      ],
+      "mapped_cells": 1982,
+      "potential_cells": 155,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 39,
+        "CD4 T cells": 419,
+        "CD8 T cells": 531,
+        "NK cells": 220,
+        "CD14 monocytes": 587,
+        "FCGR3A monocytes": 149,
+        "dendritic cells": 22,
+        "platelet or megakaryocyte lineage": 15
+      },
+      "countries_seen": [
+        "SG"
+      ],
+      "populations_seen": [
+        "Singaporean Malay"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "SG_HEL_H273",
+      "country": "SG",
+      "population_group": "Singaporean Indian",
+      "sex": "male",
+      "age": "56-year-old stage",
+      "sample_ids": [
+        "e00cc826-1934-4595-a640-faf184bde01c"
+      ],
+      "library_ids": [
+        "57a6d9c9-ec4a-4591-b341-b50a4f99f8a3",
+        "9cded2d7-90ec-4dcb-bb64-6e46ff06323a"
+      ],
+      "conflict_ids": [
+        "sample:e00cc826-1934-4595-a640-faf184bde01c",
+        "library:57a6d9c9-ec4a-4591-b341-b50a4f99f8a3",
+        "library:9cded2d7-90ec-4dcb-bb64-6e46ff06323a"
+      ],
+      "mapped_cells": 2092,
+      "potential_cells": 131,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 10,
+        "CD4 T cells": 440,
+        "CD8 T cells": 502,
+        "NK cells": 515,
+        "CD14 monocytes": 421,
+        "FCGR3A monocytes": 165,
+        "dendritic cells": 38,
+        "platelet or megakaryocyte lineage": 1
+      },
+      "countries_seen": [
+        "SG"
+      ],
+      "populations_seen": [
+        "Singaporean Indian"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "SG_HEL_H323",
+      "country": "SG",
+      "population_group": "Singaporean Malay",
+      "sex": "male",
+      "age": "37-year-old stage",
+      "sample_ids": [
+        "34219671-d119-49b2-b43f-f609aec32e82"
+      ],
+      "library_ids": [
+        "9c9d26f4-487c-46b2-98c2-51c17f1972e5",
+        "e6e2a3ba-84af-43b7-b913-0ad174393cae"
+      ],
+      "conflict_ids": [
+        "sample:34219671-d119-49b2-b43f-f609aec32e82",
+        "library:9c9d26f4-487c-46b2-98c2-51c17f1972e5",
+        "library:e6e2a3ba-84af-43b7-b913-0ad174393cae"
+      ],
+      "mapped_cells": 1813,
+      "potential_cells": 145,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 66,
+        "CD4 T cells": 626,
+        "CD8 T cells": 419,
+        "NK cells": 261,
+        "CD14 monocytes": 230,
+        "FCGR3A monocytes": 172,
+        "dendritic cells": 34,
+        "platelet or megakaryocyte lineage": 5
+      },
+      "countries_seen": [
+        "SG"
+      ],
+      "populations_seen": [
+        "Singaporean Malay"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "SG_HEL_H365",
+      "country": "SG",
+      "population_group": "Singaporean Indian",
+      "sex": "female",
+      "age": "36-year-old stage",
+      "sample_ids": [
+        "0487fecd-fede-4796-b159-687ad421128b"
+      ],
+      "library_ids": [
+        "74224522-53fc-4a99-aff4-091f642f9c90"
+      ],
+      "conflict_ids": [
+        "sample:0487fecd-fede-4796-b159-687ad421128b",
+        "library:74224522-53fc-4a99-aff4-091f642f9c90"
+      ],
+      "mapped_cells": 642,
+      "potential_cells": 130,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 50,
+        "CD4 T cells": 209,
+        "CD8 T cells": 128,
+        "NK cells": 61,
+        "CD14 monocytes": 148,
+        "FCGR3A monocytes": 36,
+        "dendritic cells": 7,
+        "platelet or megakaryocyte lineage": 3
+      },
+      "countries_seen": [
+        "SG"
+      ],
+      "populations_seen": [
+        "Singaporean Indian"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "SG_HEL_H443",
+      "country": "SG",
+      "population_group": "Singaporean Chinese",
+      "sex": "female",
+      "age": "58-year-old stage",
+      "sample_ids": [
+        "50018c60-36f9-410a-a4c2-720f032e468a"
+      ],
+      "library_ids": [
+        "5cfc2c07-b9c5-42bf-8307-cfb51e677c3e"
+      ],
+      "conflict_ids": [
+        "sample:50018c60-36f9-410a-a4c2-720f032e468a",
+        "library:5cfc2c07-b9c5-42bf-8307-cfb51e677c3e"
+      ],
+      "mapped_cells": 966,
+      "potential_cells": 134,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 59,
+        "CD4 T cells": 420,
+        "CD8 T cells": 130,
+        "NK cells": 154,
+        "CD14 monocytes": 165,
+        "FCGR3A monocytes": 24,
+        "dendritic cells": 2,
+        "platelet or megakaryocyte lineage": 12
+      },
+      "countries_seen": [
+        "SG"
+      ],
+      "populations_seen": [
+        "Singaporean Chinese"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "TH_MAH_H007",
+      "country": "TH",
+      "population_group": "Thai",
+      "sex": "male",
+      "age": "45-year-old stage",
+      "sample_ids": [
+        "53fede77-d19a-4579-b123-bb5134b2cc8a"
+      ],
+      "library_ids": [
+        "bc30a108-b78f-4157-93e2-90b661a3d639",
+        "dbb06e58-a137-4a92-bbaa-053a936de27c"
+      ],
+      "conflict_ids": [
+        "sample:53fede77-d19a-4579-b123-bb5134b2cc8a",
+        "library:bc30a108-b78f-4157-93e2-90b661a3d639",
+        "library:dbb06e58-a137-4a92-bbaa-053a936de27c"
+      ],
+      "mapped_cells": 3128,
+      "potential_cells": 144,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 159,
+        "CD4 T cells": 1341,
+        "CD8 T cells": 661,
+        "NK cells": 632,
+        "CD14 monocytes": 261,
+        "FCGR3A monocytes": 50,
+        "dendritic cells": 19,
+        "platelet or megakaryocyte lineage": 5
+      },
+      "countries_seen": [
+        "TH"
+      ],
+      "populations_seen": [
+        "Thai"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "TH_MAH_H023",
+      "country": "TH",
+      "population_group": "Thai",
+      "sex": "female",
+      "age": "41-year-old stage",
+      "sample_ids": [
+        "6b422dce-9212-4da8-b221-cabbc1afc869"
+      ],
+      "library_ids": [
+        "2cd6ef50-de2b-450e-8c43-db151315302b",
+        "3dfdc900-2c20-45fe-80a7-8d821f362ee5"
+      ],
+      "conflict_ids": [
+        "sample:6b422dce-9212-4da8-b221-cabbc1afc869",
+        "library:2cd6ef50-de2b-450e-8c43-db151315302b",
+        "library:3dfdc900-2c20-45fe-80a7-8d821f362ee5"
+      ],
+      "mapped_cells": 1636,
+      "potential_cells": 130,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 39,
+        "CD4 T cells": 718,
+        "CD8 T cells": 236,
+        "NK cells": 351,
+        "CD14 monocytes": 243,
+        "FCGR3A monocytes": 39,
+        "dendritic cells": 2,
+        "platelet or megakaryocyte lineage": 8
+      },
+      "countries_seen": [
+        "TH"
+      ],
+      "populations_seen": [
+        "Thai"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "TH_MAH_H039",
+      "country": "TH",
+      "population_group": "Thai",
+      "sex": "female",
+      "age": "26-year-old stage",
+      "sample_ids": [
+        "cb91b192-2dec-4546-8fd7-8eaf95243b0a"
+      ],
+      "library_ids": [
+        "72c440dc-7d5c-494b-8240-6bd4fd260ea0",
+        "ac74f903-c5cb-42cc-a2c4-6241904081c3"
+      ],
+      "conflict_ids": [
+        "sample:cb91b192-2dec-4546-8fd7-8eaf95243b0a",
+        "library:72c440dc-7d5c-494b-8240-6bd4fd260ea0",
+        "library:ac74f903-c5cb-42cc-a2c4-6241904081c3"
+      ],
+      "mapped_cells": 1647,
+      "potential_cells": 154,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 122,
+        "CD4 T cells": 492,
+        "CD8 T cells": 456,
+        "NK cells": 257,
+        "CD14 monocytes": 223,
+        "FCGR3A monocytes": 36,
+        "dendritic cells": 14,
+        "platelet or megakaryocyte lineage": 47
+      },
+      "countries_seen": [
+        "TH"
+      ],
+      "populations_seen": [
+        "Thai"
+      ],
+      "metadata_consistent": true
+    },
+    {
+      "donor_id": "TH_MAH_H045",
+      "country": "TH",
+      "population_group": "Thai",
+      "sex": "female",
+      "age": "27-year-old stage",
+      "sample_ids": [
+        "6a190ae6-fa35-4530-b30f-01ec50a41de9"
+      ],
+      "library_ids": [
+        "3961d088-d775-4784-ab8e-e892d1f70166",
+        "9f3fb493-13bd-4e80-9cd2-83948a26e01d"
+      ],
+      "conflict_ids": [
+        "sample:6a190ae6-fa35-4530-b30f-01ec50a41de9",
+        "library:3961d088-d775-4784-ab8e-e892d1f70166",
+        "library:9f3fb493-13bd-4e80-9cd2-83948a26e01d"
+      ],
+      "mapped_cells": 1909,
+      "potential_cells": 160,
+      "labels_present": 8,
+      "label_counts": {
+        "B cells": 74,
+        "CD4 T cells": 480,
+        "CD8 T cells": 592,
+        "NK cells": 347,
+        "CD14 monocytes": 289,
+        "FCGR3A monocytes": 62,
+        "dendritic cells": 28,
+        "platelet or megakaryocyte lineage": 37
+      },
+      "countries_seen": [
+        "TH"
+      ],
+      "populations_seen": [
+        "Thai"
+      ],
+      "metadata_consistent": true
+    }
+  ],
+  "class_support": {
+    "B cells": {
+      "selected_donors_present": 20,
+      "selected_potential_cells": 371
+    },
+    "CD4 T cells": {
+      "selected_donors_present": 20,
+      "selected_potential_cells": 400
+    },
+    "CD8 T cells": {
+      "selected_donors_present": 20,
+      "selected_potential_cells": 400
+    },
+    "NK cells": {
+      "selected_donors_present": 20,
+      "selected_potential_cells": 400
+    },
+    "CD14 monocytes": {
+      "selected_donors_present": 20,
+      "selected_potential_cells": 400
+    },
+    "FCGR3A monocytes": {
+      "selected_donors_present": 20,
+      "selected_potential_cells": 400
+    },
+    "dendritic cells": {
+      "selected_donors_present": 20,
+      "selected_potential_cells": 303
+    },
+    "platelet or megakaryocyte lineage": {
+      "selected_donors_present": 20,
+      "selected_potential_cells": 226
+    }
+  },
+  "eligible_mapped_cells": 1021488,
+  "eligible_donors_before_quality_gate": 619,
+  "peak_rss_gib": 1.1534347534179688
+}

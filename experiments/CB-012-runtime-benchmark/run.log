@@ -1,0 +1,7 @@
+2026-12-21T16:51:45.255205+00:00 CB012 runtime benchmark started
+2026-12-21T16:51:53.451179+00:00 selected 96 real Wilk pilot cells across detected gene quantiles
+2026-12-21T16:51:53.452309+00:00 detected genes min 272 median 1000.5 max 1917
+2026-12-21T16:56:19.710622+00:00 scGPT 262.24s for 96 cells peak RSS 1.006 GiB
+2026-12-21T16:57:47.560225+00:00 Geneformer 79.67s for 96 cells peak RSS 1.439 GiB
+2026-12-21T17:00:00.026578+00:00 head and baseline timing complete
+2026-12-21T17:00:02.038841+00:00 CB012 complete

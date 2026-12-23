@@ -1,0 +1,43 @@
+{
+  "experiment_id": "CB-020",
+  "verdict": "FAIL",
+  "checks": {
+    "probability_rows": {
+      "pass": true,
+      "detail": "max row sum error 4.441e-16"
+    },
+    "temperature_scaling_recompute": {
+      "pass": true,
+      "detail": "max error 0.000e+00"
+    },
+    "quantile_recompute_independent": {
+      "pass": true,
+      "detail": "max error 0.000e+00"
+    },
+    "coverage_recompute": {
+      "pass": true,
+      "detail": "max error 0.000e+00"
+    },
+    "donor_disjoint_folds": {
+      "pass": true,
+      "detail": "outer donor absent from train and inner folds; inner donor absent from its own train fold"
+    },
+    "unchanged_parts_reproduce_historical": {
+      "pass": false,
+      "detail": "max raw, ECE, temperature difference 1.274e-02"
+    },
+    "corrected_sets_not_larger_than_historical": {
+      "pass": true,
+      "detail": "corrected coverage and mean set size no larger than historical in every cohort and method"
+    },
+    "historical_preserved": {
+      "pass": true,
+      "detail": "CB-009 artifacts byte identical"
+    },
+    "sha256sums_provisional": {
+      "pass": true,
+      "detail": "mismatches []"
+    }
+  },
+  "note": "Final sha256sums.txt is regenerated after audit, report, and execution log are written and verified by the script after writing; result is printed to stdout."
+}

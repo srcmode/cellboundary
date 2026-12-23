@@ -1,0 +1,9 @@
+{
+  "experiment_id": "CB-012",
+  "title": "Runtime and memory benchmark before unseen cohort pilot",
+    "started_utc": "2026-12-21T16:51:45.255156+00:00",
+  "finished_utc": "2026-12-21T17:00:00.123659+00:00",
+  "runtime_seconds": 494.868514,
+  "real_cells": 96,
+  "full_cohort_extraction": "NO_GO"
+}

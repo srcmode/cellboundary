@@ -1,0 +1,563 @@
+{
+  "experiment_id": "CB-020",
+  "second_review_verdict": "FAIL preserved",
+  "claim_assessment": "supported within the preregistered pilot design and subject to the limits recorded here",
+  "nominal_coverage": 0.9,
+  "recomputed": {
+    "kang_geneformer": {
+      "n": 2567,
+      "raw_accuracy": 0.8332684067004286,
+      "raw_ece": 0.10203252164896402,
+      "scaled_ece": 0.023540546012035476,
+      "marginal": {
+        "coverage": 0.9045578496299181,
+        "mean_set_size": 1.1943903389170238,
+        "singleton_rate": 0.8075574600701207,
+        "empty_rate": 0.0
+      },
+      "marginal_old_rule_same_probabilities": {
+        "coverage": 0.9045578496299181,
+        "mean_set_size": 1.1959485781067394,
+        "singleton_rate": 0.8059992208804051,
+        "empty_rate": 0.0
+      },
+      "mondrian": {
+        "coverage": 0.8994935722633425,
+        "mean_set_size": 1.5255161667315933,
+        "singleton_rate": 0.5395403194390339,
+        "empty_rate": 0.0007791195948578107
+      },
+      "mondrian_old_rule_same_probabilities": {
+        "coverage": 0.9041682898324893,
+        "mean_set_size": 1.5695364238410596,
+        "singleton_rate": 0.5072068562524348,
+        "empty_rate": 0.0007791195948578107
+      },
+      "per_class_mondrian_coverage": {
+        "B cells": 0.9029649595687331,
+        "CD14+ Monocytes": 0.9025,
+        "CD4 T cells": 0.8875,
+        "CD8 T cells": 0.9046242774566474,
+        "Dendritic cells": 0.9211822660098522,
+        "FCGR3A+ Monocytes": 0.8879781420765027,
+        "Megakaryocytes": 0.8934426229508197,
+        "NK cells": 0.9025069637883009
+      },
+      "per_donor_marginal": {
+        "101": {
+          "n_test": 332,
+          "marginal_coverage": 0.9307228915662651,
+          "marginal_mean_set_size": 1.2048192771084338,
+          "q_corrected": 0.7568175131706634,
+          "q_old_rule_same_scores": 0.7588376201950016
+        },
+        "1015": {
+          "n_test": 350,
+          "marginal_coverage": 0.9,
+          "marginal_mean_set_size": 1.1628571428571428,
+          "q_corrected": 0.7399532663237087,
+          "q_old_rule_same_scores": 0.7406056908765828
+        },
+        "1016": {
+          "n_test": 327,
+          "marginal_coverage": 0.926605504587156,
+          "marginal_mean_set_size": 1.1957186544342508,
+          "q_corrected": 0.7417327606933051,
+          "q_old_rule_same_scores": 0.742997559053269
+        },
+        "1039": {
+          "n_test": 246,
+          "marginal_coverage": 0.7926829268292683,
+          "marginal_mean_set_size": 1.1382113821138211,
+          "q_corrected": 0.7242341981944689,
+          "q_old_rule_same_scores": 0.7244700086978599
+        },
+        "107": {
+          "n_test": 250,
+          "marginal_coverage": 0.924,
+          "marginal_mean_set_size": 1.192,
+          "q_corrected": 0.7332504004810672,
+          "q_old_rule_same_scores": 0.7338573464761476
+        },
+        "1244": {
+          "n_test": 361,
+          "marginal_coverage": 0.9224376731301939,
+          "marginal_mean_set_size": 1.265927977839335,
+          "q_corrected": 0.7566806627818639,
+          "q_old_rule_same_scores": 0.7569378660812616
+        },
+        "1256": {
+          "n_test": 340,
+          "marginal_coverage": 0.9,
+          "marginal_mean_set_size": 1.1911764705882353,
+          "q_corrected": 0.7525360668630003,
+          "q_old_rule_same_scores": 0.7526849883791648
+        },
+        "1488": {
+          "n_test": 361,
+          "marginal_coverage": 0.9141274238227147,
+          "marginal_mean_set_size": 1.185595567867036,
+          "q_corrected": 0.7342859368004668,
+          "q_old_rule_same_scores": 0.7362910845314834
+        }
+      },
+      "saved_sets_equal_recomputed": true,
+      "saved_covered_equal": true,
+      "corrected_subset_of_old_same_probabilities": true,
+      "coverage_deviation_from_nominal": 0.00455784962991812,
+      "mondrian_deviation_from_nominal": -0.0005064277366575443,
+      "naive_binomial_se_at_nominal": 0.005921180774862517,
+      "metric_errors": {
+        "marginal_coverage": 0.0,
+        "marginal_size": 0.0,
+        "mondrian_coverage": 0.0,
+        "mondrian_size": 0.0,
+        "per_class_max": 0.0,
+        "raw_accuracy": 0.0,
+        "scaled_accuracy": 0.0,
+        "raw_ece10": 0.0,
+        "scaled_ece10": 0.0
+      }
+    },
+    "kang_logistic": {
+      "n": 2567,
+      "raw_accuracy": 0.8901441371250487,
+      "raw_ece": 0.05968215301255908,
+      "scaled_ece": 0.012549411461903782,
+      "marginal": {
+        "coverage": 0.8994935722633425,
+        "mean_set_size": 1.024542267238021,
+        "singleton_rate": 0.9505259057265291,
+        "empty_rate": 0.012465913517724971
+      },
+      "marginal_old_rule_same_probabilities": {
+        "coverage": 0.8998831320607713,
+        "mean_set_size": 1.0253213868328788,
+        "singleton_rate": 0.9497467861316712,
+        "empty_rate": 0.012465913517724971
+      },
+      "mondrian": {
+        "coverage": 0.9033891702376314,
+        "mean_set_size": 1.090377873003506,
+        "singleton_rate": 0.8979353330736268,
+        "empty_rate": 0.007401636151149201
+      },
+      "mondrian_old_rule_same_probabilities": {
+        "coverage": 0.9072847682119205,
+        "mean_set_size": 1.1036229061160887,
+        "singleton_rate": 0.8905336969224776,
+        "empty_rate": 0.00506427736657577
+      },
+      "per_class_mondrian_coverage": {
+        "B cells": 0.9272237196765498,
+        "CD14+ Monocytes": 0.9,
+        "CD4 T cells": 0.9075,
+        "CD8 T cells": 0.8988439306358381,
+        "Dendritic cells": 0.8817733990147784,
+        "FCGR3A+ Monocytes": 0.8989071038251366,
+        "Megakaryocytes": 0.9262295081967213,
+        "NK cells": 0.8913649025069638
+      },
+      "per_donor_marginal": {
+        "101": {
+          "n_test": 332,
+          "marginal_coverage": 0.9246987951807228,
+          "marginal_mean_set_size": 1.0240963855421688,
+          "q_corrected": 0.6382610786247558,
+          "q_old_rule_same_scores": 0.6423331464937199
+        },
+        "1015": {
+          "n_test": 350,
+          "marginal_coverage": 0.9028571428571428,
+          "marginal_mean_set_size": 1.04,
+          "q_corrected": 0.6175797067711177,
+          "q_old_rule_same_scores": 0.6186771339845307
+        },
+        "1016": {
+          "n_test": 327,
+          "marginal_coverage": 0.8960244648318043,
+          "marginal_mean_set_size": 1.0244648318042813,
+          "q_corrected": 0.5963943303042158,
+          "q_old_rule_same_scores": 0.5968157987653723
+        },
+        "1039": {
+          "n_test": 246,
+          "marginal_coverage": 0.8048780487804879,
+          "marginal_mean_set_size": 0.9065040650406504,
+          "q_corrected": 0.557540232663422,
+          "q_old_rule_same_scores": 0.5578621456892545
+        },
+        "107": {
+          "n_test": 250,
+          "marginal_coverage": 0.92,
+          "marginal_mean_set_size": 1.024,
+          "q_corrected": 0.6211716900521415,
+          "q_old_rule_same_scores": 0.6251441295648156
+        },
+        "1244": {
+          "n_test": 361,
+          "marginal_coverage": 0.8919667590027701,
+          "marginal_mean_set_size": 1.0332409972299168,
+          "q_corrected": 0.6141727571432569,
+          "q_old_rule_same_scores": 0.6155735858846306
+        },
+        "1256": {
+          "n_test": 340,
+          "marginal_coverage": 0.9117647058823529,
+          "marginal_mean_set_size": 1.0411764705882354,
+          "q_corrected": 0.6405735134291184,
+          "q_old_rule_same_scores": 0.6408900676439573
+        },
+        "1488": {
+          "n_test": 361,
+          "marginal_coverage": 0.9224376731301939,
+          "marginal_mean_set_size": 1.0664819944598338,
+          "q_corrected": 0.655292540582818,
+          "q_old_rule_same_scores": 0.6563548369013275
+        }
+      },
+      "saved_sets_equal_recomputed": true,
+      "saved_covered_equal": true,
+      "corrected_subset_of_old_same_probabilities": true,
+      "coverage_deviation_from_nominal": -0.0005064277366575443,
+      "mondrian_deviation_from_nominal": 0.0033891702376314115,
+      "naive_binomial_se_at_nominal": 0.005921180774862517,
+      "metric_errors": {
+        "marginal_coverage": 0.0,
+        "marginal_size": 0.0,
+        "mondrian_coverage": 0.0,
+        "mondrian_size": 0.0,
+        "per_class_max": 0.0,
+        "raw_accuracy": 0.0,
+        "scaled_accuracy": 0.0,
+        "raw_ece10": 0.0,
+        "scaled_ece10": 0.0
+      }
+    },
+    "wilk_geneformer": {
+      "n": 2100,
+      "raw_accuracy": 0.8728571428571429,
+      "raw_ece": 0.07737020542165238,
+      "scaled_ece": 0.013105659230480493,
+      "marginal": {
+        "coverage": 0.9033333333333333,
+        "mean_set_size": 1.062857142857143,
+        "singleton_rate": 0.9328571428571428,
+        "empty_rate": 0.002380952380952381
+      },
+      "marginal_old_rule_same_probabilities": {
+        "coverage": 0.9038095238095238,
+        "mean_set_size": 1.0652380952380953,
+        "singleton_rate": 0.9314285714285714,
+        "empty_rate": 0.0019047619047619048
+      },
+      "mondrian": {
+        "coverage": 0.9052380952380953,
+        "mean_set_size": 1.111904761904762,
+        "singleton_rate": 0.8533333333333334,
+        "empty_rate": 0.020476190476190478
+      },
+      "mondrian_old_rule_same_probabilities": {
+        "coverage": 0.909047619047619,
+        "mean_set_size": 1.1585714285714286,
+        "singleton_rate": 0.8223809523809524,
+        "empty_rate": 0.017142857142857144
+      },
+      "per_class_mondrian_coverage": {
+        "B cells": 0.9133333333333333,
+        "CD14+ Monocytes": 0.9033333333333333,
+        "CD4 T cells": 0.8966666666666666,
+        "CD8 T cells": 0.9133333333333333,
+        "Dendritic cells": 0.9033457249070632,
+        "FCGR3A+ Monocytes": 0.914179104477612,
+        "NK cells": 0.8933333333333333,
+        "Platelet": 0.9047619047619048
+      },
+      "per_donor_marginal": {
+        "H1": {
+          "n_test": 356,
+          "marginal_coverage": 0.8735955056179775,
+          "marginal_mean_set_size": 1.050561797752809,
+          "q_corrected": 0.6396952817501741,
+          "q_old_rule_same_scores": 0.6475029932484606
+        },
+        "H2": {
+          "n_test": 377,
+          "marginal_coverage": 0.9416445623342176,
+          "marginal_mean_set_size": 1.0769230769230769,
+          "q_corrected": 0.6754382930415054,
+          "q_old_rule_same_scores": 0.681307952138078
+        },
+        "H3": {
+          "n_test": 314,
+          "marginal_coverage": 0.8949044585987261,
+          "marginal_mean_set_size": 1.0477707006369428,
+          "q_corrected": 0.6602741526654516,
+          "q_old_rule_same_scores": 0.6643170011548638
+        },
+        "H4": {
+          "n_test": 355,
+          "marginal_coverage": 0.9014084507042254,
+          "marginal_mean_set_size": 1.0309859154929577,
+          "q_corrected": 0.6483903057072891,
+          "q_old_rule_same_scores": 0.6543121716925173
+        },
+        "H5": {
+          "n_test": 363,
+          "marginal_coverage": 0.9256198347107438,
+          "marginal_mean_set_size": 1.1046831955922864,
+          "q_corrected": 0.7153709023930819,
+          "q_old_rule_same_scores": 0.716954026437836
+        },
+        "H6": {
+          "n_test": 335,
+          "marginal_coverage": 0.8776119402985074,
+          "marginal_mean_set_size": 1.0626865671641792,
+          "q_corrected": 0.6537945866354042,
+          "q_old_rule_same_scores": 0.6544993211655011
+        }
+      },
+      "saved_sets_equal_recomputed": true,
+      "saved_covered_equal": true,
+      "corrected_subset_of_old_same_probabilities": true,
+      "coverage_deviation_from_nominal": 0.0033333333333332993,
+      "mondrian_deviation_from_nominal": 0.005238095238095264,
+      "naive_binomial_se_at_nominal": 0.006546536707079771,
+      "metric_errors": {
+        "marginal_coverage": 0.0,
+        "marginal_size": 0.0,
+        "mondrian_coverage": 0.0,
+        "mondrian_size": 0.0,
+        "per_class_max": 0.0,
+        "raw_accuracy": 0.0,
+        "scaled_accuracy": 0.0,
+        "raw_ece10": 0.0,
+        "scaled_ece10": 0.0
+      }
+    },
+    "wilk_logistic": {
+      "n": 2100,
+      "raw_accuracy": 0.8961904761904762,
+      "raw_ece": 0.06608532267749245,
+      "scaled_ece": 0.028250241503365206,
+      "marginal": {
+        "coverage": 0.8995238095238095,
+        "mean_set_size": 1.006190476190476,
+        "singleton_rate": 0.9804761904761905,
+        "empty_rate": 0.006666666666666667
+      },
+      "marginal_old_rule_same_probabilities": {
+        "coverage": 0.8995238095238095,
+        "mean_set_size": 1.0066666666666666,
+        "singleton_rate": 0.98,
+        "empty_rate": 0.006666666666666667
+      },
+      "mondrian": {
+        "coverage": 0.9023809523809524,
+        "mean_set_size": 1.1952380952380952,
+        "singleton_rate": 0.7985714285714286,
+        "empty_rate": 0.015714285714285715
+      },
+      "mondrian_old_rule_same_probabilities": {
+        "coverage": 0.9061904761904762,
+        "mean_set_size": 1.2190476190476192,
+        "singleton_rate": 0.7847619047619048,
+        "empty_rate": 0.012380952380952381
+      },
+      "per_class_mondrian_coverage": {
+        "B cells": 0.9266666666666666,
+        "CD14+ Monocytes": 0.9033333333333333,
+        "CD4 T cells": 0.8933333333333333,
+        "CD8 T cells": 0.88,
+        "Dendritic cells": 0.9070631970260223,
+        "FCGR3A+ Monocytes": 0.9253731343283582,
+        "NK cells": 0.89,
+        "Platelet": 0.873015873015873
+      },
+      "per_donor_marginal": {
+        "H1": {
+          "n_test": 356,
+          "marginal_coverage": 0.8932584269662921,
+          "marginal_mean_set_size": 0.9971910112359551,
+          "q_corrected": 0.5573510879413421,
+          "q_old_rule_same_scores": 0.557534153931802
+        },
+        "H2": {
+          "n_test": 377,
+          "marginal_coverage": 0.9177718832891246,
+          "marginal_mean_set_size": 1.0106100795755968,
+          "q_corrected": 0.5971363140266778,
+          "q_old_rule_same_scores": 0.5996191561678627
+        },
+        "H3": {
+          "n_test": 314,
+          "marginal_coverage": 0.8821656050955414,
+          "marginal_mean_set_size": 1.0031847133757963,
+          "q_corrected": 0.538526908413558,
+          "q_old_rule_same_scores": 0.5447751925807011
+        },
+        "H4": {
+          "n_test": 355,
+          "marginal_coverage": 0.9183098591549296,
+          "marginal_mean_set_size": 1.0112676056338028,
+          "q_corrected": 0.58408597751325,
+          "q_old_rule_same_scores": 0.585566163619641
+        },
+        "H5": {
+          "n_test": 363,
+          "marginal_coverage": 0.9118457300275482,
+          "marginal_mean_set_size": 1.0275482093663912,
+          "q_corrected": 0.6009774521969766,
+          "q_old_rule_same_scores": 0.6017599228001309
+        },
+        "H6": {
+          "n_test": 335,
+          "marginal_coverage": 0.8686567164179104,
+          "marginal_mean_set_size": 0.9850746268656716,
+          "q_corrected": 0.5283844540793987,
+          "q_old_rule_same_scores": 0.5312811775907549
+        }
+      },
+      "saved_sets_equal_recomputed": true,
+      "saved_covered_equal": true,
+      "corrected_subset_of_old_same_probabilities": true,
+      "coverage_deviation_from_nominal": -0.0004761904761905189,
+      "mondrian_deviation_from_nominal": 0.0023809523809523725,
+      "naive_binomial_se_at_nominal": 0.006546536707079771,
+      "metric_errors": {
+        "marginal_coverage": 0.0,
+        "marginal_size": 0.0,
+        "mondrian_coverage": 0.0,
+        "mondrian_size": 0.0,
+        "per_class_max": 0.0,
+        "raw_accuracy": 0.0,
+        "scaled_accuracy": 0.0,
+        "raw_ece10": 0.0,
+        "scaled_ece10": 0.0
+      }
+    }
+  },
+  "max_recomputation_errors": {
+    "rowsum": 4.440892098500626e-16,
+    "scaled": 0.0,
+    "marginal_q": 0.0,
+    "mondrian_q": 0.0,
+    "marginal_coverage": 0.0,
+    "marginal_size": 0.0,
+    "mondrian_coverage": 0.0,
+    "mondrian_size": 0.0,
+    "per_class_max": 0.0,
+    "raw_accuracy": 0.0,
+    "scaled_accuracy": 0.0,
+    "raw_ece10": 0.0,
+    "scaled_ece10": 0.0
+  },
+  "donor_leakage_violations": [],
+  "hashes": {
+    "listed": 15,
+    "all_match": true,
+    "mismatches": [],
+    "unlisted_before_second_review": [
+      "sha256sums.txt"
+    ],
+    "preregistration_sha256_recomputed": "4fab124fc9bd31c49bae5c22c04f0b7bbd7ddf2e0c1645d4bd75883a9dd76cfb",
+    "preregistration_matches_manifests": true,
+    "historical_metrics_hash_recorded_consistent": true,
+    "embeddings_hash_recorded_consistent": true,
+    "fixed_script_hash_recorded_consistent": true
+  },
+  "unchanged_parts_vs_historical": {
+    "kang_geneformer": {
+      "max_abs_difference": 0.012739591368053471,
+      "raw_accuracy_diff": -0.00038955979742882896,
+      "raw_ece_diff": 0.0006135888630523639,
+      "scaled_ece_diff": -0.0021880691752850442,
+      "temperatures_max_abs_diff": 0.012739591368053471
+    },
+    "kang_logistic": {
+      "max_abs_difference": 0.0,
+      "raw_accuracy_diff": 0.0,
+      "raw_ece_diff": 0.0,
+      "scaled_ece_diff": 0.0,
+      "temperatures_max_abs_diff": 0.0
+    },
+    "wilk_geneformer": {
+      "max_abs_difference": 0.004232547390727648,
+      "raw_accuracy_diff": -0.0023809523809523725,
+      "raw_ece_diff": 0.0024682356766067975,
+      "scaled_ece_diff": -1.5650754921511453e-05,
+      "temperatures_max_abs_diff": 0.004232547390727648
+    },
+    "wilk_logistic": {
+      "max_abs_difference": 0.0,
+      "raw_accuracy_diff": 0.0,
+      "raw_ece_diff": 0.0,
+      "scaled_ece_diff": 0.0,
+      "temperatures_max_abs_diff": 0.0
+    }
+  },
+  "corrected_minus_historical": {
+    "kang_geneformer": {
+      "marginal_coverage_diff": -0.00038955979742894,
+      "marginal_size_diff": -0.0015582391897155379,
+      "mondrian_coverage_diff": -0.005064277366575665,
+      "mondrian_size_diff": -0.04285157771717962
+    },
+    "kang_logistic": {
+      "marginal_coverage_diff": -0.00038955979742882896,
+      "marginal_size_diff": -0.0007791195948576579,
+      "mondrian_coverage_diff": -0.0038955979742890667,
+      "mondrian_size_diff": -0.013245033112582627
+    },
+    "wilk_geneformer": {
+      "marginal_coverage_diff": -0.0009523809523809268,
+      "marginal_size_diff": -0.0023809523809523725,
+      "mondrian_coverage_diff": -0.0033333333333332993,
+      "mondrian_size_diff": -0.046666666666666634
+    },
+    "wilk_logistic": {
+      "marginal_coverage_diff": 0.0,
+      "marginal_size_diff": -0.0004761904761905189,
+      "mondrian_coverage_diff": -0.003809523809523818,
+      "mondrian_size_diff": -0.023809523809523947
+    }
+  },
+  "cell_manifest": {
+    "rows": 4667,
+    "columns": [
+      "cohort",
+      "pilot_row",
+      "donor",
+      "label"
+    ],
+    "kang": {
+      "rows": 2567,
+      "donor_counts_match": true,
+      "label_counts_match": true
+    },
+    "wilk": {
+      "rows": 2100,
+      "donor_counts_match": true,
+      "label_counts_match": true
+    }
+  },
+  "predictions_csv_rows": 9334,
+  "float64_disclosure_assessment": {
+    "changes_verdict": false,
+    "reason": "The preregistered tolerance was 1e-6 and the largest unchanged part difference was 0.012739591368053471. A later explanation does not turn a failed preregistered check into a pass.",
+    "consistent_with_saved_numbers": true,
+    "basis": "Logistic differences are exactly zero in both cohorts while Geneformer differences are confined to the embedding head path. That pattern fits the disclosed embedding dtype change and argues against changed cells or folds.",
+    "direct_code_verification": "not done because this second_review was restricted to the preregistration and the CB-020 artifacts",
+    "attribution_limit": "Historical against corrected Geneformer differences mix the rank correction with the head refit shift. Logistic differences and the old rule applied to the saved CB-020 probabilities isolate the rank correction."
+  },
+  "limitations": [
+    "Coverage is for cap sampled pilot cells and not for the source cohorts.",
+    "Only one alpha level was tested.",
+    "Pooled coverage near nominal hides wide donor level variation. Kang donor 1039 coverage was about 0.79 for Geneformer and about 0.80 for logistic.",
+    "Cells from one donor are not independent so a naive binomial standard error understates uncertainty.",
+    "Temperature fitting and conformal calibration use the same inner validation cells. The outer donor stays untouched so the held out coverage estimate remains honest but strict exchangeability of the calibration scores is not established by this design.",
+    "Inner validation heads train on fewer donors than the outer head.",
+    "Historical artifacts and input embeddings and executed code were outside the permitted reading scope. Their recorded hashes were checked for internal consistency only.",
+    "sha256sums.txt predates this second_review and does not list second_review.md or second_review.json because old artifacts were not edited."
+  ]
+}

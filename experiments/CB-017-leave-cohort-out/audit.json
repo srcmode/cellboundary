@@ -1,0 +1,33 @@
+{
+  "gate_checks": {
+    "kang_all_classes_present": true,
+    "kang_labels_mapped": true,
+    "kang_scgpt_rows_match": true,
+    "kang_scgpt_finite": true,
+    "kang_geneformer_rows_match": true,
+    "kang_geneformer_finite": true,
+    "wilk_all_classes_present": true,
+    "wilk_labels_mapped": true,
+    "wilk_scgpt_rows_match": true,
+    "wilk_scgpt_finite": true,
+    "wilk_geneformer_rows_match": true,
+    "wilk_geneformer_finite": true,
+    "aida_all_classes_present": true,
+    "aida_labels_mapped": true,
+    "aida_scgpt_rows_match": true,
+    "aida_scgpt_finite": true,
+    "aida_geneformer_rows_match": true,
+    "aida_geneformer_finite": true,
+    "donors_disjoint_kang_wilk": true,
+    "donors_disjoint_kang_aida": true,
+    "donors_disjoint_wilk_kang": true,
+    "donors_disjoint_wilk_aida": true,
+    "donors_disjoint_aida_kang": true,
+    "donors_disjoint_aida_wilk": true
+  },
+  "arms_recomputed": 30,
+  "max_accuracy_abs_diff": 0.0,
+  "max_macro_f1_abs_diff": 0.0,
+  "probability_rows_sum_to_one": true,
+  "verdict": "PASS"
+}

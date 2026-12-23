@@ -1,0 +1,42 @@
+{
+  "experiment_id": "CB-015",
+  "gate_utc": "2026-12-21T19:58:42.682065+00:00",
+  "selected_cells": 2900,
+  "first_cells": 256,
+  "formula": "elapsed preprocessing plus inference seconds divided by 256 times selected cells times 1.25 divided by 3600",
+  "scgpt_first_256_elapsed_seconds": 478.44992241299997,
+  "geneformer_first_256_elapsed_seconds": 223.81604623299972,
+  "scgpt_projected_hours": 1.8819237942134603,
+  "geneformer_projected_hours": 0.88035282942125,
+  "head_projection_seconds": 233.58910865937474,
+  "model_load_overhead_seconds": 5.392558241999723,
+  "fingerprint": "cda3e82ff8c04ff7ebd0dcf2fbd0ca23fda6314fb40ec02f7c6fcc5a7ecc9ba2",
+  "protocol_sha256": "8ff0f601ad9c70a54f5489e2a9ec6b4ce8699b943d166b5b1d9fd5ed445e6664",
+  "amendment01_sha256": "55b14538d4543d6ef660f46f6b4005c4cbfe6427ed2f643c80a54fc6c5614e83",
+  "first_256_detected_genes_median": 1829.0,
+  "all_selected_detected_genes_median": 2120.5,
+  "head_projection_detail": {
+    "scgpt_head": {
+      "max_measured_seconds_per_fold_cb012": 4.368775415999991,
+      "projected_20_folds_with_25pct_overhead_seconds": 109.21938539999978
+    },
+    "geneformer_head": {
+      "max_measured_seconds_per_fold_cb012": 1.5639679702500047,
+      "projected_20_folds_with_25pct_overhead_seconds": 39.09919925625012
+    },
+    "logistic_top2000_baseline": {
+      "max_measured_seconds_per_fold_cb012": 3.410820960124994,
+      "projected_20_folds_with_25pct_overhead_seconds": 85.27052400312485
+    }
+  },
+  "combined_projected_hours": 2.8286604199962033,
+  "peak_rss_gib": 1.6544265747070312,
+  "checks": {
+    "scgpt_projection_le_6h": true,
+    "geneformer_projection_le_3h": true,
+    "combined_projection_le_8h": true,
+    "peak_rss_le_4_gib": true
+  },
+  "decision": "PASS",
+  "performance_inspected": false
+}

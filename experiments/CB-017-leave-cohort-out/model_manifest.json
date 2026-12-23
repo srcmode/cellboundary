@@ -1,0 +1,12 @@
+{
+  "foundation_model_inference_performed": false,
+  "embeddings": {
+    "scgpt": "scGPT blood frozen embeddings from CB010 (Kang, Wilk) and CB015 (AIDA), 512 dims",
+    "geneformer": "Geneformer V1-10M frozen embeddings from CB004 (Kang, Wilk) and CB015 (AIDA), 256 dims"
+  },
+  "head": "StandardScaler fitted on training cohort only plus LogisticRegression C=1.0 lbfgs max_iter 1000",
+  "seed": 20261222,
+  "bootstrap_resamples": 2000,
+  "script": "scripts/run_cb017_leave_cohort_out.py",
+  "script_sha256": "56ef6abf9ebf6917d6cfaae67955ec088c296b4481b90a05685152548c79c6a7"
+}

@@ -1,0 +1,27 @@
+{
+  "experiment_id": "CB-010",
+  "title": "scGPT blood frozen embeddings versus logistic and Geneformer under identical donor held out splits",
+  "hypothesis": "Frozen scGPT blood embeddings improve donor held out annotation accuracy calibration or error detection over logistic regression and Geneformer on identical pilot cells.",
+  "started_utc": "2026-12-21T10:29:54.323928+00:00",
+  "runtime_seconds": 4496.189979314804,
+  "seed": 20261220,
+  "hardware": "CPU only",
+  "config": {
+    "batch_size": 16,
+    "cap_per_donor_label": 50,
+    "cohorts": [
+      "kang_gse96583_ctrl",
+      "wilk_gse150728_healthy"
+    ],
+    "experiment_id": "CB-010",
+    "licence": "MIT",
+    "logistic_C": 1.0,
+    "max_length": 1200,
+    "model_repo": "perturblab/scgpt-blood",
+    "model_revision": "f750d986",
+    "pooling": "cls_l2_normalized",
+    "seed": 20261220,
+    "splits": "leave-one-donor-out identical to CB-004 pilot cells and donor folds",
+    "top_genes": 2000
+  }
+}

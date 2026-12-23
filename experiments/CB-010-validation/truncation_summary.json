@@ -1,0 +1,739 @@
+{
+  "threshold_detected_vocab_genes": 1199,
+  "cohorts": {
+    "kang": {
+      "n": 2567,
+      "truncated_gt_1199": 47,
+      "truncation_rate": 0.018309310479158552,
+      "exactly_1199_not_truncated": 0,
+      "reported_cells_sampled_to_max_length": 47,
+      "mapping": {
+        "input_gene_columns": 35635,
+        "unique_input_symbols": 32938,
+        "vocab_gene_columns": 29116,
+        "unique_vocab_symbols_retained": 26747,
+        "duplicate_symbol_columns_collapsed": 2369
+      },
+      "detected_vocab_quantiles": {
+        "0": 12.0,
+        "0.1": 353.0,
+        "0.25": 409.0,
+        "0.5": 498.0,
+        "0.75": 711.0,
+        "0.9": 941.0,
+        "0.95": 1050.6999999999998,
+        "0.99": 1275.3400000000001,
+        "1": 1906.0
+      },
+      "raw_detected_gene_quantiles": {
+        "0": 12.0,
+        "0.1": 375.0,
+        "0.25": 435.0,
+        "0.5": 528.0,
+        "0.75": 757.5,
+        "0.9": 998.8000000000002,
+        "0.95": 1116.0,
+        "0.99": 1359.3600000000006,
+        "1": 2049.0
+      },
+      "raw_count_quantiles": {
+        "0": 562.0,
+        "0.1": 761.2,
+        "0.25": 915.0,
+        "0.5": 1239.0,
+        "0.75": 2257.0,
+        "0.9": 3358.4,
+        "0.95": 3940.7,
+        "0.99": 5155.5400000000045,
+        "1": 7735.0
+      },
+      "median_counts_per_detected_vocab_gene": 2.5391705069124426,
+      "median_singleton_fraction_detected_vocab": 0.7139737991266376,
+      "omitted_genes_among_truncated_quantiles": {
+        "0": 1.0,
+        "0.1": 13.0,
+        "0.25": 41.5,
+        "0.5": 82.0,
+        "0.75": 147.5,
+        "0.9": 278.8,
+        "0.95": 377.79999999999995,
+        "0.99": 648.1199999999999,
+        "1": 707.0
+      },
+      "omitted_fraction_among_truncated_quantiles": {
+        "0": 0.0008333333333333334,
+        "0.1": 0.010726072607260726,
+        "0.25": 0.03345032667591176,
+        "0.5": 0.06401249024199844,
+        "0.75": 0.10954313752094523,
+        "0.9": 0.18865445229762803,
+        "0.95": 0.23958655492169897,
+        "0.99": 0.350101827512904,
+        "1": 0.3709338929695698
+      },
+      "retained_count_mass_among_truncated_quantiles": {
+        "0": 0.5960433950223357,
+        "0.1": 0.756944635790213,
+        "0.25": 0.8690380120113641,
+        "0.5": 0.939766081871345,
+        "0.75": 0.9741123937635002,
+        "0.9": 0.9919194657297755,
+        "0.95": 0.9939112426476346,
+        "0.99": 0.9996103099998793,
+        "1": 0.9997655883731833
+      },
+      "retained_log_expression_mass_among_truncated_quantiles": {
+        "0": 0.6172853295003857,
+        "0.1": 0.8123679579818254,
+        "0.25": 0.8895263212164781,
+        "0.5": 0.9332578404420574,
+        "0.75": 0.9676917180603954,
+        "0.9": 0.9890336722455721,
+        "0.95": 0.9915458786949649,
+        "0.99": 0.9988444068703329,
+        "1": 0.9993710309681123
+      },
+      "by_donor": {
+        "101": {
+          "n": 332,
+          "truncated": 7,
+          "truncation_rate": 0.02108433734939759,
+          "median_detected_vocab": 506.0,
+          "median_raw_genes": 537.0,
+          "median_counts": 1172.5,
+          "scgpt_accuracy": 0.8734939759036144,
+          "logistic_accuracy": 0.9156626506024096
+        },
+        "1015": {
+          "n": 350,
+          "truncated": 6,
+          "truncation_rate": 0.017142857142857144,
+          "median_detected_vocab": 501.0,
+          "median_raw_genes": 535.5,
+          "median_counts": 1195.5,
+          "scgpt_accuracy": 0.8571428571428571,
+          "logistic_accuracy": 0.8857142857142857
+        },
+        "1016": {
+          "n": 327,
+          "truncated": 5,
+          "truncation_rate": 0.01529051987767584,
+          "median_detected_vocab": 453.0,
+          "median_raw_genes": 478.0,
+          "median_counts": 1057.0,
+          "scgpt_accuracy": 0.8593272171253823,
+          "logistic_accuracy": 0.8868501529051988
+        },
+        "1039": {
+          "n": 246,
+          "truncated": 7,
+          "truncation_rate": 0.028455284552845527,
+          "median_detected_vocab": 486.5,
+          "median_raw_genes": 518.5,
+          "median_counts": 1450.5,
+          "scgpt_accuracy": 0.7886178861788617,
+          "logistic_accuracy": 0.8455284552845529
+        },
+        "107": {
+          "n": 250,
+          "truncated": 1,
+          "truncation_rate": 0.004,
+          "median_detected_vocab": 492.0,
+          "median_raw_genes": 525.5,
+          "median_counts": 1266.5,
+          "scgpt_accuracy": 0.896,
+          "logistic_accuracy": 0.904
+        },
+        "1244": {
+          "n": 361,
+          "truncated": 5,
+          "truncation_rate": 0.013850415512465374,
+          "median_detected_vocab": 527.0,
+          "median_raw_genes": 559.0,
+          "median_counts": 1333.0,
+          "scgpt_accuracy": 0.8587257617728532,
+          "logistic_accuracy": 0.8753462603878116
+        },
+        "1256": {
+          "n": 340,
+          "truncated": 9,
+          "truncation_rate": 0.026470588235294117,
+          "median_detected_vocab": 506.0,
+          "median_raw_genes": 540.5,
+          "median_counts": 1213.0,
+          "scgpt_accuracy": 0.8764705882352941,
+          "logistic_accuracy": 0.9
+        },
+        "1488": {
+          "n": 361,
+          "truncated": 7,
+          "truncation_rate": 0.019390581717451522,
+          "median_detected_vocab": 498.0,
+          "median_raw_genes": 528.0,
+          "median_counts": 1283.0,
+          "scgpt_accuracy": 0.8725761772853186,
+          "logistic_accuracy": 0.9002770083102493
+        }
+      },
+      "by_label": {
+        "B cells": {
+          "n": 371,
+          "truncated": 2,
+          "truncation_rate": 0.005390835579514825,
+          "median_detected_vocab": 472.0,
+          "median_raw_genes": 505.0,
+          "median_counts": 1116.0,
+          "scgpt_accuracy": 0.967654986522911,
+          "logistic_accuracy": 0.9838274932614556
+        },
+        "CD14+ Monocytes": {
+          "n": 400,
+          "truncated": 13,
+          "truncation_rate": 0.0325,
+          "median_detected_vocab": 630.5,
+          "median_raw_genes": 666.5,
+          "median_counts": 2096.0,
+          "scgpt_accuracy": 0.845,
+          "logistic_accuracy": 0.905
+        },
+        "CD4 T cells": {
+          "n": 400,
+          "truncated": 0,
+          "truncation_rate": 0.0,
+          "median_detected_vocab": 456.0,
+          "median_raw_genes": 487.0,
+          "median_counts": 1153.0,
+          "scgpt_accuracy": 0.89,
+          "logistic_accuracy": 0.93
+        },
+        "CD8 T cells": {
+          "n": 346,
+          "truncated": 1,
+          "truncation_rate": 0.002890173410404624,
+          "median_detected_vocab": 426.0,
+          "median_raw_genes": 454.0,
+          "median_counts": 936.0,
+          "scgpt_accuracy": 0.7947976878612717,
+          "logistic_accuracy": 0.8294797687861272
+        },
+        "Dendritic cells": {
+          "n": 203,
+          "truncated": 21,
+          "truncation_rate": 0.10344827586206896,
+          "median_detected_vocab": 981.0,
+          "median_raw_genes": 1045.0,
+          "median_counts": 3551.0,
+          "scgpt_accuracy": 0.8719211822660099,
+          "logistic_accuracy": 0.896551724137931
+        },
+        "FCGR3A+ Monocytes": {
+          "n": 366,
+          "truncated": 9,
+          "truncation_rate": 0.02459016393442623,
+          "median_detected_vocab": 781.0,
+          "median_raw_genes": 830.5,
+          "median_counts": 2628.0,
+          "scgpt_accuracy": 0.825136612021858,
+          "logistic_accuracy": 0.8688524590163934
+        },
+        "Megakaryocytes": {
+          "n": 122,
+          "truncated": 1,
+          "truncation_rate": 0.00819672131147541,
+          "median_detected_vocab": 439.0,
+          "median_raw_genes": 466.0,
+          "median_counts": 1402.5,
+          "scgpt_accuracy": 0.7950819672131147,
+          "logistic_accuracy": 0.6229508196721312
+        },
+        "NK cells": {
+          "n": 359,
+          "truncated": 0,
+          "truncation_rate": 0.0,
+          "median_detected_vocab": 428.0,
+          "median_raw_genes": 453.0,
+          "median_counts": 853.0,
+          "scgpt_accuracy": 0.8579387186629527,
+          "logistic_accuracy": 0.8997214484679665
+        }
+      },
+      "performance_subgroups": {
+        "all": {
+          "n": 2567,
+          "scgpt_accuracy": 0.8617062719127386,
+          "logistic_accuracy": 0.8901441371250487,
+          "paired_accuracy_diff_scgpt_minus_logistic": -0.028437865212310065,
+          "scgpt_mean_confidence": 0.9363708475892721,
+          "logistic_mean_confidence": 0.9498262901376078,
+          "scgpt_ece": 0.07466457567653356,
+          "logistic_ece": 0.05968215301255917
+        },
+        "truncated": {
+          "n": 47,
+          "scgpt_accuracy": 0.6808510638297872,
+          "logistic_accuracy": 0.8723404255319149,
+          "paired_accuracy_diff_scgpt_minus_logistic": -0.19148936170212771,
+          "scgpt_mean_confidence": 0.8920243040044257,
+          "logistic_mean_confidence": 0.9410858952885445,
+          "scgpt_ece": 0.22536945596654367,
+          "logistic_ece": 0.11770436549013996
+        },
+        "not_truncated": {
+          "n": 2520,
+          "scgpt_accuracy": 0.8650793650793651,
+          "logistic_accuracy": 0.8904761904761904,
+          "paired_accuracy_diff_scgpt_minus_logistic": -0.025396825396825307,
+          "scgpt_mean_confidence": 0.937197945822799,
+          "logistic_mean_confidence": 0.9499893054383641,
+          "scgpt_ece": 0.07211858074343394,
+          "logistic_ece": 0.05951311496217367
+        },
+        "near_below_1000_1199": {
+          "n": 128,
+          "scgpt_accuracy": 0.875,
+          "logistic_accuracy": 0.90625,
+          "paired_accuracy_diff_scgpt_minus_logistic": -0.03125,
+          "scgpt_mean_confidence": 0.9338925573974848,
+          "logistic_mean_confidence": 0.9614644105920083,
+          "scgpt_ece": 0.05889255739748477,
+          "logistic_ece": 0.055214410592008316
+        },
+        "near_above_1200_1400": {
+          "n": 39,
+          "scgpt_accuracy": 0.7692307692307693,
+          "logistic_accuracy": 0.8974358974358975,
+          "paired_accuracy_diff_scgpt_minus_logistic": -0.1282051282051282,
+          "scgpt_mean_confidence": 0.8929325326895102,
+          "logistic_mean_confidence": 0.9539610105580068,
+          "scgpt_ece": 0.14081002351565236,
+          "logistic_ece": 0.08753702586295507
+        }
+      },
+      "embedding_geometry_by_truncation": {
+        "False": {
+          "n": 2520,
+          "mean_norm": 1.0000000016511668,
+          "mean_cosine_own_label_loo_centroid": 0.9847995774731186,
+          "mean_cross_donor_10nn_label_purity": 0.786468253968254
+        },
+        "True": {
+          "n": 47,
+          "mean_norm": 1.0000000066912584,
+          "mean_cosine_own_label_loo_centroid": 0.981412481859444,
+          "mean_cross_donor_10nn_label_purity": 0.6851063829787235
+        }
+      },
+      "correlations": {
+        "detected_vocab": {
+          "detected_vocab": 1.0,
+          "n_genes_raw": 0.9997283905684605,
+          "n_counts_raw": 0.8735209685149468
+        },
+        "n_genes_raw": {
+          "detected_vocab": 0.9997283905684605,
+          "n_genes_raw": 1.0,
+          "n_counts_raw": 0.8715752669921518
+        },
+        "n_counts_raw": {
+          "detected_vocab": 0.873520968514947,
+          "n_genes_raw": 0.8715752669921519,
+          "n_counts_raw": 1.0
+        }
+      }
+    },
+    "wilk": {
+      "n": 2100,
+      "truncated_gt_1199": 612,
+      "truncation_rate": 0.2914285714285714,
+      "exactly_1199_not_truncated": 2,
+      "reported_cells_sampled_to_max_length": 614,
+      "mapping": {
+        "input_gene_columns": 24591,
+        "unique_input_symbols": 24590,
+        "vocab_gene_columns": 19663,
+        "unique_vocab_symbols_retained": 19663,
+        "duplicate_symbol_columns_collapsed": 0
+      },
+      "detected_vocab_quantiles": {
+        "0": 261.0,
+        "0.1": 624.0,
+        "0.25": 751.75,
+        "0.5": 980.5,
+        "0.75": 1249.5,
+        "0.9": 1472.0,
+        "0.95": 1570.0,
+        "0.99": 1676.0099999999998,
+        "1": 1881.0
+      },
+      "raw_detected_gene_quantiles": {
+        "0": 272.0,
+        "0.1": 639.0,
+        "0.25": 769.75,
+        "0.5": 1000.0,
+        "0.75": 1272.25,
+        "0.9": 1502.0,
+        "0.95": 1598.1499999999999,
+        "0.99": 1709.0,
+        "1": 1917.0
+      },
+      "raw_count_quantiles": {
+        "0": 716.0,
+        "0.1": 1205.0,
+        "0.25": 1336.0,
+        "0.5": 1665.5,
+        "0.75": 2012.25,
+        "0.9": 2197.0,
+        "0.95": 2319.05,
+        "0.99": 2469.0199999999995,
+        "1": 3094.0
+      },
+      "median_counts_per_detected_vocab_gene": 1.681289675859789,
+      "median_singleton_fraction_detected_vocab": 0.7527385071939092,
+      "omitted_genes_among_truncated_quantiles": {
+        "0": 1.0,
+        "0.1": 35.0,
+        "0.25": 87.0,
+        "0.5": 197.0,
+        "0.75": 324.5,
+        "0.9": 425.0,
+        "0.95": 464.0,
+        "0.99": 522.67,
+        "1": 682.0
+      },
+      "omitted_fraction_among_truncated_quantiles": {
+        "0": 0.0008333333333333334,
+        "0.1": 0.028363047001620744,
+        "0.25": 0.06765163297045101,
+        "0.5": 0.14111703778963114,
+        "0.75": 0.21299613575449663,
+        "0.9": 0.2616995073891626,
+        "0.95": 0.2790138304269393,
+        "0.99": 0.3035829416259757,
+        "1": 0.36257309941520466
+      },
+      "retained_count_mass_among_truncated_quantiles": {
+        "0": 0.6552999178307313,
+        "0.1": 0.7399809955074227,
+        "0.25": 0.788784750066827,
+        "0.5": 0.8584249563861723,
+        "0.75": 0.9330341034443654,
+        "0.9": 0.973188254196723,
+        "0.95": 0.9838814300379711,
+        "0.99": 0.9965164846191948,
+        "1": 0.9994553376906318
+      },
+      "retained_log_expression_mass_among_truncated_quantiles": {
+        "0": 0.6399877073349465,
+        "0.1": 0.7383303822759916,
+        "0.25": 0.7871539118853469,
+        "0.5": 0.8584658053817845,
+        "0.75": 0.9331296805689376,
+        "0.9": 0.9724772517680494,
+        "0.95": 0.9845811003001517,
+        "0.99": 0.9964930728098188,
+        "1": 0.9992625113795703
+      },
+      "by_donor": {
+        "H1": {
+          "n": 356,
+          "truncated": 92,
+          "truncation_rate": 0.25842696629213485,
+          "median_detected_vocab": 927.0,
+          "median_raw_genes": 947.0,
+          "median_counts": 1528.0,
+          "scgpt_accuracy": 0.9157303370786517,
+          "logistic_accuracy": 0.8932584269662921
+        },
+        "H2": {
+          "n": 377,
+          "truncated": 139,
+          "truncation_rate": 0.3687002652519894,
+          "median_detected_vocab": 1081.0,
+          "median_raw_genes": 1107.0,
+          "median_counts": 1913.0,
+          "scgpt_accuracy": 0.9655172413793104,
+          "logistic_accuracy": 0.9124668435013262
+        },
+        "H3": {
+          "n": 314,
+          "truncated": 116,
+          "truncation_rate": 0.36942675159235666,
+          "median_detected_vocab": 1093.0,
+          "median_raw_genes": 1118.0,
+          "median_counts": 1871.0,
+          "scgpt_accuracy": 0.9076433121019108,
+          "logistic_accuracy": 0.8757961783439491
+        },
+        "H4": {
+          "n": 355,
+          "truncated": 117,
+          "truncation_rate": 0.3295774647887324,
+          "median_detected_vocab": 1016.0,
+          "median_raw_genes": 1041.0,
+          "median_counts": 1730.0,
+          "scgpt_accuracy": 0.9436619718309859,
+          "logistic_accuracy": 0.9098591549295775
+        },
+        "H5": {
+          "n": 363,
+          "truncated": 102,
+          "truncation_rate": 0.2809917355371901,
+          "median_detected_vocab": 952.0,
+          "median_raw_genes": 972.0,
+          "median_counts": 1599.0,
+          "scgpt_accuracy": 0.9256198347107438,
+          "logistic_accuracy": 0.9035812672176309
+        },
+        "H6": {
+          "n": 335,
+          "truncated": 46,
+          "truncation_rate": 0.1373134328358209,
+          "median_detected_vocab": 798.0,
+          "median_raw_genes": 816.0,
+          "median_counts": 1370.0,
+          "scgpt_accuracy": 0.8805970149253731,
+          "logistic_accuracy": 0.8776119402985074
+        }
+      },
+      "by_label": {
+        "B cells": {
+          "n": 300,
+          "truncated": 52,
+          "truncation_rate": 0.17333333333333334,
+          "median_detected_vocab": 833.5,
+          "median_raw_genes": 852.5,
+          "median_counts": 1472.0,
+          "scgpt_accuracy": 1.0,
+          "logistic_accuracy": 0.9666666666666667
+        },
+        "CD14+ Monocytes": {
+          "n": 300,
+          "truncated": 115,
+          "truncation_rate": 0.38333333333333336,
+          "median_detected_vocab": 1088.5,
+          "median_raw_genes": 1112.5,
+          "median_counts": 1839.0,
+          "scgpt_accuracy": 0.95,
+          "logistic_accuracy": 0.9433333333333334
+        },
+        "CD4 T cells": {
+          "n": 300,
+          "truncated": 49,
+          "truncation_rate": 0.16333333333333333,
+          "median_detected_vocab": 836.0,
+          "median_raw_genes": 852.0,
+          "median_counts": 1458.0,
+          "scgpt_accuracy": 0.91,
+          "logistic_accuracy": 0.8933333333333333
+        },
+        "CD8 T cells": {
+          "n": 300,
+          "truncated": 80,
+          "truncation_rate": 0.26666666666666666,
+          "median_detected_vocab": 890.5,
+          "median_raw_genes": 911.5,
+          "median_counts": 1502.0,
+          "scgpt_accuracy": 0.83,
+          "logistic_accuracy": 0.7966666666666666
+        },
+        "Dendritic cells": {
+          "n": 269,
+          "truncated": 124,
+          "truncation_rate": 0.46096654275092935,
+          "median_detected_vocab": 1180.0,
+          "median_raw_genes": 1202.0,
+          "median_counts": 1910.0,
+          "scgpt_accuracy": 0.9591078066914498,
+          "logistic_accuracy": 0.966542750929368
+        },
+        "FCGR3A+ Monocytes": {
+          "n": 268,
+          "truncated": 128,
+          "truncation_rate": 0.47761194029850745,
+          "median_detected_vocab": 1179.0,
+          "median_raw_genes": 1204.5,
+          "median_counts": 1929.5,
+          "scgpt_accuracy": 0.9738805970149254,
+          "logistic_accuracy": 0.9701492537313433
+        },
+        "NK cells": {
+          "n": 300,
+          "truncated": 50,
+          "truncation_rate": 0.16666666666666666,
+          "median_detected_vocab": 857.0,
+          "median_raw_genes": 879.0,
+          "median_counts": 1451.5,
+          "scgpt_accuracy": 0.8633333333333333,
+          "logistic_accuracy": 0.83
+        },
+        "Platelet": {
+          "n": 63,
+          "truncated": 14,
+          "truncation_rate": 0.2222222222222222,
+          "median_detected_vocab": 827.0,
+          "median_raw_genes": 844.0,
+          "median_counts": 1644.0,
+          "scgpt_accuracy": 0.8888888888888888,
+          "logistic_accuracy": 0.5238095238095238
+        }
+      },
+      "performance_subgroups": {
+        "all": {
+          "n": 2100,
+          "scgpt_accuracy": 0.9242857142857143,
+          "logistic_accuracy": 0.8961904761904762,
+          "paired_accuracy_diff_scgpt_minus_logistic": 0.028095238095238062,
+          "scgpt_mean_confidence": 0.9645125722317468,
+          "logistic_mean_confidence": 0.9622757988679685,
+          "scgpt_ece": 0.04022685794603259,
+          "logistic_ece": 0.06608532267749245
+        },
+        "truncated": {
+          "n": 612,
+          "scgpt_accuracy": 0.954248366013072,
+          "logistic_accuracy": 0.9199346405228758,
+          "paired_accuracy_diff_scgpt_minus_logistic": 0.03431372549019618,
+          "scgpt_mean_confidence": 0.9739482855679942,
+          "logistic_mean_confidence": 0.9735976510816299,
+          "scgpt_ece": 0.02609694228063227,
+          "logistic_ece": 0.054701771838836184
+        },
+        "not_truncated": {
+          "n": 1488,
+          "scgpt_accuracy": 0.9119623655913979,
+          "logistic_accuracy": 0.8864247311827957,
+          "paired_accuracy_diff_scgpt_minus_logistic": 0.025537634408602128,
+          "scgpt_mean_confidence": 0.9606317546499031,
+          "logistic_mean_confidence": 0.9576192306188014,
+          "scgpt_ece": 0.04866938905850531,
+          "logistic_ece": 0.07119449943600553
+        },
+        "near_below_1000_1199": {
+          "n": 382,
+          "scgpt_accuracy": 0.93717277486911,
+          "logistic_accuracy": 0.9319371727748691,
+          "paired_accuracy_diff_scgpt_minus_logistic": 0.005235602094240899,
+          "scgpt_mean_confidence": 0.9707785755863989,
+          "logistic_mean_confidence": 0.9744093338365619,
+          "scgpt_ece": 0.03503616770524634,
+          "logistic_ece": 0.05760416040536928
+        },
+        "near_above_1200_1400": {
+          "n": 311,
+          "scgpt_accuracy": 0.9678456591639871,
+          "logistic_accuracy": 0.932475884244373,
+          "paired_accuracy_diff_scgpt_minus_logistic": 0.03536977491961413,
+          "scgpt_mean_confidence": 0.9741876550809363,
+          "logistic_mean_confidence": 0.9739012834465102,
+          "scgpt_ece": 0.014333760623379883,
+          "logistic_ece": 0.048009343906508954
+        }
+      },
+      "embedding_geometry_by_truncation": {
+        "False": {
+          "n": 1488,
+          "mean_norm": 1.0000000017954291,
+          "mean_cosine_own_label_loo_centroid": 0.9911555703708423,
+          "mean_cross_donor_10nn_label_purity": 0.8674059139784946
+        },
+        "True": {
+          "n": 612,
+          "mean_norm": 0.9999999989580729,
+          "mean_cosine_own_label_loo_centroid": 0.9915006190378961,
+          "mean_cross_donor_10nn_label_purity": 0.8923202614379083
+        }
+      },
+      "correlations": {
+        "detected_vocab": {
+          "detected_vocab": 1.0,
+          "n_genes_raw": 0.9998476829145347,
+          "n_counts_raw": 0.961159964839142
+        },
+        "n_genes_raw": {
+          "detected_vocab": 0.9998476829145349,
+          "n_genes_raw": 1.0,
+          "n_counts_raw": 0.9609897315074794
+        },
+        "n_counts_raw": {
+          "detected_vocab": 0.9611599648391419,
+          "n_genes_raw": 0.9609897315074791,
+          "n_counts_raw": 1.0
+        }
+      }
+    }
+  },
+  "cross_cohort": {
+    "truncation_rate_ratio_wilk_over_kang": 15.916960486322187,
+    "median_detected_vocab_ratio": 1.9688755020080322,
+    "median_raw_counts_ratio": 1.344229217110573
+  },
+  "correction": {
+    "reported_614_includes_exactly_1199": true,
+    "actual_wilk_truncated_gt_1199": 612,
+    "wilk_exactly_1199_not_truncated": 2,
+    "kang_truncated_gt_1199": 47,
+    "cause": "metrics cells_sampled_to_max_length counted retained length equal to 1199 rather than detected length greater than 1199"
+  },
+  "sensitivity_design": {
+    "primary_cells": "all 4667 CB010 pilot cells for classification; new inference only for 659 actually truncated cells plus fixed parity controls",
+    "arms": [
+      {
+        "id": "A_original",
+        "handling": "saved CB010 embeddings from seeded random sampling to 1199 genes",
+        "new_inference_cells": 0
+      },
+      {
+        "id": "B_top_expression",
+        "handling": "deterministic top 1199 detected vocabulary genes by total-count normalized log expression with vocabulary ID tie break",
+        "new_inference_cells": 659
+      },
+      {
+        "id": "C_random_replicates",
+        "handling": "five independent seeded random samples to 1199 genes for truncated cells",
+        "new_inference_cells": 3295
+      },
+      {
+        "id": "D_expression_stratified",
+        "handling": "deterministic allocation across expression bins proportional to detected genes in each bin then highest expression within bin",
+        "new_inference_cells": 659
+      },
+      {
+        "id": "E_full_length_exploratory",
+        "handling": "all detected genes up to 1906 only if official parity and memory gates pass; not official checkpoint protocol",
+        "new_inference_cells": 659
+      }
+    ],
+    "heads": [
+      "original LODO head retrained from saved embeddings and applied unchanged to alternative embeddings",
+      "new LODO StandardScaler plus logistic head retrained separately for each arm"
+    ],
+    "folds": "identical Kang 8 donor and Wilk 6 donor leave-one-donor-out folds; nontruncated embeddings reused byte for byte",
+    "metrics": [
+      "per-cell embedding cosine distance",
+      "prediction flip rate",
+      "confidence change",
+      "accuracy",
+      "balanced accuracy",
+      "macro F1",
+      "log loss",
+      "Brier score",
+      "ECE",
+      "error-detection AUROC",
+      "selective accuracy",
+      "truncated subgroup metrics",
+      "donor bootstrap paired intervals",
+      "McNemar discordance"
+    ],
+    "compute_estimate": "Benchmark 32 longest truncated cells first. CB010 averaged 0.96 seconds per pilot cell overall but truncated cells use maximum length. Budget 20 to 30 minutes per 659-cell arm on the same 4 CPU host and stop for re-estimation if benchmark projects above 45 minutes per arm.",
+    "failure_gates": [
+      "official parity gate fails",
+      "barcode order or donor fold mismatch",
+      "nonfinite or non-unit embeddings",
+      "probability row sums outside 1e-6",
+      "new inference changes nontruncated control embeddings beyond numerical tolerance",
+      "runtime projection above approved cap",
+      "alternative handling materially changes Wilk conclusion without a prespecified interpretation rule"
+    ],
+    "decision_rule": "NO-GO for full-cohort extraction until parity, overlap, and truncation sensitivity pass. A material sensitivity result is an absolute paired accuracy change of at least 0.01 in either cohort, prediction flips in at least 2 percent of truncated cells, or a donor-bootstrap interval for arm difference excluding zero."
+  }
+}

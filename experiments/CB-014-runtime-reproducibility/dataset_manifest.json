@@ -1,0 +1,26 @@
+{
+  "source": "Wilk GSE150728 healthy CB010 pilot real cells",
+  "subsets": {
+    "12": {
+      "cells": 12,
+      "barcodes_sha256": "1ec2a6b3544f9db44b1ed741ebef83e1f81a280a5d31bf022b1b354d6679da26",
+      "n_genes_median": 964.0,
+      "n_genes_min": 272,
+      "n_genes_max": 1571
+    },
+    "24": {
+      "cells": 24,
+      "barcodes_sha256": "f9c0971a8d36e5003d406a95ef9859934e2f73c78d3fc7c71b21d4fd786bea6e",
+      "n_genes_median": 990.0,
+      "n_genes_min": 272,
+      "n_genes_max": 1677
+    },
+    "48": {
+      "cells": 48,
+      "barcodes_sha256": "7e4b5401020568c08efa747d4824f3c35036051651ef2607b3b2dba1c0596a51",
+      "n_genes_median": 1001.0,
+      "n_genes_min": 272,
+      "n_genes_max": 1917
+    }
+  }
+}

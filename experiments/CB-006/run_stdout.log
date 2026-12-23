@@ -1,0 +1,33 @@
+CB-006 started 2026-12-20T21:49:48.840741+00:00
+stim full (12358, 35635) pilot 2613 manifest {'B cells': 1266, 'CD14+ Monocytes': 2600, 'CD4 T cells': 5228, 'CD8 T cells': 960, 'Dendritic cells': 229, 'FCGR3A+ Monocytes': 860, 'Megakaryocytes': 138, 'NK cells': 1077}
+embedding saved artifact found embeddings_kang_stim_pilot50.npz
+stim emb (2613, 256) {'input_genes': 35635, 'kept_genes': 21438, 'input_columns_mapped': 21438, 'collapsed_duplicate_columns': 0} {'cells': 2613, 'empty_cells': 0, 'truncated_cells': 1, 'token_length_median': 539.0, 'token_length_max': 2048}
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+donor 101 ctrl->stim LODO gf acc 0.7872 logistic 0.8805
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+donor 1015 ctrl->stim LODO gf acc 0.7543 logistic 0.8457
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+donor 1016 ctrl->stim LODO gf acc 0.7969 logistic 0.7846
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+donor 1039 ctrl->stim LODO gf acc 0.7492 logistic 0.8407
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+donor 107 ctrl->stim LODO gf acc 0.8083 logistic 0.8421
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+donor 1244 ctrl->stim LODO gf acc 0.7700 logistic 0.8722
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+donor 1256 ctrl->stim LODO gf acc 0.7708 logistic 0.8424
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+donor 1488 ctrl->stim LODO gf acc 0.7473 logistic 0.8253
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+Completed in 64.8s

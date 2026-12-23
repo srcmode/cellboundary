@@ -1,0 +1,755 @@
+{
+  "experiment_id": "CB-015",
+  "asset_sha256": "9f60a7217408bab362e86ccbdcfa20e6e700ba318fe8ccab940b18a4fcb5380e",
+  "asset_bytes": 14244656399,
+  "dataset_id": "c838aec3-03ef-4398-b882-0e3912abfff0",
+  "dataset_version_id": "f89a12c2-7a3b-415b-ab87-bbc550fe17f4",
+  "licence": "CC BY 4.0 public CELLxGENE matrix with attribution per the experiment acquisition manifest",
+  "raw_location": "raw.X",
+  "raw_encoding": "csr_matrix",
+  "selected_cells": 2900,
+  "selected_donors": [
+    "JP_RIK_H111",
+    "JP_RIK_H078",
+    "JP_RIK_H121",
+    "JP_RIK_H072",
+    "JP_RIK_H010",
+    "KR_SGI_H103",
+    "KR_SGI_H108",
+    "KR_SGI_H073",
+    "KR_SGI_H156",
+    "KR_SGI_H023",
+    "SG_HEL_H443",
+    "SG_HEL_H365",
+    "SG_HEL_H323",
+    "SG_HEL_H074",
+    "SG_HEL_H273",
+    "SG_HEL_H220",
+    "TH_MAH_H023",
+    "TH_MAH_H007",
+    "TH_MAH_H045",
+    "TH_MAH_H039"
+  ],
+  "classes": [
+    "B cells",
+    "CD4 T cells",
+    "CD8 T cells",
+    "NK cells",
+    "CD14 monocytes",
+    "FCGR3A monocytes",
+    "dendritic cells",
+    "platelet or megakaryocyte lineage"
+  ],
+  "selected_counts_path": "data/raw/cb015/selected_counts.npz",
+  "selected_counts_sha256": "2c909b2a0bc1527f61128486d362b503556676d0c7ff9e5616040e865de77ff3",
+  "selected_counts_shape": [
+    2900,
+    35477
+  ],
+  "selected_counts_nnz": 6327639,
+  "selected_var_sha256": "aded2db3ee69300dc01ea128941a342a5d379dca9b1e289a8598433ecb4bd998",
+  "sampling_manifest_sha256": "eda48cbdcc7d71b15b9bc618a81215b3b2cd434f1ddbd7defd3a195ef0838c9e",
+  "donor_label_amendment_sha256": "4ea9516d18f408563a0ca70799595c225b007f96807d51fcbb0920c562a2c9f3",
+  "sampling": {
+    "seed": 20261221,
+    "cap_per_donor_broad_label": 20,
+    "selected_cells": 2900,
+    "maximum_cells": 3200,
+    "strata": {
+      "JP_RIK_H010|B cells": {
+        "available": 31,
+        "selected": 20
+      },
+      "JP_RIK_H010|CD14 monocytes": {
+        "available": 377,
+        "selected": 20
+      },
+      "JP_RIK_H010|CD4 T cells": {
+        "available": 425,
+        "selected": 20
+      },
+      "JP_RIK_H010|CD8 T cells": {
+        "available": 119,
+        "selected": 20
+      },
+      "JP_RIK_H010|FCGR3A monocytes": {
+        "available": 63,
+        "selected": 20
+      },
+      "JP_RIK_H010|NK cells": {
+        "available": 142,
+        "selected": 20
+      },
+      "JP_RIK_H010|dendritic cells": {
+        "available": 16,
+        "selected": 16
+      },
+      "JP_RIK_H010|platelet or megakaryocyte lineage": {
+        "available": 4,
+        "selected": 4
+      },
+      "JP_RIK_H072|B cells": {
+        "available": 53,
+        "selected": 20
+      },
+      "JP_RIK_H072|CD14 monocytes": {
+        "available": 281,
+        "selected": 20
+      },
+      "JP_RIK_H072|CD4 T cells": {
+        "available": 806,
+        "selected": 20
+      },
+      "JP_RIK_H072|CD8 T cells": {
+        "available": 505,
+        "selected": 20
+      },
+      "JP_RIK_H072|FCGR3A monocytes": {
+        "available": 84,
+        "selected": 20
+      },
+      "JP_RIK_H072|NK cells": {
+        "available": 245,
+        "selected": 20
+      },
+      "JP_RIK_H072|dendritic cells": {
+        "available": 36,
+        "selected": 20
+      },
+      "JP_RIK_H072|platelet or megakaryocyte lineage": {
+        "available": 1,
+        "selected": 1
+      },
+      "JP_RIK_H078|B cells": {
+        "available": 113,
+        "selected": 20
+      },
+      "JP_RIK_H078|CD14 monocytes": {
+        "available": 470,
+        "selected": 20
+      },
+      "JP_RIK_H078|CD4 T cells": {
+        "available": 745,
+        "selected": 20
+      },
+      "JP_RIK_H078|CD8 T cells": {
+        "available": 487,
+        "selected": 20
+      },
+      "JP_RIK_H078|FCGR3A monocytes": {
+        "available": 80,
+        "selected": 20
+      },
+      "JP_RIK_H078|NK cells": {
+        "available": 202,
+        "selected": 20
+      },
+      "JP_RIK_H078|dendritic cells": {
+        "available": 29,
+        "selected": 20
+      },
+      "JP_RIK_H078|platelet or megakaryocyte lineage": {
+        "available": 20,
+        "selected": 20
+      },
+      "JP_RIK_H111|B cells": {
+        "available": 76,
+        "selected": 20
+      },
+      "JP_RIK_H111|CD14 monocytes": {
+        "available": 609,
+        "selected": 20
+      },
+      "JP_RIK_H111|CD4 T cells": {
+        "available": 727,
+        "selected": 20
+      },
+      "JP_RIK_H111|CD8 T cells": {
+        "available": 531,
+        "selected": 20
+      },
+      "JP_RIK_H111|FCGR3A monocytes": {
+        "available": 54,
+        "selected": 20
+      },
+      "JP_RIK_H111|NK cells": {
+        "available": 215,
+        "selected": 20
+      },
+      "JP_RIK_H111|dendritic cells": {
+        "available": 15,
+        "selected": 15
+      },
+      "JP_RIK_H111|platelet or megakaryocyte lineage": {
+        "available": 7,
+        "selected": 7
+      },
+      "JP_RIK_H121|B cells": {
+        "available": 9,
+        "selected": 9
+      },
+      "JP_RIK_H121|CD14 monocytes": {
+        "available": 373,
+        "selected": 20
+      },
+      "JP_RIK_H121|CD4 T cells": {
+        "available": 347,
+        "selected": 20
+      },
+      "JP_RIK_H121|CD8 T cells": {
+        "available": 594,
+        "selected": 20
+      },
+      "JP_RIK_H121|FCGR3A monocytes": {
+        "available": 93,
+        "selected": 20
+      },
+      "JP_RIK_H121|NK cells": {
+        "available": 233,
+        "selected": 20
+      },
+      "JP_RIK_H121|dendritic cells": {
+        "available": 31,
+        "selected": 20
+      },
+      "JP_RIK_H121|platelet or megakaryocyte lineage": {
+        "available": 18,
+        "selected": 18
+      },
+      "KR_SGI_H023|B cells": {
+        "available": 92,
+        "selected": 20
+      },
+      "KR_SGI_H023|CD14 monocytes": {
+        "available": 159,
+        "selected": 20
+      },
+      "KR_SGI_H023|CD4 T cells": {
+        "available": 649,
+        "selected": 20
+      },
+      "KR_SGI_H023|CD8 T cells": {
+        "available": 335,
+        "selected": 20
+      },
+      "KR_SGI_H023|FCGR3A monocytes": {
+        "available": 45,
+        "selected": 20
+      },
+      "KR_SGI_H023|NK cells": {
+        "available": 424,
+        "selected": 20
+      },
+      "KR_SGI_H023|dendritic cells": {
+        "available": 14,
+        "selected": 14
+      },
+      "KR_SGI_H023|platelet or megakaryocyte lineage": {
+        "available": 17,
+        "selected": 17
+      },
+      "KR_SGI_H073|B cells": {
+        "available": 128,
+        "selected": 20
+      },
+      "KR_SGI_H073|CD14 monocytes": {
+        "available": 219,
+        "selected": 20
+      },
+      "KR_SGI_H073|CD4 T cells": {
+        "available": 838,
+        "selected": 20
+      },
+      "KR_SGI_H073|CD8 T cells": {
+        "available": 467,
+        "selected": 20
+      },
+      "KR_SGI_H073|FCGR3A monocytes": {
+        "available": 21,
+        "selected": 20
+      },
+      "KR_SGI_H073|NK cells": {
+        "available": 156,
+        "selected": 20
+      },
+      "KR_SGI_H073|dendritic cells": {
+        "available": 46,
+        "selected": 20
+      },
+      "KR_SGI_H073|platelet or megakaryocyte lineage": {
+        "available": 8,
+        "selected": 8
+      },
+      "KR_SGI_H103|B cells": {
+        "available": 140,
+        "selected": 20
+      },
+      "KR_SGI_H103|CD14 monocytes": {
+        "available": 108,
+        "selected": 20
+      },
+      "KR_SGI_H103|CD4 T cells": {
+        "available": 962,
+        "selected": 20
+      },
+      "KR_SGI_H103|CD8 T cells": {
+        "available": 277,
+        "selected": 20
+      },
+      "KR_SGI_H103|FCGR3A monocytes": {
+        "available": 119,
+        "selected": 20
+      },
+      "KR_SGI_H103|NK cells": {
+        "available": 697,
+        "selected": 20
+      },
+      "KR_SGI_H103|dendritic cells": {
+        "available": 5,
+        "selected": 5
+      },
+      "KR_SGI_H103|platelet or megakaryocyte lineage": {
+        "available": 314,
+        "selected": 20
+      },
+      "KR_SGI_H108|B cells": {
+        "available": 54,
+        "selected": 20
+      },
+      "KR_SGI_H108|CD14 monocytes": {
+        "available": 209,
+        "selected": 20
+      },
+      "KR_SGI_H108|CD4 T cells": {
+        "available": 1016,
+        "selected": 20
+      },
+      "KR_SGI_H108|CD8 T cells": {
+        "available": 253,
+        "selected": 20
+      },
+      "KR_SGI_H108|FCGR3A monocytes": {
+        "available": 77,
+        "selected": 20
+      },
+      "KR_SGI_H108|NK cells": {
+        "available": 190,
+        "selected": 20
+      },
+      "KR_SGI_H108|dendritic cells": {
+        "available": 23,
+        "selected": 20
+      },
+      "KR_SGI_H108|platelet or megakaryocyte lineage": {
+        "available": 26,
+        "selected": 20
+      },
+      "KR_SGI_H156|B cells": {
+        "available": 75,
+        "selected": 20
+      },
+      "KR_SGI_H156|CD14 monocytes": {
+        "available": 203,
+        "selected": 20
+      },
+      "KR_SGI_H156|CD4 T cells": {
+        "available": 1011,
+        "selected": 20
+      },
+      "KR_SGI_H156|CD8 T cells": {
+        "available": 370,
+        "selected": 20
+      },
+      "KR_SGI_H156|FCGR3A monocytes": {
+        "available": 120,
+        "selected": 20
+      },
+      "KR_SGI_H156|NK cells": {
+        "available": 567,
+        "selected": 20
+      },
+      "KR_SGI_H156|dendritic cells": {
+        "available": 10,
+        "selected": 10
+      },
+      "KR_SGI_H156|platelet or megakaryocyte lineage": {
+        "available": 39,
+        "selected": 20
+      },
+      "SG_HEL_H074|B cells": {
+        "available": 12,
+        "selected": 12
+      },
+      "SG_HEL_H074|CD14 monocytes": {
+        "available": 178,
+        "selected": 20
+      },
+      "SG_HEL_H074|CD4 T cells": {
+        "available": 443,
+        "selected": 20
+      },
+      "SG_HEL_H074|CD8 T cells": {
+        "available": 296,
+        "selected": 20
+      },
+      "SG_HEL_H074|FCGR3A monocytes": {
+        "available": 117,
+        "selected": 20
+      },
+      "SG_HEL_H074|NK cells": {
+        "available": 266,
+        "selected": 20
+      },
+      "SG_HEL_H074|dendritic cells": {
+        "available": 19,
+        "selected": 19
+      },
+      "SG_HEL_H074|platelet or megakaryocyte lineage": {
+        "available": 2,
+        "selected": 2
+      },
+      "SG_HEL_H220|B cells": {
+        "available": 39,
+        "selected": 20
+      },
+      "SG_HEL_H220|CD14 monocytes": {
+        "available": 587,
+        "selected": 20
+      },
+      "SG_HEL_H220|CD4 T cells": {
+        "available": 419,
+        "selected": 20
+      },
+      "SG_HEL_H220|CD8 T cells": {
+        "available": 531,
+        "selected": 20
+      },
+      "SG_HEL_H220|FCGR3A monocytes": {
+        "available": 149,
+        "selected": 20
+      },
+      "SG_HEL_H220|NK cells": {
+        "available": 220,
+        "selected": 20
+      },
+      "SG_HEL_H220|dendritic cells": {
+        "available": 22,
+        "selected": 20
+      },
+      "SG_HEL_H220|platelet or megakaryocyte lineage": {
+        "available": 15,
+        "selected": 15
+      },
+      "SG_HEL_H273|B cells": {
+        "available": 10,
+        "selected": 10
+      },
+      "SG_HEL_H273|CD14 monocytes": {
+        "available": 421,
+        "selected": 20
+      },
+      "SG_HEL_H273|CD4 T cells": {
+        "available": 440,
+        "selected": 20
+      },
+      "SG_HEL_H273|CD8 T cells": {
+        "available": 502,
+        "selected": 20
+      },
+      "SG_HEL_H273|FCGR3A monocytes": {
+        "available": 165,
+        "selected": 20
+      },
+      "SG_HEL_H273|NK cells": {
+        "available": 515,
+        "selected": 20
+      },
+      "SG_HEL_H273|dendritic cells": {
+        "available": 38,
+        "selected": 20
+      },
+      "SG_HEL_H273|platelet or megakaryocyte lineage": {
+        "available": 1,
+        "selected": 1
+      },
+      "SG_HEL_H323|B cells": {
+        "available": 66,
+        "selected": 20
+      },
+      "SG_HEL_H323|CD14 monocytes": {
+        "available": 230,
+        "selected": 20
+      },
+      "SG_HEL_H323|CD4 T cells": {
+        "available": 626,
+        "selected": 20
+      },
+      "SG_HEL_H323|CD8 T cells": {
+        "available": 419,
+        "selected": 20
+      },
+      "SG_HEL_H323|FCGR3A monocytes": {
+        "available": 172,
+        "selected": 20
+      },
+      "SG_HEL_H323|NK cells": {
+        "available": 261,
+        "selected": 20
+      },
+      "SG_HEL_H323|dendritic cells": {
+        "available": 34,
+        "selected": 20
+      },
+      "SG_HEL_H323|platelet or megakaryocyte lineage": {
+        "available": 5,
+        "selected": 5
+      },
+      "SG_HEL_H365|B cells": {
+        "available": 50,
+        "selected": 20
+      },
+      "SG_HEL_H365|CD14 monocytes": {
+        "available": 148,
+        "selected": 20
+      },
+      "SG_HEL_H365|CD4 T cells": {
+        "available": 209,
+        "selected": 20
+      },
+      "SG_HEL_H365|CD8 T cells": {
+        "available": 128,
+        "selected": 20
+      },
+      "SG_HEL_H365|FCGR3A monocytes": {
+        "available": 36,
+        "selected": 20
+      },
+      "SG_HEL_H365|NK cells": {
+        "available": 61,
+        "selected": 20
+      },
+      "SG_HEL_H365|dendritic cells": {
+        "available": 7,
+        "selected": 7
+      },
+      "SG_HEL_H365|platelet or megakaryocyte lineage": {
+        "available": 3,
+        "selected": 3
+      },
+      "SG_HEL_H443|B cells": {
+        "available": 59,
+        "selected": 20
+      },
+      "SG_HEL_H443|CD14 monocytes": {
+        "available": 165,
+        "selected": 20
+      },
+      "SG_HEL_H443|CD4 T cells": {
+        "available": 420,
+        "selected": 20
+      },
+      "SG_HEL_H443|CD8 T cells": {
+        "available": 130,
+        "selected": 20
+      },
+      "SG_HEL_H443|FCGR3A monocytes": {
+        "available": 24,
+        "selected": 20
+      },
+      "SG_HEL_H443|NK cells": {
+        "available": 154,
+        "selected": 20
+      },
+      "SG_HEL_H443|dendritic cells": {
+        "available": 2,
+        "selected": 2
+      },
+      "SG_HEL_H443|platelet or megakaryocyte lineage": {
+        "available": 12,
+        "selected": 12
+      },
+      "TH_MAH_H007|B cells": {
+        "available": 159,
+        "selected": 20
+      },
+      "TH_MAH_H007|CD14 monocytes": {
+        "available": 261,
+        "selected": 20
+      },
+      "TH_MAH_H007|CD4 T cells": {
+        "available": 1341,
+        "selected": 20
+      },
+      "TH_MAH_H007|CD8 T cells": {
+        "available": 661,
+        "selected": 20
+      },
+      "TH_MAH_H007|FCGR3A monocytes": {
+        "available": 50,
+        "selected": 20
+      },
+      "TH_MAH_H007|NK cells": {
+        "available": 632,
+        "selected": 20
+      },
+      "TH_MAH_H007|dendritic cells": {
+        "available": 19,
+        "selected": 19
+      },
+      "TH_MAH_H007|platelet or megakaryocyte lineage": {
+        "available": 5,
+        "selected": 5
+      },
+      "TH_MAH_H023|B cells": {
+        "available": 39,
+        "selected": 20
+      },
+      "TH_MAH_H023|CD14 monocytes": {
+        "available": 243,
+        "selected": 20
+      },
+      "TH_MAH_H023|CD4 T cells": {
+        "available": 718,
+        "selected": 20
+      },
+      "TH_MAH_H023|CD8 T cells": {
+        "available": 236,
+        "selected": 20
+      },
+      "TH_MAH_H023|FCGR3A monocytes": {
+        "available": 39,
+        "selected": 20
+      },
+      "TH_MAH_H023|NK cells": {
+        "available": 351,
+        "selected": 20
+      },
+      "TH_MAH_H023|dendritic cells": {
+        "available": 2,
+        "selected": 2
+      },
+      "TH_MAH_H023|platelet or megakaryocyte lineage": {
+        "available": 8,
+        "selected": 8
+      },
+      "TH_MAH_H039|B cells": {
+        "available": 122,
+        "selected": 20
+      },
+      "TH_MAH_H039|CD14 monocytes": {
+        "available": 223,
+        "selected": 20
+      },
+      "TH_MAH_H039|CD4 T cells": {
+        "available": 492,
+        "selected": 20
+      },
+      "TH_MAH_H039|CD8 T cells": {
+        "available": 456,
+        "selected": 20
+      },
+      "TH_MAH_H039|FCGR3A monocytes": {
+        "available": 36,
+        "selected": 20
+      },
+      "TH_MAH_H039|NK cells": {
+        "available": 257,
+        "selected": 20
+      },
+      "TH_MAH_H039|dendritic cells": {
+        "available": 14,
+        "selected": 14
+      },
+      "TH_MAH_H039|platelet or megakaryocyte lineage": {
+        "available": 47,
+        "selected": 20
+      },
+      "TH_MAH_H045|B cells": {
+        "available": 74,
+        "selected": 20
+      },
+      "TH_MAH_H045|CD14 monocytes": {
+        "available": 289,
+        "selected": 20
+      },
+      "TH_MAH_H045|CD4 T cells": {
+        "available": 480,
+        "selected": 20
+      },
+      "TH_MAH_H045|CD8 T cells": {
+        "available": 592,
+        "selected": 20
+      },
+      "TH_MAH_H045|FCGR3A monocytes": {
+        "available": 62,
+        "selected": 20
+      },
+      "TH_MAH_H045|NK cells": {
+        "available": 347,
+        "selected": 20
+      },
+      "TH_MAH_H045|dendritic cells": {
+        "available": 28,
+        "selected": 20
+      },
+      "TH_MAH_H045|platelet or megakaryocyte lineage": {
+        "available": 37,
+        "selected": 20
+      }
+    },
+    "extraction_order": "ascending source row index",
+    "sampling_order": "donor ID sorted then broad label sorted with one seeded generator"
+  },
+  "detected_genes_raw": {
+    "min": 298,
+    "median": 2120.5,
+    "max": 5349
+  },
+  "total_counts_raw": {
+    "min": 463.0,
+    "median": 5917.0,
+    "max": 29439.0
+  },
+  "cells_per_donor": {
+    "JP_RIK_H010": 140,
+    "JP_RIK_H072": 141,
+    "JP_RIK_H078": 160,
+    "JP_RIK_H111": 142,
+    "JP_RIK_H121": 147,
+    "KR_SGI_H023": 151,
+    "KR_SGI_H073": 148,
+    "KR_SGI_H103": 145,
+    "KR_SGI_H108": 160,
+    "KR_SGI_H156": 150,
+    "SG_HEL_H074": 133,
+    "SG_HEL_H220": 155,
+    "SG_HEL_H273": 131,
+    "SG_HEL_H323": 145,
+    "SG_HEL_H365": 130,
+    "SG_HEL_H443": 134,
+    "TH_MAH_H007": 144,
+    "TH_MAH_H023": 130,
+    "TH_MAH_H039": 154,
+    "TH_MAH_H045": 160
+  },
+  "cells_per_label": {
+    "B cells": 371,
+    "CD14 monocytes": 400,
+    "CD4 T cells": 400,
+    "CD8 T cells": 400,
+    "FCGR3A monocytes": 400,
+    "NK cells": 400,
+    "dendritic cells": 303,
+    "platelet or megakaryocyte lineage": 226
+  },
+  "cells_per_country": {
+    "JP": 730,
+    "KR": 754,
+    "SG": 828,
+    "TH": 588
+  },
+  "peak_rss_gib": 1.1475143432617188,
+  "runtime_seconds": 285.7263517379761,
+  "performance_inspected": false,
+  "full_cohort_extraction": "NO_GO"
+}

@@ -1,0 +1,459 @@
+{
+  "historical_experiment": "CB-009",
+  "historical_metrics_sha256": "adb2d152e1d94ca7a30ad5f8a9553d648f600dbf02a489b1ad753a8257f508e0",
+  "cohorts": {
+    "kang": {
+      "geneformer": {
+        "raw_accuracy": {
+          "corrected": 0.8332684067004286,
+          "historical": 0.8336579664978574,
+          "difference_corrected_minus_historical": -0.00038955979742882896,
+          "abs_difference": 0.00038955979742882896
+        },
+        "raw_ece": {
+          "corrected": 0.10203252164896402,
+          "historical": 0.10141893278591166,
+          "difference_corrected_minus_historical": 0.0006135888630523639,
+          "abs_difference": 0.0006135888630523639
+        },
+        "temperature_scaled_ece": {
+          "corrected": 0.023540546012035476,
+          "historical": 0.02572861518732052,
+          "difference_corrected_minus_historical": -0.0021880691752850442,
+          "abs_difference": 0.0021880691752850442
+        },
+        "temperatures_max_abs_difference": 0.012739591368053471,
+        "conformal_90": {
+          "empirical_coverage": {
+            "corrected": 0.9045578496299181,
+            "historical": 0.9049474094273471,
+            "difference_corrected_minus_historical": -0.00038955979742894,
+            "abs_difference": 0.00038955979742894
+          },
+          "mean_set_size": {
+            "corrected": 1.1943903389170238,
+            "historical": 1.1959485781067394,
+            "difference_corrected_minus_historical": -0.0015582391897155379,
+            "abs_difference": 0.0015582391897155379
+          },
+          "singleton_rate": {
+            "corrected": 0.8075574600701207,
+            "historical": 0.806388780677834,
+            "difference_corrected_minus_historical": 0.001168679392286709,
+            "abs_difference": 0.001168679392286709
+          },
+          "empty_rate": {
+            "corrected": 0.0,
+            "historical": 0.0,
+            "difference_corrected_minus_historical": 0.0,
+            "abs_difference": 0.0
+          }
+        },
+        "mondrian_conformal_90": {
+          "empirical_coverage": {
+            "corrected": 0.8994935722633425,
+            "historical": 0.9045578496299181,
+            "difference_corrected_minus_historical": -0.005064277366575665,
+            "abs_difference": 0.005064277366575665
+          },
+          "mean_set_size": {
+            "corrected": 1.5255161667315933,
+            "historical": 1.568367744448773,
+            "difference_corrected_minus_historical": -0.04285157771717962,
+            "abs_difference": 0.04285157771717962
+          },
+          "per_class_coverage": {
+            "B cells": {
+              "corrected": 0.9029649595687331,
+              "historical": 0.9029649595687331,
+              "difference_corrected_minus_historical": 0.0,
+              "abs_difference": 0.0
+            },
+            "CD14+ Monocytes": {
+              "corrected": 0.9025,
+              "historical": 0.9025,
+              "difference_corrected_minus_historical": 0.0,
+              "abs_difference": 0.0
+            },
+            "CD4 T cells": {
+              "corrected": 0.8875,
+              "historical": 0.89,
+              "difference_corrected_minus_historical": -0.0025000000000000577,
+              "abs_difference": 0.0025000000000000577
+            },
+            "CD8 T cells": {
+              "corrected": 0.9046242774566474,
+              "historical": 0.9161849710982659,
+              "difference_corrected_minus_historical": -0.011560693641618491,
+              "abs_difference": 0.011560693641618491
+            },
+            "Dendritic cells": {
+              "corrected": 0.9211822660098522,
+              "historical": 0.9261083743842364,
+              "difference_corrected_minus_historical": -0.0049261083743842304,
+              "abs_difference": 0.0049261083743842304
+            },
+            "FCGR3A+ Monocytes": {
+              "corrected": 0.8879781420765027,
+              "historical": 0.8961748633879781,
+              "difference_corrected_minus_historical": -0.008196721311475419,
+              "abs_difference": 0.008196721311475419
+            },
+            "Megakaryocytes": {
+              "corrected": 0.8934426229508197,
+              "historical": 0.9016393442622951,
+              "difference_corrected_minus_historical": -0.008196721311475419,
+              "abs_difference": 0.008196721311475419
+            },
+            "NK cells": {
+              "corrected": 0.9025069637883009,
+              "historical": 0.9108635097493036,
+              "difference_corrected_minus_historical": -0.00835654596100277,
+              "abs_difference": 0.00835654596100277
+            }
+          }
+        }
+      },
+      "logistic": {
+        "raw_accuracy": {
+          "corrected": 0.8901441371250487,
+          "historical": 0.8901441371250487,
+          "difference_corrected_minus_historical": 0.0,
+          "abs_difference": 0.0
+        },
+        "raw_ece": {
+          "corrected": 0.05968215301255908,
+          "historical": 0.05968215301255908,
+          "difference_corrected_minus_historical": 0.0,
+          "abs_difference": 0.0
+        },
+        "temperature_scaled_ece": {
+          "corrected": 0.012549411461903782,
+          "historical": 0.012549411461903782,
+          "difference_corrected_minus_historical": 0.0,
+          "abs_difference": 0.0
+        },
+        "temperatures_max_abs_difference": 0.0,
+        "conformal_90": {
+          "empirical_coverage": {
+            "corrected": 0.8994935722633425,
+            "historical": 0.8998831320607713,
+            "difference_corrected_minus_historical": -0.00038955979742882896,
+            "abs_difference": 0.00038955979742882896
+          },
+          "mean_set_size": {
+            "corrected": 1.024542267238021,
+            "historical": 1.0253213868328788,
+            "difference_corrected_minus_historical": -0.0007791195948576579,
+            "abs_difference": 0.0007791195948576579
+          },
+          "singleton_rate": {
+            "corrected": 0.9505259057265291,
+            "historical": 0.9497467861316712,
+            "difference_corrected_minus_historical": 0.00077911959485788,
+            "abs_difference": 0.00077911959485788
+          },
+          "empty_rate": {
+            "corrected": 0.012465913517724971,
+            "historical": 0.012465913517724971,
+            "difference_corrected_minus_historical": 0.0,
+            "abs_difference": 0.0
+          }
+        },
+        "mondrian_conformal_90": {
+          "empirical_coverage": {
+            "corrected": 0.9033891702376314,
+            "historical": 0.9072847682119205,
+            "difference_corrected_minus_historical": -0.0038955979742890667,
+            "abs_difference": 0.0038955979742890667
+          },
+          "mean_set_size": {
+            "corrected": 1.090377873003506,
+            "historical": 1.1036229061160887,
+            "difference_corrected_minus_historical": -0.013245033112582627,
+            "abs_difference": 0.013245033112582627
+          },
+          "per_class_coverage": {
+            "B cells": {
+              "corrected": 0.9272237196765498,
+              "historical": 0.9272237196765498,
+              "difference_corrected_minus_historical": 0.0,
+              "abs_difference": 0.0
+            },
+            "CD14+ Monocytes": {
+              "corrected": 0.9,
+              "historical": 0.9,
+              "difference_corrected_minus_historical": 0.0,
+              "abs_difference": 0.0
+            },
+            "CD4 T cells": {
+              "corrected": 0.9075,
+              "historical": 0.9075,
+              "difference_corrected_minus_historical": 0.0,
+              "abs_difference": 0.0
+            },
+            "CD8 T cells": {
+              "corrected": 0.8988439306358381,
+              "historical": 0.9046242774566474,
+              "difference_corrected_minus_historical": -0.005780346820809301,
+              "abs_difference": 0.005780346820809301
+            },
+            "Dendritic cells": {
+              "corrected": 0.8817733990147784,
+              "historical": 0.896551724137931,
+              "difference_corrected_minus_historical": -0.014778325123152691,
+              "abs_difference": 0.014778325123152691
+            },
+            "FCGR3A+ Monocytes": {
+              "corrected": 0.8989071038251366,
+              "historical": 0.9098360655737705,
+              "difference_corrected_minus_historical": -0.010928961748633892,
+              "abs_difference": 0.010928961748633892
+            },
+            "Megakaryocytes": {
+              "corrected": 0.9262295081967213,
+              "historical": 0.9262295081967213,
+              "difference_corrected_minus_historical": 0.0,
+              "abs_difference": 0.0
+            },
+            "NK cells": {
+              "corrected": 0.8913649025069638,
+              "historical": 0.8941504178272981,
+              "difference_corrected_minus_historical": -0.002785515320334331,
+              "abs_difference": 0.002785515320334331
+            }
+          }
+        }
+      }
+    },
+    "wilk": {
+      "geneformer": {
+        "raw_accuracy": {
+          "corrected": 0.8728571428571429,
+          "historical": 0.8752380952380953,
+          "difference_corrected_minus_historical": -0.0023809523809523725,
+          "abs_difference": 0.0023809523809523725
+        },
+        "raw_ece": {
+          "corrected": 0.07737020542165238,
+          "historical": 0.07490196974504558,
+          "difference_corrected_minus_historical": 0.0024682356766067975,
+          "abs_difference": 0.0024682356766067975
+        },
+        "temperature_scaled_ece": {
+          "corrected": 0.013105659230480493,
+          "historical": 0.013121309985402004,
+          "difference_corrected_minus_historical": -1.5650754921511453e-05,
+          "abs_difference": 1.5650754921511453e-05
+        },
+        "temperatures_max_abs_difference": 0.004232547390727648,
+        "conformal_90": {
+          "empirical_coverage": {
+            "corrected": 0.9033333333333333,
+            "historical": 0.9042857142857142,
+            "difference_corrected_minus_historical": -0.0009523809523809268,
+            "abs_difference": 0.0009523809523809268
+          },
+          "mean_set_size": {
+            "corrected": 1.062857142857143,
+            "historical": 1.0652380952380953,
+            "difference_corrected_minus_historical": -0.0023809523809523725,
+            "abs_difference": 0.0023809523809523725
+          },
+          "singleton_rate": {
+            "corrected": 0.9328571428571428,
+            "historical": 0.9304761904761905,
+            "difference_corrected_minus_historical": 0.0023809523809523725,
+            "abs_difference": 0.0023809523809523725
+          },
+          "empty_rate": {
+            "corrected": 0.002380952380952381,
+            "historical": 0.002380952380952381,
+            "difference_corrected_minus_historical": 0.0,
+            "abs_difference": 0.0
+          }
+        },
+        "mondrian_conformal_90": {
+          "empirical_coverage": {
+            "corrected": 0.9052380952380953,
+            "historical": 0.9085714285714286,
+            "difference_corrected_minus_historical": -0.0033333333333332993,
+            "abs_difference": 0.0033333333333332993
+          },
+          "mean_set_size": {
+            "corrected": 1.111904761904762,
+            "historical": 1.1585714285714286,
+            "difference_corrected_minus_historical": -0.046666666666666634,
+            "abs_difference": 0.046666666666666634
+          },
+          "per_class_coverage": {
+            "B cells": {
+              "corrected": 0.9133333333333333,
+              "historical": 0.92,
+              "difference_corrected_minus_historical": -0.00666666666666671,
+              "abs_difference": 0.00666666666666671
+            },
+            "CD14+ Monocytes": {
+              "corrected": 0.9033333333333333,
+              "historical": 0.9066666666666666,
+              "difference_corrected_minus_historical": -0.0033333333333332993,
+              "abs_difference": 0.0033333333333332993
+            },
+            "CD4 T cells": {
+              "corrected": 0.8966666666666666,
+              "historical": 0.9,
+              "difference_corrected_minus_historical": -0.0033333333333334103,
+              "abs_difference": 0.0033333333333334103
+            },
+            "CD8 T cells": {
+              "corrected": 0.9133333333333333,
+              "historical": 0.9133333333333333,
+              "difference_corrected_minus_historical": 0.0,
+              "abs_difference": 0.0
+            },
+            "Dendritic cells": {
+              "corrected": 0.9033457249070632,
+              "historical": 0.9070631970260223,
+              "difference_corrected_minus_historical": -0.0037174721189591198,
+              "abs_difference": 0.0037174721189591198
+            },
+            "FCGR3A+ Monocytes": {
+              "corrected": 0.914179104477612,
+              "historical": 0.9104477611940298,
+              "difference_corrected_minus_historical": 0.003731343283582156,
+              "abs_difference": 0.003731343283582156
+            },
+            "NK cells": {
+              "corrected": 0.8933333333333333,
+              "historical": 0.8933333333333333,
+              "difference_corrected_minus_historical": 0.0,
+              "abs_difference": 0.0
+            },
+            "Platelet": {
+              "corrected": 0.9047619047619048,
+              "historical": 0.9523809523809523,
+              "difference_corrected_minus_historical": -0.04761904761904756,
+              "abs_difference": 0.04761904761904756
+            }
+          }
+        }
+      },
+      "logistic": {
+        "raw_accuracy": {
+          "corrected": 0.8961904761904762,
+          "historical": 0.8961904761904762,
+          "difference_corrected_minus_historical": 0.0,
+          "abs_difference": 0.0
+        },
+        "raw_ece": {
+          "corrected": 0.06608532267749245,
+          "historical": 0.06608532267749245,
+          "difference_corrected_minus_historical": 0.0,
+          "abs_difference": 0.0
+        },
+        "temperature_scaled_ece": {
+          "corrected": 0.028250241503365206,
+          "historical": 0.028250241503365206,
+          "difference_corrected_minus_historical": 0.0,
+          "abs_difference": 0.0
+        },
+        "temperatures_max_abs_difference": 0.0,
+        "conformal_90": {
+          "empirical_coverage": {
+            "corrected": 0.8995238095238095,
+            "historical": 0.8995238095238095,
+            "difference_corrected_minus_historical": 0.0,
+            "abs_difference": 0.0
+          },
+          "mean_set_size": {
+            "corrected": 1.006190476190476,
+            "historical": 1.0066666666666666,
+            "difference_corrected_minus_historical": -0.0004761904761905189,
+            "abs_difference": 0.0004761904761905189
+          },
+          "singleton_rate": {
+            "corrected": 0.9804761904761905,
+            "historical": 0.98,
+            "difference_corrected_minus_historical": 0.0004761904761905189,
+            "abs_difference": 0.0004761904761905189
+          },
+          "empty_rate": {
+            "corrected": 0.006666666666666667,
+            "historical": 0.006666666666666667,
+            "difference_corrected_minus_historical": 0.0,
+            "abs_difference": 0.0
+          }
+        },
+        "mondrian_conformal_90": {
+          "empirical_coverage": {
+            "corrected": 0.9023809523809524,
+            "historical": 0.9061904761904762,
+            "difference_corrected_minus_historical": -0.003809523809523818,
+            "abs_difference": 0.003809523809523818
+          },
+          "mean_set_size": {
+            "corrected": 1.1952380952380952,
+            "historical": 1.2190476190476192,
+            "difference_corrected_minus_historical": -0.023809523809523947,
+            "abs_difference": 0.023809523809523947
+          },
+          "per_class_coverage": {
+            "B cells": {
+              "corrected": 0.9266666666666666,
+              "historical": 0.9333333333333333,
+              "difference_corrected_minus_historical": -0.00666666666666671,
+              "abs_difference": 0.00666666666666671
+            },
+            "CD14+ Monocytes": {
+              "corrected": 0.9033333333333333,
+              "historical": 0.91,
+              "difference_corrected_minus_historical": -0.00666666666666671,
+              "abs_difference": 0.00666666666666671
+            },
+            "CD4 T cells": {
+              "corrected": 0.8933333333333333,
+              "historical": 0.8933333333333333,
+              "difference_corrected_minus_historical": 0.0,
+              "abs_difference": 0.0
+            },
+            "CD8 T cells": {
+              "corrected": 0.88,
+              "historical": 0.88,
+              "difference_corrected_minus_historical": 0.0,
+              "abs_difference": 0.0
+            },
+            "Dendritic cells": {
+              "corrected": 0.9070631970260223,
+              "historical": 0.9070631970260223,
+              "difference_corrected_minus_historical": 0.0,
+              "abs_difference": 0.0
+            },
+            "FCGR3A+ Monocytes": {
+              "corrected": 0.9253731343283582,
+              "historical": 0.9253731343283582,
+              "difference_corrected_minus_historical": 0.0,
+              "abs_difference": 0.0
+            },
+            "NK cells": {
+              "corrected": 0.89,
+              "historical": 0.9,
+              "difference_corrected_minus_historical": -0.010000000000000009,
+              "abs_difference": 0.010000000000000009
+            },
+            "Platelet": {
+              "corrected": 0.873015873015873,
+              "historical": 0.8888888888888888,
+              "difference_corrected_minus_historical": -0.015873015873015817,
+              "abs_difference": 0.015873015873015817
+            }
+          }
+        }
+      }
+    }
+  },
+  "disclosed_changes": [
+    "Conformal quantile now returns the kth smallest calibration score with k = ceil((n + 1) * (1 - alpha)); historical np.quantile at level k/n with method higher returned the (k + 1)th smallest score, one rank more conservative, for both marginal and Mondrian quantiles.",
+    "Other fixed code changes are input validation and explicit nested split construction. Geneformer embedding head path uses float64 and can shift Geneformer metrics and temperatures. This shift was disclosed before CB022 execution.",
+    "Full raw and scaled probabilities, inner validation probabilities, prediction sets, quantiles, fold manifest, audit recomputation, and hashes are saved; historical CB-009 saved no probability matrices."
+  ]
+}

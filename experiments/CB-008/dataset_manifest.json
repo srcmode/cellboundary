@@ -1,0 +1,4 @@
+{
+  "cells": "CB-004 pilot cells both cohorts; errors from CB-004 LODO Geneformer head",
+  "reference_sets": "training donors only per fold; test-cell features use predicted label only, no true-label leakage"
+}

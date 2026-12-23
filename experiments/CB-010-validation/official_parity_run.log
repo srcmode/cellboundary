@@ -1,0 +1,1123 @@
+CB010 official parity execution log
+started_utc=2026-12-21T12:19:31Z
+branch=research/cb010-validation
+head=73fb497a3ccbdb29e85e2bda5572a958204ad0e0
+scope=bounded isolated official scGPT parity execution 2026-12-21
+environment=.cb010-official-parity-venv system-site-packages plus repo venv pth fallback
+attempt_1_command=timeout 1200 pip install --no-cache-dir git+https://github.com/bowang-lab/scGPT.git@cebd6fae655b9c585a4807daa3ac31bb764f06b4
+Collecting git+https://github.com/bowang-lab/scGPT.git@cebd6fae655b9c585a4807daa3ac31bb764f06b4
+  Cloning https://github.com/bowang-lab/scGPT.git (to revision cebd6fae655b9c585a4807daa3ac31bb764f06b4) to build/pip-req-build-bjur7lq0
+  Running command git clone --filter=blob:none --quiet https://github.com/bowang-lab/scGPT.git build/pip-req-build-bjur7lq0
+  Running command git rev-parse -q --verify 'sha^cebd6fae655b9c585a4807daa3ac31bb764f06b4'
+  Running command git fetch -q https://github.com/bowang-lab/scGPT.git cebd6fae655b9c585a4807daa3ac31bb764f06b4
+  Resolved https://github.com/bowang-lab/scGPT.git to commit cebd6fae655b9c585a4807daa3ac31bb764f06b4
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: pandas>=1.3.5 in ./.venv/lib/python3.12/site-packages (from scGPT==0.2.5) (2.1.4)
+Collecting pyarrow>=22.0.0 (from scGPT==0.2.5)
+  Downloading pyarrow-27.0.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (3.0 kB)
+Collecting scvi-tools<1.0,>=0.16.0 (from scGPT==0.2.5)
+  Downloading scvi_tools-0.20.3-py3-none-any.whl.metadata (9.8 kB)
+Collecting scanpy<2.0.0,>=1.9.1 (from scGPT==0.2.5)
+  Downloading scanpy-1.12.6-py3-none-any.whl.metadata (8.5 kB)
+Requirement already satisfied: torch>=1.13.0 in ./.venv/lib/python3.12/site-packages (from scGPT==0.2.5) (2.4.1+cpu)
+Collecting numba>=0.55.1 (from scGPT==0.2.5)
+  Downloading numba-0.68.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (2.8 kB)
+Collecting scikit-misc>=0.1.4 (from scGPT==0.2.5)
+  Downloading scikit_misc-0.5.3-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (5.0 kB)
+Collecting umap-learn>=0.5.3 (from scGPT==0.2.5)
+  Downloading umap_learn-0.6.1-py3-none-any.whl.metadata (27 kB)
+Collecting leidenalg>=0.8.10 (from scGPT==0.2.5)
+  Downloading leidenalg-0.12.0-cp38-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (10 kB)
+Collecting datasets<3,>=2.20.0 (from scGPT==0.2.5)
+  Downloading datasets-2.21.0-py3-none-any.whl.metadata (21 kB)
+Requirement already satisfied: typing-extensions<5.0.0,>=4.2.0 in ./.venv/lib/python3.12/site-packages (from scGPT==0.2.5) (4.16.0)
+Collecting scib<2.0.0,>=1.0.3 (from scGPT==0.2.5)
+  Downloading scib-1.1.7-1-py3-none-any.whl.metadata (9.8 kB)
+Collecting cell-gears<0.0.3 (from scGPT==0.2.5)
+  Downloading cell-gears-0.0.2.tar.gz (25 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Collecting orbax<0.1.8 (from scGPT==0.2.5)
+  Downloading orbax-0.1.7-py3-none-any.whl.metadata (1.9 kB)
+Collecting dcor (from cell-gears<0.0.3->scGPT==0.2.5)
+  Downloading dcor-0.7-py3-none-any.whl.metadata (8.1 kB)
+Requirement already satisfied: networkx in ./.venv/lib/python3.12/site-packages (from cell-gears<0.0.3->scGPT==0.2.5) (3.7)
+Requirement already satisfied: numpy in ./.venv/lib/python3.12/site-packages (from cell-gears<0.0.3->scGPT==0.2.5) (1.26.4)
+Requirement already satisfied: scikit-learn in ./.venv/lib/python3.12/site-packages (from cell-gears<0.0.3->scGPT==0.2.5) (1.9.1)
+Requirement already satisfied: tqdm in ./.venv/lib/python3.12/site-packages (from cell-gears<0.0.3->scGPT==0.2.5) (4.70.2)
+Requirement already satisfied: filelock in ./.venv/lib/python3.12/site-packages (from datasets<3,>=2.20.0->scGPT==0.2.5) (4.7.0)
+Collecting dill<0.3.9,>=0.3.0 (from datasets<3,>=2.20.0->scGPT==0.2.5)
+  Downloading dill-0.3.8-py3-none-any.whl.metadata (10 kB)
+Requirement already satisfied: requests>=2.32.2 in ./.venv/lib/python3.12/site-packages (from datasets<3,>=2.20.0->scGPT==0.2.5) (2.34.2)
+Collecting xxhash (from datasets<3,>=2.20.0->scGPT==0.2.5)
+  Downloading xxhash-4.1.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (18 kB)
+Collecting multiprocess (from datasets<3,>=2.20.0->scGPT==0.2.5)
+  Downloading multiprocess-0.70.19-py312-none-any.whl.metadata (7.5 kB)
+Collecting fsspec<=2024.6.1,>=2023.1.0 (from fsspec[http]<=2024.6.1,>=2023.1.0->datasets<3,>=2.20.0->scGPT==0.2.5)
+  Downloading fsspec-2024.6.1-py3-none-any.whl.metadata (11 kB)
+Collecting aiohttp (from datasets<3,>=2.20.0->scGPT==0.2.5)
+  Downloading aiohttp-3.14.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+Requirement already satisfied: huggingface-hub>=0.21.2 in ./.venv/lib/python3.12/site-packages (from datasets<3,>=2.20.0->scGPT==0.2.5) (0.36.2)
+Requirement already satisfied: packaging in ./.venv/lib/python3.12/site-packages (from datasets<3,>=2.20.0->scGPT==0.2.5) (26.4)
+Requirement already satisfied: pyyaml>=5.1 in ./.venv/lib/python3.12/site-packages (from datasets<3,>=2.20.0->scGPT==0.2.5) (6.0.5)
+Collecting igraph<2.0,>=1.0.0 (from leidenalg>=0.8.10->scGPT==0.2.5)
+  Downloading igraph-1.0.0-cp39-abi3-manylinux_2_28_x86_64.whl.metadata (4.4 kB)
+Collecting llvmlite<0.51,>=0.50.0dev0 (from numba>=0.55.1->scGPT==0.2.5)
+  Downloading llvmlite-0.50.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (5.1 kB)
+Collecting absl-py (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading absl_py-2.5.1-py3-none-any.whl.metadata (3.3 kB)
+Collecting cached_property (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading cached_property-2.0.1-py3-none-any.whl.metadata (10 kB)
+Collecting importlib_resources (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading importlib_resources-7.1.0-py3-none-any.whl.metadata (4.0 kB)
+Collecting msgpack (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading msgpack-1.2.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+Collecting etils (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading etils-1.15.0-py3-none-any.whl.metadata (6.5 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.12.2-py3-none-any.whl.metadata (24 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.12.2-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting tensorstore>=0.1.20 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading tensorstore-0.1.87-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.3 kB)
+Collecting nest_asyncio (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading nest_asyncio-1.6.0-py3-none-any.whl.metadata (2.8 kB)
+Requirement already satisfied: python-dateutil>=2.8.2 in ./.venv/lib/python3.12/site-packages (from pandas>=1.3.5->scGPT==0.2.5) (4.0.0)
+Requirement already satisfied: pytz>=2020.1 in ./.venv/lib/python3.12/site-packages (from pandas>=1.3.5->scGPT==0.2.5) (2026.6)
+Requirement already satisfied: tzdata>=2022.1 in ./.venv/lib/python3.12/site-packages (from pandas>=1.3.5->scGPT==0.2.5) (2026.6)
+Collecting anndata>=0.10.8 (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading anndata-0.13.5-py3-none-any.whl.metadata (7.2 kB)
+Requirement already satisfied: certifi in ./.venv/lib/python3.12/site-packages (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (2026.11.20)
+Collecting fast-array-utils>=1.4 (from fast-array-utils[accel,sparse]>=1.4->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading fast_array_utils-1.5.1-py3-none-any.whl.metadata (2.8 kB)
+Requirement already satisfied: h5py>=3.11 in ./.venv/lib/python3.12/site-packages (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (3.16.0)
+Requirement already satisfied: joblib in ./.venv/lib/python3.12/site-packages (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (1.6.0)
+Collecting legacy-api-wrap>=1.5 (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading legacy_api_wrap-1.5-py3-none-any.whl.metadata (2.2 kB)
+Requirement already satisfied: matplotlib>=3.10 in ./.venv/lib/python3.12/site-packages (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (3.11.2)
+Collecting natsort (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading natsort-8.4.0-py3-none-any.whl.metadata (21 kB)
+INFO: pip is looking at multiple versions of scanpy to determine which version is compatible with other requirements. This could take a while.
+Collecting scanpy<2.0.0,>=1.9.1 (from scGPT==0.2.5)
+  Downloading scanpy-1.12.5-py3-none-any.whl.metadata (8.5 kB)
+  Downloading scanpy-1.12.4-py3-none-any.whl.metadata (8.5 kB)
+  Downloading scanpy-1.12.3-py3-none-any.whl.metadata (8.5 kB)
+  Downloading scanpy-1.12.2-py3-none-any.whl.metadata (8.5 kB)
+  Downloading scanpy-1.12.1-py3-none-any.whl.metadata (8.4 kB)
+  Downloading scanpy-1.12-py3-none-any.whl.metadata (8.4 kB)
+  Downloading scanpy-1.11.5-py3-none-any.whl.metadata (9.3 kB)
+Collecting patsy!=1.0.0 (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading patsy-1.0.3-py2.py3-none-any.whl.metadata (3.7 kB)
+Collecting pynndescent>=0.5.13 (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading pynndescent-0.8.2-py3-none-any.whl.metadata (7.6 kB)
+Requirement already satisfied: scipy>=1.8.1 in ./.venv/lib/python3.12/site-packages (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (1.11.4)
+Requirement already satisfied: seaborn>=0.13.2 in /usr/lib/python3/dist-packages (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (0.13.2)
+Collecting session-info2 (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading session_info2-0.4.2-py3-none-any.whl.metadata (2.4 kB)
+Collecting statsmodels>=0.14.5 (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading statsmodels-0.15.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.6 kB)
+Collecting pydot (from scib<2.0.0,>=1.0.3->scGPT==0.2.5)
+  Downloading pydot-4.0.1-py3-none-any.whl.metadata (11 kB)
+Collecting deprecated (from scib<2.0.0,>=1.0.3->scGPT==0.2.5)
+  Downloading deprecated-3.0.1-py3-none-any.whl.metadata (6.5 kB)
+Collecting chex (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading chex-0.1.92-py3-none-any.whl.metadata (19 kB)
+Collecting docrep>=0.3.2 (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading docrep-0.3.2.tar.gz (33 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Collecting flax (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading flax-0.12.12-py3-none-any.whl.metadata (11 kB)
+Collecting ml-collections>=0.1.1 (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading ml_collections-1.1.0-py3-none-any.whl.metadata (22 kB)
+Collecting mudata>=0.1.2 (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading mudata-0.4.2-py3-none-any.whl.metadata (9.0 kB)
+Collecting numpyro (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading numpyro-0.22.0-py3-none-any.whl.metadata (36 kB)
+Requirement already satisfied: openpyxl>=3.0 in /usr/lib/python3/dist-packages (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5) (3.1.2)
+Collecting optax (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading optax-0.2.9-py3-none-any.whl.metadata (7.9 kB)
+Collecting pyro-ppl>=1.6.0 (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading pyro_ppl-1.9.2-py3-none-any.whl.metadata (6.5 kB)
+Collecting pytorch-lightning<1.10.0,>=1.9.0 (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading pytorch_lightning-1.9.5-py3-none-any.whl.metadata (23 kB)
+Collecting rich>=12.0.0 (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+Collecting torchmetrics>=0.11.0 (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading torchmetrics-1.9.0-py3-none-any.whl.metadata (23 kB)
+Requirement already satisfied: sympy in ./.venv/lib/python3.12/site-packages (from torch>=1.13.0->scGPT==0.2.5) (1.14.0)
+Requirement already satisfied: jinja2 in ./.venv/lib/python3.12/site-packages (from torch>=1.13.0->scGPT==0.2.5) (3.1.6)
+Requirement already satisfied: setuptools in /usr/lib/python3/dist-packages (from torch>=1.13.0->scGPT==0.2.5) (68.1.2)
+INFO: pip is looking at multiple versions of umap-learn to determine which version is compatible with other requirements. This could take a while.
+Collecting umap-learn>=0.5.3 (from scGPT==0.2.5)
+  Downloading umap_learn-0.6.0-py3-none-any.whl.metadata (24 kB)
+  Downloading umap_learn-0.5.12-py3-none-any.whl.metadata (24 kB)
+Collecting array-api-compat>=1.7.1 (from anndata>=0.10.8->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading array_api_compat-1.16.0-py3-none-any.whl.metadata (1.4 kB)
+INFO: pip is looking at multiple versions of anndata to determine which version is compatible with other requirements. This could take a while.
+Collecting anndata>=0.8 (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading anndata-0.13.4-py3-none-any.whl.metadata (7.2 kB)
+  Downloading anndata-0.13.3.post0-py3-none-any.whl.metadata (7.2 kB)
+  Downloading anndata-0.13.2-py3-none-any.whl.metadata (7.2 kB)
+  Downloading anndata-0.13.1-py3-none-any.whl.metadata (7.2 kB)
+  Downloading anndata-0.13.0-py3-none-any.whl.metadata (7.2 kB)
+  Downloading anndata-0.12.19-py3-none-any.whl.metadata (10 kB)
+Collecting scipy>=1.8.1 (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.4/62.4 kB 4.5 MB/s eta 0:00:00
+Collecting scverse-misc>=0.0.3 (from anndata>=0.8->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading scverse_misc-0.1.10-py3-none-any.whl.metadata (5.0 kB)
+Collecting zarr!=3.0.*,>=2.18.7 (from anndata>=0.8->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading zarr-3.4.2-py3-none-any.whl.metadata (5.8 kB)
+Requirement already satisfied: six in /usr/lib/python3/dist-packages (from docrep>=0.3.2->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5) (1.16.0)
+Collecting aiohappyeyeballs>=2.5.0 (from aiohttp->datasets<3,>=2.20.0->scGPT==0.2.5)
+  Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl.metadata (5.9 kB)
+Collecting aiosignal>=1.4.0 (from aiohttp->datasets<3,>=2.20.0->scGPT==0.2.5)
+  Downloading aiosignal-1.4.0-py3-none-any.whl.metadata (3.7 kB)
+Requirement already satisfied: attrs>=17.3.0 in /usr/lib/python3/dist-packages (from aiohttp->datasets<3,>=2.20.0->scGPT==0.2.5) (23.2.0)
+Collecting frozenlist>=1.1.1 (from aiohttp->datasets<3,>=2.20.0->scGPT==0.2.5)
+  Downloading frozenlist-1.8.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (20 kB)
+Collecting multidict<8.0,>=4.5 (from aiohttp->datasets<3,>=2.20.0->scGPT==0.2.5)
+  Downloading multidict-7.3.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (6.1 kB)
+Collecting propcache>=0.2.0 (from aiohttp->datasets<3,>=2.20.0->scGPT==0.2.5)
+  Downloading propcache-0.5.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (25 kB)
+Collecting yarl<2.0,>=1.25.1 (from aiohttp->datasets<3,>=2.20.0->scGPT==0.2.5)
+  Downloading yarl-1.25.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (111 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 111.6/111.6 kB 1.7 MB/s eta 0:00:00
+Requirement already satisfied: hf-xet<2.0.0,>=1.1.3 in ./.venv/lib/python3.12/site-packages (from huggingface-hub>=0.21.2->datasets<3,>=2.20.0->scGPT==0.2.5) (1.8.2)
+Collecting texttable>=1.6.2 (from igraph<2.0,>=1.0.0->leidenalg>=0.8.10->scGPT==0.2.5)
+  Downloading texttable-1.7.5-py2.py3-none-any.whl.metadata (10 kB)
+Collecting ml_dtypes>=0.7.0 (from jax>=0.4.6->orbax<0.1.8->scGPT==0.2.5)
+  Downloading ml_dtypes-0.7.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (11 kB)
+INFO: pip is looking at multiple versions of jax to determine which version is compatible with other requirements. This could take a while.
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.12.1-py3-none-any.whl.metadata (24 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.12.1-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.12.0.1-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.12.0.1-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.12.0-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.12.0-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.11.2-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.11.2-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.11.1-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.11.1-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.11.0-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.11.0-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.10.2-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.10.2-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+INFO: pip is still looking at multiple versions of jax to determine which version is compatible with other requirements. This could take a while.
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.10.1-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.10.1-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.10.0-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.10.0-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.9.2-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.9.2-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.9.1-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.9.1-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.9.0.1-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.9.0.1-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+INFO: This is taking longer than usual. You might need to provide the dependency resolver with stricter constraints to reduce runtime. See https://pip.pypa.io/warnings/backtracking for guidance. If you want to abort this run, press Ctrl + C.
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.9.0-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.9.0-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.8.3-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.8.3-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.8.2-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.8.2-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.8.1-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.8.1-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.8.0-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.8.0-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.7.2-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.7.2-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting jax>=0.4.6 (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jax-0.7.1-py3-none-any.whl.metadata (13 kB)
+Collecting jaxlib (from orbax<0.1.8->scGPT==0.2.5)
+  Downloading jaxlib-0.7.1-cp312-cp312-manylinux_2_27_x86_64.whl.metadata (1.3 kB)
+Collecting opt_einsum (from jax>=0.4.6->orbax<0.1.8->scGPT==0.2.5)
+  Downloading opt_einsum-3.4.0-py3-none-any.whl.metadata (6.3 kB)
+Requirement already satisfied: contourpy>=1.0.1 in ./.venv/lib/python3.12/site-packages (from matplotlib>=3.10->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (1.3.3)
+Requirement already satisfied: cycler>=0.10 in ./.venv/lib/python3.12/site-packages (from matplotlib>=3.10->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (0.12.1)
+Requirement already satisfied: fonttools>=4.28.2 in ./.venv/lib/python3.12/site-packages (from matplotlib>=3.10->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (4.69.1)
+Requirement already satisfied: kiwisolver>=1.3.1 in ./.venv/lib/python3.12/site-packages (from matplotlib>=3.10->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (1.5.1)
+Requirement already satisfied: pillow>=9 in ./.venv/lib/python3.12/site-packages (from matplotlib>=3.10->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (13.0.0)
+Requirement already satisfied: pyparsing>=3 in ./.venv/lib/python3.12/site-packages (from matplotlib>=3.10->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (3.3.4)
+Requirement already satisfied: threadpoolctl>=2.0 in ./.venv/lib/python3.12/site-packages (from pynndescent>=0.5.13->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (3.8.0)
+Requirement already satisfied: cloudpickle>=3.0 in ./.venv/lib/python3.12/site-packages (from joblib->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5) (3.1.3)
+Collecting pyro-api>=0.1.1 (from pyro-ppl>=1.6.0->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading pyro_api-0.1.2-py3-none-any.whl.metadata (2.5 kB)
+Collecting lightning-utilities>=0.6.0.post0 (from pytorch-lightning<1.10.0,>=1.9.0->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading lightning_utilities-0.15.3-py3-none-any.whl.metadata (5.5 kB)
+Requirement already satisfied: charset_normalizer<4,>=2 in ./.venv/lib/python3.12/site-packages (from requests>=2.32.2->datasets<3,>=2.20.0->scGPT==0.2.5) (3.5.3)
+Requirement already satisfied: idna<4,>=2.5 in ./.venv/lib/python3.12/site-packages (from requests>=2.32.2->datasets<3,>=2.20.0->scGPT==0.2.5) (3.22)
+Requirement already satisfied: urllib3<3,>=1.26 in ./.venv/lib/python3.12/site-packages (from requests>=2.32.2->datasets<3,>=2.20.0->scGPT==0.2.5) (2.8.1)
+Collecting markdown-it-py>=2.2.0 (from rich>=12.0.0->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading markdown_it_py-4.4.0-py3-none-any.whl.metadata (8.1 kB)
+Collecting pygments<3.0.0,>=2.13.0 (from rich>=12.0.0->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Requirement already satisfied: narwhals>=2.0.1 in ./.venv/lib/python3.12/site-packages (from scikit-learn->cell-gears<0.0.3->scGPT==0.2.5) (2.31.0)
+INFO: pip is looking at multiple versions of scipy to determine which version is compatible with other requirements. This could take a while.
+Collecting scipy>=1.8.1 (from scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading scipy-1.18.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.3/62.3 kB 840.9 kB/s eta 0:00:00
+  Downloading scipy-1.17.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.1/62.1 kB 1.4 MB/s eta 0:00:00
+Collecting formulaic>=1.1.0 (from statsmodels>=0.14.5->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading formulaic-1.2.2-py3-none-any.whl.metadata (7.0 kB)
+Collecting toolz>=1.0.0 (from chex->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading toolz-1.2.0-py3-none-any.whl.metadata (5.2 kB)
+Collecting wrapt<3,>=1.16 (from deprecated->scib<2.0.0,>=1.0.3->scGPT==0.2.5)
+  Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (7.6 kB)
+Collecting orbax-checkpoint (from flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading orbax_checkpoint-0.12.13-py3-none-any.whl.metadata (3.3 kB)
+Collecting treescope>=0.1.7 (from flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading treescope-0.1.11-py3-none-any.whl.metadata (6.7 kB)
+Collecting flax (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading flax-0.12.10-py3-none-any.whl.metadata (11 kB)
+  Downloading flax-0.12.9-py3-none-any.whl.metadata (11 kB)
+  Downloading flax-0.12.8-py3-none-any.whl.metadata (11 kB)
+  Downloading flax-0.12.7-py3-none-any.whl.metadata (11 kB)
+  Downloading flax-0.12.6-py3-none-any.whl.metadata (11 kB)
+Collecting orbax-export>=0.0.8 (from flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading orbax_export-0.0.8-py3-none-any.whl.metadata (1.8 kB)
+Collecting flax (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading flax-0.12.5-py3-none-any.whl.metadata (11 kB)
+Collecting optax (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading optax-0.2.6-py3-none-any.whl.metadata (7.6 kB)
+Collecting flax (from scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading flax-0.12.4-py3-none-any.whl.metadata (11 kB)
+  Downloading flax-0.12.3-py3-none-any.whl.metadata (11 kB)
+  Downloading flax-0.12.2-py3-none-any.whl.metadata (11 kB)
+  Downloading flax-0.12.1-py3-none-any.whl.metadata (11 kB)
+  Downloading flax-0.12.0-py3-none-any.whl.metadata (11 kB)
+Requirement already satisfied: MarkupSafe>=2.0 in ./.venv/lib/python3.12/site-packages (from jinja2->torch>=1.13.0->scGPT==0.2.5) (3.0.4)
+INFO: pip is looking at multiple versions of multiprocess to determine which version is compatible with other requirements. This could take a while.
+Collecting multiprocess (from datasets<3,>=2.20.0->scGPT==0.2.5)
+  Downloading multiprocess-0.70.18-py312-none-any.whl.metadata (7.5 kB)
+  Downloading multiprocess-0.70.17-py312-none-any.whl.metadata (7.2 kB)
+  Downloading multiprocess-0.70.16-py312-none-any.whl.metadata (7.2 kB)
+Collecting multipledispatch (from numpyro->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading multipledispatch-1.0.0-py3-none-any.whl.metadata (3.8 kB)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./.venv/lib/python3.12/site-packages (from sympy->torch>=1.13.0->scGPT==0.2.5) (1.3.0)
+Collecting interface-meta>=1.2.0 (from formulaic>=1.1.0->statsmodels>=0.14.5->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading interface_meta-2.0.1-py3-none-any.whl.metadata (6.4 kB)
+Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=12.0.0->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+INFO: pip is looking at multiple versions of ml-dtypes to determine which version is compatible with other requirements. This could take a while.
+Collecting ml_dtypes>=0.5.0 (from jax>=0.4.6->orbax<0.1.8->scGPT==0.2.5)
+  Downloading ml_dtypes-0.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
+  Downloading ml_dtypes-0.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.9 kB)
+Collecting pydantic-settings (from scverse-misc[settings]>=0.1.5->mudata>=0.1.2->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading pydantic_settings-2.16.4-py3-none-any.whl.metadata (4.0 kB)
+Collecting python-dotenv (from scverse-misc[settings]>=0.1.5->mudata>=0.1.2->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+Collecting donfig>=0.8 (from zarr!=3.0.*,>=2.18.7->anndata>=0.8->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading donfig-0.8.1.post1-py3-none-any.whl.metadata (5.0 kB)
+Collecting google-crc32c>=1.5 (from zarr!=3.0.*,>=2.18.7->anndata>=0.8->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading google_crc32c-1.9.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.2 kB)
+Collecting msgspec>=0.19 (from zarr!=3.0.*,>=2.18.7->anndata>=0.8->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading msgspec-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (6.2 kB)
+Collecting numcodecs!=0.17.0,>=0.16.6 (from zarr!=3.0.*,>=2.18.7->anndata>=0.8->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading numcodecs-0.17.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (3.2 kB)
+INFO: pip is looking at multiple versions of zarr to determine which version is compatible with other requirements. This could take a while.
+Collecting zarr!=3.0.*,>=2.18.7 (from anndata>=0.8->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading zarr-3.4.1-py3-none-any.whl.metadata (5.8 kB)
+  Downloading zarr-3.4.0-py3-none-any.whl.metadata (5.8 kB)
+  Downloading zarr-3.3.0-py3-none-any.whl.metadata (4.9 kB)
+  Downloading zarr-3.2.1-py3-none-any.whl.metadata (8.7 kB)
+  Downloading zarr-3.2.0-py3-none-any.whl.metadata (8.7 kB)
+  Downloading zarr-3.1.6-py3-none-any.whl.metadata (8.6 kB)
+  Downloading zarr-3.1.5-py3-none-any.whl.metadata (10 kB)
+Collecting prometheus-client>=0.20.0 (from orbax-checkpoint->flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading prometheus_client-0.27.0-py3-none-any.whl.metadata (2.0 kB)
+Collecting aiofiles (from orbax-checkpoint->flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading aiofiles-25.1.0-py3-none-any.whl.metadata (6.3 kB)
+Collecting protobuf>=6.33.5 (from orbax-checkpoint->flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
+Collecting humanize (from orbax-checkpoint->flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading humanize-4.17.0-py3-none-any.whl.metadata (8.2 kB)
+Collecting simplejson>=3.16.0 (from orbax-checkpoint->flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading simplejson-4.3.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.8 kB)
+Collecting psutil (from orbax-checkpoint->flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Collecting uvloop (from orbax-checkpoint->flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading uvloop-0.24.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (4.9 kB)
+Collecting zipp (from etils[epath,epath-gcs,epy]>=1.15.0->orbax-checkpoint->flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading zipp-4.1.2-py3-none-any.whl.metadata (3.6 kB)
+Collecting gcsfs>=2026.4.0 (from etils[epath,epath-gcs,epy]>=1.15.0->orbax-checkpoint->flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading gcsfs-2026.12.0-py3-none-any.whl.metadata (5.8 kB)
+INFO: pip is looking at multiple versions of numcodecs to determine which version is compatible with other requirements. This could take a while.
+Collecting numcodecs>=0.14 (from zarr!=3.0.*,>=2.18.7->anndata>=0.8->scanpy<2.0.0,>=1.9.1->scGPT==0.2.5)
+  Downloading numcodecs-0.17.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (3.2 kB)
+  Downloading numcodecs-0.16.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (3.4 kB)
+Collecting pydantic>=2.7.0 (from pydantic-settings->scverse-misc[settings]>=0.1.5->mudata>=0.1.2->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.0/144.0 kB 1.6 MB/s eta 0:00:00
+Collecting typing-inspection>=0.4.0 (from pydantic-settings->scverse-misc[settings]>=0.1.5->mudata>=0.1.2->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Requirement already satisfied: decorator>4.1.2 in /usr/lib/python3/dist-packages (from gcsfs>=2026.4.0->etils[epath,epath-gcs,epy]>=1.15.0->orbax-checkpoint->flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5) (5.1.1)
+INFO: pip is looking at multiple versions of gcsfs to determine which version is compatible with other requirements. This could take a while.
+Collecting gcsfs>=2026.4.0 (from etils[epath,epath-gcs,epy]>=1.15.0->orbax-checkpoint->flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading gcsfs-2026.10.2-py3-none-any.whl.metadata (5.4 kB)
+  Downloading gcsfs-2026.10.1-py3-none-any.whl.metadata (4.6 kB)
+  Downloading gcsfs-2026.10.0-py3-none-any.whl.metadata (4.6 kB)
+  Downloading gcsfs-2026.8.2-py3-none-any.whl.metadata (4.6 kB)
+  Downloading gcsfs-2026.8.1-py3-none-any.whl.metadata (4.6 kB)
+  Downloading gcsfs-2026.8.0-py3-none-any.whl.metadata (4.6 kB)
+  Downloading gcsfs-2026.7.0-py3-none-any.whl.metadata (4.6 kB)
+INFO: pip is still looking at multiple versions of gcsfs to determine which version is compatible with other requirements. This could take a while.
+  Downloading gcsfs-2026.6.0-py3-none-any.whl.metadata (4.6 kB)
+  Downloading gcsfs-2026.5.0-py3-none-any.whl.metadata (4.5 kB)
+  Downloading gcsfs-2026.4.0-py3-none-any.whl.metadata (4.5 kB)
+Collecting orbax-checkpoint (from flax->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading orbax_checkpoint-0.12.12-py3-none-any.whl.metadata (3.3 kB)
+INFO: This is taking longer than usual. You might need to provide the dependency resolver with stricter constraints to reduce runtime. See https://pip.pypa.io/warnings/backtracking for guidance. If you want to abort this run, press Ctrl + C.
+  Downloading orbax_checkpoint-0.12.11-py3-none-any.whl.metadata (3.3 kB)
+  Downloading orbax_checkpoint-0.12.10-py3-none-any.whl.metadata (3.3 kB)
+  Downloading orbax_checkpoint-0.12.9-py3-none-any.whl.metadata (3.3 kB)
+  Downloading orbax_checkpoint-0.12.8-py3-none-any.whl.metadata (3.3 kB)
+Collecting annotated-types>=0.6.0 (from pydantic>=2.7.0->pydantic-settings->scverse-misc[settings]>=0.1.5->mudata>=0.1.2->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.50.5 (from pydantic>=2.7.0->pydantic-settings->scverse-misc[settings]>=0.1.5->mudata>=0.1.2->scvi-tools<1.0,>=0.16.0->scGPT==0.2.5)
+  Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Downloading datasets-2.21.0-py3-none-any.whl (527 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 527.3/527.3 kB 1.3 MB/s eta 0:00:00
+Downloading leidenalg-0.12.0-cp38-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (2.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.7/2.7 MB 1.4 MB/s eta 0:00:00
+Downloading numba-0.68.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 2.5 MB/s eta 0:00:00
+Downloading orbax-0.1.7-py3-none-any.whl (77 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 77.5/77.5 kB 3.7 MB/s eta 0:00:00
+Downloading pyarrow-27.0.0-cp312-cp312-manylinux_2_28_x86_64.whl (62.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.7/62.7 MB 62.2 MB/s eta 0:00:00
+Downloading scanpy-1.11.5-py3-none-any.whl (2.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 28.9 MB/s eta 0:00:00
+Downloading scib-1.1.7-1-py3-none-any.whl (84 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 84.6/84.6 kB 322.5 MB/s eta 0:00:00
+Downloading scikit_misc-0.5.3-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (184 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 184.3/184.3 kB 2.5 MB/s eta 0:00:00
+Downloading scvi_tools-0.20.3-py3-none-any.whl (330 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 330.3/330.3 kB 3.0 MB/s eta 0:00:00
+Downloading umap_learn-0.5.12-py3-none-any.whl (91 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 91.8/91.8 kB 4.5 MB/s eta 0:00:00
+Downloading anndata-0.12.19-py3-none-any.whl (176 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 176.1/176.1 kB 4.8 MB/s eta 0:00:00
+Downloading dill-0.3.8-py3-none-any.whl (116 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 116.3/116.3 kB 2.8 MB/s eta 0:00:00
+Downloading fsspec-2024.6.1-py3-none-any.whl (177 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 177.6/177.6 kB 2.6 MB/s eta 0:00:00
+Downloading aiohttp-3.14.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.9/1.9 MB 2.5 MB/s eta 0:00:00
+Downloading igraph-1.0.0-cp39-abi3-manylinux_2_28_x86_64.whl (5.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.7/5.7 MB 2.5 MB/s eta 0:00:00
+Downloading jax-0.7.1-py3-none-any.whl (2.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.8/2.8 MB 2.5 MB/s eta 0:00:00
+Downloading jaxlib-0.7.1-cp312-cp312-manylinux_2_27_x86_64.whl (81.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 81.2/81.2 MB 2.6 MB/s eta 0:00:00
+Downloading legacy_api_wrap-1.5-py3-none-any.whl (10 kB)
+Downloading llvmlite-0.50.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (59.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 59.7/59.7 MB 2.5 MB/s eta 0:00:00
+Downloading ml_collections-1.1.0-py3-none-any.whl (76 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 76.7/76.7 kB 2.8 MB/s eta 0:00:00
+Downloading mudata-0.4.2-py3-none-any.whl (51 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 51.1/51.1 kB 295.0 MB/s eta 0:00:00
+Downloading patsy-1.0.3-py2.py3-none-any.whl (233 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 233.3/233.3 kB 3.0 MB/s eta 0:00:00
+Downloading pynndescent-0.8.2-py3-none-any.whl (226 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 226.6/226.6 kB 2.9 MB/s eta 0:00:00
+Downloading pyro_ppl-1.9.2-py3-none-any.whl (760 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 760.7/760.7 kB 2.5 MB/s eta 0:00:00
+Downloading pytorch_lightning-1.9.5-py3-none-any.whl (829 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 829.5/829.5 kB 2.5 MB/s eta 0:00:00
+Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 310.7/310.7 kB 3.1 MB/s eta 0:00:00
+Downloading scipy-1.17.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.2/35.2 MB 2.5 MB/s eta 0:00:00
+Downloading statsmodels-0.15.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 2.5 MB/s eta 0:00:00
+Downloading tensorstore-0.1.87-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (21.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 21.9/21.9 MB 2.5 MB/s eta 0:00:00
+Downloading torchmetrics-1.9.0-py3-none-any.whl (983 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 983.4/983.4 kB 2.6 MB/s eta 0:00:00
+Downloading absl_py-2.5.1-py3-none-any.whl (137 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 137.7/137.7 kB 2.9 MB/s eta 0:00:00
+Downloading cached_property-2.0.1-py3-none-any.whl (7.4 kB)
+Downloading chex-0.1.92-py3-none-any.whl (102 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 102.3/102.3 kB 5.0 MB/s eta 0:00:00
+Downloading dcor-0.7-py3-none-any.whl (44 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 44.6/44.6 kB 7.7 MB/s eta 0:00:00
+Downloading deprecated-3.0.1-py3-none-any.whl (22 kB)
+Downloading etils-1.15.0-py3-none-any.whl (177 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 177.4/177.4 kB 2.6 MB/s eta 0:00:00
+Downloading flax-0.12.0-py3-none-any.whl (466 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 466.3/466.3 kB 2.6 MB/s eta 0:00:00
+Downloading importlib_resources-7.1.0-py3-none-any.whl (37 kB)
+Downloading msgpack-1.2.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (475 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 475.7/475.7 kB 2.8 MB/s eta 0:00:00
+Downloading multiprocess-0.70.16-py312-none-any.whl (146 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 146.7/146.7 kB 3.2 MB/s eta 0:00:00
+Downloading natsort-8.4.0-py3-none-any.whl (38 kB)
+Downloading nest_asyncio-1.6.0-py3-none-any.whl (5.2 kB)
+Downloading numpyro-0.22.0-py3-none-any.whl (444 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 444.9/444.9 kB 2.8 MB/s eta 0:00:00
+Downloading optax-0.2.9-py3-none-any.whl (416 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 417.0/417.0 kB 2.9 MB/s eta 0:00:00
+Downloading pydot-4.0.1-py3-none-any.whl (37 kB)
+Downloading session_info2-0.4.2-py3-none-any.whl (17 kB)
+Downloading xxhash-4.1.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (472 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 472.2/472.2 kB 2.7 MB/s eta 0:00:00
+Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl (15 kB)
+Downloading aiosignal-1.4.0-py3-none-any.whl (7.5 kB)
+Downloading array_api_compat-1.16.0-py3-none-any.whl (81 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 81.7/81.7 kB 1.1 MB/s eta 0:00:00
+Downloading formulaic-1.2.2-py3-none-any.whl (118 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 118.9/118.9 kB 2.9 MB/s eta 0:00:00
+Downloading frozenlist-1.8.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (242 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 242.4/242.4 kB 3.3 MB/s eta 0:00:00
+Downloading lightning_utilities-0.15.3-py3-none-any.whl (31 kB)
+Downloading markdown_it_py-4.4.0-py3-none-any.whl (100 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.2/100.2 kB 4.9 MB/s eta 0:00:00
+Downloading ml_dtypes-0.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (5.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.0/5.0 MB 2.6 MB/s eta 0:00:00
+Downloading multidict-7.3.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (548 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 549.0/549.0 kB 2.6 MB/s eta 0:00:00
+Downloading opt_einsum-3.4.0-py3-none-any.whl (71 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 71.9/71.9 kB 230.4 MB/s eta 0:00:00
+Downloading propcache-0.5.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (250 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 250.4/250.4 kB 2.5 MB/s eta 0:00:00
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 2.6 MB/s eta 0:00:00
+Downloading pyro_api-0.1.2-py3-none-any.whl (11 kB)
+Downloading scverse_misc-0.1.10-py3-none-any.whl (32 kB)
+Downloading texttable-1.7.5-py2.py3-none-any.whl (11 kB)
+Downloading toolz-1.2.0-py3-none-any.whl (60 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 60.8/60.8 kB 330.1 MB/s eta 0:00:00
+Downloading treescope-0.1.11-py3-none-any.whl (186 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 186.2/186.2 kB 2.5 MB/s eta 0:00:00
+Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (250 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 250.6/250.6 kB 3.1 MB/s eta 0:00:00
+Downloading yarl-1.25.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (117 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 117.0/117.0 kB 5.0 MB/s eta 0:00:00
+Downloading zarr-3.1.5-py3-none-any.whl (284 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 284.1/284.1 kB 2.7 MB/s eta 0:00:00
+Downloading multipledispatch-1.0.0-py3-none-any.whl (12 kB)
+Downloading orbax_checkpoint-0.12.8-py3-none-any.whl (1.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 2.5 MB/s eta 0:00:00
+Downloading donfig-0.8.1.post1-py3-none-any.whl (21 kB)
+Downloading google_crc32c-1.9.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (38 kB)
+Downloading interface_meta-2.0.1-py3-none-any.whl (15 kB)
+Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+Downloading numcodecs-0.16.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (9.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.3/9.3 MB 2.5 MB/s eta 0:00:00
+Downloading prometheus_client-0.27.0-py3-none-any.whl (68 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 68.5/68.5 kB 3.2 MB/s eta 0:00:00
+Downloading simplejson-4.3.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (213 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 213.5/213.5 kB 2.9 MB/s eta 0:00:00
+Downloading aiofiles-25.1.0-py3-none-any.whl (14 kB)
+Downloading humanize-4.17.0-py3-none-any.whl (133 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 133.7/133.7 kB 2.8 MB/s eta 0:00:00
+Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 360.7/360.7 kB 2.8 MB/s eta 0:00:00
+Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 155.6/155.6 kB 3.2 MB/s eta 0:00:00
+Downloading pydantic_settings-2.16.4-py3-none-any.whl (85 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 85.1/85.1 kB 4.1 MB/s eta 0:00:00
+Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+Downloading uvloop-0.24.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 2.5 MB/s eta 0:00:00
+Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 494.9/494.9 kB 2.7 MB/s eta 0:00:00
+Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 2.5 MB/s eta 0:00:00
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Downloading zipp-4.1.2-py3-none-any.whl (10 kB)
+Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Building wheels for collected packages: scGPT, cell-gears, docrep
+  Building wheel for scGPT (pyproject.toml): started
+  Building wheel for scGPT (pyproject.toml): finished with status 'done'
+  Created wheel for scGPT: filename=scgpt-0.2.5-py3-none-any.whl size=840379 sha256=3d4eb7bfb9a9b36153be6b12057ea7c70699b0470a87f38013b0bbb756620621
+  Stored in directory: build/d5650197fc68b0f0510094bcbb0551bc3cbd439a5c6b058f9b
+  Building wheel for cell-gears (setup.py): started
+  Building wheel for cell-gears (setup.py): finished with status 'done'
+  Created wheel for cell-gears: filename=cell_gears-0.0.2-py3-none-any.whl size=27808 sha256=4703e425bb4c7e7293faea9a3dedde694293721f6bc42dd8a2b1283a7b99740b
+  Stored in directory: build/062df7a4c34312454fa656f964080fe34b4d518fdb851d164f
+  Building wheel for docrep (setup.py): started
+  Building wheel for docrep (setup.py): finished with status 'done'
+  Created wheel for docrep: filename=docrep-0.3.2-py3-none-any.whl size=19878 sha256=215c3fb15b4bc2f37211663e4694a22e55da37130b667539cece475d20e15838
+  Stored in directory: build/0a6a1793d91c449563b49ccab57ce52da3e6fab7614836bd8c
+Successfully built scGPT cell-gears docrep
+Installing collected packages: texttable, pyro-api, multipledispatch, zipp, xxhash, wrapt, uvloop, typing-inspection, treescope, toolz, simplejson, session-info2, scipy, scikit-misc, python-dotenv, pygments, pydot, pydantic-core, pyarrow, psutil, protobuf, propcache, prometheus-client, patsy, opt_einsum, numcodecs, nest_asyncio, natsort, multidict, msgpack, ml_dtypes, mdurl, llvmlite, lightning-utilities, legacy-api-wrap, interface-meta, importlib_resources, igraph, humanize, google-crc32c, fsspec, frozenlist, etils, donfig, docrep, dill, cached_property, array-api-compat, annotated-types, aiohappyeyeballs, aiofiles, absl-py, zarr, yarl, tensorstore, scverse-misc, pydantic, numba, multiprocess, ml-collections, markdown-it-py, leidenalg, jaxlib, deprecated, aiosignal, torchmetrics, rich, pyro-ppl, pynndescent, pydantic-settings, jax, formulaic, dcor, anndata, aiohttp, umap-learn, statsmodels, orbax-checkpoint, orbax, optax, numpyro, chex, scanpy, pytorch-lightning, mudata, flax, datasets, scvi-tools, scib, cell-gears, scGPT
+  Attempting uninstall: scipy
+    Found existing installation: scipy 1.11.4
+    Not uninstalling scipy at .venv/lib/python3.12/site-packages, outside environment .cb010-official-parity-venv
+    Can't uninstall 'scipy'. No files were found to uninstall.
+  Attempting uninstall: fsspec
+    Found existing installation: fsspec 2026.9.0
+    Not uninstalling fsspec at .venv/lib/python3.12/site-packages, outside environment .cb010-official-parity-venv
+    Can't uninstall 'fsspec'. No files were found to uninstall.
+Successfully installed absl-py-2.5.1 aiofiles-25.1.0 aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 anndata-0.12.19 annotated-types-0.8.0 array-api-compat-1.16.0 cached_property-2.0.1 cell-gears-0.0.2 chex-0.1.92 datasets-2.21.0 dcor-0.7 deprecated-3.0.1 dill-0.3.8 docrep-0.3.2 donfig-0.8.1.post1 etils-1.15.0 flax-0.12.0 formulaic-1.2.2 frozenlist-1.8.0 fsspec-2024.6.1 google-crc32c-1.9.1 humanize-4.17.0 igraph-1.0.0 importlib_resources-7.1.0 interface-meta-2.0.1 jax-0.7.1 jaxlib-0.7.1 legacy-api-wrap-1.5 leidenalg-0.12.0 lightning-utilities-0.15.3 llvmlite-0.50.0 markdown-it-py-4.4.0 mdurl-0.1.2 ml-collections-1.1.0 ml_dtypes-0.5.4 msgpack-1.2.4 mudata-0.4.2 multidict-7.3.0 multipledispatch-1.0.0 multiprocess-0.70.16 natsort-8.4.0 nest_asyncio-1.6.0 numba-0.68.1 numcodecs-0.16.6 numpyro-0.22.0 opt_einsum-3.4.0 optax-0.2.9 orbax-0.1.7 orbax-checkpoint-0.12.8 patsy-1.0.3 prometheus-client-0.27.0 propcache-0.5.4 protobuf-7.37.1 psutil-7.2.2 pyarrow-27.0.0 pydantic-2.14.4 pydantic-core-2.50.5 pydantic-settings-2.16.4 pydot-4.0.1 pygments-2.21.0 pynndescent-0.8.2 pyro-api-0.1.2 pyro-ppl-1.9.2 python-dotenv-1.2.4 pytorch-lightning-1.9.5 rich-15.0.0 scGPT-0.2.5 scanpy-1.11.5 scib-1.1.7 scikit-misc-0.5.3 scipy-1.17.1 scverse-misc-0.1.10 scvi-tools-0.20.3 session-info2-0.4.2 simplejson-4.3.0 statsmodels-0.15.0 tensorstore-0.1.87 texttable-1.7.5 toolz-1.2.0 torchmetrics-1.9.0 treescope-0.1.11 typing-inspection-0.4.5 umap-learn-0.5.12 uvloop-0.24.0 wrapt-2.5.2 xxhash-4.1.0 yarl-1.25.1 zarr-3.1.5 zipp-4.1.2
+attempt_1_exit_code=0
+absl-py==2.5.1
+aiofiles==25.1.0
+aiohappyeyeballs==2.7.1
+aiohttp==3.14.5
+aiosignal==1.4.0
+anndata==0.12.19
+annotated-types==0.8.0
+appdirs==1.4.4
+array-api-compat==1.16.0
+attrs==23.2.0
+Brotli==1.1.0
+cached-property==2.0.1
+cell-gears==0.0.2
+certifi==2026.11.20
+chardet==5.2.0
+charset-normalizer==3.5.3
+chex==0.1.92
+cloudpickle==3.1.3
+contourpy==1.3.3
+cycler==0.12.1
+datasets==2.21.0
+dcor==0.7
+decorator==5.1.1
+Deprecated==3.0.1
+dill==0.3.8
+docrep==0.3.2
+donfig==0.8.1.post1
+et-xmlfile==1.0.1
+etils==1.15.0
+fastjsonschema==2.19.0
+filelock==4.7.0
+flax==0.12.0
+fonttools==4.69.1
+formulaic==1.2.2
+frozenlist==1.8.0
+fs==2.4.16
+fsspec==2024.6.1
+google-crc32c==1.9.1
+h5py==3.16.0
+hf-xet==1.8.2
+huggingface_hub==0.36.2
+humanize==4.17.0
+idna==3.22
+igraph==1.0.0
+importlib_resources==7.1.0
+interface_meta==2.0.1
+jax==0.7.1
+jaxlib==0.7.1
+Jinja2==3.1.6
+joblib==1.6.0
+jsonschema==4.10.3
+jupyter_core==5.3.2
+kiwisolver==1.5.1
+legacy-api-wrap==1.5
+leidenalg==0.12.0
+lightning-utilities==0.15.3
+llvmlite==0.50.0
+lxml==5.2.1
+lz4==4.0.2+dfsg
+markdown-it-py==4.4.0
+MarkupSafe==3.0.4
+matplotlib==3.11.2
+mdurl==0.1.2
+ml_collections==1.1.0
+ml_dtypes==0.5.4
+mpmath==1.3.0
+msgpack==1.2.4
+mudata==0.4.2
+multidict==7.3.0
+multipledispatch==1.0.0
+multiprocess==0.70.16
+narwhals==2.31.0
+natsort==8.4.0
+nbformat==5.9.1
+nest-asyncio==1.6.0
+networkx==3.7
+numba==0.68.1
+numcodecs==0.16.6
+numpy==1.26.4
+numpyro==0.22.0
+openpyxl==3.1.2
+opt_einsum==3.4.0
+optax==0.2.9
+orbax==0.1.7
+orbax-checkpoint==0.12.8
+packaging==26.4
+pandas==2.1.4
+patsy==1.0.3
+pillow==13.0.0
+platformdirs==4.2.0
+plotly==5.15.0
+prometheus_client==0.27.0
+propcache==0.5.4
+protobuf==7.37.1
+psutil==7.2.2
+pyarrow==27.0.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+pydantic_core==2.50.5
+pydot==4.0.1
+Pygments==2.21.0
+pynndescent==0.8.2
+pyparsing==3.3.4
+pyro-api==0.1.2
+pyro-ppl==1.9.2
+pyrsistent==0.20.0
+python-dateutil==4.0.0
+python-docx==1.1.0
+python-dotenv==1.2.4
+pytorch-lightning==1.9.5
+pytz==2026.6
+PyYAML==6.0.5
+regex==2026.12.19
+requests==2.34.2
+rich==15.0.0
+safetensors==0.8.0
+scanpy==1.11.5
+scGPT @ git+https://github.com/bowang-lab/scGPT.git@cebd6fae655b9c585a4807daa3ac31bb764f06b4
+scib==1.1.7
+scikit-learn==1.9.1
+scikit-misc==0.5.3
+scipy==1.17.1
+scverse-misc==0.1.10
+scvi-tools==0.20.3
+seaborn==0.13.2
+session-info2==0.4.2
+setuptools==68.1.2
+simplejson==4.3.0
+six==1.16.0
+statsmodels==0.15.0
+sympy==1.14.0
+tenacity==8.2.3
+tensorstore==0.1.87
+texttable==1.7.5
+threadpoolctl==3.8.0
+tokenizers==0.19.1
+toolz==1.2.0
+torch==2.4.1+cpu
+torchmetrics==1.9.0
+tqdm==4.70.2
+traitlets==5.5.0
+transformers==4.44.2
+treescope==0.1.11
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata==2026.6
+ufoLib2==0.16.0
+umap-learn==0.5.12
+unicodedata2==15.1.0
+urllib3==2.8.1
+uvloop==0.24.0
+wheel==0.42.0
+wrapt==2.5.2
+xxhash==4.1.0
+yarl==1.25.1
+zarr==3.1.5
+zipp==4.1.2
+.venv/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File ".cb010-official-parity-venv/lib/python3.12/site-packages/scgpt/__init__.py", line 18, in <module>
+    from . import model, tokenizer, scbank, utils, tasks
+  File ".cb010-official-parity-venv/lib/python3.12/site-packages/scgpt/model/__init__.py", line 8, in <module>
+    from .generation_model import *
+  File ".cb010-official-parity-venv/lib/python3.12/site-packages/scgpt/model/generation_model.py", line 22, in <module>
+    from ..utils import map_raw_id_to_vocab_id
+  File ".cb010-official-parity-venv/lib/python3.12/site-packages/scgpt/utils/__init__.py", line 1, in <module>
+    from .util import *
+  File ".cb010-official-parity-venv/lib/python3.12/site-packages/scgpt/utils/util.py", line 17, in <module>
+    from IPython import get_ipython
+ModuleNotFoundError: No module named 'IPython'
+attempt_1_import_failed_missing_IPython
+attempt_2_reason=official package import closure missing IPython after successful attempt 1 install
+attempt_2_command=pip install --no-cache-dir --no-deps pinned scGPT then pip install --no-cache-dir anndata scanpy datasets numba typing-extensions matplotlib ipython networkx seaborn requests
+Collecting git+https://github.com/bowang-lab/scGPT.git@cebd6fae655b9c585a4807daa3ac31bb764f06b4
+  Cloning https://github.com/bowang-lab/scGPT.git (to revision cebd6fae655b9c585a4807daa3ac31bb764f06b4) to build/pip-req-build-ybcrrv_8
+  Running command git clone --filter=blob:none --quiet https://github.com/bowang-lab/scGPT.git build/pip-req-build-ybcrrv_8
+  Running command git rev-parse -q --verify 'sha^cebd6fae655b9c585a4807daa3ac31bb764f06b4'
+  Running command git fetch -q https://github.com/bowang-lab/scGPT.git cebd6fae655b9c585a4807daa3ac31bb764f06b4
+  Resolved https://github.com/bowang-lab/scGPT.git to commit cebd6fae655b9c585a4807daa3ac31bb764f06b4
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+attempt_2_no_deps_exit_code=0
+Requirement already satisfied: anndata in .cb010-official-parity-venv/lib/python3.12/site-packages (0.12.19)
+Requirement already satisfied: scanpy in .cb010-official-parity-venv/lib/python3.12/site-packages (1.11.5)
+Requirement already satisfied: datasets in .cb010-official-parity-venv/lib/python3.12/site-packages (2.21.0)
+Requirement already satisfied: numba in .cb010-official-parity-venv/lib/python3.12/site-packages (0.68.1)
+Requirement already satisfied: typing-extensions in ./.venv/lib/python3.12/site-packages (4.16.0)
+Requirement already satisfied: matplotlib in ./.venv/lib/python3.12/site-packages (3.11.2)
+Collecting ipython
+  Downloading ipython-9.19.1-py3-none-any.whl.metadata (4.6 kB)
+Requirement already satisfied: networkx in ./.venv/lib/python3.12/site-packages (3.7)
+Requirement already satisfied: seaborn in /usr/lib/python3/dist-packages (0.13.2)
+Requirement already satisfied: requests in ./.venv/lib/python3.12/site-packages (2.34.2)
+Requirement already satisfied: array-api-compat>=1.7.1 in .cb010-official-parity-venv/lib/python3.12/site-packages (from anndata) (1.16.0)
+Requirement already satisfied: h5py>=3.8 in ./.venv/lib/python3.12/site-packages (from anndata) (3.16.0)
+Requirement already satisfied: legacy-api-wrap in .cb010-official-parity-venv/lib/python3.12/site-packages (from anndata) (1.5)
+Requirement already satisfied: natsort in .cb010-official-parity-venv/lib/python3.12/site-packages (from anndata) (8.4.0)
+Requirement already satisfied: numpy>=1.26 in ./.venv/lib/python3.12/site-packages (from anndata) (1.26.4)
+Requirement already satisfied: packaging>=24.2 in ./.venv/lib/python3.12/site-packages (from anndata) (26.4)
+Requirement already satisfied: pandas!=2.1.2,<3,>=2.1.0 in ./.venv/lib/python3.12/site-packages (from anndata) (2.1.4)
+Requirement already satisfied: scipy!=1.17.0,>=1.12 in .cb010-official-parity-venv/lib/python3.12/site-packages (from anndata) (1.17.1)
+Requirement already satisfied: scverse-misc>=0.0.3 in .cb010-official-parity-venv/lib/python3.12/site-packages (from anndata) (0.1.10)
+Requirement already satisfied: zarr!=3.0.*,>=2.18.7 in .cb010-official-parity-venv/lib/python3.12/site-packages (from anndata) (3.1.5)
+Requirement already satisfied: joblib in ./.venv/lib/python3.12/site-packages (from scanpy) (1.6.0)
+Requirement already satisfied: patsy!=1.0.0 in .cb010-official-parity-venv/lib/python3.12/site-packages (from scanpy) (1.0.3)
+Requirement already satisfied: pynndescent>=0.5.13 in .cb010-official-parity-venv/lib/python3.12/site-packages (from scanpy) (0.8.2)
+Requirement already satisfied: scikit-learn>=1.1.3 in ./.venv/lib/python3.12/site-packages (from scanpy) (1.9.1)
+Requirement already satisfied: session-info2 in .cb010-official-parity-venv/lib/python3.12/site-packages (from scanpy) (0.4.2)
+Requirement already satisfied: statsmodels>=0.14.5 in .cb010-official-parity-venv/lib/python3.12/site-packages (from scanpy) (0.15.0)
+Requirement already satisfied: tqdm in ./.venv/lib/python3.12/site-packages (from scanpy) (4.70.2)
+Requirement already satisfied: umap-learn>=0.5.6 in .cb010-official-parity-venv/lib/python3.12/site-packages (from scanpy) (0.5.12)
+Requirement already satisfied: filelock in ./.venv/lib/python3.12/site-packages (from datasets) (4.7.0)
+Requirement already satisfied: pyarrow>=15.0.0 in .cb010-official-parity-venv/lib/python3.12/site-packages (from datasets) (27.0.0)
+Requirement already satisfied: dill<0.3.9,>=0.3.0 in .cb010-official-parity-venv/lib/python3.12/site-packages (from datasets) (0.3.8)
+Requirement already satisfied: xxhash in .cb010-official-parity-venv/lib/python3.12/site-packages (from datasets) (4.1.0)
+Requirement already satisfied: multiprocess in .cb010-official-parity-venv/lib/python3.12/site-packages (from datasets) (0.70.16)
+Requirement already satisfied: fsspec<=2024.6.1,>=2023.1.0 in .cb010-official-parity-venv/lib/python3.12/site-packages (from fsspec[http]<=2024.6.1,>=2023.1.0->datasets) (2024.6.1)
+Requirement already satisfied: aiohttp in .cb010-official-parity-venv/lib/python3.12/site-packages (from datasets) (3.14.5)
+Requirement already satisfied: huggingface-hub>=0.21.2 in ./.venv/lib/python3.12/site-packages (from datasets) (0.36.2)
+Requirement already satisfied: pyyaml>=5.1 in ./.venv/lib/python3.12/site-packages (from datasets) (6.0.5)
+Requirement already satisfied: llvmlite<0.51,>=0.50.0dev0 in .cb010-official-parity-venv/lib/python3.12/site-packages (from numba) (0.50.0)
+Requirement already satisfied: contourpy>=1.0.1 in ./.venv/lib/python3.12/site-packages (from matplotlib) (1.3.3)
+Requirement already satisfied: cycler>=0.10 in ./.venv/lib/python3.12/site-packages (from matplotlib) (0.12.1)
+Requirement already satisfied: fonttools>=4.28.2 in ./.venv/lib/python3.12/site-packages (from matplotlib) (4.69.1)
+Requirement already satisfied: kiwisolver>=1.3.1 in ./.venv/lib/python3.12/site-packages (from matplotlib) (1.5.1)
+Requirement already satisfied: pillow>=9 in ./.venv/lib/python3.12/site-packages (from matplotlib) (13.0.0)
+Requirement already satisfied: pyparsing>=3 in ./.venv/lib/python3.12/site-packages (from matplotlib) (3.3.4)
+Requirement already satisfied: python-dateutil>=2.7 in ./.venv/lib/python3.12/site-packages (from matplotlib) (4.0.0)
+Collecting ipython-pygments-lexers>=1.0.0 (from ipython)
+  Downloading ipython_pygments_lexers-1.2.0-py3-none-any.whl.metadata (1.5 kB)
+Collecting jedi>=0.18.2 (from ipython)
+  Downloading jedi-0.20.2-py2.py3-none-any.whl.metadata (24 kB)
+Collecting matplotlib-inline>=0.1.6 (from ipython)
+  Downloading matplotlib_inline-0.2.2-py3-none-any.whl.metadata (2.4 kB)
+Collecting pexpect>4.6 (from ipython)
+  Downloading pexpect-4.9.0-py2.py3-none-any.whl.metadata (2.5 kB)
+Collecting prompt_toolkit<3.1.0,>=3.0.41 (from ipython)
+  Downloading prompt_toolkit-3.0.53-py3-none-any.whl.metadata (6.4 kB)
+Requirement already satisfied: psutil>=7 in .cb010-official-parity-venv/lib/python3.12/site-packages (from ipython) (7.2.2)
+Requirement already satisfied: pygments>=2.14.0 in .cb010-official-parity-venv/lib/python3.12/site-packages (from ipython) (2.21.0)
+Collecting stack_data>=0.6.0 (from ipython)
+  Downloading stack_data-0.6.3-py3-none-any.whl.metadata (18 kB)
+Collecting traitlets>=5.13.0 (from ipython)
+  Downloading traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+Requirement already satisfied: charset_normalizer<4,>=2 in ./.venv/lib/python3.12/site-packages (from requests) (3.5.3)
+Requirement already satisfied: idna<4,>=2.5 in ./.venv/lib/python3.12/site-packages (from requests) (3.22)
+Requirement already satisfied: urllib3<3,>=1.26 in ./.venv/lib/python3.12/site-packages (from requests) (2.8.1)
+Requirement already satisfied: certifi>=2023.5.7 in ./.venv/lib/python3.12/site-packages (from requests) (2026.11.20)
+Requirement already satisfied: aiohappyeyeballs>=2.5.0 in .cb010-official-parity-venv/lib/python3.12/site-packages (from aiohttp->datasets) (2.7.1)
+Requirement already satisfied: aiosignal>=1.4.0 in .cb010-official-parity-venv/lib/python3.12/site-packages (from aiohttp->datasets) (1.4.0)
+Requirement already satisfied: attrs>=17.3.0 in /usr/lib/python3/dist-packages (from aiohttp->datasets) (23.2.0)
+Requirement already satisfied: frozenlist>=1.1.1 in .cb010-official-parity-venv/lib/python3.12/site-packages (from aiohttp->datasets) (1.8.0)
+Requirement already satisfied: multidict<8.0,>=4.5 in .cb010-official-parity-venv/lib/python3.12/site-packages (from aiohttp->datasets) (7.3.0)
+Requirement already satisfied: propcache>=0.2.0 in .cb010-official-parity-venv/lib/python3.12/site-packages (from aiohttp->datasets) (0.5.4)
+Requirement already satisfied: yarl<2.0,>=1.25.1 in .cb010-official-parity-venv/lib/python3.12/site-packages (from aiohttp->datasets) (1.25.1)
+Requirement already satisfied: hf-xet<2.0.0,>=1.1.3 in ./.venv/lib/python3.12/site-packages (from huggingface-hub>=0.21.2->datasets) (1.8.2)
+Collecting parso<0.9.0,>=0.8.7 (from jedi>=0.18.2->ipython)
+  Downloading parso-0.8.8-py2.py3-none-any.whl.metadata (8.4 kB)
+Requirement already satisfied: pytz>=2020.1 in ./.venv/lib/python3.12/site-packages (from pandas!=2.1.2,<3,>=2.1.0->anndata) (2026.6)
+Requirement already satisfied: tzdata>=2022.1 in ./.venv/lib/python3.12/site-packages (from pandas!=2.1.2,<3,>=2.1.0->anndata) (2026.6)
+Collecting ptyprocess>=0.5 (from pexpect>4.6->ipython)
+  Downloading ptyprocess-0.7.0-py2.py3-none-any.whl.metadata (1.3 kB)
+Collecting wcwidth>=0.1.4 (from prompt_toolkit<3.1.0,>=3.0.41->ipython)
+  Downloading wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (26 kB)
+Requirement already satisfied: threadpoolctl>=2.0 in ./.venv/lib/python3.12/site-packages (from pynndescent>=0.5.13->scanpy) (3.8.0)
+Requirement already satisfied: cloudpickle>=3.0 in ./.venv/lib/python3.12/site-packages (from joblib->scanpy) (3.1.3)
+Requirement already satisfied: narwhals>=2.0.1 in ./.venv/lib/python3.12/site-packages (from scikit-learn>=1.1.3->scanpy) (2.31.0)
+Collecting executing>=1.2.0 (from stack_data>=0.6.0->ipython)
+  Downloading executing-2.3.0-py3-none-any.whl.metadata (9.1 kB)
+Collecting asttokens>=2.1.0 (from stack_data>=0.6.0->ipython)
+  Downloading asttokens-3.0.2-py3-none-any.whl.metadata (5.7 kB)
+Collecting pure-eval (from stack_data>=0.6.0->ipython)
+  Downloading pure_eval-0.2.4-py3-none-any.whl.metadata (6.4 kB)
+Requirement already satisfied: formulaic>=1.1.0 in .cb010-official-parity-venv/lib/python3.12/site-packages (from statsmodels>=0.14.5->scanpy) (1.2.2)
+Requirement already satisfied: donfig>=0.8 in .cb010-official-parity-venv/lib/python3.12/site-packages (from zarr!=3.0.*,>=2.18.7->anndata) (0.8.1.post1)
+Requirement already satisfied: google-crc32c>=1.5 in .cb010-official-parity-venv/lib/python3.12/site-packages (from zarr!=3.0.*,>=2.18.7->anndata) (1.9.1)
+Requirement already satisfied: numcodecs>=0.14 in .cb010-official-parity-venv/lib/python3.12/site-packages (from zarr!=3.0.*,>=2.18.7->anndata) (0.16.6)
+Requirement already satisfied: interface-meta>=1.2.0 in .cb010-official-parity-venv/lib/python3.12/site-packages (from formulaic>=1.1.0->statsmodels>=0.14.5->scanpy) (2.0.1)
+Requirement already satisfied: wrapt>=1.0 in .cb010-official-parity-venv/lib/python3.12/site-packages (from formulaic>=1.1.0->statsmodels>=0.14.5->scanpy) (2.5.2)
+Downloading ipython-9.19.1-py3-none-any.whl (649 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 649.9/649.9 kB 2.0 MB/s eta 0:00:00
+Downloading ipython_pygments_lexers-1.2.0-py3-none-any.whl (8.7 kB)
+Downloading jedi-0.20.2-py2.py3-none-any.whl (4.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 2.5 MB/s eta 0:00:00
+Downloading matplotlib_inline-0.2.2-py3-none-any.whl (9.5 kB)
+Downloading pexpect-4.9.0-py2.py3-none-any.whl (63 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 63.8/63.8 kB 319.2 MB/s eta 0:00:00
+Downloading prompt_toolkit-3.0.53-py3-none-any.whl (392 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 392.3/392.3 kB 2.7 MB/s eta 0:00:00
+Downloading stack_data-0.6.3-py3-none-any.whl (24 kB)
+Downloading traitlets-5.16.1-py3-none-any.whl (86 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 86.2/86.2 kB 4.1 MB/s eta 0:00:00
+Downloading asttokens-3.0.2-py3-none-any.whl (28 kB)
+Downloading executing-2.3.0-py3-none-any.whl (29 kB)
+Downloading parso-0.8.8-py2.py3-none-any.whl (107 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 107.2/107.2 kB 7.3 MB/s eta 0:00:00
+Downloading ptyprocess-0.7.0-py2.py3-none-any.whl (13 kB)
+Downloading wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (827 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 827.3/827.3 kB 2.5 MB/s eta 0:00:00
+Downloading pure_eval-0.2.4-py3-none-any.whl (11 kB)
+Installing collected packages: pure-eval, ptyprocess, wcwidth, traitlets, pexpect, parso, ipython-pygments-lexers, executing, asttokens, stack_data, prompt_toolkit, matplotlib-inline, jedi, ipython
+  Attempting uninstall: traitlets
+    Found existing installation: traitlets 5.5.0
+    Not uninstalling traitlets at /usr/lib/python3/dist-packages, outside environment .cb010-official-parity-venv
+    Can't uninstall 'traitlets'. No files were found to uninstall.
+Successfully installed asttokens-3.0.2 executing-2.3.0 ipython-9.19.1 ipython-pygments-lexers-1.2.0 jedi-0.20.2 matplotlib-inline-0.2.2 parso-0.8.8 pexpect-4.9.0 prompt_toolkit-3.0.53 ptyprocess-0.7.0 pure-eval-0.2.4 stack_data-0.6.3 traitlets-5.16.1 wcwidth-0.9.6
+attempt_2_closure_exit_code=0
+absl-py==2.5.1
+aiofiles==25.1.0
+aiohappyeyeballs==2.7.1
+aiohttp==3.14.5
+aiosignal==1.4.0
+anndata==0.12.19
+annotated-types==0.8.0
+appdirs==1.4.4
+array-api-compat==1.16.0
+asttokens==3.0.2
+attrs==23.2.0
+Brotli==1.1.0
+cached-property==2.0.1
+cell-gears==0.0.2
+certifi==2026.11.20
+chardet==5.2.0
+charset-normalizer==3.5.3
+chex==0.1.92
+cloudpickle==3.1.3
+contourpy==1.3.3
+cycler==0.12.1
+datasets==2.21.0
+dcor==0.7
+decorator==5.1.1
+Deprecated==3.0.1
+dill==0.3.8
+docrep==0.3.2
+donfig==0.8.1.post1
+et-xmlfile==1.0.1
+etils==1.15.0
+executing==2.3.0
+fastjsonschema==2.19.0
+filelock==4.7.0
+flax==0.12.0
+fonttools==4.69.1
+formulaic==1.2.2
+frozenlist==1.8.0
+fs==2.4.16
+fsspec==2024.6.1
+google-crc32c==1.9.1
+h5py==3.16.0
+hf-xet==1.8.2
+huggingface_hub==0.36.2
+humanize==4.17.0
+idna==3.22
+igraph==1.0.0
+importlib_resources==7.1.0
+interface_meta==2.0.1
+ipython==9.19.1
+ipython_pygments_lexers==1.2.0
+jax==0.7.1
+jaxlib==0.7.1
+jedi==0.20.2
+Jinja2==3.1.6
+joblib==1.6.0
+jsonschema==4.10.3
+jupyter_core==5.3.2
+kiwisolver==1.5.1
+legacy-api-wrap==1.5
+leidenalg==0.12.0
+lightning-utilities==0.15.3
+llvmlite==0.50.0
+lxml==5.2.1
+lz4==4.0.2+dfsg
+markdown-it-py==4.4.0
+MarkupSafe==3.0.4
+matplotlib==3.11.2
+matplotlib-inline==0.2.2
+mdurl==0.1.2
+ml_collections==1.1.0
+ml_dtypes==0.5.4
+mpmath==1.3.0
+msgpack==1.2.4
+mudata==0.4.2
+multidict==7.3.0
+multipledispatch==1.0.0
+multiprocess==0.70.16
+narwhals==2.31.0
+natsort==8.4.0
+nbformat==5.9.1
+nest-asyncio==1.6.0
+networkx==3.7
+numba==0.68.1
+numcodecs==0.16.6
+numpy==1.26.4
+numpyro==0.22.0
+openpyxl==3.1.2
+opt_einsum==3.4.0
+optax==0.2.9
+orbax==0.1.7
+orbax-checkpoint==0.12.8
+packaging==26.4
+pandas==2.1.4
+parso==0.8.8
+patsy==1.0.3
+pexpect==4.9.0
+pillow==13.0.0
+platformdirs==4.2.0
+plotly==5.15.0
+prometheus_client==0.27.0
+prompt_toolkit==3.0.53
+propcache==0.5.4
+protobuf==7.37.1
+psutil==7.2.2
+ptyprocess==0.7.0
+pure_eval==0.2.4
+pyarrow==27.0.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+pydantic_core==2.50.5
+pydot==4.0.1
+Pygments==2.21.0
+pynndescent==0.8.2
+pyparsing==3.3.4
+pyro-api==0.1.2
+pyro-ppl==1.9.2
+pyrsistent==0.20.0
+python-dateutil==4.0.0
+python-docx==1.1.0
+python-dotenv==1.2.4
+pytorch-lightning==1.9.5
+pytz==2026.6
+PyYAML==6.0.5
+regex==2026.12.19
+requests==2.34.2
+rich==15.0.0
+safetensors==0.8.0
+scanpy==1.11.5
+scGPT @ git+https://github.com/bowang-lab/scGPT.git@cebd6fae655b9c585a4807daa3ac31bb764f06b4
+scib==1.1.7
+scikit-learn==1.9.1
+scikit-misc==0.5.3
+scipy==1.17.1
+scverse-misc==0.1.10
+scvi-tools==0.20.3
+seaborn==0.13.2
+session-info2==0.4.2
+setuptools==68.1.2
+simplejson==4.3.0
+six==1.16.0
+stack-data==0.6.3
+statsmodels==0.15.0
+sympy==1.14.0
+tenacity==8.2.3
+tensorstore==0.1.87
+texttable==1.7.5
+threadpoolctl==3.8.0
+tokenizers==0.19.1
+toolz==1.2.0
+torch==2.4.1+cpu
+torchmetrics==1.9.0
+tqdm==4.70.2
+traitlets==5.16.1
+transformers==4.44.2
+treescope==0.1.11
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata==2026.6
+ufoLib2==0.16.0
+umap-learn==0.5.12
+unicodedata2==15.1.0
+urllib3==2.8.1
+uvloop==0.24.0
+wcwidth==0.9.6
+wheel==0.42.0
+wrapt==2.5.2
+xxhash==4.1.0
+yarl==1.25.1
+zarr==3.1.5
+zipp==4.1.2
+.venv/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File ".cb010-official-parity-venv/lib/python3.12/site-packages/scgpt/__init__.py", line 18, in <module>
+    from . import model, tokenizer, scbank, utils, tasks
+  File ".cb010-official-parity-venv/lib/python3.12/site-packages/scgpt/scbank/__init__.py", line 17, in <module>
+    from .databank import DataBank
+  File ".cb010-official-parity-venv/lib/python3.12/site-packages/scgpt/scbank/databank.py", line 10, in <module>
+    from datasets import Dataset, load_dataset
+  File ".cb010-official-parity-venv/lib/python3.12/site-packages/datasets/__init__.py", line 17, in <module>
+    from .arrow_dataset import Dataset
+  File ".cb010-official-parity-venv/lib/python3.12/site-packages/datasets/arrow_dataset.py", line 60, in <module>
+    import pyarrow as pa
+  File ".cb010-official-parity-venv/lib/python3.12/site-packages/pyarrow/__init__.py", line 59, in <module>
+    from pyarrow.lib import (BuildInfo, CppBuildInfo, RuntimeInfo, set_timezone_db_path,
+  File "pyarrow/lib.pyx", line 42, in init pyarrow.lib
+ImportError: pyarrow requires NumPy 2.0 or newer, found 1.26.4
+parity_script_command=.cb010-official-parity-venv/bin/python scripts/run_cb010_official_parity.py
+official_repository=https://github.com/bowang-lab/scGPT
+official_commit=cebd6fae655b9c585a4807daa3ac31bb764f06b4
+checkpoint_best_model_sha256=56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41
+checkpoint_args_sha256=1e7f50dd1229e9901a330e6ca1b6d1810748bfe37bca396a30407f742f50942c
+checkpoint_vocab_sha256=9b8df99caf1da1d58f0b7c7f871c64b75f2c5fba256d1f18fe14b29c4529e64c
+parity_script_retry_reason=previous script process terminated by service restart sigterm before artifacts
+.venv/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+{
+  "identical_tensor_parity": "FAIL_OR_NOT_ESTABLISHED",
+  "official_end_to_end_status": "FAILED",
+  "full_cohort_extraction": "NO_GO_UNTIL_AUDIT_AND_OTHER_VALIDATION_GATES_PASS"
+}
+results=experiments/CB-010-validation/official_parity_results.json
+parity_script_retry_exit_code=0
+final_blocker=pyarrow 27.0.0 requires NumPy 2.0 or newer found 1.26.4
+installation_attempts_used=2
+further_installs=none
+official_tier1=not_executed_import_blocker
+official_tier2=not_executed_import_blocker
+activation_change=none
+publication=none
+commit=none

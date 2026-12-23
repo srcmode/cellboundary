@@ -1,0 +1,13 @@
+2026-12-21T17:03:16.323272+00:00 CB014 Runtime reproducibility started
+2026-12-21T17:03:27.381562+00:00 nested subsets 12 24 48 from real Wilk pilot; data load 10.96s
+2026-12-21T17:04:03.944400+00:00 scGPT 12 rep1 32.52s 2.710s/cell
+2026-12-21T17:04:55.041945+00:00 scGPT 24 rep1 51.10s 2.129s/cell
+2026-12-21T17:05:48.220646+00:00 scGPT 24 rep2 53.18s 2.216s/cell
+2026-12-21T17:06:49.342044+00:00 scGPT 24 rep3 61.12s 2.547s/cell
+2026-12-21T17:08:40.165766+00:00 scGPT 48 rep1 110.82s 2.309s/cell
+2026-12-21T17:08:55.527578+00:00 Geneformer 12 rep1 prep 0.06s inference 9.40s
+2026-12-21T17:09:09.950656+00:00 Geneformer 24 rep1 prep 0.12s inference 14.30s
+2026-12-21T17:09:24.627835+00:00 Geneformer 24 rep2 prep 0.27s inference 14.40s
+2026-12-21T17:09:38.548779+00:00 Geneformer 24 rep3 prep 0.11s inference 13.81s
+2026-12-21T17:10:20.919982+00:00 Geneformer 48 rep1 prep 0.13s inference 42.24s
+2026-12-21T17:10:24.268926+00:00 CB014 complete

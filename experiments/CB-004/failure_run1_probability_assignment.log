@@ -1,0 +1,88 @@
+CB-004 started 2026-12-20T20:16:28.136302+00:00
+Geneformer V1-10M loaded params=10288722 CPU
+kang: full (12315, 35635) pilot 2567 donors ['101', '1015', '1016', '1039', '107', '1244', '1256', '1488']
+embedded 16/2567 elapsed 1s
+embedded 816/2567 elapsed 207s
+embedded 1616/2567 elapsed 440s
+embedded 2416/2567 elapsed 747s
+kang: emb (2567, 256) norm mean 10.705 collapse {'input_genes': 35635, 'kept_genes': 21438, 'input_columns_mapped': 21438, 'collapsed_duplicate_columns': 0} tok {'cells': 2567, 'empty_cells': 0, 'truncated_cells': 0, 'token_length_median': 520.0, 'token_length_max': 2025}
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+kang geneformer: acc=0.1445 bal=0.1250 macroF1=0.0316 ECE=0.1445 errAUROC=0.5000
+kang logistic: acc=0.1445 bal=0.1250 macroF1=0.0316 ECE=0.1445 errAUROC=0.5000
+kang paired diff {'accuracy_diff_geneformer_minus_logistic': 0.0, 'donor_bootstrap_95ci_diff': [0.0, 0.0], 'mcnemar_discordant_geneformer_only_correct': 0, 'mcnemar_discordant_logistic_only_correct': 0, 'mcnemar_binomial_p': 1.0}
+wilk: full (14974, 24591) pilot 2100 donors ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']
+embedded 16/2100 elapsed 3s
+embedded 816/2100 elapsed 345s
+embedded 1616/2100 elapsed 841s
+wilk: emb (2100, 256) norm mean 10.607 collapse {'input_genes': 24591, 'kept_genes': 17459, 'input_columns_mapped': 17459, 'collapsed_duplicate_columns': 0} tok {'cells': 2100, 'empty_cells': 0, 'truncated_cells': 0, 'token_length_median': 974.5, 'token_length_max': 1875}
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+wilk geneformer: acc=0.1429 bal=0.1250 macroF1=0.0312 ECE=0.1429 errAUROC=0.5000
+wilk logistic: acc=0.1429 bal=0.1250 macroF1=0.0312 ECE=0.1429 errAUROC=0.5000
+wilk paired diff {'accuracy_diff_geneformer_minus_logistic': 0.0, 'donor_bootstrap_95ci_diff': [0.0, 0.0], 'mcnemar_discordant_geneformer_only_correct': 0, 'mcnemar_discordant_logistic_only_correct': 0, 'mcnemar_binomial_p': 1.0}
+Completed in 2241.3s

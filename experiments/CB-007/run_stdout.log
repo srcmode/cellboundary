@@ -1,0 +1,46 @@
+CB-007 started 2026-12-20T21:01:11.209621+00:00
+subset n=1206 from CB-004 Kang pilot
+t_cell markers found ['CD3D', 'CD3E', 'CD3G', 'CD4', 'CD8A', 'CD8B', 'IL7R']
+b_cell markers found ['MS4A1', 'CD79A', 'CD79B', 'CD74', 'HLA-DRA', 'CD37']
+monocyte markers found ['LYZ', 'S100A8', 'S100A9', 'CD14', 'FCGR3A', 'CST3', 'CTSS']
+nk markers found ['NKG7', 'GNLY', 'PRF1', 'GZMB', 'KLRD1']
+megakaryocyte markers found ['PPBP', 'PF4', 'GP9', 'TUBB1']
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+embedded 16/1206 elapsed 2s
+embedded 816/1206 elapsed 185s
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+delete_t_cell: acc 0.9726 (base 0.9909) disp 0.174
+embedded 16/1206 elapsed 2s
+embedded 816/1206 elapsed 205s
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+delete_b_cell: acc 0.9643 (base 0.9909) disp 0.439
+embedded 16/1206 elapsed 0s
+embedded 816/1206 elapsed 223s
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+delete_monocyte: acc 0.9602 (base 0.9909) disp 0.285
+embedded 16/1206 elapsed 0s
+embedded 816/1206 elapsed 103s
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+delete_nk: acc 0.9527 (base 0.9909) disp 0.270
+embedded 16/1206 elapsed 0s
+embedded 816/1206 elapsed 105s
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+delete_megakaryocyte: acc 0.9594 (base 0.9909) disp 0.078
+embedded 16/1206 elapsed 0s
+embedded 816/1206 elapsed 101s
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+delete_all_markers: acc 0.8806 (base 0.9909) disp 0.890
+embedded 16/1206 elapsed 0s
+embedded 816/1206 elapsed 99s
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+delete_random_matched: acc 0.9710 (base 0.9909) disp 0.595
+Completed in 2092.0s
+CB007_EXIT=0

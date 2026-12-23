@@ -1,0 +1,73 @@
+{
+  "source_experiment": "CB-010",
+  "pilot_cells": 4667,
+  "truncated_cells": {
+    "kang": 47,
+    "total": 659,
+    "wilk": 612
+  },
+  "cohorts": {
+    "kang": {
+      "n_pilot": 2567,
+      "n_truncated": 47,
+      "donors": [
+        "101",
+        "1015",
+        "1016",
+        "1039",
+        "107",
+        "1244",
+        "1256",
+        "1488"
+      ],
+      "classes": [
+        "B cells",
+        "CD14+ Monocytes",
+        "CD4 T cells",
+        "CD8 T cells",
+        "Dendritic cells",
+        "FCGR3A+ Monocytes",
+        "Megakaryocytes",
+        "NK cells"
+      ],
+      "mapping": {
+        "input_gene_columns": 35635,
+        "unique_input_symbols": 32938,
+        "vocab_gene_columns": 29116,
+        "unique_vocab_symbols_retained": 26747,
+        "duplicate_symbol_columns_collapsed": 2369
+      }
+    },
+    "wilk": {
+      "n_pilot": 2100,
+      "n_truncated": 612,
+      "donors": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "H6"
+      ],
+      "classes": [
+        "B cells",
+        "CD14+ Monocytes",
+        "CD4 T cells",
+        "CD8 T cells",
+        "Dendritic cells",
+        "FCGR3A+ Monocytes",
+        "NK cells",
+        "Platelet"
+      ],
+      "mapping": {
+        "input_gene_columns": 24591,
+        "unique_input_symbols": 24590,
+        "vocab_gene_columns": 19663,
+        "unique_vocab_symbols_retained": 19663,
+        "duplicate_symbol_columns_collapsed": 0
+      }
+    }
+  },
+  "splits": "Identical Kang 8 donor and Wilk 6 donor leave one donor out folds",
+  "historical_artifacts_overwritten": false
+}

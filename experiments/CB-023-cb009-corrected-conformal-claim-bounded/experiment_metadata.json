@@ -1,0 +1,31 @@
+{
+  "experiment_id": "CB-023",
+  "title": "Corrected CB009 conformal rerun",
+  "historical_experiment": "CB-009",
+  "started_utc": "2026-12-22T01:30:06.920200+00:00",
+  "runtime_seconds": 307.91580057144165,
+  "config": {
+    "seed": 20261220,
+    "alpha": 0.1,
+    "coverages": [
+      0.5,
+      0.8,
+      0.9
+    ]
+  },
+  "hardware": "CPU only, no GPU",
+  "audit_verdict": "PASS",
+  "preregistered_before_execution": true,
+  "preregistration_sha256": "ddeeaa2d23748bacec2119f507f1ab16fee10aedf96b4007ef8b1b114b44001f",
+  "script_sha256": "3e762071d060b94b31d79a7bf2f40ca9344575d0fa7ec8abd3c06f6791bb919b",
+  "fixed_cb009_script_sha256": "7da9ee1022262188eaedd6ad7d4cf8464c3b6fbc783bce7a0ebda2ce23e8ca68",
+  "embeddings_pilot_sha256": "09a1038b66c8896f36579a1e08ae5b733b98935ab522c9ec6c06b7788329ba38",
+  "historical_hashes": {
+    "metrics.json": "adb2d152e1d94ca7a30ad5f8a9553d648f600dbf02a489b1ad753a8257f508e0",
+    "analysis_report.md": "596566b4151fe48161a275349d5ec9a189d2fc478b60d4ffcff5982b24e5e060",
+    "experiment_metadata.json": "bdd2a98b87b9e33d4211f11649800c79be323688c1e0fa46bddf3737d2314dba",
+    "dataset_manifest.json": "df47ee81cf7d354880167599397e791239eacf252e3980c56aba4f00e617f4cb",
+    "model_manifest.json": "168c9efce2cd4ba430d7e8cf28b1b4f4bd2357fe11c4b8f87329afd25e488309",
+    "run.log": "30125b63899445c5b7ef9b2c63e953af5cc6f852f1890731f90815cddf12a198"
+  }
+}

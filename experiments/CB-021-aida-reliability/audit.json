@@ -1,0 +1,91 @@
+{
+  "experiment_id": "CB-021",
+  "verdict": "PASS",
+  "status": "post hoc exploratory, not confirmatory",
+  "checks": {
+    "preregistration_hash_matches": true,
+    "preregistration_copy_matches": true,
+    "cb018_input_hashes_match_preregistration": true,
+    "input_manifest_before_after_equal": true,
+    "sha256sums_verify_before_audit": true,
+    "row_identity_alignment": true,
+    "donor_count_20": true,
+    "fold_pairs_complete_and_disjoint": true,
+    "scgpt_outer_raw_equals_cb018_saved": true,
+    "scgpt_probability_rows_sum_to_1": true,
+    "scgpt_headline_recomputed": true,
+    "scgpt_inner_rows_honest_shape": true,
+    "scgpt_temperatures_recomputed": true,
+    "scgpt_scaled_probabilities_recomputed": true,
+    "scgpt_conformal_recomputed": true,
+    "scgpt_selective_raw_recomputed": true,
+    "scgpt_breakdown_by_country_recomputed": true,
+    "scgpt_breakdown_by_donor_recomputed": true,
+    "scgpt_breakdown_by_broad_label_recomputed": true,
+    "scgpt_breakdown_by_author_label_recomputed": true,
+    "geneformer_outer_raw_equals_cb018_saved": true,
+    "geneformer_probability_rows_sum_to_1": true,
+    "geneformer_headline_recomputed": true,
+    "geneformer_inner_rows_honest_shape": true,
+    "geneformer_temperatures_recomputed": true,
+    "geneformer_scaled_probabilities_recomputed": true,
+    "geneformer_conformal_recomputed": true,
+    "geneformer_selective_raw_recomputed": true,
+    "geneformer_breakdown_by_country_recomputed": true,
+    "geneformer_breakdown_by_donor_recomputed": true,
+    "geneformer_breakdown_by_broad_label_recomputed": true,
+    "geneformer_breakdown_by_author_label_recomputed": true,
+    "logistic_outer_raw_equals_cb018_saved": true,
+    "logistic_probability_rows_sum_to_1": true,
+    "logistic_headline_recomputed": true,
+    "logistic_inner_rows_honest_shape": true,
+    "logistic_temperatures_recomputed": true,
+    "logistic_scaled_probabilities_recomputed": true,
+    "logistic_conformal_recomputed": true,
+    "logistic_selective_raw_recomputed": true,
+    "logistic_breakdown_by_country_recomputed": true,
+    "logistic_breakdown_by_donor_recomputed": true,
+    "logistic_breakdown_by_broad_label_recomputed": true,
+    "logistic_breakdown_by_author_label_recomputed": true,
+    "scgpt_geometry_scores_recomputed": true,
+    "scgpt_geometry_features_first_donor_recomputed": true,
+    "geneformer_geometry_scores_recomputed": true,
+    "geneformer_geometry_features_first_donor_recomputed": true,
+    "scgpt_inner_pair_refit_matches": true,
+    "geneformer_inner_pair_refit_matches": true,
+    "logistic_inner_pair_refit_matches": true,
+    "status_labelled_post_hoc_exploratory": true
+  },
+  "details": {
+    "sha256sums_before_audit": {
+      "entries": 20,
+      "mismatches": [],
+      "ok": true
+    }
+  },
+  "max_diffs": {
+    "scgpt": {
+      "temperature": 0.0,
+      "quantile": 0.0,
+      "scaled_probabilities": 0.0
+    },
+    "geneformer": {
+      "temperature": 0.0,
+      "quantile": 0.0,
+      "scaled_probabilities": 0.0
+    },
+    "logistic": {
+      "temperature": 0.0,
+      "quantile": 0.0,
+      "scaled_probabilities": 0.0
+    },
+    "scgpt_geometry_first_donor": 2.220446049250313e-16,
+    "geneformer_geometry_first_donor": 1.7763568394002505e-15,
+    "scgpt_inner_pair_refit": 0.0,
+    "geneformer_inner_pair_refit": 0.0,
+    "logistic_inner_pair_refit": 0.0
+  },
+  "bootstrap_intervals_recomputed": false,
+  "bootstrap_note": "seed and replicates in metrics.json; every per-cell bootstrap input verified in this audit",
+  "runtime_seconds": 27.195291996002197
+}

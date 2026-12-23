@@ -1,0 +1,42 @@
+{
+  "repo": "ctheodoris/Geneformer",
+  "revision": "1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5",
+  "subfolder": "Geneformer-V1-10M",
+  "licence": "Apache-2.0",
+  "licence_source": "HF model card cardData.license=apache-2.0 and tags license:apache-2.0 at pinned revision",
+  "weights_file": "Geneformer-V1-10M/model.safetensors",
+  "files": {
+    "Geneformer-V1-10M_config.json": {
+      "bytes": 565,
+      "sha256": "9cf69ca3bdb0215c4188b54c451b6f02adfe68b8f66011a57d0f32845133fd4b"
+    },
+    "Geneformer-V1-10M_model.safetensors": {
+      "bytes": 41183536,
+      "sha256": "a5e33a757431643b3697de7ef6127950cdc49e06e58d4266b3a3ab191b683f14"
+    },
+    "README.md": {
+      "bytes": 9470,
+      "sha256": "56d6e570b349cbedae9a54634421c94e7af8ea467ce0fdd79193372ae3cbdbd8"
+    },
+    "geneformer_gene_dictionaries_30m_ensembl_mapping_dict_gc30M.pkl": {
+      "bytes": 584125,
+      "sha256": "eac0fb0b3007267871b6305ac0003ceba19d4f28d85686cb9067ecf142787869"
+    },
+    "geneformer_gene_dictionaries_30m_gene_median_dictionary_gc30M.pkl": {
+      "bytes": 940965,
+      "sha256": "b3b589bb5ec75040d05fc44dd6bf0184cf87f3c362cf158d196a6ed3b7fe5f39"
+    },
+    "geneformer_gene_dictionaries_30m_token_dictionary_gc30M.pkl": {
+      "bytes": 788424,
+      "sha256": "ab9dc40973fa5224d77b793e2fd114cacf3d08423ed9c4c49caf0ba9c7f218f1"
+    }
+  },
+  "architecture": "BertForMaskedLM hidden 256 layers 6 heads 4 vocab 25426 max_len 2048 relu",
+  "parameters": 10288722,
+  "tokenization": "V1 rank-value encoding gc30M dictionaries, no CLS/EOS, median-scaled, truncate 2048",
+  "pooling": "mean_nonpad_last_hidden",
+  "head": "StandardScaler(train donors)+LogisticRegression C=1.0 lbfgs",
+  "foundation_model_executed": true,
+  "hardware": "CPU only 4 threads, no GPU",
+  "known_pretraining_overlap": "Genecorpus-30M may contain PBMC datasets overlapping these cohorts; donor-held-out head training does not remove pretraining exposure. Treat as transfer representation evaluation, not decontaminated generalization."
+}

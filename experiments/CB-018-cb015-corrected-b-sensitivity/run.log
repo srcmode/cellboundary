@@ -1,0 +1,19 @@
+2026-12-21T23:19:16.129258+00:00 prepare started, verifying pinned asset and loading metadata
+2026-12-21T23:23:59.616092+00:00 B pool 2463 cells, B selected 400 cells
+2026-12-21T23:24:20.431772+00:00 prepare complete cells 2929 retained 2613 new B 316 B author counts {'B_unknown': 17, 'atypical_B': 27, 'memory_B_IGHMhi': 50, 'memory_B_IGHMlo': 126, 'memory_B_unknown': 19, 'naive_B': 161}
+2026-12-21T23:24:32.470315+00:00 embed started new cells 316 fingerprint 4b8bcb7d55c4ed8f485397a04319d3aec0090ab0c1561008a8f49d599e3c5efc
+2026-12-21T23:28:31.640433+00:00 scGPT new 0 embedded 128 of 128 cells
+2026-12-21T23:28:31.678487+00:00 scGPT new checkpoint saved 0 128 238.1s rss 0.937 GiB
+2026-12-21T23:32:26.733318+00:00 scGPT new 128 embedded 128 of 128 cells
+2026-12-21T23:32:26.794089+00:00 scGPT new checkpoint saved 128 256 235.1s rss 0.937 GiB
+2026-12-21T23:34:16.945726+00:00 scGPT new 256 embedded 60 of 60 cells
+2026-12-21T23:34:17.067632+00:00 scGPT new checkpoint saved 256 316 110.3s rss 0.979 GiB
+2026-12-21T23:34:31.328067+00:00 Geneformer new 0 embedded 16/128 elapsed 10s
+2026-12-21T23:36:07.234065+00:00 Geneformer new checkpoint saved 0 128 105.5s rss 1.644 GiB
+2026-12-21T23:36:16.714591+00:00 Geneformer new 128 embedded 16/128 elapsed 9s
+2026-12-21T23:37:57.526428+00:00 Geneformer new checkpoint saved 128 256 110.3s rss 1.644 GiB
+2026-12-21T23:38:08.428506+00:00 Geneformer new 256 embedded 16/60 elapsed 11s
+2026-12-21T23:38:47.469540+00:00 Geneformer new checkpoint saved 256 316 49.9s rss 1.644 GiB
+2026-12-21T23:38:49.670915+00:00 embed complete
+2026-12-21T23:41:12.966287+00:00 evaluate complete
+2026-12-21T23:47:40Z audit PASS all checks, CB018 complete post hoc sensitivity

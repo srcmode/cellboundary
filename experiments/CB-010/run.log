@@ -1,0 +1,31 @@
+CB010 started 2026-12-21T10:29:54.323928+00:00
+scGPT blood loaded parameters 37927424 encoder tensors 153
+kang full (12315, 35635) pilot 2567 donors ['101', '1015', '1016', '1039', '107', '1244', '1256', '1488']
+kang embedded 256 of 2567 cells
+kang embedded 512 of 2567 cells
+kang embedded 768 of 2567 cells
+kang embedded 1024 of 2567 cells
+kang embedded 1280 of 2567 cells
+kang embedded 1536 of 2567 cells
+kang embedded 1792 of 2567 cells
+kang embedded 2048 of 2567 cells
+kang embedded 2304 of 2567 cells
+kang embedded 2560 of 2567 cells
+kang embedded 2567 of 2567 cells
+kang scgpt acc 0.8617 balanced 0.8559 macroF1 0.8548 ECE 0.0747 errAUROC 0.8201
+kang logistic acc 0.8901 balanced 0.8670 macroF1 0.8723 ECE 0.0597 errAUROC 0.8636
+kang paired scGPT minus logistic {'accuracy_diff_first_minus_second': -0.028437865212310065, 'donor_bootstrap_95ci_diff': [-0.03734405939185653, -0.020763942130221254], 'mcnemar_discordant_first_only_correct': 104, 'mcnemar_discordant_second_only_correct': 177, 'mcnemar_binomial_p': 1.5749908492646676e-05}
+wilk full (14974, 24591) pilot 2100 donors ['H1', 'H2', 'H3', 'H4', 'H5', 'H6']
+wilk embedded 256 of 2100 cells
+wilk embedded 512 of 2100 cells
+wilk embedded 768 of 2100 cells
+wilk embedded 1024 of 2100 cells
+wilk embedded 1280 of 2100 cells
+wilk embedded 1536 of 2100 cells
+wilk embedded 1792 of 2100 cells
+wilk embedded 2048 of 2100 cells
+wilk embedded 2100 of 2100 cells
+wilk scgpt acc 0.9243 balanced 0.9219 macroF1 0.9266 ECE 0.0402 errAUROC 0.8998
+wilk logistic acc 0.8962 balanced 0.8613 macroF1 0.8699 ECE 0.0661 errAUROC 0.8883
+wilk paired scGPT minus logistic {'accuracy_diff_first_minus_second': 0.028095238095238062, 'donor_bootstrap_95ci_diff': [0.016200294550810068, 0.04003639672429482], 'mcnemar_discordant_first_only_correct': 119, 'mcnemar_discordant_second_only_correct': 60, 'mcnemar_binomial_p': 1.22846769651801e-05}
+Completed in 4496.2 seconds

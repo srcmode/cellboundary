@@ -1,0 +1,205 @@
+{
+  "experiment_id": "CB-018",
+  "status": "post hoc exploratory sensitivity, not confirmatory",
+  "asset_sha256": "9f60a7217408bab362e86ccbdcfa20e6e700ba318fe8ccab940b18a4fcb5380e",
+  "asset_bytes": 14244656399,
+  "dataset_id": "c838aec3-03ef-4398-b882-0e3912abfff0",
+  "dataset_version_id": "f89a12c2-7a3b-415b-ab87-bbc550fe17f4",
+  "selected_cells": 2929,
+  "selected_donors": [
+    "JP_RIK_H111",
+    "JP_RIK_H078",
+    "JP_RIK_H121",
+    "JP_RIK_H072",
+    "JP_RIK_H010",
+    "KR_SGI_H103",
+    "KR_SGI_H108",
+    "KR_SGI_H073",
+    "KR_SGI_H156",
+    "KR_SGI_H023",
+    "SG_HEL_H443",
+    "SG_HEL_H365",
+    "SG_HEL_H323",
+    "SG_HEL_H074",
+    "SG_HEL_H273",
+    "SG_HEL_H220",
+    "TH_MAH_H023",
+    "TH_MAH_H007",
+    "TH_MAH_H045",
+    "TH_MAH_H039"
+  ],
+  "classes": [
+    "B cells",
+    "CD4 T cells",
+    "CD8 T cells",
+    "NK cells",
+    "CD14 monocytes",
+    "FCGR3A monocytes",
+    "dendritic cells",
+    "platelet or megakaryocyte lineage"
+  ],
+  "selected_counts_path": "experiments/CB-018-cb015-corrected-b-sensitivity/selected_counts.npz",
+  "selected_counts_sha256": "c8020c131f6ff1e849252fd516677fe9d3293731ee79dbde955cc2ee6477d735",
+  "selected_counts_shape": [
+    2929,
+    35477
+  ],
+  "selected_counts_nnz": 6447295,
+  "selected_var_sha256": "aded2db3ee69300dc01ea128941a342a5d379dca9b1e289a8598433ecb4bd998",
+  "sampling_manifest_sha256": "efa60be1a12c15115255edb16f4e3cac9f15145f34da7c1cccaa405717c830c3",
+  "preregistration_sha256": "f7a9443b4e7638155052f6a5b0ce9dca1fb9f64d132da7d5e6a70617d6e912b4",
+  "b_sampling": {
+    "seed": 20261221,
+    "cap_per_donor_broad_label": 20,
+    "selected_cells": 400,
+    "maximum_cells": 400,
+    "strata": {
+      "JP_RIK_H010|B cells": {
+        "available": 37,
+        "selected": 20
+      },
+      "JP_RIK_H072|B cells": {
+        "available": 132,
+        "selected": 20
+      },
+      "JP_RIK_H078|B cells": {
+        "available": 200,
+        "selected": 20
+      },
+      "JP_RIK_H111|B cells": {
+        "available": 159,
+        "selected": 20
+      },
+      "JP_RIK_H121|B cells": {
+        "available": 42,
+        "selected": 20
+      },
+      "KR_SGI_H023|B cells": {
+        "available": 188,
+        "selected": 20
+      },
+      "KR_SGI_H073|B cells": {
+        "available": 271,
+        "selected": 20
+      },
+      "KR_SGI_H103|B cells": {
+        "available": 193,
+        "selected": 20
+      },
+      "KR_SGI_H108|B cells": {
+        "available": 113,
+        "selected": 20
+      },
+      "KR_SGI_H156|B cells": {
+        "available": 133,
+        "selected": 20
+      },
+      "SG_HEL_H074|B cells": {
+        "available": 40,
+        "selected": 20
+      },
+      "SG_HEL_H220|B cells": {
+        "available": 66,
+        "selected": 20
+      },
+      "SG_HEL_H273|B cells": {
+        "available": 25,
+        "selected": 20
+      },
+      "SG_HEL_H323|B cells": {
+        "available": 110,
+        "selected": 20
+      },
+      "SG_HEL_H365|B cells": {
+        "available": 66,
+        "selected": 20
+      },
+      "SG_HEL_H443|B cells": {
+        "available": 77,
+        "selected": 20
+      },
+      "TH_MAH_H007|B cells": {
+        "available": 238,
+        "selected": 20
+      },
+      "TH_MAH_H023|B cells": {
+        "available": 71,
+        "selected": 20
+      },
+      "TH_MAH_H039|B cells": {
+        "available": 198,
+        "selected": 20
+      },
+      "TH_MAH_H045|B cells": {
+        "available": 104,
+        "selected": 20
+      }
+    },
+    "extraction_order": "ascending source row index",
+    "sampling_order": "donor ID sorted then broad label sorted with one seeded generator"
+  },
+  "b_pool_author_label_counts_20_donors": {
+    "B_unknown": 151,
+    "atypical_B": 123,
+    "memory_B_IGHMhi": 346,
+    "memory_B_IGHMlo": 716,
+    "memory_B_unknown": 140,
+    "naive_B": 987
+  },
+  "b_selected_author_label_counts": {
+    "B_unknown": 17,
+    "atypical_B": 27,
+    "memory_B_IGHMhi": 50,
+    "memory_B_IGHMlo": 126,
+    "memory_B_unknown": 19,
+    "naive_B": 161
+  },
+  "cells_per_donor": {
+    "JP_RIK_H010": 140,
+    "JP_RIK_H072": 141,
+    "JP_RIK_H078": 160,
+    "JP_RIK_H111": 142,
+    "JP_RIK_H121": 158,
+    "KR_SGI_H023": 151,
+    "KR_SGI_H073": 148,
+    "KR_SGI_H103": 145,
+    "KR_SGI_H108": 160,
+    "KR_SGI_H156": 150,
+    "SG_HEL_H074": 141,
+    "SG_HEL_H220": 155,
+    "SG_HEL_H273": 141,
+    "SG_HEL_H323": 145,
+    "SG_HEL_H365": 130,
+    "SG_HEL_H443": 134,
+    "TH_MAH_H007": 144,
+    "TH_MAH_H023": 130,
+    "TH_MAH_H039": 154,
+    "TH_MAH_H045": 160
+  },
+  "cells_per_label": {
+    "B cells": 400,
+    "CD14 monocytes": 400,
+    "CD4 T cells": 400,
+    "CD8 T cells": 400,
+    "FCGR3A monocytes": 400,
+    "NK cells": 400,
+    "dendritic cells": 303,
+    "platelet or megakaryocyte lineage": 226
+  },
+  "retained_from_cb015": 2613,
+  "new_b_cells": 316,
+  "excluded_author_label_counts_complete_map": {
+    "CD34_HSPC": 130,
+    "ILC": 640,
+    "MAIT": 21251,
+    "Myeloid_unknown": 24194,
+    "Plasma_Cell": 1584,
+    "T_unknown": 51271,
+    "dnT": 460,
+    "gdT_GZMBhi": 11631,
+    "gdT_GZMKhi": 16840
+  },
+  "peak_rss_gib": 1.9204063415527344,
+  "runtime_seconds": 304.3663578033447,
+  "performance_inspected": false
+}

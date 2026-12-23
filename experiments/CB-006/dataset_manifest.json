@@ -1,0 +1,55 @@
+{
+  "stim_manifest": {
+    "matrix": "GSM2560249_2.2.mtx.gz",
+    "barcodes_file": "GSM2560249_barcodes.tsv.gz",
+    "cells_before_filter": 14446,
+    "singlets_retained": 12358,
+    "singlets_excluded_missing_label": 6,
+    "barcode_suffix_normalized_cells": 313,
+    "barcode_order_verified": true,
+    "cells_per_donor": {
+      "101": 1166,
+      "1015": 2352,
+      "1016": 1635,
+      "1039": 641,
+      "107": 525,
+      "1244": 1464,
+      "1256": 2026,
+      "1488": 2549
+    },
+    "label_counts": {
+      "B cells": 1266,
+      "CD14+ Monocytes": 2600,
+      "CD4 T cells": 5228,
+      "CD8 T cells": 960,
+      "Dendritic cells": 229,
+      "FCGR3A+ Monocytes": 860,
+      "Megakaryocytes": 138,
+      "NK cells": 1077
+    }
+  },
+  "design": "Kang GSE96583 batch2, 8 lupus donors pooled, 6h IFN-beta (GSM2560249) vs control (GSM2560248); demuxlet donors, author labels, singlets only",
+  "barcode_note": "313 metadata barcodes carried make.unique -11 suffix; normalized to -1 and order verified exactly against matrix",
+  "isg_set": [
+    "ISG15",
+    "IFIT1",
+    "IFIT3",
+    "IFITM1",
+    "IFITM3",
+    "MX1",
+    "OAS1",
+    "OAS2",
+    "ISG20",
+    "RSAD2",
+    "IFI6",
+    "IFI27",
+    "BST2",
+    "HERC5",
+    "DDX58",
+    "IFIT2",
+    "OAS3",
+    "IFI44",
+    "IFI44L",
+    "EPSTI1"
+  ]
+}

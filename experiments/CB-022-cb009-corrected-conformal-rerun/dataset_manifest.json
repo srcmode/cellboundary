@@ -1,0 +1,348 @@
+{
+  "cells": "CB-004 pilot cells both cohorts, existing real data and embeddings, identical selection to historical CB-009",
+  "cohorts": {
+    "kang": {
+      "n": 2567,
+      "classes": [
+        "B cells",
+        "CD14+ Monocytes",
+        "CD4 T cells",
+        "CD8 T cells",
+        "Dendritic cells",
+        "FCGR3A+ Monocytes",
+        "Megakaryocytes",
+        "NK cells"
+      ],
+      "donors": [
+        "101",
+        "1015",
+        "1016",
+        "1039",
+        "107",
+        "1244",
+        "1256",
+        "1488"
+      ],
+      "pilot_manifest": {
+        "download_urls": {
+          "raw_tar": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE96nnn/GSE96583/suppl/GSE96583_RAW.tar",
+          "genes": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE96nnn/GSE96583/suppl/GSE96583_batch2.genes.tsv.gz",
+          "metadata": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE96nnn/GSE96583/suppl/GSE96583_batch2.total.tsne.df.tsv.gz"
+        },
+        "files": {
+          "raw_tar": {
+            "file": "GSE96583_RAW.tar",
+            "bytes": 76195840,
+            "sha256": "e5d41a3248a813f99d68fd5c9eb9773de7f46a83680a67f4a02d683b8955fe80"
+          },
+          "genes": {
+            "file": "GSE96583_batch2.genes.tsv.gz",
+            "bytes": 277054,
+            "sha256": "93aa4e9b530ef9d6411ca129b416324c5cc1cc5a01a1fa6ed4f4a845480ed3ca"
+          },
+          "metadata": {
+            "file": "GSE96583_batch2.total.tsne.df.tsv.gz",
+            "bytes": 756342,
+            "sha256": "1d57e72e92ca8695250e88cc0f1c3fa8c0be1175d974f8b427c58f1274dc6c09"
+          }
+        },
+        "inner_files": {
+          "GSM2560248_2.1.mtx.gz": {
+            "bytes_uncompressed": 113020746,
+            "sha256_uncompressed": "74d01d1ea0499a4dfd1f079aae68b7640d4993ce3763d91bd71f593b26761a05"
+          },
+          "GSM2560248_barcodes.tsv.gz": {
+            "bytes_uncompressed": 248523,
+            "sha256_uncompressed": "f56a66d7e05a30c7c5b1b1048cc852cb37c13c02aed3dcde49b7b99ee47bb6be"
+          }
+        },
+        "matrix_cells_before_filter": 14619,
+        "matrix_genes": 35635,
+        "metadata_rows_batch2": 29065,
+        "control_rows": 14619,
+        "control_singlets_retained": 12315,
+        "donors": [
+          "101",
+          "1015",
+          "1016",
+          "1039",
+          "107",
+          "1244",
+          "1256",
+          "1488"
+        ],
+        "cells_per_donor": {
+          "101": 858,
+          "1015": 2738,
+          "1016": 1723,
+          "1039": 461,
+          "107": 517,
+          "1244": 1879,
+          "1256": 2108,
+          "1488": 2031
+        },
+        "label_counts": {
+          "B cells": 1307,
+          "CD14+ Monocytes": 2785,
+          "CD4 T cells": 5161,
+          "CD8 T cells": 1082,
+          "Dendritic cells": 203,
+          "FCGR3A+ Monocytes": 739,
+          "Megakaryocytes": 122,
+          "NK cells": 916
+        },
+        "donor_label_counts": {
+          "101": {
+            "B cells": 107,
+            "CD14+ Monocytes": 202,
+            "CD4 T cells": 293,
+            "CD8 T cells": 74,
+            "Dendritic cells": 21,
+            "FCGR3A+ Monocytes": 80,
+            "Megakaryocytes": 11,
+            "NK cells": 70
+          },
+          "1015": {
+            "B cells": 453,
+            "CD14+ Monocytes": 779,
+            "CD4 T cells": 848,
+            "CD8 T cells": 179,
+            "Dendritic cells": 30,
+            "FCGR3A+ Monocytes": 252,
+            "Megakaryocytes": 20,
+            "NK cells": 177
+          },
+          "1016": {
+            "B cells": 126,
+            "CD14+ Monocytes": 369,
+            "CD4 T cells": 422,
+            "CD8 T cells": 536,
+            "Dendritic cells": 19,
+            "FCGR3A+ Monocytes": 115,
+            "Megakaryocytes": 8,
+            "NK cells": 128
+          },
+          "1039": {
+            "B cells": 27,
+            "CD14+ Monocytes": 126,
+            "CD4 T cells": 189,
+            "CD8 T cells": 26,
+            "Dendritic cells": 9,
+            "FCGR3A+ Monocytes": 34,
+            "Megakaryocytes": 31,
+            "NK cells": 19
+          },
+          "107": {
+            "B cells": 44,
+            "CD14+ Monocytes": 209,
+            "CD4 T cells": 158,
+            "CD8 T cells": 20,
+            "Dendritic cells": 8,
+            "FCGR3A+ Monocytes": 32,
+            "Megakaryocytes": 6,
+            "NK cells": 40
+          },
+          "1244": {
+            "B cells": 116,
+            "CD14+ Monocytes": 415,
+            "CD4 T cells": 1068,
+            "CD8 T cells": 58,
+            "Dendritic cells": 47,
+            "FCGR3A+ Monocytes": 56,
+            "Megakaryocytes": 14,
+            "NK cells": 105
+          },
+          "1256": {
+            "B cells": 216,
+            "CD14+ Monocytes": 390,
+            "CD4 T cells": 1001,
+            "CD8 T cells": 131,
+            "Dendritic cells": 26,
+            "FCGR3A+ Monocytes": 69,
+            "Megakaryocytes": 14,
+            "NK cells": 261
+          },
+          "1488": {
+            "B cells": 218,
+            "CD14+ Monocytes": 295,
+            "CD4 T cells": 1182,
+            "CD8 T cells": 58,
+            "Dendritic cells": 43,
+            "FCGR3A+ Monocytes": 101,
+            "Megakaryocytes": 18,
+            "NK cells": 116
+          }
+        },
+        "barcode_order_verified": true
+      }
+    },
+    "wilk": {
+      "n": 2100,
+      "classes": [
+        "B cells",
+        "CD14+ Monocytes",
+        "CD4 T cells",
+        "CD8 T cells",
+        "Dendritic cells",
+        "FCGR3A+ Monocytes",
+        "NK cells",
+        "Platelet"
+      ],
+      "donors": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "H6"
+      ],
+      "pilot_manifest": {
+        "download_url": "https://datasets.cellxgene.cziscience.com/b99d7006-3c5f-4c80-bbd9-3bd4b842b782.h5ad",
+        "file": "wilk_cellxgene_b99d7006.h5ad",
+        "bytes": 201047155,
+        "sha256": "488cc9f4be95e95bab854ede5b00985f08bde78956258fbb7ecf0526312f05bd",
+        "geo_primary_url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE150nnn/GSE150728/suppl/GSE150728_RAW.tar",
+        "matrix_cells_before_filter": 41305,
+        "matrix_genes": 24591,
+        "healthy_cells_before_label_filter": 15765,
+        "retained_cells": 14974,
+        "excluded_healthy_cells_by_label": {
+          "PB": 86,
+          "RBC": 178,
+          "Granulocyte": 136,
+          "gd T": 391
+        },
+        "label_map": {
+          "B": "B cells",
+          "CD14 Monocyte": "CD14+ Monocytes",
+          "CD16 Monocyte": "FCGR3A+ Monocytes",
+          "CD4 T": "CD4 T cells",
+          "CD8 T": "CD8 T cells",
+          "NK": "NK cells",
+          "DC": "Dendritic cells",
+          "pDC": "Dendritic cells",
+          "Platelet": "Platelet"
+        },
+        "donors": [
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H5",
+          "H6"
+        ],
+        "cells_per_donor": {
+          "H1": 1723,
+          "H2": 1788,
+          "H3": 1996,
+          "H4": 4891,
+          "H5": 2853,
+          "H6": 1723
+        },
+        "label_counts": {
+          "B cells": 1869,
+          "CD14+ Monocytes": 1722,
+          "CD4 T cells": 2788,
+          "CD8 T cells": 2846,
+          "Dendritic cells": 301,
+          "FCGR3A+ Monocytes": 727,
+          "NK cells": 4658,
+          "Platelet": 63
+        },
+        "donor_label_counts": {
+          "H1": {
+            "B cells": 170,
+            "CD14+ Monocytes": 528,
+            "CD4 T cells": 185,
+            "CD8 T cells": 249,
+            "Dendritic cells": 50,
+            "FCGR3A+ Monocytes": 116,
+            "NK cells": 419,
+            "Platelet": 6
+          },
+          "H2": {
+            "B cells": 291,
+            "CD14+ Monocytes": 298,
+            "CD4 T cells": 197,
+            "CD8 T cells": 628,
+            "Dendritic cells": 60,
+            "FCGR3A+ Monocytes": 67,
+            "NK cells": 220,
+            "Platelet": 27
+          },
+          "H3": {
+            "B cells": 279,
+            "CD14+ Monocytes": 193,
+            "CD4 T cells": 692,
+            "CD8 T cells": 512,
+            "Dendritic cells": 28,
+            "FCGR3A+ Monocytes": 26,
+            "NK cells": 256,
+            "Platelet": 10
+          },
+          "H4": {
+            "B cells": 520,
+            "CD14+ Monocytes": 136,
+            "CD4 T cells": 450,
+            "CD8 T cells": 622,
+            "Dendritic cells": 50,
+            "FCGR3A+ Monocytes": 152,
+            "NK cells": 2956,
+            "Platelet": 5
+          },
+          "H5": {
+            "B cells": 445,
+            "CD14+ Monocytes": 376,
+            "CD4 T cells": 775,
+            "CD8 T cells": 256,
+            "Dendritic cells": 72,
+            "FCGR3A+ Monocytes": 324,
+            "NK cells": 592,
+            "Platelet": 13
+          },
+          "H6": {
+            "B cells": 164,
+            "CD14+ Monocytes": 191,
+            "CD4 T cells": 489,
+            "CD8 T cells": 579,
+            "Dendritic cells": 41,
+            "FCGR3A+ Monocytes": 42,
+            "NK cells": 215,
+            "Platelet": 2
+          }
+        },
+        "raw_counts_integer_verified": true,
+        "raw_count_sum_percentiles": {
+          "0": 630.0,
+          "25": 1312.0,
+          "50": 1545.0,
+          "75": 1938.0,
+          "100": 3094.0
+        },
+        "uns": {
+          "citation": "Publication: https://doi.org/10.1016/j.isci.2021.103115 Dataset Version: https://datasets.cellxgene.cziscience.com/b99d7006-3c5f-4c80-bbd9-3bd4b842b782.h5ad curated and distributed by CZ CELLxGENE Discover in Collection: https://cellxgene.cziscience.com/collections/b9fc3d70-5a72-4479-a046-c2cc1ab19efc",
+          "doi": "10.1038/s41591-020-0944-y",
+          "is_pre_analysis": "False",
+          "organism": "Homo sapiens",
+          "organism_ontology_term_id": "NCBITaxon:9606",
+          "schema_reference": "https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/7.1.0/schema.md",
+          "schema_version": "7.1.0",
+          "title": "Individual Single-Cell RNA-seq PBMC Data from Wilk et al."
+        }
+      }
+    }
+  },
+  "calibration": "inner donor rotation only; outer donor untouched",
+  "preregistration_sha256": "1c40e2ed46c058f45a8bb207d70d35af93a393d3c0c2f6d6d40675c82969af54",
+  "script_sha256": "6c6d98ca52096c71da005880083bbfdeb7e2833cae1abaafa8ae9eae408384d4",
+  "fixed_cb009_script_sha256": "7da9ee1022262188eaedd6ad7d4cf8464c3b6fbc783bce7a0ebda2ce23e8ca68",
+  "embeddings_pilot_sha256": "09a1038b66c8896f36579a1e08ae5b733b98935ab522c9ec6c06b7788329ba38",
+  "historical_hashes": {
+    "metrics.json": "adb2d152e1d94ca7a30ad5f8a9553d648f600dbf02a489b1ad753a8257f508e0",
+    "analysis_report.md": "596566b4151fe48161a275349d5ec9a189d2fc478b60d4ffcff5982b24e5e060",
+    "experiment_metadata.json": "bdd2a98b87b9e33d4211f11649800c79be323688c1e0fa46bddf3737d2314dba",
+    "dataset_manifest.json": "df47ee81cf7d354880167599397e791239eacf252e3980c56aba4f00e617f4cb",
+    "model_manifest.json": "168c9efce2cd4ba430d7e8cf28b1b4f4bd2357fe11c4b8f87329afd25e488309",
+    "run.log": "30125b63899445c5b7ef9b2c63e953af5cc6f852f1890731f90815cddf12a198"
+  }
+}

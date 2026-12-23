@@ -1,0 +1,32 @@
+{
+  "source_experiment": "CB-018-cb015-corrected-b-sensitivity",
+  "inputs": {
+    "probabilities_full.npz": {
+      "path": "experiments/CB-018-cb015-corrected-b-sensitivity/probabilities_full.npz",
+      "sha256_before": "d089dbd179fc281c0a3ff4fbbffab1337ea1503ffc348b033fdd6c8e76d3be31",
+      "sha256_after": "d089dbd179fc281c0a3ff4fbbffab1337ea1503ffc348b033fdd6c8e76d3be31",
+      "sha256_preregistered": "d089dbd179fc281c0a3ff4fbbffab1337ea1503ffc348b033fdd6c8e76d3be31"
+    },
+    "embeddings.npz": {
+      "path": "experiments/CB-018-cb015-corrected-b-sensitivity/embeddings.npz",
+      "sha256_before": "885f80a2e57f5144e36a2967c19f3e91abbe1d4fa2fa4a5722746a7dfb2c7b14",
+      "sha256_after": "885f80a2e57f5144e36a2967c19f3e91abbe1d4fa2fa4a5722746a7dfb2c7b14",
+      "sha256_preregistered": "885f80a2e57f5144e36a2967c19f3e91abbe1d4fa2fa4a5722746a7dfb2c7b14"
+    },
+    "sampling_manifest.csv.gz": {
+      "path": "experiments/CB-018-cb015-corrected-b-sensitivity/sampling_manifest.csv.gz",
+      "sha256_before": "efa60be1a12c15115255edb16f4e3cac9f15145f34da7c1cccaa405717c830c3",
+      "sha256_after": "efa60be1a12c15115255edb16f4e3cac9f15145f34da7c1cccaa405717c830c3",
+      "sha256_preregistered": "efa60be1a12c15115255edb16f4e3cac9f15145f34da7c1cccaa405717c830c3"
+    },
+    "selected_counts.npz": {
+      "path": "experiments/CB-018-cb015-corrected-b-sensitivity/selected_counts.npz",
+      "sha256_before": "c8020c131f6ff1e849252fd516677fe9d3293731ee79dbde955cc2ee6477d735",
+      "sha256_after": "c8020c131f6ff1e849252fd516677fe9d3293731ee79dbde955cc2ee6477d735",
+      "sha256_preregistered": "c8020c131f6ff1e849252fd516677fe9d3293731ee79dbde955cc2ee6477d735"
+    }
+  },
+  "preregistration_sha256": "c1921b890f8516eb29521afa9feddce553f1a21c2861488595007d26e0b64ca7",
+  "new_foundation_inference": false,
+  "download": false
+}

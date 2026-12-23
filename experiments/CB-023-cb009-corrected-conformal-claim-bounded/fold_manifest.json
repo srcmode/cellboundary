@@ -1,0 +1,3170 @@
+{
+  "kang": {
+    "geneformer": [
+      {
+        "outer_donor": "101",
+        "train_donors": [
+          "1015",
+          "1016",
+          "1039",
+          "107",
+          "1244",
+          "1256",
+          "1488"
+        ],
+        "n_train": 2235,
+        "n_test": 332,
+        "inner_folds": [
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1885,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "1015",
+              "1039",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1908,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "1015",
+              "1016",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1989,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1985,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1874,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1895,
+            "n_validation": 340
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1874,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 2.812878782070779,
+        "marginal_quantile": 0.7568175131706634,
+        "mondrian_quantiles": {
+          "B cells": 0.3067594833088304,
+          "CD14+ Monocytes": 0.7234987794897146,
+          "CD4 T cells": 0.637610094432641,
+          "CD8 T cells": 0.8329845186779817,
+          "Dendritic cells": 0.8084901055780408,
+          "FCGR3A+ Monocytes": 0.8079510312992513,
+          "Megakaryocytes": 0.9998277532628282,
+          "NK cells": 0.6958404809340981
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 321,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 296,
+          "Dendritic cells": 182,
+          "FCGR3A+ Monocytes": 316,
+          "Megakaryocytes": 111,
+          "NK cells": 309
+        }
+      },
+      {
+        "outer_donor": "1015",
+        "train_donors": [
+          "101",
+          "1016",
+          "1039",
+          "107",
+          "1244",
+          "1256",
+          "1488"
+        ],
+        "n_train": 2217,
+        "n_test": 350,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1885,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "101",
+              "1039",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1890,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "101",
+              "1016",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1971,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1967,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1856,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1877,
+            "n_validation": 340
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1856,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 2.421107791983181,
+        "marginal_quantile": 0.7399532663237087,
+        "mondrian_quantiles": {
+          "B cells": 0.27383681474231414,
+          "CD14+ Monocytes": 0.6985926616681976,
+          "CD4 T cells": 0.6219644007915708,
+          "CD8 T cells": 0.8751679209027151,
+          "Dendritic cells": 0.8322421780547448,
+          "FCGR3A+ Monocytes": 0.7668349172371879,
+          "Megakaryocytes": 0.9140369045341862,
+          "NK cells": 0.756352431639435
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 321,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 296,
+          "Dendritic cells": 173,
+          "FCGR3A+ Monocytes": 316,
+          "Megakaryocytes": 102,
+          "NK cells": 309
+        }
+      },
+      {
+        "outer_donor": "1016",
+        "train_donors": [
+          "101",
+          "1015",
+          "1039",
+          "107",
+          "1244",
+          "1256",
+          "1488"
+        ],
+        "n_train": 2240,
+        "n_test": 327,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1015",
+              "1039",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1908,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "101",
+              "1039",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1890,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "101",
+              "1015",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1994,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1990,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1879,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1900,
+            "n_validation": 340
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1879,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 2.4368437819564885,
+        "marginal_quantile": 0.7417327606933051,
+        "mondrian_quantiles": {
+          "B cells": 0.30533460257451317,
+          "CD14+ Monocytes": 0.7133789113812496,
+          "CD4 T cells": 0.6196700995524769,
+          "CD8 T cells": 0.8698082936313849,
+          "Dendritic cells": 0.7868630885527901,
+          "FCGR3A+ Monocytes": 0.805602088941469,
+          "Megakaryocytes": 0.9791336570361999,
+          "NK cells": 0.6465427388891508
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 321,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 296,
+          "Dendritic cells": 184,
+          "FCGR3A+ Monocytes": 316,
+          "Megakaryocytes": 114,
+          "NK cells": 309
+        }
+      },
+      {
+        "outer_donor": "1039",
+        "train_donors": [
+          "101",
+          "1015",
+          "1016",
+          "107",
+          "1244",
+          "1256",
+          "1488"
+        ],
+        "n_train": 2321,
+        "n_test": 246,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1015",
+              "1016",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1989,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "101",
+              "1016",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1971,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "101",
+              "1015",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1994,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 2071,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1960,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1981,
+            "n_validation": 340
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1960,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 2.1979803253366974,
+        "marginal_quantile": 0.7242341981944689,
+        "mondrian_quantiles": {
+          "B cells": 0.254980858703342,
+          "CD14+ Monocytes": 0.6901025437955605,
+          "CD4 T cells": 0.5954082172920135,
+          "CD8 T cells": 0.8391259569463942,
+          "Dendritic cells": 0.7825319136978002,
+          "FCGR3A+ Monocytes": 0.7593627304315405,
+          "Megakaryocytes": 0.9603360043362444,
+          "NK cells": 0.7654758769440562
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 344,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 320,
+          "Dendritic cells": 194,
+          "FCGR3A+ Monocytes": 332,
+          "Megakaryocytes": 91,
+          "NK cells": 340
+        }
+      },
+      {
+        "outer_donor": "107",
+        "train_donors": [
+          "101",
+          "1015",
+          "1016",
+          "1039",
+          "1244",
+          "1256",
+          "1488"
+        ],
+        "n_train": 2317,
+        "n_test": 250,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1985,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1967,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1990,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 2071,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1956,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1977,
+            "n_validation": 340
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1956,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 2.4980935538033395,
+        "marginal_quantile": 0.7332504004810672,
+        "mondrian_quantiles": {
+          "B cells": 0.3251378519840509,
+          "CD14+ Monocytes": 0.7221072163727746,
+          "CD4 T cells": 0.6489563674224226,
+          "CD8 T cells": 0.8186760412410367,
+          "Dendritic cells": 0.7532092255553331,
+          "FCGR3A+ Monocytes": 0.749883236558404,
+          "Megakaryocytes": 0.9908495727188037,
+          "NK cells": 0.7234020390466893
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 327,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 326,
+          "Dendritic cells": 195,
+          "FCGR3A+ Monocytes": 334,
+          "Megakaryocytes": 116,
+          "NK cells": 319
+        }
+      },
+      {
+        "outer_donor": "1244",
+        "train_donors": [
+          "101",
+          "1015",
+          "1016",
+          "1039",
+          "107",
+          "1256",
+          "1488"
+        ],
+        "n_train": 2206,
+        "n_test": 361,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1874,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1856,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1879,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1960,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1956,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1488"
+            ],
+            "n_train": 1866,
+            "n_validation": 340
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1256"
+            ],
+            "n_train": 1845,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 2.4440287290477887,
+        "marginal_quantile": 0.7566806627818639,
+        "mondrian_quantiles": {
+          "B cells": 0.3017303082100796,
+          "CD14+ Monocytes": 0.7598183388312895,
+          "CD4 T cells": 0.6323472210423666,
+          "CD8 T cells": 0.8310327797402486,
+          "Dendritic cells": 0.8286237639971452,
+          "FCGR3A+ Monocytes": 0.8047071622748183,
+          "Megakaryocytes": 0.9830374534683534,
+          "NK cells": 0.7084891411241501
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 321,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 296,
+          "Dendritic cells": 156,
+          "FCGR3A+ Monocytes": 316,
+          "Megakaryocytes": 108,
+          "NK cells": 309
+        }
+      },
+      {
+        "outer_donor": "1256",
+        "train_donors": [
+          "101",
+          "1015",
+          "1016",
+          "1039",
+          "107",
+          "1244",
+          "1488"
+        ],
+        "n_train": 2227,
+        "n_test": 340,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1895,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1877,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1900,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1981,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1977,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1488"
+            ],
+            "n_train": 1866,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1244"
+            ],
+            "n_train": 1866,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 2.4844925602799903,
+        "marginal_quantile": 0.7525360668630003,
+        "mondrian_quantiles": {
+          "B cells": 0.3072683654736502,
+          "CD14+ Monocytes": 0.7232783122016003,
+          "CD4 T cells": 0.625330237028648,
+          "CD8 T cells": 0.8143934123423571,
+          "Dendritic cells": 0.8012324247104414,
+          "FCGR3A+ Monocytes": 0.7544462830058678,
+          "Megakaryocytes": 0.9905642949899658,
+          "NK cells": 0.7102000539745082
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 321,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 296,
+          "Dendritic cells": 177,
+          "FCGR3A+ Monocytes": 316,
+          "Megakaryocytes": 108,
+          "NK cells": 309
+        }
+      },
+      {
+        "outer_donor": "1488",
+        "train_donors": [
+          "101",
+          "1015",
+          "1016",
+          "1039",
+          "107",
+          "1244",
+          "1256"
+        ],
+        "n_train": 2206,
+        "n_test": 361,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1874,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1856,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1879,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1960,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1956,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1256"
+            ],
+            "n_train": 1845,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1244"
+            ],
+            "n_train": 1866,
+            "n_validation": 340
+          }
+        ],
+        "temperature": 2.438189390930347,
+        "marginal_quantile": 0.7342859368004668,
+        "mondrian_quantiles": {
+          "B cells": 0.2875708934646908,
+          "CD14+ Monocytes": 0.7510087655655964,
+          "CD4 T cells": 0.6031310213929441,
+          "CD8 T cells": 0.8492148358336948,
+          "Dendritic cells": 0.8523256367609489,
+          "FCGR3A+ Monocytes": 0.7625948701566991,
+          "Megakaryocytes": 0.9335547296294273,
+          "NK cells": 0.7209583737207809
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 321,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 296,
+          "Dendritic cells": 160,
+          "FCGR3A+ Monocytes": 316,
+          "Megakaryocytes": 104,
+          "NK cells": 309
+        }
+      }
+    ],
+    "logistic": [
+      {
+        "outer_donor": "101",
+        "train_donors": [
+          "1015",
+          "1016",
+          "1039",
+          "107",
+          "1244",
+          "1256",
+          "1488"
+        ],
+        "n_train": 2235,
+        "n_test": 332,
+        "inner_folds": [
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1885,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "1015",
+              "1039",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1908,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "1015",
+              "1016",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1989,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1985,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1874,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1895,
+            "n_validation": 340
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1874,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 1.7698309844585094,
+        "marginal_quantile": 0.6382610786247558,
+        "mondrian_quantiles": {
+          "B cells": 0.0965797114583612,
+          "CD14+ Monocytes": 0.6177007176283653,
+          "CD4 T cells": 0.3311537342384371,
+          "CD8 T cells": 0.7484746350308393,
+          "Dendritic cells": 0.47150565892130725,
+          "FCGR3A+ Monocytes": 0.7485473874751879,
+          "Megakaryocytes": 0.9390947974284933,
+          "NK cells": 0.570806037852548
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 321,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 296,
+          "Dendritic cells": 182,
+          "FCGR3A+ Monocytes": 316,
+          "Megakaryocytes": 111,
+          "NK cells": 309
+        }
+      },
+      {
+        "outer_donor": "1015",
+        "train_donors": [
+          "101",
+          "1016",
+          "1039",
+          "107",
+          "1244",
+          "1256",
+          "1488"
+        ],
+        "n_train": 2217,
+        "n_test": 350,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1885,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "101",
+              "1039",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1890,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "101",
+              "1016",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1971,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1967,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1856,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1877,
+            "n_validation": 340
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1856,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 1.7977635424630198,
+        "marginal_quantile": 0.6175797067711177,
+        "mondrian_quantiles": {
+          "B cells": 0.08332609396126667,
+          "CD14+ Monocytes": 0.542878892016949,
+          "CD4 T cells": 0.378063941349554,
+          "CD8 T cells": 0.7593366263633724,
+          "Dendritic cells": 0.5853998516797452,
+          "FCGR3A+ Monocytes": 0.6905112303423956,
+          "Megakaryocytes": 0.9788929154537875,
+          "NK cells": 0.5735531836326774
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 321,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 296,
+          "Dendritic cells": 173,
+          "FCGR3A+ Monocytes": 316,
+          "Megakaryocytes": 102,
+          "NK cells": 309
+        }
+      },
+      {
+        "outer_donor": "1016",
+        "train_donors": [
+          "101",
+          "1015",
+          "1039",
+          "107",
+          "1244",
+          "1256",
+          "1488"
+        ],
+        "n_train": 2240,
+        "n_test": 327,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1015",
+              "1039",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1908,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "101",
+              "1039",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1890,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "101",
+              "1015",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1994,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1990,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1879,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1900,
+            "n_validation": 340
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1879,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 1.7817332420052734,
+        "marginal_quantile": 0.5963943303042158,
+        "mondrian_quantiles": {
+          "B cells": 0.11355381628446859,
+          "CD14+ Monocytes": 0.5117991317400223,
+          "CD4 T cells": 0.41009690839661894,
+          "CD8 T cells": 0.730925085926778,
+          "Dendritic cells": 0.6364041465806489,
+          "FCGR3A+ Monocytes": 0.6521089424655446,
+          "Megakaryocytes": 0.9640061837676187,
+          "NK cells": 0.38685466989388895
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 321,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 296,
+          "Dendritic cells": 184,
+          "FCGR3A+ Monocytes": 316,
+          "Megakaryocytes": 114,
+          "NK cells": 309
+        }
+      },
+      {
+        "outer_donor": "1039",
+        "train_donors": [
+          "101",
+          "1015",
+          "1016",
+          "107",
+          "1244",
+          "1256",
+          "1488"
+        ],
+        "n_train": 2321,
+        "n_test": 246,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1015",
+              "1016",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1989,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "101",
+              "1016",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1971,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "101",
+              "1015",
+              "107",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1994,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 2071,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1960,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1981,
+            "n_validation": 340
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1960,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 1.7949275801700475,
+        "marginal_quantile": 0.557540232663422,
+        "mondrian_quantiles": {
+          "B cells": 0.08185199210949312,
+          "CD14+ Monocytes": 0.39872548106326167,
+          "CD4 T cells": 0.37481083958430716,
+          "CD8 T cells": 0.7275544726910883,
+          "Dendritic cells": 0.6036978987574013,
+          "FCGR3A+ Monocytes": 0.6309379292205666,
+          "Megakaryocytes": 0.9652355124596519,
+          "NK cells": 0.4996317608910952
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 344,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 320,
+          "Dendritic cells": 194,
+          "FCGR3A+ Monocytes": 332,
+          "Megakaryocytes": 91,
+          "NK cells": 340
+        }
+      },
+      {
+        "outer_donor": "107",
+        "train_donors": [
+          "101",
+          "1015",
+          "1016",
+          "1039",
+          "1244",
+          "1256",
+          "1488"
+        ],
+        "n_train": 2317,
+        "n_test": 250,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1985,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1967,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1990,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1244",
+              "1256",
+              "1488"
+            ],
+            "n_train": 2071,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1956,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1977,
+            "n_validation": 340
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1956,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 1.7825052504996826,
+        "marginal_quantile": 0.6211716900521415,
+        "mondrian_quantiles": {
+          "B cells": 0.09506796574547838,
+          "CD14+ Monocytes": 0.5894423624559668,
+          "CD4 T cells": 0.38640204429942016,
+          "CD8 T cells": 0.7139187963671425,
+          "Dendritic cells": 0.4668668399513666,
+          "FCGR3A+ Monocytes": 0.681225384010234,
+          "Megakaryocytes": 0.9689360817475793,
+          "NK cells": 0.5714326145095231
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 327,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 326,
+          "Dendritic cells": 195,
+          "FCGR3A+ Monocytes": 334,
+          "Megakaryocytes": 116,
+          "NK cells": 319
+        }
+      },
+      {
+        "outer_donor": "1244",
+        "train_donors": [
+          "101",
+          "1015",
+          "1016",
+          "1039",
+          "107",
+          "1256",
+          "1488"
+        ],
+        "n_train": 2206,
+        "n_test": 361,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1874,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1856,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1879,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "107",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1960,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "1256",
+              "1488"
+            ],
+            "n_train": 1956,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1488"
+            ],
+            "n_train": 1866,
+            "n_validation": 340
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1256"
+            ],
+            "n_train": 1845,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 1.8206589554302968,
+        "marginal_quantile": 0.6141727571432569,
+        "mondrian_quantiles": {
+          "B cells": 0.09300658027887987,
+          "CD14+ Monocytes": 0.5204975973522468,
+          "CD4 T cells": 0.33267969118811014,
+          "CD8 T cells": 0.7333930093017813,
+          "Dendritic cells": 0.43925186130132354,
+          "FCGR3A+ Monocytes": 0.7564147325663698,
+          "Megakaryocytes": 0.9682660915115768,
+          "NK cells": 0.5415569121384189
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 321,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 296,
+          "Dendritic cells": 156,
+          "FCGR3A+ Monocytes": 316,
+          "Megakaryocytes": 108,
+          "NK cells": 309
+        }
+      },
+      {
+        "outer_donor": "1256",
+        "train_donors": [
+          "101",
+          "1015",
+          "1016",
+          "1039",
+          "107",
+          "1244",
+          "1488"
+        ],
+        "n_train": 2227,
+        "n_test": 340,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1895,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1877,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1900,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "107",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1981,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "1244",
+              "1488"
+            ],
+            "n_train": 1977,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1488"
+            ],
+            "n_train": 1866,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1488",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1244"
+            ],
+            "n_train": 1866,
+            "n_validation": 361
+          }
+        ],
+        "temperature": 1.7574919654083327,
+        "marginal_quantile": 0.6405735134291184,
+        "mondrian_quantiles": {
+          "B cells": 0.10193575790744136,
+          "CD14+ Monocytes": 0.5137316002926806,
+          "CD4 T cells": 0.43637393127573776,
+          "CD8 T cells": 0.7663857028015104,
+          "Dendritic cells": 0.6887563120280957,
+          "FCGR3A+ Monocytes": 0.7231336746892574,
+          "Megakaryocytes": 0.977295694236124,
+          "NK cells": 0.4974316064868902
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 321,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 296,
+          "Dendritic cells": 177,
+          "FCGR3A+ Monocytes": 316,
+          "Megakaryocytes": 108,
+          "NK cells": 309
+        }
+      },
+      {
+        "outer_donor": "1488",
+        "train_donors": [
+          "101",
+          "1015",
+          "1016",
+          "1039",
+          "107",
+          "1244",
+          "1256"
+        ],
+        "n_train": 2206,
+        "n_test": 361,
+        "inner_folds": [
+          {
+            "inner_donor": "101",
+            "train_donors": [
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1874,
+            "n_validation": 332
+          },
+          {
+            "inner_donor": "1015",
+            "train_donors": [
+              "101",
+              "1016",
+              "1039",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1856,
+            "n_validation": 350
+          },
+          {
+            "inner_donor": "1016",
+            "train_donors": [
+              "101",
+              "1015",
+              "1039",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1879,
+            "n_validation": 327
+          },
+          {
+            "inner_donor": "1039",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "107",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1960,
+            "n_validation": 246
+          },
+          {
+            "inner_donor": "107",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "1244",
+              "1256"
+            ],
+            "n_train": 1956,
+            "n_validation": 250
+          },
+          {
+            "inner_donor": "1244",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1256"
+            ],
+            "n_train": 1845,
+            "n_validation": 361
+          },
+          {
+            "inner_donor": "1256",
+            "train_donors": [
+              "101",
+              "1015",
+              "1016",
+              "1039",
+              "107",
+              "1244"
+            ],
+            "n_train": 1866,
+            "n_validation": 340
+          }
+        ],
+        "temperature": 1.791485109596587,
+        "marginal_quantile": 0.655292540582818,
+        "mondrian_quantiles": {
+          "B cells": 0.09095990724409486,
+          "CD14+ Monocytes": 0.5343315815509397,
+          "CD4 T cells": 0.44050033695534985,
+          "CD8 T cells": 0.7684742280844057,
+          "Dendritic cells": 0.6653652003305168,
+          "FCGR3A+ Monocytes": 0.7255561619272796,
+          "Megakaryocytes": 0.9666201426938922,
+          "NK cells": 0.5560965805683542
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 321,
+          "CD14+ Monocytes": 350,
+          "CD4 T cells": 350,
+          "CD8 T cells": 296,
+          "Dendritic cells": 160,
+          "FCGR3A+ Monocytes": 316,
+          "Megakaryocytes": 104,
+          "NK cells": 309
+        }
+      }
+    ]
+  },
+  "wilk": {
+    "geneformer": [
+      {
+        "outer_donor": "H1",
+        "train_donors": [
+          "H2",
+          "H3",
+          "H4",
+          "H5",
+          "H6"
+        ],
+        "n_train": 1744,
+        "n_test": 356,
+        "inner_folds": [
+          {
+            "inner_donor": "H2",
+            "train_donors": [
+              "H3",
+              "H4",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1367,
+            "n_validation": 377
+          },
+          {
+            "inner_donor": "H3",
+            "train_donors": [
+              "H2",
+              "H4",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1430,
+            "n_validation": 314
+          },
+          {
+            "inner_donor": "H4",
+            "train_donors": [
+              "H2",
+              "H3",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1389,
+            "n_validation": 355
+          },
+          {
+            "inner_donor": "H5",
+            "train_donors": [
+              "H2",
+              "H3",
+              "H4",
+              "H6"
+            ],
+            "n_train": 1381,
+            "n_validation": 363
+          },
+          {
+            "inner_donor": "H6",
+            "train_donors": [
+              "H2",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "n_train": 1409,
+            "n_validation": 335
+          }
+        ],
+        "temperature": 1.9261353348785484,
+        "marginal_quantile": 0.6396952817501741,
+        "mondrian_quantiles": {
+          "B cells": 0.09596098113296381,
+          "CD14+ Monocytes": 0.47259473429967946,
+          "CD4 T cells": 0.6254871709377727,
+          "CD8 T cells": 0.8589452374793913,
+          "Dendritic cells": 0.30243045084144227,
+          "FCGR3A+ Monocytes": 0.3336870992001628,
+          "NK cells": 0.8983360757582974,
+          "Platelet": 0.9014681209166356
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 250,
+          "CD14+ Monocytes": 250,
+          "CD4 T cells": 250,
+          "CD8 T cells": 250,
+          "Dendritic cells": 219,
+          "FCGR3A+ Monocytes": 218,
+          "NK cells": 250,
+          "Platelet": 57
+        }
+      },
+      {
+        "outer_donor": "H2",
+        "train_donors": [
+          "H1",
+          "H3",
+          "H4",
+          "H5",
+          "H6"
+        ],
+        "n_train": 1723,
+        "n_test": 377,
+        "inner_folds": [
+          {
+            "inner_donor": "H1",
+            "train_donors": [
+              "H3",
+              "H4",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1367,
+            "n_validation": 356
+          },
+          {
+            "inner_donor": "H3",
+            "train_donors": [
+              "H1",
+              "H4",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1409,
+            "n_validation": 314
+          },
+          {
+            "inner_donor": "H4",
+            "train_donors": [
+              "H1",
+              "H3",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1368,
+            "n_validation": 355
+          },
+          {
+            "inner_donor": "H5",
+            "train_donors": [
+              "H1",
+              "H3",
+              "H4",
+              "H6"
+            ],
+            "n_train": 1360,
+            "n_validation": 363
+          },
+          {
+            "inner_donor": "H6",
+            "train_donors": [
+              "H1",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "n_train": 1388,
+            "n_validation": 335
+          }
+        ],
+        "temperature": 2.003867803832671,
+        "marginal_quantile": 0.6754382930415054,
+        "mondrian_quantiles": {
+          "B cells": 0.12222286331969445,
+          "CD14+ Monocytes": 0.5541968367182789,
+          "CD4 T cells": 0.654456897251886,
+          "CD8 T cells": 0.8545506978151196,
+          "Dendritic cells": 0.394083077296017,
+          "FCGR3A+ Monocytes": 0.48391357543195024,
+          "NK cells": 0.8286126672051319,
+          "Platelet": 0.9336443880148247
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 250,
+          "CD14+ Monocytes": 250,
+          "CD4 T cells": 250,
+          "CD8 T cells": 250,
+          "Dendritic cells": 219,
+          "FCGR3A+ Monocytes": 218,
+          "NK cells": 250,
+          "Platelet": 36
+        }
+      },
+      {
+        "outer_donor": "H3",
+        "train_donors": [
+          "H1",
+          "H2",
+          "H4",
+          "H5",
+          "H6"
+        ],
+        "n_train": 1786,
+        "n_test": 314,
+        "inner_folds": [
+          {
+            "inner_donor": "H1",
+            "train_donors": [
+              "H2",
+              "H4",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1430,
+            "n_validation": 356
+          },
+          {
+            "inner_donor": "H2",
+            "train_donors": [
+              "H1",
+              "H4",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1409,
+            "n_validation": 377
+          },
+          {
+            "inner_donor": "H4",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1431,
+            "n_validation": 355
+          },
+          {
+            "inner_donor": "H5",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H4",
+              "H6"
+            ],
+            "n_train": 1423,
+            "n_validation": 363
+          },
+          {
+            "inner_donor": "H6",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H4",
+              "H5"
+            ],
+            "n_train": 1451,
+            "n_validation": 335
+          }
+        ],
+        "temperature": 1.9408161976785296,
+        "marginal_quantile": 0.6602741526654516,
+        "mondrian_quantiles": {
+          "B cells": 0.08770873138156565,
+          "CD14+ Monocytes": 0.5691911413980981,
+          "CD4 T cells": 0.644711100706524,
+          "CD8 T cells": 0.8670012804018159,
+          "Dendritic cells": 0.25603728148144267,
+          "FCGR3A+ Monocytes": 0.44972282735269165,
+          "NK cells": 0.8456550393784132,
+          "Platelet": 0.8663041115354324
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 250,
+          "CD14+ Monocytes": 250,
+          "CD4 T cells": 250,
+          "CD8 T cells": 250,
+          "Dendritic cells": 241,
+          "FCGR3A+ Monocytes": 242,
+          "NK cells": 250,
+          "Platelet": 53
+        }
+      },
+      {
+        "outer_donor": "H4",
+        "train_donors": [
+          "H1",
+          "H2",
+          "H3",
+          "H5",
+          "H6"
+        ],
+        "n_train": 1745,
+        "n_test": 355,
+        "inner_folds": [
+          {
+            "inner_donor": "H1",
+            "train_donors": [
+              "H2",
+              "H3",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1389,
+            "n_validation": 356
+          },
+          {
+            "inner_donor": "H2",
+            "train_donors": [
+              "H1",
+              "H3",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1368,
+            "n_validation": 377
+          },
+          {
+            "inner_donor": "H3",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1431,
+            "n_validation": 314
+          },
+          {
+            "inner_donor": "H5",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H3",
+              "H6"
+            ],
+            "n_train": 1382,
+            "n_validation": 363
+          },
+          {
+            "inner_donor": "H6",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H3",
+              "H5"
+            ],
+            "n_train": 1410,
+            "n_validation": 335
+          }
+        ],
+        "temperature": 1.9049086175779937,
+        "marginal_quantile": 0.6483903057072891,
+        "mondrian_quantiles": {
+          "B cells": 0.12867810987739314,
+          "CD14+ Monocytes": 0.618468879941156,
+          "CD4 T cells": 0.6303290592040947,
+          "CD8 T cells": 0.8462637849263123,
+          "Dendritic cells": 0.2877187937946497,
+          "FCGR3A+ Monocytes": 0.4277031906033739,
+          "NK cells": 0.8584564745589843,
+          "Platelet": 0.9098323261051127
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 250,
+          "CD14+ Monocytes": 250,
+          "CD4 T cells": 250,
+          "CD8 T cells": 250,
+          "Dendritic cells": 219,
+          "FCGR3A+ Monocytes": 218,
+          "NK cells": 250,
+          "Platelet": 58
+        }
+      },
+      {
+        "outer_donor": "H5",
+        "train_donors": [
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H6"
+        ],
+        "n_train": 1737,
+        "n_test": 363,
+        "inner_folds": [
+          {
+            "inner_donor": "H1",
+            "train_donors": [
+              "H2",
+              "H3",
+              "H4",
+              "H6"
+            ],
+            "n_train": 1381,
+            "n_validation": 356
+          },
+          {
+            "inner_donor": "H2",
+            "train_donors": [
+              "H1",
+              "H3",
+              "H4",
+              "H6"
+            ],
+            "n_train": 1360,
+            "n_validation": 377
+          },
+          {
+            "inner_donor": "H3",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H4",
+              "H6"
+            ],
+            "n_train": 1423,
+            "n_validation": 314
+          },
+          {
+            "inner_donor": "H4",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H3",
+              "H6"
+            ],
+            "n_train": 1382,
+            "n_validation": 355
+          },
+          {
+            "inner_donor": "H6",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H3",
+              "H4"
+            ],
+            "n_train": 1402,
+            "n_validation": 335
+          }
+        ],
+        "temperature": 2.0084421323414414,
+        "marginal_quantile": 0.7153709023930819,
+        "mondrian_quantiles": {
+          "B cells": 0.15377454468154228,
+          "CD14+ Monocytes": 0.49897635522057204,
+          "CD4 T cells": 0.7456689198558224,
+          "CD8 T cells": 0.8755800744394432,
+          "Dendritic cells": 0.38369434043924044,
+          "FCGR3A+ Monocytes": 0.38223048604360466,
+          "NK cells": 0.8754988220216204,
+          "Platelet": 0.8139062194681106
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 250,
+          "CD14+ Monocytes": 250,
+          "CD4 T cells": 250,
+          "CD8 T cells": 250,
+          "Dendritic cells": 219,
+          "FCGR3A+ Monocytes": 218,
+          "NK cells": 250,
+          "Platelet": 50
+        }
+      },
+      {
+        "outer_donor": "H6",
+        "train_donors": [
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H5"
+        ],
+        "n_train": 1765,
+        "n_test": 335,
+        "inner_folds": [
+          {
+            "inner_donor": "H1",
+            "train_donors": [
+              "H2",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "n_train": 1409,
+            "n_validation": 356
+          },
+          {
+            "inner_donor": "H2",
+            "train_donors": [
+              "H1",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "n_train": 1388,
+            "n_validation": 377
+          },
+          {
+            "inner_donor": "H3",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H4",
+              "H5"
+            ],
+            "n_train": 1451,
+            "n_validation": 314
+          },
+          {
+            "inner_donor": "H4",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H3",
+              "H5"
+            ],
+            "n_train": 1410,
+            "n_validation": 355
+          },
+          {
+            "inner_donor": "H5",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H3",
+              "H4"
+            ],
+            "n_train": 1402,
+            "n_validation": 363
+          }
+        ],
+        "temperature": 1.8528729174664338,
+        "marginal_quantile": 0.6537945866354042,
+        "mondrian_quantiles": {
+          "B cells": 0.07879802913850686,
+          "CD14+ Monocytes": 0.6075491706883323,
+          "CD4 T cells": 0.6070174812963789,
+          "CD8 T cells": 0.8127639570178214,
+          "Dendritic cells": 0.4280616895127064,
+          "FCGR3A+ Monocytes": 0.43105581068733856,
+          "NK cells": 0.7742126396201463,
+          "Platelet": 0.8365572920871353
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 250,
+          "CD14+ Monocytes": 250,
+          "CD4 T cells": 250,
+          "CD8 T cells": 250,
+          "Dendritic cells": 228,
+          "FCGR3A+ Monocytes": 226,
+          "NK cells": 250,
+          "Platelet": 61
+        }
+      }
+    ],
+    "logistic": [
+      {
+        "outer_donor": "H1",
+        "train_donors": [
+          "H2",
+          "H3",
+          "H4",
+          "H5",
+          "H6"
+        ],
+        "n_train": 1744,
+        "n_test": 356,
+        "inner_folds": [
+          {
+            "inner_donor": "H2",
+            "train_donors": [
+              "H3",
+              "H4",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1367,
+            "n_validation": 377
+          },
+          {
+            "inner_donor": "H3",
+            "train_donors": [
+              "H2",
+              "H4",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1430,
+            "n_validation": 314
+          },
+          {
+            "inner_donor": "H4",
+            "train_donors": [
+              "H2",
+              "H3",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1389,
+            "n_validation": 355
+          },
+          {
+            "inner_donor": "H5",
+            "train_donors": [
+              "H2",
+              "H3",
+              "H4",
+              "H6"
+            ],
+            "n_train": 1381,
+            "n_validation": 363
+          },
+          {
+            "inner_donor": "H6",
+            "train_donors": [
+              "H2",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "n_train": 1409,
+            "n_validation": 335
+          }
+        ],
+        "temperature": 1.8377830177512884,
+        "marginal_quantile": 0.5573510879413421,
+        "mondrian_quantiles": {
+          "B cells": 0.121680691134335,
+          "CD14+ Monocytes": 0.1870423397539276,
+          "CD4 T cells": 0.5445246141286779,
+          "CD8 T cells": 0.8087774357694293,
+          "Dendritic cells": 0.22209811340824492,
+          "FCGR3A+ Monocytes": 0.044207948136127495,
+          "NK cells": 0.7490186523011737,
+          "Platelet": 0.9779252932888491
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 250,
+          "CD14+ Monocytes": 250,
+          "CD4 T cells": 250,
+          "CD8 T cells": 250,
+          "Dendritic cells": 219,
+          "FCGR3A+ Monocytes": 218,
+          "NK cells": 250,
+          "Platelet": 57
+        }
+      },
+      {
+        "outer_donor": "H2",
+        "train_donors": [
+          "H1",
+          "H3",
+          "H4",
+          "H5",
+          "H6"
+        ],
+        "n_train": 1723,
+        "n_test": 377,
+        "inner_folds": [
+          {
+            "inner_donor": "H1",
+            "train_donors": [
+              "H3",
+              "H4",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1367,
+            "n_validation": 356
+          },
+          {
+            "inner_donor": "H3",
+            "train_donors": [
+              "H1",
+              "H4",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1409,
+            "n_validation": 314
+          },
+          {
+            "inner_donor": "H4",
+            "train_donors": [
+              "H1",
+              "H3",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1368,
+            "n_validation": 355
+          },
+          {
+            "inner_donor": "H5",
+            "train_donors": [
+              "H1",
+              "H3",
+              "H4",
+              "H6"
+            ],
+            "n_train": 1360,
+            "n_validation": 363
+          },
+          {
+            "inner_donor": "H6",
+            "train_donors": [
+              "H1",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "n_train": 1388,
+            "n_validation": 335
+          }
+        ],
+        "temperature": 1.842690270012318,
+        "marginal_quantile": 0.5971363140266778,
+        "mondrian_quantiles": {
+          "B cells": 0.15579893182330729,
+          "CD14+ Monocytes": 0.3111979807951393,
+          "CD4 T cells": 0.5807699415091582,
+          "CD8 T cells": 0.831006100526066,
+          "Dendritic cells": 0.3626880384423975,
+          "FCGR3A+ Monocytes": 0.10786981110147476,
+          "NK cells": 0.7741379104631827,
+          "Platelet": 0.9975502945323621
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 250,
+          "CD14+ Monocytes": 250,
+          "CD4 T cells": 250,
+          "CD8 T cells": 250,
+          "Dendritic cells": 219,
+          "FCGR3A+ Monocytes": 218,
+          "NK cells": 250,
+          "Platelet": 36
+        }
+      },
+      {
+        "outer_donor": "H3",
+        "train_donors": [
+          "H1",
+          "H2",
+          "H4",
+          "H5",
+          "H6"
+        ],
+        "n_train": 1786,
+        "n_test": 314,
+        "inner_folds": [
+          {
+            "inner_donor": "H1",
+            "train_donors": [
+              "H2",
+              "H4",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1430,
+            "n_validation": 356
+          },
+          {
+            "inner_donor": "H2",
+            "train_donors": [
+              "H1",
+              "H4",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1409,
+            "n_validation": 377
+          },
+          {
+            "inner_donor": "H4",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1431,
+            "n_validation": 355
+          },
+          {
+            "inner_donor": "H5",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H4",
+              "H6"
+            ],
+            "n_train": 1423,
+            "n_validation": 363
+          },
+          {
+            "inner_donor": "H6",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H4",
+              "H5"
+            ],
+            "n_train": 1451,
+            "n_validation": 335
+          }
+        ],
+        "temperature": 1.7298860299908447,
+        "marginal_quantile": 0.538526908413558,
+        "mondrian_quantiles": {
+          "B cells": 0.14806335254403935,
+          "CD14+ Monocytes": 0.3120408101373191,
+          "CD4 T cells": 0.6241109408442984,
+          "CD8 T cells": 0.7555682736681666,
+          "Dendritic cells": 0.2734752292438378,
+          "FCGR3A+ Monocytes": 0.04763611354140307,
+          "NK cells": 0.7579865530960204,
+          "Platelet": 0.9712967139238716
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 250,
+          "CD14+ Monocytes": 250,
+          "CD4 T cells": 250,
+          "CD8 T cells": 250,
+          "Dendritic cells": 241,
+          "FCGR3A+ Monocytes": 242,
+          "NK cells": 250,
+          "Platelet": 53
+        }
+      },
+      {
+        "outer_donor": "H4",
+        "train_donors": [
+          "H1",
+          "H2",
+          "H3",
+          "H5",
+          "H6"
+        ],
+        "n_train": 1745,
+        "n_test": 355,
+        "inner_folds": [
+          {
+            "inner_donor": "H1",
+            "train_donors": [
+              "H2",
+              "H3",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1389,
+            "n_validation": 356
+          },
+          {
+            "inner_donor": "H2",
+            "train_donors": [
+              "H1",
+              "H3",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1368,
+            "n_validation": 377
+          },
+          {
+            "inner_donor": "H3",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H5",
+              "H6"
+            ],
+            "n_train": 1431,
+            "n_validation": 314
+          },
+          {
+            "inner_donor": "H5",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H3",
+              "H6"
+            ],
+            "n_train": 1382,
+            "n_validation": 363
+          },
+          {
+            "inner_donor": "H6",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H3",
+              "H5"
+            ],
+            "n_train": 1410,
+            "n_validation": 335
+          }
+        ],
+        "temperature": 1.8491503270819507,
+        "marginal_quantile": 0.58408597751325,
+        "mondrian_quantiles": {
+          "B cells": 0.07739054048454252,
+          "CD14+ Monocytes": 0.2654568903318051,
+          "CD4 T cells": 0.6407995944387225,
+          "CD8 T cells": 0.7554087098544578,
+          "Dendritic cells": 0.3545749697949562,
+          "FCGR3A+ Monocytes": 0.09082923288337474,
+          "NK cells": 0.718228093775406,
+          "Platelet": 0.9738043745419316
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 250,
+          "CD14+ Monocytes": 250,
+          "CD4 T cells": 250,
+          "CD8 T cells": 250,
+          "Dendritic cells": 219,
+          "FCGR3A+ Monocytes": 218,
+          "NK cells": 250,
+          "Platelet": 58
+        }
+      },
+      {
+        "outer_donor": "H5",
+        "train_donors": [
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H6"
+        ],
+        "n_train": 1737,
+        "n_test": 363,
+        "inner_folds": [
+          {
+            "inner_donor": "H1",
+            "train_donors": [
+              "H2",
+              "H3",
+              "H4",
+              "H6"
+            ],
+            "n_train": 1381,
+            "n_validation": 356
+          },
+          {
+            "inner_donor": "H2",
+            "train_donors": [
+              "H1",
+              "H3",
+              "H4",
+              "H6"
+            ],
+            "n_train": 1360,
+            "n_validation": 377
+          },
+          {
+            "inner_donor": "H3",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H4",
+              "H6"
+            ],
+            "n_train": 1423,
+            "n_validation": 314
+          },
+          {
+            "inner_donor": "H4",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H3",
+              "H6"
+            ],
+            "n_train": 1382,
+            "n_validation": 355
+          },
+          {
+            "inner_donor": "H6",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H3",
+              "H4"
+            ],
+            "n_train": 1402,
+            "n_validation": 335
+          }
+        ],
+        "temperature": 1.9111154923319127,
+        "marginal_quantile": 0.6009774521969766,
+        "mondrian_quantiles": {
+          "B cells": 0.1632249365101931,
+          "CD14+ Monocytes": 0.1814707918842443,
+          "CD4 T cells": 0.6530105748694534,
+          "CD8 T cells": 0.857987399861531,
+          "Dendritic cells": 0.31146150508111825,
+          "FCGR3A+ Monocytes": 0.05988625931407199,
+          "NK cells": 0.7652211934069082,
+          "Platelet": 0.9697662634752561
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 250,
+          "CD14+ Monocytes": 250,
+          "CD4 T cells": 250,
+          "CD8 T cells": 250,
+          "Dendritic cells": 219,
+          "FCGR3A+ Monocytes": 218,
+          "NK cells": 250,
+          "Platelet": 50
+        }
+      },
+      {
+        "outer_donor": "H6",
+        "train_donors": [
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H5"
+        ],
+        "n_train": 1765,
+        "n_test": 335,
+        "inner_folds": [
+          {
+            "inner_donor": "H1",
+            "train_donors": [
+              "H2",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "n_train": 1409,
+            "n_validation": 356
+          },
+          {
+            "inner_donor": "H2",
+            "train_donors": [
+              "H1",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "n_train": 1388,
+            "n_validation": 377
+          },
+          {
+            "inner_donor": "H3",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H4",
+              "H5"
+            ],
+            "n_train": 1451,
+            "n_validation": 314
+          },
+          {
+            "inner_donor": "H4",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H3",
+              "H5"
+            ],
+            "n_train": 1410,
+            "n_validation": 355
+          },
+          {
+            "inner_donor": "H5",
+            "train_donors": [
+              "H1",
+              "H2",
+              "H3",
+              "H4"
+            ],
+            "n_train": 1402,
+            "n_validation": 363
+          }
+        ],
+        "temperature": 1.9226476067747165,
+        "marginal_quantile": 0.5283844540793987,
+        "mondrian_quantiles": {
+          "B cells": 0.15086885864063038,
+          "CD14+ Monocytes": 0.36491071300784905,
+          "CD4 T cells": 0.6131863894054809,
+          "CD8 T cells": 0.7627678111829193,
+          "Dendritic cells": 0.39352152716445554,
+          "FCGR3A+ Monocytes": 0.04094789870168025,
+          "NK cells": 0.6846043742335148,
+          "Platelet": 0.9676882877534504
+        },
+        "mondrian_calibration_counts": {
+          "B cells": 250,
+          "CD14+ Monocytes": 250,
+          "CD4 T cells": 250,
+          "CD8 T cells": 250,
+          "Dendritic cells": 228,
+          "FCGR3A+ Monocytes": 226,
+          "NK cells": 250,
+          "Platelet": 61
+        }
+      }
+    ]
+  }
+}

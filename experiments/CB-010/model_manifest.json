@@ -1,0 +1,48 @@
+{
+  "repo": "perturblab/scgpt-blood",
+  "revision": "f750d986",
+  "licence": "MIT",
+  "licence_source": "Model card in downloaded README states MIT and original bowang lab scGPT source",
+  "files": {
+    "README.md": {
+      "bytes": 641,
+      "sha256": "ae8ad3511053360df5450cd957f6247d75fd0d346b24d49e3645963911e36513"
+    },
+    "args.json": {
+      "bytes": 1194,
+      "sha256": "1e7f50dd1229e9901a330e6ca1b6d1810748bfe37bca396a30407f742f50942c"
+    },
+    "best_model.pt": {
+      "bytes": 155981354,
+      "sha256": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41"
+    },
+    "vocab.json": {
+      "bytes": 761427,
+      "sha256": "9b8df99caf1da1d58f0b7c7f871c64b75f2c5fba256d1f18fe14b29c4529e64c"
+    }
+  },
+  "architecture": "12 transformer layers, 8 heads, embedding 512, feedforward 512, vocab 36574, max length 1200",
+  "parameters_loaded": 37927424,
+  "checkpoint_tensors": 163,
+  "encoder_tensors_loaded": 153,
+  "ignored_non_encoder_tensors": [
+    "decoder.fc.0.bias",
+    "decoder.fc.0.weight",
+    "decoder.fc.2.bias",
+    "decoder.fc.2.weight",
+    "decoder.fc.4.bias",
+    "decoder.fc.4.weight",
+    "flag_encoder.weight",
+    "mvc_decoder.W.weight",
+    "mvc_decoder.gene2query.bias",
+    "mvc_decoder.gene2query.weight"
+  ],
+  "tokenization": "gene symbols mapped to checkpoint vocabulary, duplicate symbols summed, CLS token prepended",
+  "preprocessing": "total count normalize 10000, log1p, per cell quantile binning into 51 bins, seeded deterministic tie spreading and gene sampling",
+  "pooling": "cls_l2_normalized",
+  "head": "StandardScaler on training donors plus LogisticRegression C 1.0",
+  "foundation_model_executed": true,
+  "hardware": "CPU only, no GPU",
+  "implementation_note": "Narrow CPU encoder reimplementation follows official scGPT gene encoder continuous value encoder post norm transformer and CLS embedding because checkpoint attention layout expects flash attention in the official package",
+  "known_pretraining_overlap": "scGPT blood pretraining used blood and bone marrow cells from CELLxGENE and may overlap these PBMC cohorts. Donor held out head training does not remove pretraining exposure."
+}

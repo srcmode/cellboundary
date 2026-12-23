@@ -1,0 +1,220 @@
+{
+  "kang": {
+    "n": 2567,
+    "error_rate": 0.16634203350214258,
+    "confidence_error_auroc": 0.7829959071111209,
+    "confidence_error_auprc": 0.4080177841473806,
+    "feature_error_auroc": {
+      "knn_pred_purity": 0.8469221256757643,
+      "knn_mean_cosine": 0.6240200048151634,
+      "centroid_margin": 0.7987174155704875,
+      "pred_centroid_cosine": 0.6935750399439691,
+      "embeddings_norm": 0.5284160301166583,
+      "donor_centroid_cosine": 0.4628696185077371
+    },
+    "geometry_plus_confidence_error_auroc": 0.8555100790124537,
+    "geometry_plus_confidence_error_auprc": 0.5801849582628186,
+    "geometry_only_error_auroc": 0.846768368753967,
+    "class_participation_ratio": {
+      "B cells": 13.6069760778444,
+      "CD14+ Monocytes": 6.477457434883042,
+      "CD4 T cells": 11.686931643605298,
+      "CD8 T cells": 20.15116223345017,
+      "Dendritic cells": 12.348737671816806,
+      "FCGR3A+ Monocytes": 12.31006926739191,
+      "Megakaryocytes": 3.007705096091112,
+      "NK cells": 22.41678819039966
+    },
+    "error_by_purity_decile": [
+      {
+        "decile": 1,
+        "purity_range": [
+          0.0,
+          0.3333333333333333
+        ],
+        "error_rate": 0.6519823788546255
+      },
+      {
+        "decile": 2,
+        "purity_range": [
+          0.3333333333333333,
+          0.6
+        ],
+        "error_rate": 0.40148698884758366
+      },
+      {
+        "decile": 3,
+        "purity_range": [
+          0.6,
+          0.7333333333333333
+        ],
+        "error_rate": 0.271889400921659
+      },
+      {
+        "decile": 4,
+        "purity_range": [
+          0.7333333333333333,
+          0.8
+        ],
+        "error_rate": 0.15757575757575756
+      },
+      {
+        "decile": 5,
+        "purity_range": [
+          0.8,
+          0.8666666666666667
+        ],
+        "error_rate": 0.1218274111675127
+      },
+      {
+        "decile": 6,
+        "purity_range": [
+          0.8666666666666667,
+          0.9333333333333333
+        ],
+        "error_rate": 0.09608540925266904
+      },
+      {
+        "decile": 7,
+        "purity_range": [
+          0.9333333333333333,
+          1.0
+        ],
+        "error_rate": 0.04292929292929293
+      },
+      {
+        "decile": 8,
+        "purity_range": [
+          1.0,
+          1.0
+        ],
+        "error_rate": NaN
+      },
+      {
+        "decile": 9,
+        "purity_range": [
+          1.0,
+          1.0
+        ],
+        "error_rate": NaN
+      },
+      {
+        "decile": 10,
+        "purity_range": [
+          1.0,
+          1.0
+        ],
+        "error_rate": 0.022085889570552148
+      }
+    ]
+  },
+  "wilk": {
+    "n": 2100,
+    "error_rate": 0.12476190476190477,
+    "confidence_error_auroc": 0.8609019511749412,
+    "confidence_error_auprc": 0.4347961763611228,
+    "feature_error_auroc": {
+      "knn_pred_purity": 0.8827779116032197,
+      "knn_mean_cosine": 0.5957624866059192,
+      "centroid_margin": 0.8248760268795323,
+      "pred_centroid_cosine": 0.6564698602031748,
+      "embeddings_norm": 0.5586494613295234,
+      "donor_centroid_cosine": 0.39962953425977454
+    },
+    "geometry_plus_confidence_error_auroc": 0.8988113531967207,
+    "geometry_plus_confidence_error_auprc": 0.5640526963359466,
+    "geometry_only_error_auroc": 0.8828360564503401,
+    "class_participation_ratio": {
+      "B cells": 8.799599912411033,
+      "CD14+ Monocytes": 18.097731936734025,
+      "CD4 T cells": 21.080539439395388,
+      "CD8 T cells": 15.97596887358143,
+      "Dendritic cells": 11.343515908787115,
+      "FCGR3A+ Monocytes": 20.83340421755424,
+      "NK cells": 19.2160493348004,
+      "Platelet": 1.7620608303269671
+    },
+    "error_by_purity_decile": [
+      {
+        "decile": 1,
+        "purity_range": [
+          0.0,
+          0.4666666666666667
+        ],
+        "error_rate": 0.5865384615384616
+      },
+      {
+        "decile": 2,
+        "purity_range": [
+          0.4666666666666667,
+          0.6666666666666666
+        ],
+        "error_rate": 0.3212121212121212
+      },
+      {
+        "decile": 3,
+        "purity_range": [
+          0.6666666666666666,
+          0.8
+        ],
+        "error_rate": 0.19318181818181818
+      },
+      {
+        "decile": 4,
+        "purity_range": [
+          0.8,
+          0.8666666666666667
+        ],
+        "error_rate": 0.125
+      },
+      {
+        "decile": 5,
+        "purity_range": [
+          0.8666666666666667,
+          0.9333333333333333
+        ],
+        "error_rate": 0.08571428571428572
+      },
+      {
+        "decile": 6,
+        "purity_range": [
+          0.9333333333333333,
+          1.0
+        ],
+        "error_rate": 0.034482758620689655
+      },
+      {
+        "decile": 7,
+        "purity_range": [
+          1.0,
+          1.0
+        ],
+        "error_rate": NaN
+      },
+      {
+        "decile": 8,
+        "purity_range": [
+          1.0,
+          1.0
+        ],
+        "error_rate": NaN
+      },
+      {
+        "decile": 9,
+        "purity_range": [
+          1.0,
+          1.0
+        ],
+        "error_rate": NaN
+      },
+      {
+        "decile": 10,
+        "purity_range": [
+          1.0,
+          1.0
+        ],
+        "error_rate": 0.010615711252653927
+      }
+    ]
+  }
+}

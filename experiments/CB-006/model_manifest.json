@@ -1,0 +1,20 @@
+{
+  "model": "Geneformer V1-10M frozen, CB-004 revision; new real inference on stim pilot cells",
+  "embedding_info": {
+    "collapse": {
+      "input_genes": 35635,
+      "kept_genes": 21438,
+      "input_columns_mapped": 21438,
+      "collapsed_duplicate_columns": 0
+    },
+    "tokenization": {
+      "cells": 2613,
+      "empty_cells": 0,
+      "truncated_cells": 1,
+      "token_length_median": 539.0,
+      "token_length_max": 2048
+    },
+    "artifacts": "hit",
+    "cache_key": "f8213dc4801cb81f0c7c34199ca80a2ca2f4358a5fd3488f036f6d56c14a038b"
+  }
+}

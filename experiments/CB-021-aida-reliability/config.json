@@ -1,0 +1,18 @@
+{
+  "alpha_primary": 0.1,
+  "alpha_secondary": 0.05,
+  "knn_k": 15,
+  "coverages": [
+    0.5,
+    0.8,
+    0.9,
+    0.95
+  ],
+  "bootstrap_replicates": 2000,
+  "bootstrap_seed": 20261222,
+  "temperature_log_bounds": [
+    -2.0,
+    3.0
+  ],
+  "mondrian_min_inner_cells": 20
+}

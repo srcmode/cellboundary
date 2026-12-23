@@ -1,0 +1,34 @@
+CB-009 started 2026-12-20T21:45:39.469980+00:00
+kang geneformer outer 101 T=2.810 q=0.759
+kang geneformer outer 1015 T=2.417 q=0.741
+kang geneformer outer 1016 T=2.448 q=0.741
+kang geneformer outer 1039 T=2.202 q=0.726
+kang geneformer outer 107 T=2.511 q=0.733
+kang geneformer outer 1244 T=2.447 q=0.755
+kang geneformer outer 1256 T=2.472 q=0.749
+kang geneformer outer 1488 T=2.441 q=0.736
+kang geneformer: raw ECE 0.1014 scaled ECE 0.0257 conformal cov 0.905 size 1.20 mondrian cov 0.905 size 1.57
+kang logistic outer 101 T=1.770 q=0.642
+kang logistic outer 1015 T=1.798 q=0.619
+kang logistic outer 1016 T=1.782 q=0.597
+kang logistic outer 1039 T=1.795 q=0.558
+kang logistic outer 107 T=1.783 q=0.625
+kang logistic outer 1244 T=1.821 q=0.616
+kang logistic outer 1256 T=1.757 q=0.641
+kang logistic outer 1488 T=1.791 q=0.656
+kang logistic: raw ECE 0.0597 scaled ECE 0.0125 conformal cov 0.900 size 1.03 mondrian cov 0.907 size 1.10
+wilk geneformer outer H1 T=1.929 q=0.641
+wilk geneformer outer H2 T=2.000 q=0.679
+wilk geneformer outer H3 T=1.937 q=0.659
+wilk geneformer outer H4 T=1.906 q=0.655
+wilk geneformer outer H5 T=2.011 q=0.722
+wilk geneformer outer H6 T=1.852 q=0.654
+wilk geneformer: raw ECE 0.0749 scaled ECE 0.0131 conformal cov 0.904 size 1.07 mondrian cov 0.909 size 1.16
+wilk logistic outer H1 T=1.838 q=0.558
+wilk logistic outer H2 T=1.843 q=0.600
+wilk logistic outer H3 T=1.730 q=0.545
+wilk logistic outer H4 T=1.849 q=0.586
+wilk logistic outer H5 T=1.911 q=0.602
+wilk logistic outer H6 T=1.923 q=0.531
+wilk logistic: raw ECE 0.0661 scaled ECE 0.0283 conformal cov 0.900 size 1.01 mondrian cov 0.906 size 1.22
+Completed in 237.5s

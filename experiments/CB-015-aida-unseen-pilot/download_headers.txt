@@ -1,0 +1,19 @@
+HTTP/1.1 200 Connection Established
+
+HTTP/1.1 200 OK
+Content-Type: binary/octet-stream
+Age: 91092
+X-Amz-Cf-Id: fe8A_-2l_ezlFAUOrggb5grwM49kjYvmQS3UC12IlYUkI2kxazNYug==
+Accept-Ranges: bytes
+Date: Sun, 20 Dec 2026 15:58:15 GMT
+Server: AmazonS3
+Last-Modified: Wed, 10 Jun 2026 08:28:03 GMT
+ETag: "4c549ddcbf287f2750e8ec91bad33e10-1699"
+x-amz-version-id: 5bAig5SgQ5IDWRy_tW0ycuy6TRT3gQ_K
+x-amz-server-side-encryption: AES256
+x-amz-storage-class: INTELLIGENT_TIERING
+X-Cache: Hit from cloudfront
+Via: 1.1 d1c779ae47e0f283a62d7283ea0968ee.cloudfront.net (CloudFront)
+X-Amz-Cf-Pop: ATL58-P11
+Content-Length: 14244656399
+

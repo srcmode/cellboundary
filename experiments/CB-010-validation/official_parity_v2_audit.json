@@ -1,0 +1,96 @@
+{
+  "verdict": "PASS_WITH_LIMITATIONS",
+  "branch": "research/cb010-validation",
+  "commit": "4dab803",
+  "truncation_sensitivity_may_proceed": true,
+  "full_cohort_extraction": "NO_GO",
+  "recomputed": {
+    "local_vs_saved": {
+      "median_cosine": 0.9999999999999999,
+      "minimum_cosine": 0.9999999999999886,
+      "maximum_normalized_absolute_difference": 1.1337504457475944e-07
+    },
+    "tier1_raw": {
+      "median_cosine": 0.9999999999999901,
+      "minimum_cosine": 0.9999999999999759,
+      "raw_maximum_absolute_difference": 3.814697265625e-06,
+      "median_relative_l2": 1.405918672862946e-07,
+      "maximum_relative_l2": 2.1981842431925052e-07
+    },
+    "tier1_normalized": {
+      "median_cosine": 0.9999999999999898,
+      "minimum_cosine": 0.9999999999999717,
+      "maximum_normalized_absolute_difference": 1.8020903691517987e-07,
+      "median_relative_l2": 1.4234658882475769e-07,
+      "gate_pass": true
+    },
+    "tier2_vs_cb010": {
+      "median_cosine": 0.9978224192064826,
+      "minimum_cosine": 0.9924800924422378,
+      "maximum_normalized_absolute_difference": 0.03306701871237938,
+      "median_relative_l2": 0.06598349502123207,
+      "maximum_relative_l2": 0.12263692394839625
+    },
+    "predictions": {
+      "reproduced_vs_saved": "32_of_32",
+      "reproduced_max_confidence_difference": 0.02816706898388066,
+      "tier1_vs_saved": "32_of_32",
+      "tier1_vs_reproduced": "32_of_32",
+      "tier1_max_confidence_difference_vs_reproduced": 1.4901161194402768e-06,
+      "tier2_vs_saved": "30_of_32",
+      "tier2_vs_reproduced": "30_of_32",
+      "tier2_max_confidence_difference_vs_saved": 0.21474403146070553,
+      "tier2_non_truncated": "16_of_16",
+      "tier2_truncated": "14_of_16"
+    }
+  },
+  "tensor_accounting": {
+    "checkpoint_tensors": 163,
+    "present_shape_exact": 159,
+    "encoder_tensors_exact": "153_of_153",
+    "missing_non_encoder": 4,
+    "official_extra_cls_decoder": 10
+  },
+  "activation": {
+    "official_cpu_fallback": "ReLU",
+    "cb010": "ReLU",
+    "changed": false,
+    "scope": "pinned official commit cebd6fae655b9c585a4807daa3ac31bb764f06b4 scGPT 0.2.5 torch 2.8.0+cpu CPU fallback"
+  },
+  "preprocessing": {
+    "tier1_encoder_parity_established": true,
+    "tier2_end_to_end_equivalence_established": false,
+    "exact_bin_fraction_non_truncated_shared_tokens": 0.15215206833026293,
+    "exact_bin_fraction_truncated_shared_tokens": 0.1601363881079141,
+    "median_absolute_bin_difference": 6,
+    "confounded_factors": [
+      "duplicate handling",
+      "binning population",
+      "tie spreading",
+      "gene order",
+      "truncation sampling",
+      "custom normalization denominator before official helper"
+    ]
+  },
+  "historical_artifacts_changed": false,
+  "prior_parity_artifacts_changed": false,
+  "tests": {
+    "ran": 58,
+    "result": "OK",
+    "command": "PYTHONPATH=src .venv/bin/python -m unittest discover -s tests"
+  },
+  "discrepancies": [
+    "Operational status test count says 54 while current full suite passes 58 tests.",
+    "Tier 2 preprocessing explanation is not fully decomposed and cannot be attributed only to stochastic tie spreading and truncation sampling."
+  ],
+  "limitations": [
+    "Only 32 fixed real pilot cells.",
+    "Solver stack confidence reproduction against saved CB010 exceeds prespecified 0.000002 tolerance.",
+    "Official parity bounded to pinned commit package torch version CPU fallback checkpoint and CLS encoder path.",
+    "Pretraining overlap truncation sensitivity unseen cohort provenance runtime benchmark and extraction gates remain separate."
+  ],
+  "files_written": [
+    "experiments/CB-010-validation/official_parity_v2_audit.md",
+    "experiments/CB-010-validation/official_parity_v2_audit.json"
+  ]
+}

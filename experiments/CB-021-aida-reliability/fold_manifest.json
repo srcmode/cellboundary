@@ -1,0 +1,5157 @@
+{
+  "design": "outer donor saved CB018 probabilities; inner validation donor probabilities from heads trained excluding outer and inner donors; one fit per unordered donor pair predicts both donors",
+  "donors": [
+    "JP_RIK_H010",
+    "JP_RIK_H072",
+    "JP_RIK_H078",
+    "JP_RIK_H111",
+    "JP_RIK_H121",
+    "KR_SGI_H023",
+    "KR_SGI_H073",
+    "KR_SGI_H103",
+    "KR_SGI_H108",
+    "KR_SGI_H156",
+    "SG_HEL_H074",
+    "SG_HEL_H220",
+    "SG_HEL_H273",
+    "SG_HEL_H323",
+    "SG_HEL_H365",
+    "SG_HEL_H443",
+    "TH_MAH_H007",
+    "TH_MAH_H023",
+    "TH_MAH_H039",
+    "TH_MAH_H045"
+  ],
+  "pairs": [
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072"
+      ],
+      "train_donors": [
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2648
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2629
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H111"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2647
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H121"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2631
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "KR_SGI_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2638
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "KR_SGI_H073"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2641
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "KR_SGI_H103"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2644
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "KR_SGI_H108"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2629
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "KR_SGI_H156"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2639
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "SG_HEL_H074"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2648
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "SG_HEL_H220"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2634
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "SG_HEL_H273"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2648
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2644
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2659
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2655
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2645
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2659
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2635
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H010",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2629
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H078"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2628
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H111"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2646
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "JP_RIK_H121"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2630
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "KR_SGI_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2637
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "KR_SGI_H073"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2640
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "KR_SGI_H103"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2643
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "KR_SGI_H108"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2628
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "KR_SGI_H156"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2638
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "SG_HEL_H074"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2647
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "SG_HEL_H220"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2633
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "SG_HEL_H273"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2647
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2643
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2658
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2654
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2644
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2658
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2634
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H072",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2628
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "JP_RIK_H111"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2627
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "JP_RIK_H121"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2611
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "KR_SGI_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2618
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "KR_SGI_H073"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2621
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "KR_SGI_H103"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2624
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "KR_SGI_H108"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2609
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "KR_SGI_H156"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2619
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "SG_HEL_H074"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2628
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "SG_HEL_H220"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2614
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "SG_HEL_H273"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2628
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2624
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2639
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2635
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2625
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2639
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2615
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H078",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2609
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "JP_RIK_H121"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2629
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "KR_SGI_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2636
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "KR_SGI_H073"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2639
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "KR_SGI_H103"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2642
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "KR_SGI_H108"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2627
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "KR_SGI_H156"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2637
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "SG_HEL_H074"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2646
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "SG_HEL_H220"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2632
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "SG_HEL_H273"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2646
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2642
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2657
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2653
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2643
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2657
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2633
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H111",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2627
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "KR_SGI_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2620
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "KR_SGI_H073"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2623
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "KR_SGI_H103"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2626
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "KR_SGI_H108"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2611
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "KR_SGI_H156"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2621
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "SG_HEL_H074"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2630
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "SG_HEL_H220"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2616
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "SG_HEL_H273"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2630
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2626
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2641
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2637
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2627
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2641
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2617
+    },
+    {
+      "excluded_donors": [
+        "JP_RIK_H121",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2611
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "KR_SGI_H073"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2630
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "KR_SGI_H103"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2633
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "KR_SGI_H108"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2618
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "KR_SGI_H156"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2628
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "SG_HEL_H074"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2637
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "SG_HEL_H220"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2623
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "SG_HEL_H273"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2637
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2633
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2648
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2644
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2634
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2648
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2624
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H023",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2618
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "KR_SGI_H103"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2636
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "KR_SGI_H108"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2621
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "KR_SGI_H156"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2631
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "SG_HEL_H074"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2640
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "SG_HEL_H220"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2626
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "SG_HEL_H273"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2640
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2636
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2651
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2647
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2637
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2651
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2627
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H073",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2621
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H103",
+        "KR_SGI_H108"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2624
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H103",
+        "KR_SGI_H156"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2634
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H103",
+        "SG_HEL_H074"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2643
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H103",
+        "SG_HEL_H220"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2629
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H103",
+        "SG_HEL_H273"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2643
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H103",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2639
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H103",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2654
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H103",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2650
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H103",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2640
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H103",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2654
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H103",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2630
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H103",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2624
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H108",
+        "KR_SGI_H156"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2619
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H108",
+        "SG_HEL_H074"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2628
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H108",
+        "SG_HEL_H220"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2614
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H108",
+        "SG_HEL_H273"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2628
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H108",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2624
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H108",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2639
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H108",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2635
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H108",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2625
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H108",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2639
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H108",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2615
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H108",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2609
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H156",
+        "SG_HEL_H074"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2638
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H156",
+        "SG_HEL_H220"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2624
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H156",
+        "SG_HEL_H273"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2638
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H156",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2634
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H156",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2649
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H156",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2645
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H156",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2635
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H156",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2649
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H156",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2625
+    },
+    {
+      "excluded_donors": [
+        "KR_SGI_H156",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2619
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H074",
+        "SG_HEL_H220"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2633
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H074",
+        "SG_HEL_H273"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2647
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H074",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2643
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H074",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2658
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H074",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2654
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H074",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2644
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H074",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2658
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H074",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2634
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H074",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2628
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H220",
+        "SG_HEL_H273"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2633
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H220",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2629
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H220",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2644
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H220",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2640
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H220",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2630
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H220",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2644
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H220",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2620
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H220",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2614
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H273",
+        "SG_HEL_H323"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2643
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H273",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2658
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H273",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2654
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H273",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2644
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H273",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2658
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H273",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2634
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H273",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2628
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H323",
+        "SG_HEL_H365"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2654
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H323",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2650
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H323",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2640
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H323",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2654
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H323",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2630
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H323",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2624
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H365",
+        "SG_HEL_H443"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2665
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H365",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2655
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H365",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2669
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H365",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2645
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H365",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2639
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H443",
+        "TH_MAH_H007"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H023",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2651
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H443",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2665
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H443",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2641
+    },
+    {
+      "excluded_donors": [
+        "SG_HEL_H443",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "TH_MAH_H007",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2635
+    },
+    {
+      "excluded_donors": [
+        "TH_MAH_H007",
+        "TH_MAH_H023"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2655
+    },
+    {
+      "excluded_donors": [
+        "TH_MAH_H007",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2631
+    },
+    {
+      "excluded_donors": [
+        "TH_MAH_H007",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2625
+    },
+    {
+      "excluded_donors": [
+        "TH_MAH_H023",
+        "TH_MAH_H039"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H045"
+      ],
+      "train_cells": 2645
+    },
+    {
+      "excluded_donors": [
+        "TH_MAH_H023",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H039"
+      ],
+      "train_cells": 2639
+    },
+    {
+      "excluded_donors": [
+        "TH_MAH_H039",
+        "TH_MAH_H045"
+      ],
+      "train_donors": [
+        "JP_RIK_H010",
+        "JP_RIK_H072",
+        "JP_RIK_H078",
+        "JP_RIK_H111",
+        "JP_RIK_H121",
+        "KR_SGI_H023",
+        "KR_SGI_H073",
+        "KR_SGI_H103",
+        "KR_SGI_H108",
+        "KR_SGI_H156",
+        "SG_HEL_H074",
+        "SG_HEL_H220",
+        "SG_HEL_H273",
+        "SG_HEL_H323",
+        "SG_HEL_H365",
+        "SG_HEL_H443",
+        "TH_MAH_H007",
+        "TH_MAH_H023"
+      ],
+      "train_cells": 2615
+    }
+  ]
+}

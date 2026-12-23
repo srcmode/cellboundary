@@ -1,0 +1,226 @@
+{
+  "historical_experiment": "CB-007",
+  "historical_metrics_sha256": "70ba511679d7b58e9ecc5b2da374f78f2ca7161626fe07eccf6a1cf74a92d602",
+  "baseline_accuracy": {
+    "corrected": 0.9908789386401327,
+    "historical": 0.9908789386401327,
+    "difference_corrected_minus_historical": 0.0,
+    "abs_difference": 0.0
+  },
+  "marker_found_identical": true,
+  "variants": {
+    "delete_t_cell": {
+      "accuracy": {
+        "corrected": 0.972636815920398,
+        "historical": 0.972636815920398,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "mean_displacement": {
+        "corrected": 0.17415263561213928,
+        "historical": 0.17415262758731842,
+        "difference_corrected_minus_historical": 8.02482086337264e-09,
+        "abs_difference": 8.02482086337264e-09
+      },
+      "embedding_source": "reused_cb019_checkpoint_exact_sequence_key_match"
+    },
+    "delete_b_cell": {
+      "accuracy": {
+        "corrected": 0.9643449419568823,
+        "historical": 0.9643449419568823,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "mean_displacement": {
+        "corrected": 0.43913269110353276,
+        "historical": 0.4391326606273651,
+        "difference_corrected_minus_historical": 3.0476167645066e-08,
+        "abs_difference": 3.0476167645066e-08
+      },
+      "embedding_source": "reused_cb019_checkpoint_exact_sequence_key_match"
+    },
+    "delete_monocyte": {
+      "accuracy": {
+        "corrected": 0.9601990049751243,
+        "historical": 0.9601990049751243,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "mean_displacement": {
+        "corrected": 0.2853403272442149,
+        "historical": 0.2853403091430664,
+        "difference_corrected_minus_historical": 1.8101148469007455e-08,
+        "abs_difference": 1.8101148469007455e-08
+      },
+      "embedding_source": "reused_cb019_checkpoint_exact_sequence_key_match"
+    },
+    "delete_nk": {
+      "accuracy": {
+        "corrected": 0.9527363184079602,
+        "historical": 0.9527363184079602,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "mean_displacement": {
+        "corrected": 0.26979730627922727,
+        "historical": 0.26979729533195496,
+        "difference_corrected_minus_historical": 1.0947272310879441e-08,
+        "abs_difference": 1.0947272310879441e-08
+      },
+      "embedding_source": "reused_cb019_checkpoint_exact_sequence_key_match"
+    },
+    "delete_megakaryocyte": {
+      "accuracy": {
+        "corrected": 0.9593698175787728,
+        "historical": 0.9593698175787728,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "mean_displacement": {
+        "corrected": 0.07769665620568257,
+        "historical": 0.07769665122032166,
+        "difference_corrected_minus_historical": 4.985360915754633e-09,
+        "abs_difference": 4.985360915754633e-09
+      },
+      "embedding_source": "reused_cb019_checkpoint_exact_sequence_key_match"
+    },
+    "delete_all_markers": {
+      "accuracy": {
+        "corrected": 0.8805970149253731,
+        "historical": 0.8805970149253731,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "mean_displacement": {
+        "corrected": 0.8898534217389813,
+        "historical": 0.8898535370826721,
+        "difference_corrected_minus_historical": -1.1534369082077944e-07,
+        "abs_difference": 1.1534369082077944e-07
+      },
+      "embedding_source": "reused_cb019_checkpoint_exact_sequence_key_match"
+    },
+    "delete_random_matched": {
+      "accuracy": {
+        "corrected": 0.9709784411276948,
+        "historical": 0.9709784411276948,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "mean_displacement": {
+        "corrected": 0.5952900691459991,
+        "historical": 0.5952900648117065,
+        "difference_corrected_minus_historical": 4.33429259150131e-09,
+        "abs_difference": 4.33429259150131e-09
+      },
+      "embedding_source": "reused_cb019_checkpoint_exact_sequence_key_match"
+    }
+  },
+  "specificity_contrasts": {
+    "t_cell": {
+      "target_recall_drop": {
+        "corrected": 0.07499999999999996,
+        "historical": 0.07499999999999996,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "nontarget_recall_drop": {
+        "corrected": -0.0021095387840670923,
+        "historical": -0.0021095387840670923,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "specificity": {
+        "corrected": 0.07710953878406705,
+        "historical": 0.07710953878406705,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      }
+    },
+    "b_cell": {
+      "target_recall_drop": {
+        "corrected": 0.05625000000000002,
+        "historical": 0.05625000000000002,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "nontarget_recall_drop": {
+        "corrected": 0.022409624227049316,
+        "historical": 0.022409624227049316,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "specificity": {
+        "corrected": 0.03384037577295071,
+        "historical": 0.03384037577295071,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      }
+    },
+    "monocyte": {
+      "target_recall_drop": {
+        "corrected": 0.10000000000000003,
+        "historical": 0.10000000000000003,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "nontarget_recall_drop": {
+        "corrected": 0.005589083117523726,
+        "historical": 0.005589083117523726,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "specificity": {
+        "corrected": 0.09441091688247631,
+        "historical": 0.09441091688247631,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      }
+    },
+    "nk": {
+      "target_recall_drop": {
+        "corrected": 0.22012578616352207,
+        "historical": 0.22012578616352207,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "nontarget_recall_drop": {
+        "corrected": 0.009821428571428568,
+        "historical": 0.009821428571428568,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "specificity": {
+        "corrected": 0.2103043575920935,
+        "historical": 0.2103043575920935,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      }
+    },
+    "megakaryocyte": {
+      "target_recall_drop": {
+        "corrected": 0.33333333333333337,
+        "historical": 0.33333333333333337,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "nontarget_recall_drop": {
+        "corrected": 0.0008928571428571397,
+        "historical": 0.0008928571428571397,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      },
+      "specificity": {
+        "corrected": 0.33244047619047623,
+        "historical": 0.33244047619047623,
+        "difference_corrected_minus_historical": 0.0,
+        "abs_difference": 0.0
+      }
+    }
+  },
+  "disclosed_changes": [
+    "Marker token map now deletes the token of every gene column carrying a marker symbol; historical setdefault map kept only the first column per symbol and omitted duplicate symbol tokens.",
+    "Random matched deletion now selects positions; historical code sampled token values and deleted by value, so the same seed selects different random positions even at equal counts. The corrected random count and non marker pool also follow the corrected all marker token set.",
+    "Fixed code raises instead of silently returning an undeleted sequence when exact matched random deletion is impossible.",
+    "Full probabilities, embeddings, cell manifest, marker audit, deletion counts, audit recomputation, and hashes are saved; historical CB-007 saved none of the probability matrices."
+  ]
+}

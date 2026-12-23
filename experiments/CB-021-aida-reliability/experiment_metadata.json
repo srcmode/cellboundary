@@ -1,0 +1,24 @@
+{
+  "experiment_id": "CB-021",
+  "title": "AIDA reliability analysis of CB018 saved artifacts",
+  "status": "post hoc exploratory, not confirmatory",
+  "preregistration_sha256": "c1921b890f8516eb29521afa9feddce553f1a21c2861488595007d26e0b64ca7",
+  "source_experiment": "CB-018-cb015-corrected-b-sensitivity",
+  "cells": 2929,
+  "donors": 20,
+  "classes": [
+    "B cells",
+    "CD4 T cells",
+    "CD8 T cells",
+    "NK cells",
+    "CD14 monocytes",
+    "FCGR3A monocytes",
+    "dendritic cells",
+    "platelet or megakaryocyte lineage"
+  ],
+  "new_foundation_inference": false,
+  "download": false,
+  "full_cohort_extraction": "NO_GO",
+  "scope": "bounded pilot",
+  "commit": "none, by instruction"
+}

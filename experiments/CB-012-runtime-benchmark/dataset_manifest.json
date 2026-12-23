@@ -1,0 +1,6 @@
+{
+  "source": "Wilk GSE150728 healthy CB010 pilot real cells",
+  "wilk_manifest_sha256": "d1c95bd5a6f7c188201c28834847349346b0faf33ab1271482a9db003d6d04e7",
+  "subset_barcodes_sha256": "709fb263d2976b317bef2d7bbec57ec65019efa36e8b3069edeedaec1bd982bd",
+  "cells": 96
+}

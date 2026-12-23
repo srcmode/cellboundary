@@ -1,0 +1,13 @@
+{
+  "experiment_id": "CB-016-cb003-clean-rerun",
+  "title": "Preregistered clean rerun of CB-003 donor-held-out Wilk evaluation",
+  "preregistration": "docs/preregistrations/cb016_cb003_clean_rerun.md",
+  "preregistration_sha256": "a631ef7827a459625e5a70cc394a228f51390365e5b354e2c359d4dab6faf1b4",
+  "repository_commit_at_registration": "f37243f1e09cda978144d9bc4bfec4534c466a39",
+  "started_utc": "2026-12-21T23:08:03.166770+00:00",
+  "runtime_seconds": 473.4104690551758,
+  "seed": 20261220,
+  "hardware": "CPU only; see environment.txt",
+  "splits": "Leave-one-donor-out over 6 healthy donors (primary); stratified random 5-fold comparator; cross-cohort transfer on 7 shared classes",
+  "reproduction_verdict": "exact_reproduction"
+}

@@ -1,0 +1,4 @@
+{
+  "model": "Geneformer V1-10M frozen CB-004 revision; new real inference per deletion variant",
+  "head": "Logistic head trained on full CB-004 Kang pilot embeddings; subset baseline is in-sample for head, deletion contrast is within-cell paired"
+}

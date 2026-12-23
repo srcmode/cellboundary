@@ -1,0 +1,237 @@
+{
+  "experiment": "CB022",
+  "verdict": "FAIL as written",
+  "numeric_verdict": "PASS",
+  "reason": "All recomputed numeric audit rules pass. The written interpretation exceeds the preregistered claim boundary. Historical file preservation could not be independently verified inside the allowed read scope.",
+  "scope": "Only the CB022 preregistration and the CB022 experiment folder were read. The independent script was kept in build/audit_cb022.py. No commit was made.",
+  "checks": {
+    "scaled_probabilities": {
+      "result": "PASS",
+      "maximum_absolute_difference": "0.000000000000",
+      "probability_floor_used": "0.000000000000001",
+      "maximum_absolute_difference_without_floor": "0.000032543689"
+    },
+    "quantiles": {
+      "result": "PASS",
+      "marginal_maximum_absolute_difference": "0.000000000000",
+      "mondrian_maximum_absolute_difference": "0.000000000000",
+      "minimum_mondrian_calibration_count": 36,
+      "fallback_triggered": false
+    },
+    "sets_coverage_sizes_rates": {
+      "result": "PASS",
+      "marginal_set_mismatches": 0,
+      "mondrian_set_mismatches": 0,
+      "maximum_saved_metric_difference": "0.000000000000"
+    },
+    "donor_leakage": {
+      "result": "PASS",
+      "problems": [],
+      "fold_count_problems": [],
+      "temperature_optimum_maximum_difference_by_group": {
+        "kang_geneformer": "0.000003183379",
+        "kang_logistic": "0.000000090387",
+        "wilk_geneformer": "0.000001794777",
+        "wilk_logistic": "0.000000094388"
+      }
+    },
+    "hashes_inside_scope": {
+      "result": "PASS",
+      "listed_files_checked": 14,
+      "mismatches": [],
+      "preregistration_sha256": "1c40e2ed46c058f45a8bb207d70d35af93a393d3c0c2f6d6d40675c82969af54",
+      "historical_hash_lists_identical_across_manifests": true
+    },
+    "historical_preservation": {
+      "result": "NOT VERIFIED",
+      "reason": "Historical files were outside the allowed read scope. Only hash list consistency inside the CB022 folder was verified."
+    },
+    "logistic_exactness": {
+      "result": "PASS",
+      "maximum_unchanged_difference": "0.000000000000",
+      "tolerance": "0.000001"
+    },
+    "geneformer_float64_bound": {
+      "result": "PASS",
+      "saved_probability_dtype_is_float64": true,
+      "kang_maximum_unchanged_difference": "0.012739591368",
+      "wilk_maximum_unchanged_difference": "0.004232547391",
+      "bound": "0.02"
+    },
+    "corrected_not_larger_than_historical": {
+      "result": "PASS",
+      "coverage_reduction_minimum": "0.000000000000",
+      "coverage_reduction_maximum": "0.005064277367",
+      "mean_set_size_reduction_minimum": "0.000476190476",
+      "mean_set_size_reduction_maximum": "0.046666666667"
+    },
+    "csv_and_manifest_consistency": {
+      "result": "PASS",
+      "cell_manifest_rows": 4667,
+      "prediction_rows": 9334,
+      "problem_count": 0,
+      "maximum_probability_difference": "0.000000000000"
+    },
+    "claim_boundary": {
+      "result": "FAIL",
+      "exchangeability_statement_present_in_report": true,
+      "reason": "The report says pooled near nominal coverage means donor exchangeability holds well enough for marginal guarantees. The preregistration says pooled near nominal coverage does not prove donor exchangeability. Pooled coverage also hides weak donor level coverage."
+    }
+  },
+  "coverage_and_mean_set_size": {
+    "kang_geneformer": {
+      "marginal_coverage": 0.9045578496299181,
+      "marginal_mean_set_size": 1.1943903389170238,
+      "mondrian_coverage": 0.8994935722633425,
+      "mondrian_mean_set_size": 1.5255161667315933
+    },
+    "kang_logistic": {
+      "marginal_coverage": 0.8994935722633425,
+      "marginal_mean_set_size": 1.024542267238021,
+      "mondrian_coverage": 0.9033891702376314,
+      "mondrian_mean_set_size": 1.090377873003506
+    },
+    "wilk_geneformer": {
+      "marginal_coverage": 0.9033333333333333,
+      "marginal_mean_set_size": 1.062857142857143,
+      "mondrian_coverage": 0.9052380952380953,
+      "mondrian_mean_set_size": 1.111904761904762
+    },
+    "wilk_logistic": {
+      "marginal_coverage": 0.8995238095238095,
+      "marginal_mean_set_size": 1.006190476190476,
+      "mondrian_coverage": 0.9023809523809524,
+      "mondrian_mean_set_size": 1.1952380952380952
+    }
+  },
+  "mondrian_singleton_and_empty_rates_recomputed": {
+    "kang_geneformer": {
+      "singleton_rate": 0.5395403194390339,
+      "empty_rate": 0.0007791195948578107
+    },
+    "kang_logistic": {
+      "singleton_rate": 0.8979353330736268,
+      "empty_rate": 0.007401636151149201
+    },
+    "wilk_geneformer": {
+      "singleton_rate": 0.8533333333333334,
+      "empty_rate": 0.020476190476190478
+    },
+    "wilk_logistic": {
+      "singleton_rate": 0.7985714285714286,
+      "empty_rate": 0.015714285714285715
+    }
+  },
+  "per_donor_coverage": {
+    "kang_geneformer_marginal": {
+      "minimum": 0.7926829268292683,
+      "maximum": 0.9307228915662651,
+      "by_donor": {
+        "101": 0.9307228915662651,
+        "1015": 0.9,
+        "1016": 0.926605504587156,
+        "1039": 0.7926829268292683,
+        "107": 0.924,
+        "1244": 0.9224376731301939,
+        "1256": 0.9,
+        "1488": 0.9141274238227147
+      }
+    },
+    "kang_geneformer_mondrian": {
+      "minimum": 0.8048780487804879,
+      "maximum": 0.9279778393351801,
+      "by_donor": {
+        "101": 0.9246987951807228,
+        "1015": 0.9,
+        "1016": 0.908256880733945,
+        "1039": 0.8048780487804879,
+        "107": 0.912,
+        "1244": 0.9279778393351801,
+        "1256": 0.8911764705882353,
+        "1488": 0.9030470914127424
+      }
+    },
+    "kang_logistic_marginal": {
+      "minimum": 0.8048780487804879,
+      "maximum": 0.9246987951807228,
+      "by_donor": {
+        "101": 0.9246987951807228,
+        "1015": 0.9028571428571428,
+        "1016": 0.8960244648318043,
+        "1039": 0.8048780487804879,
+        "107": 0.92,
+        "1244": 0.8919667590027701,
+        "1256": 0.9117647058823529,
+        "1488": 0.9224376731301939
+      }
+    },
+    "kang_logistic_mondrian": {
+      "minimum": 0.8333333333333334,
+      "maximum": 0.9294117647058824,
+      "by_donor": {
+        "101": 0.9216867469879518,
+        "1015": 0.9114285714285715,
+        "1016": 0.8837920489296636,
+        "1039": 0.8333333333333334,
+        "107": 0.904,
+        "1244": 0.8947368421052632,
+        "1256": 0.9294117647058824,
+        "1488": 0.9279778393351801
+      }
+    },
+    "wilk_geneformer_marginal": {
+      "minimum": 0.8735955056179775,
+      "maximum": 0.9416445623342176,
+      "by_donor": {
+        "H1": 0.8735955056179775,
+        "H2": 0.9416445623342176,
+        "H3": 0.8949044585987261,
+        "H4": 0.9014084507042254,
+        "H5": 0.9256198347107438,
+        "H6": 0.8776119402985074
+      }
+    },
+    "wilk_geneformer_mondrian": {
+      "minimum": 0.8595505617977528,
+      "maximum": 0.946949602122016,
+      "by_donor": {
+        "H1": 0.8595505617977528,
+        "H2": 0.946949602122016,
+        "H3": 0.9203821656050956,
+        "H4": 0.923943661971831,
+        "H5": 0.9146005509641874,
+        "H6": 0.8626865671641791
+      }
+    },
+    "wilk_logistic_marginal": {
+      "minimum": 0.8686567164179104,
+      "maximum": 0.9183098591549296,
+      "by_donor": {
+        "H1": 0.8932584269662921,
+        "H2": 0.9177718832891246,
+        "H3": 0.8821656050955414,
+        "H4": 0.9183098591549296,
+        "H5": 0.9118457300275482,
+        "H6": 0.8686567164179104
+      }
+    },
+    "wilk_logistic_mondrian": {
+      "minimum": 0.8426966292134831,
+      "maximum": 0.9496021220159151,
+      "by_donor": {
+        "H1": 0.8426966292134831,
+        "H2": 0.9496021220159151,
+        "H3": 0.8885350318471338,
+        "H4": 0.9183098591549296,
+        "H5": 0.9146005509641874,
+        "H6": 0.8955223880597015
+      }
+    }
+  },
+  "limitations": [
+    "Historical values for logistic exactness and the Geneformer bound came from historical_comparison.json inside the allowed folder. Corrected values were recomputed from saved probabilities and matched that file exactly.",
+    "Scaled probabilities and quantiles match exactly only when raw probabilities are floored at 0.000000000000001 before taking logs. That floor is not stated in the preregistration or manifests read for this audit.",
+    "Mondrian singleton and empty rates are not saved in metrics.json. They were recomputed from saved sets and are recorded here.",
+    "Coverage is for the pilot distribution at one alpha level only."
+  ]
+}

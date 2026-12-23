@@ -1,0 +1,250 @@
+{
+  "benchmark_cells": 96,
+  "batch_size": 16,
+  "subset": {
+    "cohort": "wilk_gse150728_healthy_cb010_pilot",
+    "selection": "96 cells evenly spaced by detected raw gene count across 2100 CB010 Wilk pilot cells",
+    "barcodes_sha256": "709fb263d2976b317bef2d7bbec57ec65019efa36e8b3069edeedaec1bd982bd",
+    "donors": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6"
+    ],
+    "labels": {
+      "B cells": 18,
+      "CD14+ Monocytes": 15,
+      "CD4 T cells": 11,
+      "CD8 T cells": 14,
+      "Dendritic cells": 12,
+      "FCGR3A+ Monocytes": 8,
+      "NK cells": 16,
+      "Platelet": 2
+    },
+    "n_genes_raw": {
+      "min": 272,
+      "median": 1000.5,
+      "max": 1917
+    },
+    "n_counts_raw": {
+      "min": 893,
+      "median": 1679.0,
+      "max": 2547
+    }
+  },
+  "scgpt": {
+    "load": {
+      "wall_seconds": 3.904327228999989,
+      "cpu_seconds": 2.100941788,
+      "peak_rss_gib_after": 0.9443359375
+    },
+    "inference": {
+      "wall_seconds": 262.242827079,
+      "cpu_seconds": 239.978494079,
+      "peak_rss_gib_after": 1.0063514709472656
+    },
+    "seconds_per_cell": 2.73169611540625,
+    "info": {
+      "input_gene_columns": 24591,
+      "unique_input_symbols": 24590,
+      "vocab_gene_columns": 19663,
+      "unique_vocab_symbols_retained": 19663,
+      "duplicate_symbol_columns_collapsed": 0,
+      "cells": 96,
+      "embedding_dim": 512,
+      "detected_vocab_genes_per_cell": {
+        "min": 261,
+        "median": 978.0,
+        "max": 1881
+      },
+      "retained_genes_per_cell": {
+        "min": 261,
+        "median": 978.0,
+        "max": 1199
+      },
+      "cells_sampled_to_max_length": 28,
+      "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+      "seed": 20261220,
+      "batch_size": 16,
+      "max_length": 1200
+    },
+    "cosine_to_saved_cb010": {
+      "min": 0.989089846611023,
+      "median": 0.9974462985992432,
+      "note": "Subset row indices change seeded quantile binning tie spreading for every cell and seeded gene sampling additionally for truncated cells. Checkpoint resume must preserve original row indices or fixed extraction order."
+    },
+    "parameters": 37927424
+  },
+  "geneformer": {
+    "load": {
+      "wall_seconds": 7.86144733399999,
+      "cpu_seconds": 2.823380070000013,
+      "peak_rss_gib_after": 1.0063514709472656
+    },
+    "inference_and_tokenization": {
+      "wall_seconds": 79.66688379000004,
+      "cpu_seconds": 75.07070827299998,
+      "peak_rss_gib_after": 1.4385032653808594
+    },
+    "seconds_per_cell": 0.8298633728125004,
+    "info": {
+      "collapse": {
+        "input_genes": 24591,
+        "kept_genes": 17459,
+        "input_columns_mapped": 17459,
+        "collapsed_duplicate_columns": 0
+      },
+      "tokenization": {
+        "cells": 96,
+        "empty_cells": 0,
+        "truncated_cells": 0,
+        "token_length_median": 975.5,
+        "token_length_max": 1875
+      },
+      "embed_sequences_seconds": 79.27864575386047
+    },
+    "cosine_to_saved_cb004": {
+      "min": 0.9999998807907104,
+      "median": 1.0
+    }
+  },
+  "head_and_baseline_timing_saved_artifacts": {
+    "kang": {
+      "scgpt_head": {
+        "wall_seconds": 34.95020332799993,
+        "cpu_seconds": 36.88553677200002,
+        "peak_rss_gib_after": 1.4385032653808594,
+        "folds": 8,
+        "cells": 2567
+      },
+      "geneformer_head": {
+        "wall_seconds": 12.511743762000037,
+        "cpu_seconds": 16.451985438999998,
+        "peak_rss_gib_after": 1.4385032653808594,
+        "folds": 8,
+        "cells": 2567
+      },
+      "logistic_top2000_baseline": {
+        "wall_seconds": 27.28656768099995,
+        "cpu_seconds": 32.899183293999954,
+        "peak_rss_gib_after": 1.4385032653808594,
+        "folds": 8,
+        "cells": 2567
+      }
+    },
+    "wilk": {
+      "scgpt_head": {
+        "wall_seconds": 7.847480034,
+        "cpu_seconds": 9.753326560999994,
+        "peak_rss_gib_after": 1.4385032653808594,
+        "folds": 6,
+        "cells": 2100
+      },
+      "geneformer_head": {
+        "wall_seconds": 6.881706154999961,
+        "cpu_seconds": 9.023693605000005,
+        "peak_rss_gib_after": 1.4385032653808594,
+        "folds": 6,
+        "cells": 2100
+      },
+      "logistic_top2000_baseline": {
+        "wall_seconds": 12.431223476000014,
+        "cpu_seconds": 15.46930957699999,
+        "peak_rss_gib_after": 1.4385032653808594,
+        "folds": 6,
+        "cells": 2100
+      }
+    }
+  },
+  "historical": {
+    "cb010_cells": 4667,
+    "cb010_runtime_seconds": 4496.189979314804,
+    "cb010_end_to_end_seconds_per_cell": 0.963400466962675,
+    "cb011_wilk_capped_log_span_seconds": 5715.795267,
+    "cb011_note": "CB011 resumed runtime excludes cached first attempt. Log span is not used as a clean per cell rate. Fresh bounded inference and CB010 end to end rate bound the design, with overhead factor applied."
+  },
+  "conservative_scgpt_seconds_per_cell": 2.73169611540625,
+  "scenarios": [
+    {
+      "donors": 16,
+      "labels": 8,
+      "cap_per_donor_label": 20,
+      "max_cells": 2560,
+      "scgpt_estimated_hours_with_25pct_overhead": 2.428174324805555,
+      "geneformer_estimated_hours_with_25pct_overhead": 0.7376563313888893,
+      "scgpt_embedding_mib_float32": 5.0,
+      "geneformer_embedding_mib_float32": 2.5,
+      "probabilities_mib_3_models_8_classes_float64": 0.46875
+    },
+    {
+      "donors": 20,
+      "labels": 8,
+      "cap_per_donor_label": 20,
+      "max_cells": 3200,
+      "scgpt_estimated_hours_with_25pct_overhead": 3.0352179060069444,
+      "geneformer_estimated_hours_with_25pct_overhead": 0.9220704142361116,
+      "scgpt_embedding_mib_float32": 6.25,
+      "geneformer_embedding_mib_float32": 3.125,
+      "probabilities_mib_3_models_8_classes_float64": 0.5859375
+    },
+    {
+      "donors": 24,
+      "labels": 8,
+      "cap_per_donor_label": 20,
+      "max_cells": 3840,
+      "scgpt_estimated_hours_with_25pct_overhead": 3.642261487208333,
+      "geneformer_estimated_hours_with_25pct_overhead": 1.106484497083334,
+      "scgpt_embedding_mib_float32": 7.5,
+      "geneformer_embedding_mib_float32": 3.75,
+      "probabilities_mib_3_models_8_classes_float64": 0.703125
+    },
+    {
+      "donors": 20,
+      "labels": 8,
+      "cap_per_donor_label": 25,
+      "max_cells": 4000,
+      "scgpt_estimated_hours_with_25pct_overhead": 3.7940223825086803,
+      "geneformer_estimated_hours_with_25pct_overhead": 1.1525880177951393,
+      "scgpt_embedding_mib_float32": 7.8125,
+      "geneformer_embedding_mib_float32": 3.90625,
+      "probabilities_mib_3_models_8_classes_float64": 0.732421875
+    }
+  ],
+  "recommended_pilot": {
+    "donors": 20,
+    "cap_per_donor_label": 20,
+    "labels": 8,
+    "max_cells": 3200,
+    "batch_size": 16,
+    "checkpoint_every_donor_or_256_cells": true,
+    "memory_gate_gib_process_peak": 4.0,
+    "storage_gate_gib_excluding_source_h5ad": 2.0,
+    "wall_clock_gate_hours_inference_plus_heads": 6.0,
+    "abort_if": [
+      "source file requires managed access",
+      "donor or author label fields absent or ambiguous",
+      "raw integer counts absent",
+      "projected scGPT time exceeds 6 hours after first 256 real pilot cells",
+      "process peak RSS exceeds 4 GiB",
+      "free storage below source file size plus 5 GiB"
+    ],
+    "first_256_projection_rule": "After first 256 AIDA pilot cells in frozen extraction order, projected scGPT hours equals elapsed inference seconds divided by 256 times max cells times 1.25 divided by 3600. Abort or reduce cap if projection exceeds 6 hours."
+  },
+  "system": {
+    "cpu_count": 4,
+    "platform": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
+    "peak_rss_gib_process": 1.4385032653808594,
+    "storage_available_gib": 133.0,
+    "peak_rss_note": "Cumulative process peak from ru_maxrss, not isolated per model memory."
+  },
+  "limitations": [
+    "Fresh inference uses Wilk pilot cells only. AIDA 5 prime chemistry and detected gene distribution may shift sequence lengths and truncation rate.",
+    "System had other work running during benchmark, so wall time is conservative rather than isolated peak throughput.",
+    "Geneformer historical CB004 runtime was saved artifact found and is not used as inference rate.",
+    "Source h5ad download and backed subset extraction time depend on exact AIDA asset verified in CB-013.",
+    "No full cohort extraction is authorized by this benchmark."
+  ],
+  "scenario_scope": "Hours and storage exclude download, backed extraction, harmonisation, checkpoint writing, subset count storage, model loading, and head fitting. Loading and measured heads are small relative to gate. Extraction memory unmeasured."
+}

@@ -1,0 +1,19 @@
+2026-12-21T23:50:09.603941+00:00 CB021 start post hoc exploratory preregistration sha256 c1921b890f8516eb29521afa9feddce553f1a21c2861488595007d26e0b64ca7
+2026-12-21T23:50:09.603997+00:00 CB018 input hashes verified against preregistration
+2026-12-21T23:50:10.439594+00:00 loaded 2929 cells 20 donors 8 classes countries ['JP', 'KR', 'SG', 'TH']
+2026-12-21T23:50:16.234224+00:00 inner donor pairs 1/190 elapsed 6.7s
+2026-12-21T23:53:45.232074+00:00 inner donor pairs 25/190 elapsed 215.7s
+2026-12-21T23:57:50.534177+00:00 inner donor pairs 50/190 elapsed 461.0s
+2026-12-22T00:01:59.938160+00:00 inner donor pairs 75/190 elapsed 710.4s
+2026-12-22T00:08:17.730207+00:00 inner donor pairs 100/190 elapsed 1088.2s
+2026-12-22T00:15:08.411897+00:00 inner donor pairs 125/190 elapsed 1498.8s
+2026-12-22T00:23:06.744214+00:00 inner donor pairs 150/190 elapsed 1977.2s
+2026-12-22T00:29:13.725412+00:00 inner donor pairs 175/190 elapsed 2344.2s
+2026-12-22T00:32:50.640316+00:00 nested inner probabilities complete, outer rows empty by construction
+2026-12-22T00:32:51.713148+00:00 scgpt T median 1.591 ECE 0.0239 to 0.0150 conformal90 coverage 0.9010 mean set size 0.934
+2026-12-22T00:32:52.213557+00:00 geneformer T median 1.555 ECE 0.0299 to 0.0102 conformal90 coverage 0.9003 mean set size 0.949
+2026-12-22T00:32:52.709439+00:00 logistic T median 1.251 ECE 0.0083 to 0.0025 conformal90 coverage 0.9041 mean set size 0.908
+2026-12-22T00:34:13.335606+00:00 scgpt geometry confidence AUROC 0.9001 geometry meta 0.8837 combined 0.9053
+2026-12-22T00:35:13.827293+00:00 geneformer geometry confidence AUROC 0.9023 geometry meta 0.8644 combined 0.9040
+2026-12-22T00:35:50.210376+00:00 donor bootstrap complete
+2026-12-22T00:36:04.855678+00:00 CB021 execution complete in 2755.3s

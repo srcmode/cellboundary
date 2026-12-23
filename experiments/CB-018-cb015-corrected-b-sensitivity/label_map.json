@@ -1,0 +1,44 @@
+{
+  "author_label_map": {
+    "naive_B": "B cells",
+    "memory_B_unknown": "B cells",
+    "atypical_B": "B cells",
+    "B_unknown": "B cells",
+    "CD4+_T_naive": "CD4 T cells",
+    "CD4+_T_cm": "CD4 T cells",
+    "CD4+_T_em": "CD4 T cells",
+    "Treg": "CD4 T cells",
+    "CD4+_T_cyt": "CD4 T cells",
+    "CD4+_T_unknown": "CD4 T cells",
+    "CD8+_T_naive": "CD8 T cells",
+    "CD8+_T_GZMBhi": "CD8 T cells",
+    "CD8+_T_GZMKhi": "CD8 T cells",
+    "CD8+_T_unknown": "CD8 T cells",
+    "CD16+_NK": "NK cells",
+    "CD56+_NK": "NK cells",
+    "NK_unknown": "NK cells",
+    "CD14+_Monocyte": "CD14 monocytes",
+    "CD16+_Monocyte": "FCGR3A monocytes",
+    "cDC2": "dendritic cells",
+    "cDC1": "dendritic cells",
+    "pDC": "dendritic cells",
+    "DC_SIGLEC6hi": "dendritic cells",
+    "Platelet": "platelet or megakaryocyte lineage",
+    "memory_B_IGHMhi": "B cells",
+    "memory_B_IGHMlo": "B cells"
+  },
+  "classes": [
+    "B cells",
+    "CD4 T cells",
+    "CD8 T cells",
+    "NK cells",
+    "CD14 monocytes",
+    "FCGR3A monocytes",
+    "dendritic cells",
+    "platelet or megakaryocyte lineage"
+  ],
+  "additions_vs_cb015": {
+    "memory_B_IGHMhi": "B cells",
+    "memory_B_IGHMlo": "B cells"
+  }
+}

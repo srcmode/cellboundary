@@ -1,0 +1,266 @@
+{
+  "study": "CB010 validation Part 1 pretraining overlap",
+  "date": "2026-12-21",
+  "branch": "research/cb010-validation",
+  "checkpoint": {
+    "repo": "perturblab/scgpt-blood",
+    "revision_short": "f750d986",
+    "best_model_sha256": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41"
+  },
+  "category_definitions": {
+    "confirmed": "Directly documented fact from primary source or saved artifact",
+    "probable": "Strong inference from multiple primary facts or exact reconstruction",
+    "weak": "Indirect plausibility evidence",
+    "unknown": "Unresolved because decisive provenance is missing"
+  },
+  "verdicts": {
+    "Wilk_GSE150728": {
+      "overlap_category": "probable",
+      "statement": "Probable pretraining inclusion, not confirmed. Treat Wilk gain as probably exposed until contrary primary evidence appears."
+    },
+    "Kang_GSE96583": {
+      "overlap_category": "probable_exclusion_with_unknown_residual",
+      "statement": "Probable exclusion by disease filter and current CELLxGENE absence, not confirmed absent. Residual inclusion routes remain unknown."
+    }
+  },
+  "evidence": [
+    {
+      "id": "E01",
+      "cohort": "both",
+      "claim": "CB010 checkpoint identity is perturblab/scgpt-blood short revision f750d986 with best_model.pt SHA256 56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+      "category": "confirmed",
+      "direction": "checkpoint provenance",
+      "source": "CB010 model manifest and Hugging Face model card",
+      "date": "2026-12-21",
+      "url": "https://huggingface.co/perturblab/scgpt-blood",
+      "identifiers": [
+        "perturblab/scgpt-blood",
+        "f750d986"
+      ],
+      "interpretation": "Identifies weights used. It does not identify pretraining cells."
+    },
+    {
+      "id": "E02",
+      "cohort": "both",
+      "claim": "Model card says weights were originally downloaded from bowang-lab/scGPT and reuploaded for PerturbLab use",
+      "category": "confirmed",
+      "direction": "checkpoint provenance",
+      "source": "PerturbLab model card",
+      "date": "accessed 2026-12-21",
+      "url": "https://huggingface.co/perturblab/scgpt-blood",
+      "identifiers": [
+        "bowang-lab/scGPT"
+      ],
+      "interpretation": "Links checkpoint to official scGPT blood release but gives no training dataset list."
+    },
+    {
+      "id": "E03",
+      "cohort": "both",
+      "claim": "Official scGPT repository lists blood checkpoint as pretrained on 10.3 million blood and bone marrow cells",
+      "category": "confirmed",
+      "direction": "training corpus size",
+      "source": "Official scGPT README",
+      "date": "accessed 2026-12-21",
+      "url": "https://github.com/bowang-lab/scGPT/blob/main/README.md",
+      "identifiers": [
+        "blood"
+      ],
+      "interpretation": "Confirms corpus scale and tissue scope only."
+    },
+    {
+      "id": "E04",
+      "cohort": "both",
+      "claim": "Original scGPT preprint reports over 10.3 million profiles from 65 CELLxGENE datasets filtered to Homo sapiens, blood or bone marrow, and normal or COVID-19 or influenza",
+      "category": "confirmed",
+      "direction": "training corpus selection rule",
+      "source": "scGPT bioRxiv version 1",
+      "date": "2023-04-30",
+      "url": "http://biorxiv.org/content/10.1101/2023.04.30.538439v1.full-text",
+      "identifiers": [
+        "10.1101/2023.04.30.538439"
+      ],
+      "interpretation": "Published selection rule used for reconstruction. Dataset identifiers were not listed."
+    },
+    {
+      "id": "E05",
+      "cohort": "both",
+      "claim": "Preprint CELLxGENE reference gives access date 26 December 2022",
+      "category": "confirmed",
+      "direction": "training corpus timing",
+      "source": "scGPT bioRxiv version 1 reference 11",
+      "date": "2022-12-26",
+      "url": "http://biorxiv.org/content/10.1101/2023.04.30.538439v1.full-text",
+      "identifiers": [
+        "CZ CELLxGENE Discover"
+      ],
+      "interpretation": "Sets reconstruction cutoff. It does not prove every dataset was downloaded that day."
+    },
+    {
+      "id": "E06",
+      "cohort": "Wilk",
+      "claim": "Wilk is human peripheral blood from six healthy controls and seven hospitalized COVID-19 patients with 44721 cells",
+      "category": "confirmed",
+      "direction": "matches tissue and disease filters",
+      "source": "Wilk Nature Medicine record and CELLxGENE metadata",
+      "date": "2020",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32514174/",
+      "identifiers": [
+        "GSE150728",
+        "PMID 32514174",
+        "10.1038/s41591-020-0944-y"
+      ],
+      "interpretation": "Matches organism tissue and allowed disease labels."
+    },
+    {
+      "id": "E07",
+      "cohort": "Wilk",
+      "claim": "CELLxGENE collection a72afd53-ab92-4511-88da-252fb0e26b9a was published 2020-09-28 and links GEO GSE150728",
+      "category": "confirmed",
+      "direction": "available in source portal before cutoff",
+      "source": "CZ CELLxGENE Discover collection metadata queried 2026-12-21",
+      "date": "2020-09-28",
+      "url": "https://cellxgene.cziscience.com/collections/a72afd53-ab92-4511-88da-252fb0e26b9a",
+      "identifiers": [
+        "a72afd53-ab92-4511-88da-252fb0e26b9a",
+        "456e8b9b-f872-488b-871d-94534090a865",
+        "GSE150728"
+      ],
+      "interpretation": "Dataset was in named source portal before Dec 2022 according to current metadata. Historical version identity remains unverified."
+    },
+    {
+      "id": "E08",
+      "cohort": "Wilk",
+      "claim": "Wilk dataset 456e8b9b-f872-488b-871d-94534090a865 has blood tissue, COVID-19 and normal disease labels, Seq-Well assay and 44721 current cells",
+      "category": "confirmed",
+      "direction": "matches published filter",
+      "source": "CZ CELLxGENE Discover dataset metadata queried 2026-12-21",
+      "date": "accessed 2026-12-21",
+      "url": "https://cellxgene.cziscience.com/collections/a72afd53-ab92-4511-88da-252fb0e26b9a",
+      "identifiers": [
+        "456e8b9b-f872-488b-871d-94534090a865",
+        "UBERON:0000178",
+        "MONDO:0100096",
+        "PATO:0000461",
+        "EFO:0008919"
+      ],
+      "interpretation": "Direct metadata match. Current metadata may differ from Dec 2022 version."
+    },
+    {
+      "id": "E09",
+      "cohort": "Wilk",
+      "claim": "Applying published filter to collections first published before 27 Dec 2022 returned exactly 65 datasets including Wilk",
+      "category": "probable",
+      "direction": "supports inclusion",
+      "source": "Local metadata reconstruction from public CELLxGENE curation API",
+      "date": "2026-12-21",
+      "url": "https://cellxgene.cziscience.com/collections",
+      "identifiers": [
+        "65 datasets",
+        "24 collections",
+        "456e8b9b-f872-488b-871d-94534090a865"
+      ],
+      "interpretation": "Exact count match strongly supports Wilk inclusion but reconstruction uses current metadata and could coincide."
+    },
+    {
+      "id": "E10",
+      "cohort": "Wilk",
+      "claim": "No original 65 dataset identifier list or cell manifest was found in checkpoint card, official repository, or preprint",
+      "category": "unknown",
+      "direction": "prevents confirmed inclusion",
+      "source": "Primary source review",
+      "date": "2026-12-21",
+      "url": "https://huggingface.co/perturblab/scgpt-blood",
+      "identifiers": [],
+      "interpretation": "Absence of list prevents proof either way. It is not evidence of exclusion."
+    },
+    {
+      "id": "E11",
+      "cohort": "Kang",
+      "claim": "Kang profiled PBMCs from eight lupus patients in control and interferon beta stimulated conditions",
+      "category": "confirmed",
+      "direction": "disease outside published filter",
+      "source": "Kang Nature Biotechnology record",
+      "date": "2018",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29227470/",
+      "identifiers": [
+        "GSE96583",
+        "PMID 29227470",
+        "10.1038/nbt.4042"
+      ],
+      "interpretation": "Lupus is outside normal COVID-19 influenza filter if disease metadata and filter were applied as published."
+    },
+    {
+      "id": "E12",
+      "cohort": "Kang",
+      "claim": "No Kang collection or GSE96583 record was found among 415 current CELLxGENE collections queried 2026-12-21",
+      "category": "probable",
+      "direction": "supports exclusion",
+      "source": "Local search of public CELLxGENE curation API metadata",
+      "date": "2026-12-21",
+      "url": "https://cellxgene.cziscience.com/collections",
+      "identifiers": [
+        "GSE96583",
+        "415 collections"
+      ],
+      "interpretation": "Supports absence from source portal. Current absence does not prove historical absence or absence through composite atlas."
+    },
+    {
+      "id": "E13",
+      "cohort": "Kang",
+      "claim": "Kang could have entered through historical normal coding of control cells, collection level filtering, or a composite atlas under another name",
+      "category": "unknown",
+      "direction": "possible inclusion route",
+      "source": "Limitation analysis with no primary source support found",
+      "date": "2026-12-21",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE96583",
+      "identifiers": [
+        "GSE96583"
+      ],
+      "interpretation": "Possible routes remain unresolved. Incomplete documentation must not be treated as proof of absence."
+    },
+    {
+      "id": "E14",
+      "cohort": "both",
+      "claim": "Current reconstructed 65 datasets sum to 14471513 cells, above reported over 10.3 million profiles",
+      "category": "weak",
+      "direction": "cell count plausibility only",
+      "source": "Local metadata reconstruction",
+      "date": "2026-12-21",
+      "url": "https://cellxgene.cziscience.com/collections",
+      "identifiers": [
+        "14471513",
+        "10.3 million"
+      ],
+      "interpretation": "Gap is compatible with cell level filtering and version changes. It neither proves nor refutes exact corpus identity."
+    },
+    {
+      "id": "E15",
+      "cohort": "both",
+      "claim": "Exact train validation cell membership for Kang or Wilk donors is not documented in sources checked",
+      "category": "unknown",
+      "direction": "cell level overlap unresolved",
+      "source": "Primary source review",
+      "date": "2026-12-21",
+      "url": "http://biorxiv.org/content/10.1101/2023.04.30.538439v1.full-text",
+      "identifiers": [],
+      "interpretation": "Dataset level probability cannot be converted into donor or cell level certainty."
+    }
+  ],
+  "execution_log": [
+    "2026-12-21 inspected branch research/cb010-validation and confirmed clean status before writing.",
+    "Read docs/cb010_pretraining_overlap.md and workspace/proactivity/cb010-provenance/metadata-reconstruction.md.",
+    "Inspected reconstructed65.json and collections.json identifiers for Wilk and searched Kang and GSE96583.",
+    "Checked primary sources for scGPT preprint, official repository, PerturbLab model card, Wilk record, Kang record, GEO accessions, and CELLxGENE collection metadata.",
+    "GEO pages returned browser checking pages during text fetch, so GEO claims rely on accession links in CELLxGENE metadata and publication records rather than fetched GEO page text.",
+    "No CB010 artifact was modified. No commit or publication was made."
+  ],
+  "limitations": [
+    "Original 65 dataset identifiers and cell manifest are unavailable in sources checked.",
+    "Current CELLxGENE metadata and publication dates may reflect migration, revision, splits, merges, or version changes after Dec 2022.",
+    "Dataset level reconstruction cannot prove donor or cell level training membership.",
+    "Cell level disease and tissue filtering inside mixed datasets could not be reconstructed from collection metadata alone.",
+    "Absence of Kang in current collections is not proof of historical absence.",
+    "Checkpoint short revision and reupload provenance do not prove training corpus identity."
+  ],
+  "safe_claim": "Frozen scGPT blood embeddings underperformed logistic regression on Kang and outperformed logistic regression on Wilk under identical pilot cells and donor folds. Wilk pretraining exposure is probable but unconfirmed. Kang exclusion is probable but unconfirmed. Wilk gain must not be claimed as clean unseen cohort generalization."
+}

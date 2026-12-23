@@ -1,0 +1,44 @@
+CB017 leave cohort out started 2026-12-21T23:16:05.952247+00:00
+preregistration sha256 4338554e7753a601b0a867f4dbf1c98910aabef8be899bf2f2457a83add95328
+kang: retained 2445 of 2567 cells, 8 donors, labels {'B cells': 371, 'CD14+ Monocytes': 400, 'CD4 T cells': 400, 'CD8 T cells': 346, 'Dendritic cells': 203, 'FCGR3A+ Monocytes': 366, 'NK cells': 359}
+wilk: retained 2037 of 2100 cells, 6 donors, labels {'B cells': 300, 'CD14+ Monocytes': 300, 'CD4 T cells': 300, 'CD8 T cells': 300, 'Dendritic cells': 269, 'FCGR3A+ Monocytes': 268, 'NK cells': 300}
+aida: retained 2674 of 2900 cells, 20 donors, labels {'B cells': 371, 'CD14+ Monocytes': 400, 'CD4 T cells': 400, 'CD8 T cells': 400, 'Dendritic cells': 303, 'FCGR3A+ Monocytes': 400, 'NK cells': 400}
+gate checks all pass: True
+kang_to_wilk scgpt: acc=0.5110 macroF1=0.4080 ECE=0.4198
+kang_to_wilk geneformer: acc=0.8061 macroF1=0.8097 ECE=0.1144
+kang_to_wilk paired scGPT-Geneformer acc diff=-0.2950 CI [-0.32030848329048844, -0.26884301488238116]
+kang_to_aida scgpt: acc=0.6376 macroF1=0.6191 ECE=0.2774
+kang_to_aida geneformer: acc=0.7307 macroF1=0.6839 ECE=0.1945
+kang_to_aida paired scGPT-Geneformer acc diff=-0.0931 CI [-0.12414571436558873, -0.06259368918372409]
+wilk_to_kang scgpt: acc=0.5035 macroF1=0.4515 ECE=0.4262
+wilk_to_kang geneformer: acc=0.6744 macroF1=0.6416 ECE=0.2463
+wilk_to_kang paired scGPT-Geneformer acc diff=-0.1710 CI [-0.20442615634664876, -0.13798809508012547]
+wilk_to_aida scgpt: acc=0.7109 macroF1=0.7019 ECE=0.2634
+wilk_to_aida geneformer: acc=0.6720 macroF1=0.6052 ECE=0.2970
+wilk_to_aida paired scGPT-Geneformer acc diff=+0.0389 CI [0.018924877764039272, 0.05982994477911646]
+aida_to_kang scgpt: acc=0.4204 macroF1=0.4005 ECE=0.4476
+aida_to_kang geneformer: acc=0.6503 macroF1=0.6000 ECE=0.2836
+aida_to_kang paired scGPT-Geneformer acc diff=-0.2299 CI [-0.2686689999070703, -0.1966434683368078]
+aida_to_wilk scgpt: acc=0.6456 macroF1=0.6515 ECE=0.2451
+aida_to_wilk geneformer: acc=0.7320 macroF1=0.7166 ECE=0.1939
+aida_to_wilk paired scGPT-Geneformer acc diff=-0.0864 CI [-0.09734964322120285, -0.07537205952952472]
+pooled wilk+aida_to_kang scgpt: acc=0.5370 macroF1=0.4703
+pooled wilk+aida_to_kang geneformer: acc=0.7190 macroF1=0.6937
+pooled kang+aida_to_wilk scgpt: acc=0.6932 macroF1=0.6562
+pooled kang+aida_to_wilk geneformer: acc=0.8208 macroF1=0.8150
+pooled kang+wilk_to_aida scgpt: acc=0.7902 macroF1=0.7969
+pooled kang+wilk_to_aida geneformer: acc=0.7764 macroF1=0.7525
+sensitivity 6class kang_to_wilk scgpt: acc=0.5475
+sensitivity 6class kang_to_wilk geneformer: acc=0.7812
+sensitivity 6class kang_to_aida scgpt: acc=0.7251
+sensitivity 6class kang_to_aida geneformer: acc=0.7017
+sensitivity 6class wilk_to_kang scgpt: acc=0.4648
+sensitivity 6class wilk_to_kang geneformer: acc=0.6770
+sensitivity 6class wilk_to_aida scgpt: acc=0.6704
+sensitivity 6class wilk_to_aida geneformer: acc=0.6179
+sensitivity 6class aida_to_kang scgpt: acc=0.4127
+sensitivity 6class aida_to_kang geneformer: acc=0.6133
+sensitivity 6class aida_to_wilk scgpt: acc=0.6362
+sensitivity 6class aida_to_wilk geneformer: acc=0.7271
+audit verdict PASS arms=30 max_acc_diff=0.000e+00
+Completed in 41.9s

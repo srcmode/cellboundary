@@ -1,0 +1,33 @@
+CB019 first execution attempt started 2026-12-21T23:59:07Z.
+All seven variants completed fresh Geneformer inference and were
+checkpointed in checkpoints/ with exact sequence cache keys.
+Variant accuracies printed by attempt 1: delete_t_cell 0.9726,
+delete_b_cell 0.9643, delete_monocyte 0.9602, delete_nk 0.9527,
+delete_megakaryocyte 0.9594, delete_all_markers 0.8806,
+delete_random_matched 0.9710, baseline 0.9909.
+The attempt then failed during audit reload with:
+ValueError: Object arrays cannot be loaded when allow_pickle=False
+at labels_saved = z["labels"] in
+scripts/run_cb019_cb007_corrected_marker_deletion.py, because the
+labels array was saved with object dtype.
+Fix: save classes, labels, and donors as string arrays in
+probabilities_full.npz and embeddings.npz. No design, data, marker,
+seed, model, head, or metric change.
+Resume rule: the second run reuses the attempt 1 checkpoints only on
+exact cache key equality with the corrected token sequences, refits
+the identical head, recomputes every metric and probability, and
+completes the audit, report, manifests, and hashes. Historical CB-007
+artifacts and caches were not written in either attempt.
+
+Attempt 2 resumed from checkpoints and completed all metrics, then
+failed three audit checks at float32 precision: cell manifest donor
+comparison across int and string types, probability row sums off by
+1.947e-07 against the 1e-9 tolerance, and displacement recomputation
+off by 1.153e-07 because metrics used float32 subtraction while the
+audit used float64. Accuracy, specificity, deletion counts, marker
+removal, historical preservation, and hashes all passed.
+Fix for attempt 3: compare manifest donors and labels as strings,
+renormalise head probabilities in float64, and compute displacement
+in float64 from the saved float32 embeddings. Expected numeric effect
+against attempt 2 is at most about 2e-7 in probability based metrics
+and about 1e-7 in mean displacement. No design change.

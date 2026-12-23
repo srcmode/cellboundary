@@ -1,0 +1,28 @@
+{
+  "primary_model": "Multinomial logistic regression on log-normalized counts",
+  "implementation": "scikit-learn LogisticRegression lbfgs",
+  "config": {
+    "bootstrap_donors": 2000,
+    "downsample_fractions": [
+      1.0,
+      0.5,
+      0.25
+    ],
+    "experiment_id": "CB-003",
+    "logistic_C": 1.0,
+    "panel_sizes": [
+      2000,
+      500,
+      100
+    ],
+    "seed": 20261220,
+    "top_genes": 2000
+  },
+  "config_sha256": "8d4b90e8af9145c1afd5cf4795610a95fe9806afd68a42b6bcff226160656400",
+  "protocol": "Identical to CB-003 as preregistered; leave-one-donor-out over 6 healthy separately prepared libraries; gene selection and fitting use training donors only",
+  "baseline": "Nearest class centroid with cosine similarity and temperature-scaled softmax (temperature factor 10)",
+  "foundation_model_executed": false,
+  "script": "scripts/run_cb016_cb003_clean_rerun.py",
+  "script_sha256": "f5655df555958dc837a50ed5eba628348569744e8c27092308b4a2941be8446a",
+  "historical_script_sha256": "1efe44a2e0ba9a86a2d0d0c5a3ad5d7628b627498e54a4a3d741e95966d9b757"
+}

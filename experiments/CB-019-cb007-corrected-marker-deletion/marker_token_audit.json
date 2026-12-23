@@ -1,0 +1,629 @@
+{
+  "marker_audit": {
+    "t_cell": {
+      "CD3D": {
+        "gene_columns": [
+          {
+            "gene_index": 19801,
+            "gene_id": "ENSG00000167286",
+            "mapped_id": "ENSG00000167286",
+            "token": 11987
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          11987
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "CD3E": {
+        "gene_columns": [
+          {
+            "gene_index": 19800,
+            "gene_id": "ENSG00000198851",
+            "mapped_id": "ENSG00000198851",
+            "token": 17276
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          17276
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "CD3G": {
+        "gene_columns": [
+          {
+            "gene_index": 19802,
+            "gene_id": "ENSG00000160654",
+            "mapped_id": "ENSG00000160654",
+            "token": 10450
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          10450
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "CD4": {
+        "gene_columns": [
+          {
+            "gene_index": 20174,
+            "gene_id": "ENSG00000010610",
+            "mapped_id": "ENSG00000010610",
+            "token": 269
+          },
+          {
+            "gene_index": 35212,
+            "gene_id": "ENSG00000268779",
+            "mapped_id": "ENSG00000268779",
+            "token": null
+          }
+        ],
+        "n_gene_columns": 2,
+        "tokens": [
+          269
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "CD8A": {
+        "gene_columns": [
+          {
+            "gene_index": 4064,
+            "gene_id": "ENSG00000153563",
+            "mapped_id": "ENSG00000153563",
+            "token": 9618
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          9618
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "CD8B": {
+        "gene_columns": [
+          {
+            "gene_index": 4065,
+            "gene_id": "ENSG00000172116",
+            "mapped_id": "ENSG00000172116",
+            "token": 13115
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          13115
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "TRAC": {
+        "gene_columns": [],
+        "n_gene_columns": 0,
+        "tokens": [],
+        "n_tokens": 0,
+        "found": false
+      },
+      "IL7R": {
+        "gene_columns": [
+          {
+            "gene_index": 8763,
+            "gene_id": "ENSG00000168685",
+            "mapped_id": "ENSG00000168685",
+            "token": 12332
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          12332
+        ],
+        "n_tokens": 1,
+        "found": true
+      }
+    },
+    "b_cell": {
+      "MS4A1": {
+        "gene_columns": [
+          {
+            "gene_index": 18944,
+            "gene_id": "ENSG00000156738",
+            "mapped_id": "ENSG00000156738",
+            "token": 9969
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          9969
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "CD79A": {
+        "gene_columns": [
+          {
+            "gene_index": 30656,
+            "gene_id": "ENSG00000105369",
+            "mapped_id": "ENSG00000105369",
+            "token": 3078
+          },
+          {
+            "gene_index": 34775,
+            "gene_id": "ENSG00000272985",
+            "mapped_id": "ENSG00000272985",
+            "token": 24034
+          }
+        ],
+        "n_gene_columns": 2,
+        "tokens": [
+          3078,
+          24034
+        ],
+        "n_tokens": 2,
+        "found": true
+      },
+      "CD79B": {
+        "gene_columns": [
+          {
+            "gene_index": 27507,
+            "gene_id": "ENSG00000007312",
+            "mapped_id": "ENSG00000007312",
+            "token": 180
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          180
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "CD74": {
+        "gene_columns": [
+          {
+            "gene_index": 9798,
+            "gene_id": "ENSG00000019582",
+            "mapped_id": "ENSG00000019582",
+            "token": 396
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          396
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "HLA-DRA": {
+        "gene_columns": [
+          {
+            "gene_index": 10677,
+            "gene_id": "ENSG00000204287",
+            "mapped_id": "ENSG00000204287",
+            "token": 17585
+          },
+          {
+            "gene_index": 32964,
+            "gene_id": "ENSG00000234794",
+            "mapped_id": "ENSG00000234794",
+            "token": 20034
+          },
+          {
+            "gene_index": 33121,
+            "gene_id": "ENSG00000230726",
+            "mapped_id": "ENSG00000230726",
+            "token": null
+          },
+          {
+            "gene_index": 33297,
+            "gene_id": "ENSG00000227993",
+            "mapped_id": "ENSG00000227993",
+            "token": null
+          },
+          {
+            "gene_index": 33447,
+            "gene_id": "ENSG00000226260",
+            "mapped_id": "ENSG00000226260",
+            "token": null
+          },
+          {
+            "gene_index": 33691,
+            "gene_id": "ENSG00000206308",
+            "mapped_id": "ENSG00000206308",
+            "token": null
+          },
+          {
+            "gene_index": 33854,
+            "gene_id": "ENSG00000228987",
+            "mapped_id": "ENSG00000228987",
+            "token": null
+          }
+        ],
+        "n_gene_columns": 7,
+        "tokens": [
+          17585,
+          20034
+        ],
+        "n_tokens": 2,
+        "found": true
+      },
+      "CD37": {
+        "gene_columns": [
+          {
+            "gene_index": 30957,
+            "gene_id": "ENSG00000104894",
+            "mapped_id": "ENSG00000104894",
+            "token": 2987
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          2987
+        ],
+        "n_tokens": 1,
+        "found": true
+      }
+    },
+    "monocyte": {
+      "LYZ": {
+        "gene_columns": [
+          {
+            "gene_index": 21053,
+            "gene_id": "ENSG00000090382",
+            "mapped_id": "ENSG00000090382",
+            "token": 1876
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          1876
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "S100A8": {
+        "gene_columns": [
+          {
+            "gene_index": 1957,
+            "gene_id": "ENSG00000143546",
+            "mapped_id": "ENSG00000143546",
+            "token": 8385
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          8385
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "S100A9": {
+        "gene_columns": [
+          {
+            "gene_index": 1955,
+            "gene_id": "ENSG00000163220",
+            "mapped_id": "ENSG00000163220",
+            "token": 10887
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          10887
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "CD14": {
+        "gene_columns": [
+          {
+            "gene_index": 9633,
+            "gene_id": "ENSG00000170458",
+            "mapped_id": "ENSG00000170458",
+            "token": 12727
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          12727
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "FCGR3A": {
+        "gene_columns": [
+          {
+            "gene_index": 2237,
+            "gene_id": "ENSG00000203747",
+            "mapped_id": "ENSG00000203747",
+            "token": 17451
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          17451
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "CST3": {
+        "gene_columns": [
+          {
+            "gene_index": 28817,
+            "gene_id": "ENSG00000101439",
+            "mapped_id": "ENSG00000101439",
+            "token": 2522
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          2522
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "CTSS": {
+        "gene_columns": [
+          {
+            "gene_index": 1845,
+            "gene_id": "ENSG00000163131",
+            "mapped_id": "ENSG00000163131",
+            "token": 10862
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          10862
+        ],
+        "n_tokens": 1,
+        "found": true
+      }
+    },
+    "nk": {
+      "NKG7": {
+        "gene_columns": [
+          {
+            "gene_index": 31075,
+            "gene_id": "ENSG00000105374",
+            "mapped_id": "ENSG00000105374",
+            "token": 3083
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          3083
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "GNLY": {
+        "gene_columns": [
+          {
+            "gene_index": 4046,
+            "gene_id": "ENSG00000115523",
+            "mapped_id": "ENSG00000115523",
+            "token": 4435
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          4435
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "PRF1": {
+        "gene_columns": [
+          {
+            "gene_index": 17449,
+            "gene_id": "ENSG00000180644",
+            "mapped_id": "ENSG00000180644",
+            "token": 14594
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          14594
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "GZMB": {
+        "gene_columns": [
+          {
+            "gene_index": 22589,
+            "gene_id": "ENSG00000100453",
+            "mapped_id": "ENSG00000100453",
+            "token": 2313
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          2313
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "KLRD1": {
+        "gene_columns": [
+          {
+            "gene_index": 20269,
+            "gene_id": "ENSG00000134539",
+            "mapped_id": "ENSG00000134539",
+            "token": 6882
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          6882
+        ],
+        "n_tokens": 1,
+        "found": true
+      }
+    },
+    "megakaryocyte": {
+      "PPBP": {
+        "gene_columns": [
+          {
+            "gene_index": 7696,
+            "gene_id": "ENSG00000163736",
+            "mapped_id": "ENSG00000163736",
+            "token": 11051
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          11051
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "PF4": {
+        "gene_columns": [
+          {
+            "gene_index": 7695,
+            "gene_id": "ENSG00000163737",
+            "mapped_id": "ENSG00000163737",
+            "token": 11052
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          11052
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "GP9": {
+        "gene_columns": [
+          {
+            "gene_index": 6458,
+            "gene_id": "ENSG00000169704",
+            "mapped_id": "ENSG00000169704",
+            "token": 12559
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          12559
+        ],
+        "n_tokens": 1,
+        "found": true
+      },
+      "TUBB1": {
+        "gene_columns": [
+          {
+            "gene_index": 29269,
+            "gene_id": "ENSG00000101162",
+            "mapped_id": "ENSG00000101162",
+            "token": 2449
+          }
+        ],
+        "n_gene_columns": 1,
+        "tokens": [
+          2449
+        ],
+        "n_tokens": 1,
+        "found": true
+      }
+    }
+  },
+  "corrected_tokens_by_group": {
+    "t_cell": [
+      269,
+      9618,
+      10450,
+      11987,
+      12332,
+      13115,
+      17276
+    ],
+    "b_cell": [
+      180,
+      396,
+      2987,
+      3078,
+      9969,
+      17585,
+      20034,
+      24034
+    ],
+    "monocyte": [
+      1876,
+      2522,
+      8385,
+      10862,
+      10887,
+      12727,
+      17451
+    ],
+    "nk": [
+      2313,
+      3083,
+      4435,
+      6882,
+      14594
+    ],
+    "megakaryocyte": [
+      2449,
+      11051,
+      11052,
+      12559
+    ]
+  },
+  "historical_tokens_by_group": {
+    "t_cell": [
+      269,
+      9618,
+      10450,
+      11987,
+      12332,
+      13115,
+      17276
+    ],
+    "b_cell": [
+      180,
+      396,
+      2987,
+      3078,
+      9969,
+      17585
+    ],
+    "monocyte": [
+      1876,
+      2522,
+      8385,
+      10862,
+      10887,
+      12727,
+      17451
+    ],
+    "nk": [
+      2313,
+      3083,
+      4435,
+      6882,
+      14594
+    ],
+    "megakaryocyte": [
+      2449,
+      11051,
+      11052,
+      12559
+    ]
+  },
+  "omitted_tokens_restored_by_group": {
+    "t_cell": [],
+    "b_cell": [
+      20034,
+      24034
+    ],
+    "monocyte": [],
+    "nk": [],
+    "megakaryocyte": []
+  }
+}

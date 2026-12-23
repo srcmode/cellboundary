@@ -1,0 +1,6716 @@
+{
+  "primary_pairwise_7class": {
+    "kang_to_wilk": {
+      "scgpt": {
+        "train_cohorts": [
+          "kang"
+        ],
+        "test_cohort": "wilk",
+        "model": "scgpt",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2445,
+        "n_test": 2037,
+        "n_test_donors": 6,
+        "metrics": {
+          "accuracy": 0.5110456553755522,
+          "balanced_accuracy": 0.5163812377306246,
+          "macro_f1": 0.40799871096423246,
+          "log_loss": 3.781225601435609,
+          "brier": 0.8785252647920672,
+          "ece": 0.41978638626865505,
+          "mean_confidence": 0.9301802637709317,
+          "mean_entropy": 0.1774370217672229,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 1,
+              "mean_confidence": 0.3361642360687256,
+              "accuracy": 1.0
+            },
+            {
+              "bin": 4,
+              "n": 20,
+              "mean_confidence": 0.4662454783916473,
+              "accuracy": 0.3
+            },
+            {
+              "bin": 5,
+              "n": 73,
+              "mean_confidence": 0.5510365268955492,
+              "accuracy": 0.3013698630136986
+            },
+            {
+              "bin": 6,
+              "n": 93,
+              "mean_confidence": 0.6571329351394407,
+              "accuracy": 0.26881720430107525
+            },
+            {
+              "bin": 7,
+              "n": 118,
+              "mean_confidence": 0.7515995093321396,
+              "accuracy": 0.3644067796610169
+            },
+            {
+              "bin": 8,
+              "n": 153,
+              "mean_confidence": 0.8554810605017967,
+              "accuracy": 0.3137254901960784
+            },
+            {
+              "bin": 9,
+              "n": 1579,
+              "mean_confidence": 0.990626820587825,
+              "accuracy": 0.5674477517416087
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7544838335088675,
+          "error_detection_auprc_confidence": 0.673530855609265,
+          "error_detection_auroc_entropy": 0.7587757369535779,
+          "selective_accuracy_at_0.50_coverage": 0.6886051080550099,
+          "selective_accuracy_at_0.80_coverage": 0.5588957055214724,
+          "selective_accuracy_at_0.90_coverage": 0.5357337697763229,
+          "selective_accuracy_at_0.95_coverage": 0.5219638242894057
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.4962556165751373,
+          0.5266666666666666
+        ],
+        "per_donor": {
+          "H1": {
+            "n": 350,
+            "accuracy": 0.5428571428571428
+          },
+          "H2": {
+            "n": 350,
+            "accuracy": 0.52
+          },
+          "H3": {
+            "n": 304,
+            "accuracy": 0.48355263157894735
+          },
+          "H4": {
+            "n": 350,
+            "accuracy": 0.5028571428571429
+          },
+          "H5": {
+            "n": 350,
+            "accuracy": 0.5171428571428571
+          },
+          "H6": {
+            "n": 333,
+            "accuracy": 0.4954954954954955
+          }
+        },
+        "donor_accuracy_mean": 0.5103175449885975,
+        "donor_accuracy_sd": 0.020932613747272965,
+        "per_class_recall": {
+          "B cells": {
+            "n": 300,
+            "recall": 0.9966666666666667
+          },
+          "CD14+ Monocytes": {
+            "n": 300,
+            "recall": 0.016666666666666666
+          },
+          "CD4 T cells": {
+            "n": 300,
+            "recall": 0.23333333333333334
+          },
+          "CD8 T cells": {
+            "n": 300,
+            "recall": 0.0
+          },
+          "Dendritic cells": {
+            "n": 269,
+            "recall": 0.3754646840148699
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 268,
+            "recall": 0.9925373134328358
+          },
+          "NK cells": {
+            "n": 300,
+            "recall": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            299,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            2,
+            5,
+            0,
+            0,
+            0,
+            291,
+            2
+          ],
+          [
+            138,
+            0,
+            70,
+            0,
+            4,
+            1,
+            87
+          ],
+          [
+            18,
+            0,
+            0,
+            0,
+            1,
+            1,
+            280
+          ],
+          [
+            141,
+            0,
+            0,
+            0,
+            101,
+            27,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            266,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            300
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "kang"
+        ],
+        "test_cohort": "wilk",
+        "model": "geneformer",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2445,
+        "n_test": 2037,
+        "n_test_donors": 6,
+        "metrics": {
+          "accuracy": 0.8060873834069711,
+          "balanced_accuracy": 0.8066108121104515,
+          "macro_f1": 0.809692556709524,
+          "log_loss": 0.7826638652583952,
+          "brier": 0.3088489869711361,
+          "ece": 0.11436403934488587,
+          "mean_confidence": 0.920451422751857,
+          "mean_entropy": 0.19622901577700985,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 3,
+              "mean_confidence": 0.35201746225357056,
+              "accuracy": 0.0
+            },
+            {
+              "bin": 4,
+              "n": 9,
+              "mean_confidence": 0.466740479071935,
+              "accuracy": 0.3333333333333333
+            },
+            {
+              "bin": 5,
+              "n": 95,
+              "mean_confidence": 0.5504874580784848,
+              "accuracy": 0.5368421052631579
+            },
+            {
+              "bin": 6,
+              "n": 96,
+              "mean_confidence": 0.6511889956891537,
+              "accuracy": 0.5416666666666666
+            },
+            {
+              "bin": 7,
+              "n": 110,
+              "mean_confidence": 0.7468100211837075,
+              "accuracy": 0.5363636363636364
+            },
+            {
+              "bin": 8,
+              "n": 195,
+              "mean_confidence": 0.853254392513862,
+              "accuracy": 0.5794871794871795
+            },
+            {
+              "bin": 9,
+              "n": 1529,
+              "mean_confidence": 0.9851920670196852,
+              "accuracy": 0.8920863309352518
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7967514146070707,
+          "error_detection_auprc_confidence": 0.4438472802815049,
+          "error_detection_auroc_entropy": 0.7973295918839329,
+          "selective_accuracy_at_0.50_coverage": 0.9420432220039293,
+          "selective_accuracy_at_0.80_coverage": 0.8760736196319019,
+          "selective_accuracy_at_0.90_coverage": 0.8379705400981997,
+          "selective_accuracy_at_0.95_coverage": 0.8227390180878553
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.7847730600292826,
+          0.8256880733944955
+        ],
+        "per_donor": {
+          "H1": {
+            "n": 350,
+            "accuracy": 0.7885714285714286
+          },
+          "H2": {
+            "n": 350,
+            "accuracy": 0.8342857142857143
+          },
+          "H3": {
+            "n": 304,
+            "accuracy": 0.8157894736842105
+          },
+          "H4": {
+            "n": 350,
+            "accuracy": 0.8342857142857143
+          },
+          "H5": {
+            "n": 350,
+            "accuracy": 0.8028571428571428
+          },
+          "H6": {
+            "n": 333,
+            "accuracy": 0.7597597597597597
+          }
+        },
+        "donor_accuracy_mean": 0.8059248722406617,
+        "donor_accuracy_sd": 0.028801929330428522,
+        "per_class_recall": {
+          "B cells": {
+            "n": 300,
+            "recall": 0.8833333333333333
+          },
+          "CD14+ Monocytes": {
+            "n": 300,
+            "recall": 0.84
+          },
+          "CD4 T cells": {
+            "n": 300,
+            "recall": 0.7966666666666666
+          },
+          "CD8 T cells": {
+            "n": 300,
+            "recall": 0.66
+          },
+          "Dendritic cells": {
+            "n": 269,
+            "recall": 0.6914498141263941
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 268,
+            "recall": 0.9514925373134329
+          },
+          "NK cells": {
+            "n": 300,
+            "recall": 0.8233333333333334
+          }
+        },
+        "confusion_matrix": [
+          [
+            265,
+            1,
+            2,
+            21,
+            1,
+            3,
+            7
+          ],
+          [
+            0,
+            252,
+            0,
+            0,
+            2,
+            46,
+            0
+          ],
+          [
+            0,
+            0,
+            239,
+            59,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            11,
+            198,
+            1,
+            0,
+            89
+          ],
+          [
+            0,
+            48,
+            1,
+            2,
+            186,
+            32,
+            0
+          ],
+          [
+            0,
+            13,
+            0,
+            0,
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            52,
+            0,
+            1,
+            247
+          ]
+        ]
+      }
+    },
+    "kang_to_aida": {
+      "scgpt": {
+        "train_cohorts": [
+          "kang"
+        ],
+        "test_cohort": "aida",
+        "model": "scgpt",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2445,
+        "n_test": 2674,
+        "n_test_donors": 20,
+        "metrics": {
+          "accuracy": 0.637621540762902,
+          "balanced_accuracy": 0.6373503064592173,
+          "macro_f1": 0.6190840637249638,
+          "log_loss": 2.5469265418639653,
+          "brier": 0.611570836621113,
+          "ece": 0.27736115431107955,
+          "mean_confidence": 0.9145323269030187,
+          "mean_entropy": 0.20916905392647403,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 4,
+              "mean_confidence": 0.34946443885564804,
+              "accuracy": 0.5
+            },
+            {
+              "bin": 4,
+              "n": 26,
+              "mean_confidence": 0.46761254278513104,
+              "accuracy": 0.34615384615384615
+            },
+            {
+              "bin": 5,
+              "n": 136,
+              "mean_confidence": 0.5482889987966594,
+              "accuracy": 0.3602941176470588
+            },
+            {
+              "bin": 6,
+              "n": 164,
+              "mean_confidence": 0.653076815169032,
+              "accuracy": 0.3170731707317073
+            },
+            {
+              "bin": 7,
+              "n": 150,
+              "mean_confidence": 0.7497761662801107,
+              "accuracy": 0.44
+            },
+            {
+              "bin": 8,
+              "n": 212,
+              "mean_confidence": 0.8518736907896006,
+              "accuracy": 0.419811320754717
+            },
+            {
+              "bin": 9,
+              "n": 1982,
+              "mean_confidence": 0.9874712963457907,
+              "accuracy": 0.7255297679112008
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7849643947716454,
+          "error_detection_auprc_confidence": 0.59897222025588,
+          "error_detection_auroc_entropy": 0.7848257870828529,
+          "selective_accuracy_at_0.50_coverage": 0.8384442782348541,
+          "selective_accuracy_at_0.80_coverage": 0.7045348293595138,
+          "selective_accuracy_at_0.90_coverage": 0.669297881179892,
+          "selective_accuracy_at_0.95_coverage": 0.6507874015748032
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.596871385160332,
+          0.6770842081933558
+        ],
+        "per_donor": {
+          "JP_RIK_H010": {
+            "n": 136,
+            "accuracy": 0.6397058823529411
+          },
+          "JP_RIK_H072": {
+            "n": 140,
+            "accuracy": 0.5714285714285714
+          },
+          "JP_RIK_H078": {
+            "n": 140,
+            "accuracy": 0.55
+          },
+          "JP_RIK_H111": {
+            "n": 135,
+            "accuracy": 0.4740740740740741
+          },
+          "JP_RIK_H121": {
+            "n": 129,
+            "accuracy": 0.4418604651162791
+          },
+          "KR_SGI_H023": {
+            "n": 134,
+            "accuracy": 0.7388059701492538
+          },
+          "KR_SGI_H073": {
+            "n": 140,
+            "accuracy": 0.7357142857142858
+          },
+          "KR_SGI_H103": {
+            "n": 125,
+            "accuracy": 0.744
+          },
+          "KR_SGI_H108": {
+            "n": 140,
+            "accuracy": 0.75
+          },
+          "KR_SGI_H156": {
+            "n": 130,
+            "accuracy": 0.7538461538461538
+          },
+          "SG_HEL_H074": {
+            "n": 131,
+            "accuracy": 0.6412213740458015
+          },
+          "SG_HEL_H220": {
+            "n": 140,
+            "accuracy": 0.4857142857142857
+          },
+          "SG_HEL_H273": {
+            "n": 130,
+            "accuracy": 0.5769230769230769
+          },
+          "SG_HEL_H323": {
+            "n": 140,
+            "accuracy": 0.5857142857142857
+          },
+          "SG_HEL_H365": {
+            "n": 127,
+            "accuracy": 0.5905511811023622
+          },
+          "SG_HEL_H443": {
+            "n": 122,
+            "accuracy": 0.6885245901639344
+          },
+          "TH_MAH_H007": {
+            "n": 139,
+            "accuracy": 0.7050359712230215
+          },
+          "TH_MAH_H023": {
+            "n": 122,
+            "accuracy": 0.7213114754098361
+          },
+          "TH_MAH_H039": {
+            "n": 134,
+            "accuracy": 0.6716417910447762
+          },
+          "TH_MAH_H045": {
+            "n": 140,
+            "accuracy": 0.7
+          }
+        },
+        "donor_accuracy_mean": 0.6383036717011469,
+        "donor_accuracy_sd": 0.09875795086810267,
+        "per_class_recall": {
+          "B cells": {
+            "n": 371,
+            "recall": 1.0
+          },
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.75
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.7325
+          },
+          "CD8 T cells": {
+            "n": 400,
+            "recall": 0.2425
+          },
+          "Dendritic cells": {
+            "n": 303,
+            "recall": 0.5214521452145214
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 400,
+            "recall": 0.2575
+          },
+          "NK cells": {
+            "n": 400,
+            "recall": 0.9575
+          }
+        },
+        "confusion_matrix": [
+          [
+            371,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            300,
+            0,
+            0,
+            1,
+            74,
+            24
+          ],
+          [
+            16,
+            26,
+            293,
+            21,
+            1,
+            0,
+            43
+          ],
+          [
+            13,
+            36,
+            142,
+            97,
+            0,
+            0,
+            112
+          ],
+          [
+            3,
+            112,
+            0,
+            0,
+            158,
+            0,
+            30
+          ],
+          [
+            0,
+            18,
+            0,
+            0,
+            2,
+            103,
+            277
+          ],
+          [
+            2,
+            0,
+            0,
+            15,
+            0,
+            0,
+            383
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "kang"
+        ],
+        "test_cohort": "aida",
+        "model": "geneformer",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2445,
+        "n_test": 2674,
+        "n_test_donors": 20,
+        "metrics": {
+          "accuracy": 0.7307404637247569,
+          "balanced_accuracy": 0.7145025931164545,
+          "macro_f1": 0.6839146837698695,
+          "log_loss": 1.2758208663574429,
+          "brier": 0.44739696291267633,
+          "ece": 0.19450765693241207,
+          "mean_confidence": 0.925248120657169,
+          "mean_entropy": 0.18900934632802852,
+          "calibration_bins": [
+            {
+              "bin": 2,
+              "n": 1,
+              "mean_confidence": 0.29653874039649963,
+              "accuracy": 0.0
+            },
+            {
+              "bin": 3,
+              "n": 7,
+              "mean_confidence": 0.3641280744756971,
+              "accuracy": 0.14285714285714285
+            },
+            {
+              "bin": 4,
+              "n": 33,
+              "mean_confidence": 0.4672589491714131,
+              "accuracy": 0.36363636363636365
+            },
+            {
+              "bin": 5,
+              "n": 111,
+              "mean_confidence": 0.5494151920885653,
+              "accuracy": 0.36036036036036034
+            },
+            {
+              "bin": 6,
+              "n": 121,
+              "mean_confidence": 0.6527742438079897,
+              "accuracy": 0.5454545454545454
+            },
+            {
+              "bin": 7,
+              "n": 138,
+              "mean_confidence": 0.7486897611963577,
+              "accuracy": 0.43478260869565216
+            },
+            {
+              "bin": 8,
+              "n": 183,
+              "mean_confidence": 0.8501441911921475,
+              "accuracy": 0.4972677595628415
+            },
+            {
+              "bin": 9,
+              "n": 2080,
+              "mean_confidence": 0.988933726056264,
+              "accuracy": 0.8096153846153846
+            }
+          ],
+          "error_detection_auroc_confidence": 0.820597350164904,
+          "error_detection_auprc_confidence": 0.5515250120136463,
+          "error_detection_auroc_entropy": 0.8198567041965199,
+          "selective_accuracy_at_0.50_coverage": 0.9379207180254301,
+          "selective_accuracy_at_0.80_coverage": 0.8022440392706872,
+          "selective_accuracy_at_0.90_coverage": 0.7644370585791441,
+          "selective_accuracy_at_0.95_coverage": 0.7511811023622047
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.7107596286827879,
+          0.7509365062539749
+        ],
+        "per_donor": {
+          "JP_RIK_H010": {
+            "n": 136,
+            "accuracy": 0.6985294117647058
+          },
+          "JP_RIK_H072": {
+            "n": 140,
+            "accuracy": 0.7428571428571429
+          },
+          "JP_RIK_H078": {
+            "n": 140,
+            "accuracy": 0.6714285714285714
+          },
+          "JP_RIK_H111": {
+            "n": 135,
+            "accuracy": 0.6962962962962963
+          },
+          "JP_RIK_H121": {
+            "n": 129,
+            "accuracy": 0.627906976744186
+          },
+          "KR_SGI_H023": {
+            "n": 134,
+            "accuracy": 0.746268656716418
+          },
+          "KR_SGI_H073": {
+            "n": 140,
+            "accuracy": 0.7214285714285714
+          },
+          "KR_SGI_H103": {
+            "n": 125,
+            "accuracy": 0.808
+          },
+          "KR_SGI_H108": {
+            "n": 140,
+            "accuracy": 0.7428571428571429
+          },
+          "KR_SGI_H156": {
+            "n": 130,
+            "accuracy": 0.8153846153846154
+          },
+          "SG_HEL_H074": {
+            "n": 131,
+            "accuracy": 0.7557251908396947
+          },
+          "SG_HEL_H220": {
+            "n": 140,
+            "accuracy": 0.6785714285714286
+          },
+          "SG_HEL_H273": {
+            "n": 130,
+            "accuracy": 0.7076923076923077
+          },
+          "SG_HEL_H323": {
+            "n": 140,
+            "accuracy": 0.7142857142857143
+          },
+          "SG_HEL_H365": {
+            "n": 127,
+            "accuracy": 0.7322834645669292
+          },
+          "SG_HEL_H443": {
+            "n": 122,
+            "accuracy": 0.8278688524590164
+          },
+          "TH_MAH_H007": {
+            "n": 139,
+            "accuracy": 0.6906474820143885
+          },
+          "TH_MAH_H023": {
+            "n": 122,
+            "accuracy": 0.7622950819672131
+          },
+          "TH_MAH_H039": {
+            "n": 134,
+            "accuracy": 0.7388059701492538
+          },
+          "TH_MAH_H045": {
+            "n": 140,
+            "accuracy": 0.7571428571428571
+          }
+        },
+        "donor_accuracy_mean": 0.7318137867583226,
+        "donor_accuracy_sd": 0.049735128288581794,
+        "per_class_recall": {
+          "B cells": {
+            "n": 371,
+            "recall": 1.0
+          },
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.98
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.6875
+          },
+          "CD8 T cells": {
+            "n": 400,
+            "recall": 0.3125
+          },
+          "Dendritic cells": {
+            "n": 303,
+            "recall": 0.18151815181518152
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 400,
+            "recall": 0.85
+          },
+          "NK cells": {
+            "n": 400,
+            "recall": 0.99
+          }
+        },
+        "confusion_matrix": [
+          [
+            371,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            392,
+            0,
+            0,
+            1,
+            7,
+            0
+          ],
+          [
+            0,
+            2,
+            275,
+            86,
+            0,
+            22,
+            15
+          ],
+          [
+            0,
+            0,
+            141,
+            125,
+            0,
+            25,
+            109
+          ],
+          [
+            14,
+            71,
+            0,
+            0,
+            55,
+            163,
+            0
+          ],
+          [
+            0,
+            60,
+            0,
+            0,
+            0,
+            340,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            4,
+            0,
+            0,
+            396
+          ]
+        ]
+      }
+    },
+    "wilk_to_kang": {
+      "scgpt": {
+        "train_cohorts": [
+          "wilk"
+        ],
+        "test_cohort": "kang",
+        "model": "scgpt",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2037,
+        "n_test": 2445,
+        "n_test_donors": 8,
+        "metrics": {
+          "accuracy": 0.5034764826175869,
+          "balanced_accuracy": 0.5195451496136636,
+          "macro_f1": 0.4515292826023308,
+          "log_loss": 5.816647764376875,
+          "brier": 0.9112557704088444,
+          "ece": 0.4262200875516318,
+          "mean_confidence": 0.9296965701692187,
+          "mean_entropy": 0.172125133737846,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 9,
+              "mean_confidence": 0.3801524208651649,
+              "accuracy": 0.3333333333333333
+            },
+            {
+              "bin": 4,
+              "n": 39,
+              "mean_confidence": 0.46045260169567204,
+              "accuracy": 0.3333333333333333
+            },
+            {
+              "bin": 5,
+              "n": 94,
+              "mean_confidence": 0.5523165679992513,
+              "accuracy": 0.40425531914893614
+            },
+            {
+              "bin": 6,
+              "n": 104,
+              "mean_confidence": 0.6499276052300746,
+              "accuracy": 0.47115384615384615
+            },
+            {
+              "bin": 7,
+              "n": 108,
+              "mean_confidence": 0.7542048058024159,
+              "accuracy": 0.42592592592592593
+            },
+            {
+              "bin": 8,
+              "n": 153,
+              "mean_confidence": 0.8548600747694377,
+              "accuracy": 0.5686274509803921
+            },
+            {
+              "bin": 9,
+              "n": 1938,
+              "mean_confidence": 0.9906971888584003,
+              "accuracy": 0.5134158926728586
+            }
+          ],
+          "error_detection_auroc_confidence": 0.5698006736998756,
+          "error_detection_auprc_confidence": 0.5419737197359412,
+          "error_detection_auroc_entropy": 0.5743753153367763,
+          "selective_accuracy_at_0.50_coverage": 0.516366612111293,
+          "selective_accuracy_at_0.80_coverage": 0.5148261758691206,
+          "selective_accuracy_at_0.90_coverage": 0.5127272727272727,
+          "selective_accuracy_at_0.95_coverage": 0.5114076625053809
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.48234368817309753,
+          0.5230224321133412
+        ],
+        "per_donor": {
+          "101": {
+            "n": 321,
+            "accuracy": 0.4984423676012461
+          },
+          "1015": {
+            "n": 330,
+            "accuracy": 0.46060606060606063
+          },
+          "1016": {
+            "n": 319,
+            "accuracy": 0.5266457680250783
+          },
+          "1039": {
+            "n": 215,
+            "accuracy": 0.5116279069767442
+          },
+          "107": {
+            "n": 244,
+            "accuracy": 0.47540983606557374
+          },
+          "1244": {
+            "n": 347,
+            "accuracy": 0.5446685878962536
+          },
+          "1256": {
+            "n": 326,
+            "accuracy": 0.4785276073619632
+          },
+          "1488": {
+            "n": 343,
+            "accuracy": 0.5247813411078717
+          }
+        },
+        "donor_accuracy_mean": 0.5025886844550989,
+        "donor_accuracy_sd": 0.029328291986647957,
+        "per_class_recall": {
+          "B cells": {
+            "n": 371,
+            "recall": 0.5471698113207547
+          },
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.5325
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.995
+          },
+          "CD8 T cells": {
+            "n": 346,
+            "recall": 0.028901734104046242
+          },
+          "Dendritic cells": {
+            "n": 203,
+            "recall": 0.9458128078817734
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 366,
+            "recall": 0.587431693989071
+          },
+          "NK cells": {
+            "n": 359,
+            "recall": 0.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            203,
+            1,
+            66,
+            0,
+            101,
+            0,
+            0
+          ],
+          [
+            0,
+            213,
+            60,
+            4,
+            56,
+            67,
+            0
+          ],
+          [
+            0,
+            1,
+            398,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            336,
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            7,
+            3,
+            0,
+            192,
+            0,
+            0
+          ],
+          [
+            0,
+            104,
+            18,
+            2,
+            27,
+            215,
+            0
+          ],
+          [
+            0,
+            0,
+            355,
+            4,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "wilk"
+        ],
+        "test_cohort": "kang",
+        "model": "geneformer",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2037,
+        "n_test": 2445,
+        "n_test_donors": 8,
+        "metrics": {
+          "accuracy": 0.6744376278118609,
+          "balanced_accuracy": 0.6809959063579407,
+          "macro_f1": 0.6416350459034156,
+          "log_loss": 2.225964258985001,
+          "brier": 0.5472106724351387,
+          "ece": 0.2463322720888446,
+          "mean_confidence": 0.9207698999007056,
+          "mean_entropy": 0.19248302991917635,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 2,
+              "mean_confidence": 0.39101187884807587,
+              "accuracy": 0.0
+            },
+            {
+              "bin": 4,
+              "n": 29,
+              "mean_confidence": 0.46548344862872154,
+              "accuracy": 0.27586206896551724
+            },
+            {
+              "bin": 5,
+              "n": 117,
+              "mean_confidence": 0.5471065008742177,
+              "accuracy": 0.3504273504273504
+            },
+            {
+              "bin": 6,
+              "n": 115,
+              "mean_confidence": 0.647082897891169,
+              "accuracy": 0.45217391304347826
+            },
+            {
+              "bin": 7,
+              "n": 145,
+              "mean_confidence": 0.7553616786825246,
+              "accuracy": 0.42758620689655175
+            },
+            {
+              "bin": 8,
+              "n": 173,
+              "mean_confidence": 0.8567730209041882,
+              "accuracy": 0.49710982658959535
+            },
+            {
+              "bin": 9,
+              "n": 1864,
+              "mean_confidence": 0.9875676993584428,
+              "accuracy": 0.7510729613733905
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7324432959216947,
+          "error_detection_auprc_confidence": 0.5453514816855436,
+          "error_detection_auroc_entropy": 0.7331266703438356,
+          "selective_accuracy_at_0.50_coverage": 0.8216039279869067,
+          "selective_accuracy_at_0.80_coverage": 0.7361963190184049,
+          "selective_accuracy_at_0.90_coverage": 0.7072727272727273,
+          "selective_accuracy_at_0.95_coverage": 0.6922083512699096
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.6556662184731147,
+          0.6948243434845974
+        ],
+        "per_donor": {
+          "101": {
+            "n": 321,
+            "accuracy": 0.6728971962616822
+          },
+          "1015": {
+            "n": 330,
+            "accuracy": 0.703030303030303
+          },
+          "1016": {
+            "n": 319,
+            "accuracy": 0.6520376175548589
+          },
+          "1039": {
+            "n": 215,
+            "accuracy": 0.6232558139534884
+          },
+          "107": {
+            "n": 244,
+            "accuracy": 0.6639344262295082
+          },
+          "1244": {
+            "n": 347,
+            "accuracy": 0.6455331412103746
+          },
+          "1256": {
+            "n": 326,
+            "accuracy": 0.6932515337423313
+          },
+          "1488": {
+            "n": 343,
+            "accuracy": 0.7201166180758017
+          }
+        },
+        "donor_accuracy_mean": 0.6717570812572935,
+        "donor_accuracy_sd": 0.032227073120224756,
+        "per_class_recall": {
+          "B cells": {
+            "n": 371,
+            "recall": 0.7008086253369272
+          },
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.59
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.98
+          },
+          "CD8 T cells": {
+            "n": 346,
+            "recall": 0.11849710982658959
+          },
+          "Dendritic cells": {
+            "n": 203,
+            "recall": 0.8866995073891626
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 366,
+            "recall": 0.6775956284153005
+          },
+          "NK cells": {
+            "n": 359,
+            "recall": 0.8133704735376045
+          }
+        },
+        "confusion_matrix": [
+          [
+            260,
+            0,
+            6,
+            0,
+            104,
+            0,
+            1
+          ],
+          [
+            0,
+            236,
+            4,
+            0,
+            58,
+            99,
+            3
+          ],
+          [
+            0,
+            0,
+            392,
+            0,
+            7,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            223,
+            41,
+            7,
+            0,
+            75
+          ],
+          [
+            0,
+            15,
+            5,
+            0,
+            180,
+            2,
+            1
+          ],
+          [
+            0,
+            65,
+            5,
+            0,
+            45,
+            248,
+            3
+          ],
+          [
+            0,
+            0,
+            55,
+            10,
+            2,
+            0,
+            292
+          ]
+        ]
+      }
+    },
+    "wilk_to_aida": {
+      "scgpt": {
+        "train_cohorts": [
+          "wilk"
+        ],
+        "test_cohort": "aida",
+        "model": "scgpt",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2037,
+        "n_test": 2674,
+        "n_test_donors": 20,
+        "metrics": {
+          "accuracy": 0.7109199700822737,
+          "balanced_accuracy": 0.7131812824139557,
+          "macro_f1": 0.7019421113758645,
+          "log_loss": 2.53676275535448,
+          "brier": 0.537823691721828,
+          "ece": 0.26336204784970363,
+          "mean_confidence": 0.974195161303568,
+          "mean_entropy": 0.06634592021930813,
+          "calibration_bins": [
+            {
+              "bin": 4,
+              "n": 4,
+              "mean_confidence": 0.47096817195415497,
+              "accuracy": 0.5
+            },
+            {
+              "bin": 5,
+              "n": 40,
+              "mean_confidence": 0.5538437336683273,
+              "accuracy": 0.2
+            },
+            {
+              "bin": 6,
+              "n": 41,
+              "mean_confidence": 0.6541456056804191,
+              "accuracy": 0.4878048780487805
+            },
+            {
+              "bin": 7,
+              "n": 53,
+              "mean_confidence": 0.7551315426826477,
+              "accuracy": 0.4528301886792453
+            },
+            {
+              "bin": 8,
+              "n": 75,
+              "mean_confidence": 0.8571367128690084,
+              "accuracy": 0.49333333333333335
+            },
+            {
+              "bin": 9,
+              "n": 2461,
+              "mean_confidence": 0.9954624316257367,
+              "accuracy": 0.7354733848029257
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7755031905996231,
+          "error_detection_auprc_confidence": 0.5312723360991896,
+          "error_detection_auroc_entropy": 0.7805567029812729,
+          "selective_accuracy_at_0.50_coverage": 0.8878085265519821,
+          "selective_accuracy_at_0.80_coverage": 0.7807386629266012,
+          "selective_accuracy_at_0.90_coverage": 0.7420024927295389,
+          "selective_accuracy_at_0.95_coverage": 0.7279527559055118
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.6917822083604346,
+          0.7287819181272566
+        ],
+        "per_donor": {
+          "JP_RIK_H010": {
+            "n": 136,
+            "accuracy": 0.6764705882352942
+          },
+          "JP_RIK_H072": {
+            "n": 140,
+            "accuracy": 0.7928571428571428
+          },
+          "JP_RIK_H078": {
+            "n": 140,
+            "accuracy": 0.6357142857142857
+          },
+          "JP_RIK_H111": {
+            "n": 135,
+            "accuracy": 0.6148148148148148
+          },
+          "JP_RIK_H121": {
+            "n": 129,
+            "accuracy": 0.6511627906976745
+          },
+          "KR_SGI_H023": {
+            "n": 134,
+            "accuracy": 0.7238805970149254
+          },
+          "KR_SGI_H073": {
+            "n": 140,
+            "accuracy": 0.7071428571428572
+          },
+          "KR_SGI_H103": {
+            "n": 125,
+            "accuracy": 0.744
+          },
+          "KR_SGI_H108": {
+            "n": 140,
+            "accuracy": 0.75
+          },
+          "KR_SGI_H156": {
+            "n": 130,
+            "accuracy": 0.7
+          },
+          "SG_HEL_H074": {
+            "n": 131,
+            "accuracy": 0.7099236641221374
+          },
+          "SG_HEL_H220": {
+            "n": 140,
+            "accuracy": 0.7214285714285714
+          },
+          "SG_HEL_H273": {
+            "n": 130,
+            "accuracy": 0.7384615384615385
+          },
+          "SG_HEL_H323": {
+            "n": 140,
+            "accuracy": 0.7714285714285715
+          },
+          "SG_HEL_H365": {
+            "n": 127,
+            "accuracy": 0.7401574803149606
+          },
+          "SG_HEL_H443": {
+            "n": 122,
+            "accuracy": 0.7049180327868853
+          },
+          "TH_MAH_H007": {
+            "n": 139,
+            "accuracy": 0.7122302158273381
+          },
+          "TH_MAH_H023": {
+            "n": 122,
+            "accuracy": 0.6967213114754098
+          },
+          "TH_MAH_H039": {
+            "n": 134,
+            "accuracy": 0.7014925373134329
+          },
+          "TH_MAH_H045": {
+            "n": 140,
+            "accuracy": 0.7214285714285714
+          }
+        },
+        "donor_accuracy_mean": 0.7107116785532205,
+        "donor_accuracy_sd": 0.0429873722892662,
+        "per_class_recall": {
+          "B cells": {
+            "n": 371,
+            "recall": 1.0
+          },
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.99
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.8475
+          },
+          "CD8 T cells": {
+            "n": 400,
+            "recall": 0.5
+          },
+          "Dendritic cells": {
+            "n": 303,
+            "recall": 0.6897689768976898
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 400,
+            "recall": 0.81
+          },
+          "NK cells": {
+            "n": 400,
+            "recall": 0.155
+          }
+        },
+        "confusion_matrix": [
+          [
+            371,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            396,
+            0,
+            0,
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            3,
+            339,
+            58,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            196,
+            200,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            94,
+            0,
+            0,
+            209,
+            0,
+            0
+          ],
+          [
+            0,
+            76,
+            0,
+            0,
+            0,
+            324,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            336,
+            0,
+            0,
+            62
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "wilk"
+        ],
+        "test_cohort": "aida",
+        "model": "geneformer",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2037,
+        "n_test": 2674,
+        "n_test_donors": 20,
+        "metrics": {
+          "accuracy": 0.6720269259536276,
+          "balanced_accuracy": 0.663461810466761,
+          "macro_f1": 0.605178847141271,
+          "log_loss": 3.989490116993157,
+          "brier": 0.611769444157709,
+          "ece": 0.2970319199713648,
+          "mean_confidence": 0.9690588459249923,
+          "mean_entropy": 0.07665423430231504,
+          "calibration_bins": [
+            {
+              "bin": 4,
+              "n": 14,
+              "mean_confidence": 0.47458785346576143,
+              "accuracy": 0.42857142857142855
+            },
+            {
+              "bin": 5,
+              "n": 52,
+              "mean_confidence": 0.5540550202131271,
+              "accuracy": 0.38461538461538464
+            },
+            {
+              "bin": 6,
+              "n": 44,
+              "mean_confidence": 0.6566194946115668,
+              "accuracy": 0.38636363636363635
+            },
+            {
+              "bin": 7,
+              "n": 62,
+              "mean_confidence": 0.7483720615986855,
+              "accuracy": 0.43548387096774194
+            },
+            {
+              "bin": 8,
+              "n": 78,
+              "mean_confidence": 0.8520610668720343,
+              "accuracy": 0.3333333333333333
+            },
+            {
+              "bin": 9,
+              "n": 2424,
+              "mean_confidence": 0.995898174177302,
+              "accuracy": 0.7017326732673267
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7205608105235571,
+          "error_detection_auprc_confidence": 0.5398827527068418,
+          "error_detection_auroc_entropy": 0.718809189774672,
+          "selective_accuracy_at_0.50_coverage": 0.831712789827973,
+          "selective_accuracy_at_0.80_coverage": 0.7438055165965405,
+          "selective_accuracy_at_0.90_coverage": 0.7033651848774408,
+          "selective_accuracy_at_0.95_coverage": 0.6862204724409449
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.6541637299759525,
+          0.6883858552847478
+        ],
+        "per_donor": {
+          "JP_RIK_H010": {
+            "n": 136,
+            "accuracy": 0.5955882352941176
+          },
+          "JP_RIK_H072": {
+            "n": 140,
+            "accuracy": 0.6785714285714286
+          },
+          "JP_RIK_H078": {
+            "n": 140,
+            "accuracy": 0.6214285714285714
+          },
+          "JP_RIK_H111": {
+            "n": 135,
+            "accuracy": 0.6518518518518519
+          },
+          "JP_RIK_H121": {
+            "n": 129,
+            "accuracy": 0.6434108527131783
+          },
+          "KR_SGI_H023": {
+            "n": 134,
+            "accuracy": 0.7238805970149254
+          },
+          "KR_SGI_H073": {
+            "n": 140,
+            "accuracy": 0.7428571428571429
+          },
+          "KR_SGI_H103": {
+            "n": 125,
+            "accuracy": 0.704
+          },
+          "KR_SGI_H108": {
+            "n": 140,
+            "accuracy": 0.7142857142857143
+          },
+          "KR_SGI_H156": {
+            "n": 130,
+            "accuracy": 0.6692307692307692
+          },
+          "SG_HEL_H074": {
+            "n": 131,
+            "accuracy": 0.6946564885496184
+          },
+          "SG_HEL_H220": {
+            "n": 140,
+            "accuracy": 0.5714285714285714
+          },
+          "SG_HEL_H273": {
+            "n": 130,
+            "accuracy": 0.676923076923077
+          },
+          "SG_HEL_H323": {
+            "n": 140,
+            "accuracy": 0.6571428571428571
+          },
+          "SG_HEL_H365": {
+            "n": 127,
+            "accuracy": 0.7086614173228346
+          },
+          "SG_HEL_H443": {
+            "n": 122,
+            "accuracy": 0.6967213114754098
+          },
+          "TH_MAH_H007": {
+            "n": 139,
+            "accuracy": 0.6834532374100719
+          },
+          "TH_MAH_H023": {
+            "n": 122,
+            "accuracy": 0.6721311475409836
+          },
+          "TH_MAH_H039": {
+            "n": 134,
+            "accuracy": 0.6791044776119403
+          },
+          "TH_MAH_H045": {
+            "n": 140,
+            "accuracy": 0.6642857142857143
+          }
+        },
+        "donor_accuracy_mean": 0.6724806731469389,
+        "donor_accuracy_sd": 0.041838938646736094,
+        "per_class_recall": {
+          "B cells": {
+            "n": 371,
+            "recall": 1.0
+          },
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 1.0
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.955
+          },
+          "CD8 T cells": {
+            "n": 400,
+            "recall": 0.0025
+          },
+          "Dendritic cells": {
+            "n": 303,
+            "recall": 0.32673267326732675
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 400,
+            "recall": 0.375
+          },
+          "NK cells": {
+            "n": 400,
+            "recall": 0.985
+          }
+        },
+        "confusion_matrix": [
+          [
+            371,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            400,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            382,
+            1,
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            0,
+            266,
+            1,
+            0,
+            0,
+            133
+          ],
+          [
+            1,
+            194,
+            0,
+            0,
+            99,
+            1,
+            8
+          ],
+          [
+            0,
+            243,
+            0,
+            0,
+            1,
+            150,
+            6
+          ],
+          [
+            0,
+            0,
+            2,
+            4,
+            0,
+            0,
+            394
+          ]
+        ]
+      }
+    },
+    "aida_to_kang": {
+      "scgpt": {
+        "train_cohorts": [
+          "aida"
+        ],
+        "test_cohort": "kang",
+        "model": "scgpt",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2674,
+        "n_test": 2445,
+        "n_test_donors": 8,
+        "metrics": {
+          "accuracy": 0.4204498977505112,
+          "balanced_accuracy": 0.46018992782182044,
+          "macro_f1": 0.4004919036749582,
+          "log_loss": 4.162719781137014,
+          "brier": 0.978141575390692,
+          "ece": 0.4475937922673723,
+          "mean_confidence": 0.8680436900178835,
+          "mean_entropy": 0.32856171308801674,
+          "calibration_bins": [
+            {
+              "bin": 2,
+              "n": 2,
+              "mean_confidence": 0.27767497301101685,
+              "accuracy": 0.0
+            },
+            {
+              "bin": 3,
+              "n": 14,
+              "mean_confidence": 0.36826849622385843,
+              "accuracy": 0.14285714285714285
+            },
+            {
+              "bin": 4,
+              "n": 74,
+              "mean_confidence": 0.4569775309111621,
+              "accuracy": 0.22972972972972974
+            },
+            {
+              "bin": 5,
+              "n": 193,
+              "mean_confidence": 0.5479316223470658,
+              "accuracy": 0.2694300518134715
+            },
+            {
+              "bin": 6,
+              "n": 180,
+              "mean_confidence": 0.6526923762427436,
+              "accuracy": 0.28888888888888886
+            },
+            {
+              "bin": 7,
+              "n": 222,
+              "mean_confidence": 0.7539830170236193,
+              "accuracy": 0.25225225225225223
+            },
+            {
+              "bin": 8,
+              "n": 270,
+              "mean_confidence": 0.8494629597222364,
+              "accuracy": 0.2777777777777778
+            },
+            {
+              "bin": 9,
+              "n": 1490,
+              "mean_confidence": 0.9817884001155828,
+              "accuracy": 0.5194630872483221
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7314014921643524,
+          "error_detection_auprc_confidence": 0.735226115189207,
+          "error_detection_auroc_entropy": 0.7292404076129488,
+          "selective_accuracy_at_0.50_coverage": 0.5687397708674304,
+          "selective_accuracy_at_0.80_coverage": 0.4591002044989775,
+          "selective_accuracy_at_0.90_coverage": 0.4409090909090909,
+          "selective_accuracy_at_0.95_coverage": 0.43090830822212656
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.3840024423206873,
+          0.45319511149156294
+        ],
+        "per_donor": {
+          "101": {
+            "n": 321,
+            "accuracy": 0.3987538940809969
+          },
+          "1015": {
+            "n": 330,
+            "accuracy": 0.41515151515151516
+          },
+          "1016": {
+            "n": 319,
+            "accuracy": 0.4482758620689655
+          },
+          "1039": {
+            "n": 215,
+            "accuracy": 0.3023255813953488
+          },
+          "107": {
+            "n": 244,
+            "accuracy": 0.3483606557377049
+          },
+          "1244": {
+            "n": 347,
+            "accuracy": 0.4899135446685879
+          },
+          "1256": {
+            "n": 326,
+            "accuracy": 0.4263803680981595
+          },
+          "1488": {
+            "n": 343,
+            "accuracy": 0.46938775510204084
+          }
+        },
+        "donor_accuracy_mean": 0.41231864703791493,
+        "donor_accuracy_sd": 0.06227775497221379,
+        "per_class_recall": {
+          "B cells": {
+            "n": 371,
+            "recall": 0.42587601078167114
+          },
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.205
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.2025
+          },
+          "CD8 T cells": {
+            "n": 346,
+            "recall": 0.21965317919075145
+          },
+          "Dendritic cells": {
+            "n": 203,
+            "recall": 0.9556650246305419
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 366,
+            "recall": 0.23770491803278687
+          },
+          "NK cells": {
+            "n": 359,
+            "recall": 0.9749303621169917
+          }
+        },
+        "confusion_matrix": [
+          [
+            158,
+            57,
+            0,
+            13,
+            140,
+            0,
+            3
+          ],
+          [
+            0,
+            82,
+            0,
+            6,
+            190,
+            1,
+            121
+          ],
+          [
+            0,
+            12,
+            81,
+            155,
+            91,
+            1,
+            60
+          ],
+          [
+            0,
+            0,
+            6,
+            76,
+            19,
+            0,
+            245
+          ],
+          [
+            1,
+            6,
+            0,
+            0,
+            194,
+            0,
+            2
+          ],
+          [
+            0,
+            131,
+            0,
+            9,
+            67,
+            87,
+            72
+          ],
+          [
+            0,
+            0,
+            1,
+            4,
+            4,
+            0,
+            350
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "aida"
+        ],
+        "test_cohort": "kang",
+        "model": "geneformer",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2674,
+        "n_test": 2445,
+        "n_test_donors": 8,
+        "metrics": {
+          "accuracy": 0.6503067484662577,
+          "balanced_accuracy": 0.6328360505803811,
+          "macro_f1": 0.5999714916829059,
+          "log_loss": 2.365221399347091,
+          "brier": 0.6064891183806648,
+          "ece": 0.28356499051511413,
+          "mean_confidence": 0.9327118737931632,
+          "mean_entropy": 0.17114250219800664,
+          "calibration_bins": [
+            {
+              "bin": 2,
+              "n": 1,
+              "mean_confidence": 0.2963763475418091,
+              "accuracy": 1.0
+            },
+            {
+              "bin": 3,
+              "n": 6,
+              "mean_confidence": 0.38094807664553326,
+              "accuracy": 0.5
+            },
+            {
+              "bin": 4,
+              "n": 24,
+              "mean_confidence": 0.4565093455215295,
+              "accuracy": 0.2916666666666667
+            },
+            {
+              "bin": 5,
+              "n": 97,
+              "mean_confidence": 0.5485922595889298,
+              "accuracy": 0.29896907216494845
+            },
+            {
+              "bin": 6,
+              "n": 101,
+              "mean_confidence": 0.6575739708277258,
+              "accuracy": 0.37623762376237624
+            },
+            {
+              "bin": 7,
+              "n": 113,
+              "mean_confidence": 0.7472048554800254,
+              "accuracy": 0.3805309734513274
+            },
+            {
+              "bin": 8,
+              "n": 142,
+              "mean_confidence": 0.8503073609211076,
+              "accuracy": 0.44366197183098594
+            },
+            {
+              "bin": 9,
+              "n": 1961,
+              "mean_confidence": 0.9903804325194215,
+              "accuracy": 0.7169811320754716
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7599966898378021,
+          "error_detection_auprc_confidence": 0.5801604896585679,
+          "error_detection_auroc_entropy": 0.7598065394093199,
+          "selective_accuracy_at_0.50_coverage": 0.8404255319148937,
+          "selective_accuracy_at_0.80_coverage": 0.717280163599182,
+          "selective_accuracy_at_0.90_coverage": 0.6845454545454546,
+          "selective_accuracy_at_0.95_coverage": 0.6681015927679724
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.6328989567929695,
+          0.6658283727801277
+        ],
+        "per_donor": {
+          "101": {
+            "n": 321,
+            "accuracy": 0.6728971962616822
+          },
+          "1015": {
+            "n": 330,
+            "accuracy": 0.6575757575757576
+          },
+          "1016": {
+            "n": 319,
+            "accuracy": 0.6489028213166145
+          },
+          "1039": {
+            "n": 215,
+            "accuracy": 0.5813953488372093
+          },
+          "107": {
+            "n": 244,
+            "accuracy": 0.6926229508196722
+          },
+          "1244": {
+            "n": 347,
+            "accuracy": 0.654178674351585
+          },
+          "1256": {
+            "n": 326,
+            "accuracy": 0.6349693251533742
+          },
+          "1488": {
+            "n": 343,
+            "accuracy": 0.6472303206997084
+          }
+        },
+        "donor_accuracy_mean": 0.6487215493769504,
+        "donor_accuracy_sd": 0.03239084910333196,
+        "per_class_recall": {
+          "B cells": {
+            "n": 371,
+            "recall": 0.9487870619946092
+          },
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.215
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.7975
+          },
+          "CD8 T cells": {
+            "n": 346,
+            "recall": 0.17341040462427745
+          },
+          "Dendritic cells": {
+            "n": 203,
+            "recall": 0.3694581280788177
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 366,
+            "recall": 0.953551912568306
+          },
+          "NK cells": {
+            "n": 359,
+            "recall": 0.9721448467966574
+          }
+        },
+        "confusion_matrix": [
+          [
+            352,
+            2,
+            2,
+            0,
+            2,
+            1,
+            12
+          ],
+          [
+            0,
+            86,
+            2,
+            1,
+            3,
+            304,
+            4
+          ],
+          [
+            0,
+            4,
+            319,
+            21,
+            0,
+            6,
+            50
+          ],
+          [
+            0,
+            0,
+            118,
+            60,
+            0,
+            12,
+            156
+          ],
+          [
+            8,
+            9,
+            4,
+            0,
+            75,
+            66,
+            41
+          ],
+          [
+            0,
+            9,
+            1,
+            2,
+            3,
+            349,
+            2
+          ],
+          [
+            0,
+            0,
+            6,
+            3,
+            0,
+            1,
+            349
+          ]
+        ]
+      }
+    },
+    "aida_to_wilk": {
+      "scgpt": {
+        "train_cohorts": [
+          "aida"
+        ],
+        "test_cohort": "wilk",
+        "model": "scgpt",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2674,
+        "n_test": 2037,
+        "n_test_donors": 6,
+        "metrics": {
+          "accuracy": 0.6455571919489446,
+          "balanced_accuracy": 0.6459888555100228,
+          "macro_f1": 0.6514843470468493,
+          "log_loss": 1.8829894203648299,
+          "brier": 0.5854386633940739,
+          "ece": 0.24507966748803167,
+          "mean_confidence": 0.8906368594369762,
+          "mean_entropy": 0.2780729098395269,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 17,
+              "mean_confidence": 0.3694532250656801,
+              "accuracy": 0.17647058823529413
+            },
+            {
+              "bin": 4,
+              "n": 41,
+              "mean_confidence": 0.4561832823404452,
+              "accuracy": 0.36585365853658536
+            },
+            {
+              "bin": 5,
+              "n": 123,
+              "mean_confidence": 0.5523054880824515,
+              "accuracy": 0.42276422764227645
+            },
+            {
+              "bin": 6,
+              "n": 134,
+              "mean_confidence": 0.6481491345078197,
+              "accuracy": 0.48507462686567165
+            },
+            {
+              "bin": 7,
+              "n": 126,
+              "mean_confidence": 0.7508178982469771,
+              "accuracy": 0.49206349206349204
+            },
+            {
+              "bin": 8,
+              "n": 212,
+              "mean_confidence": 0.848408191271548,
+              "accuracy": 0.5801886792452831
+            },
+            {
+              "bin": 9,
+              "n": 1384,
+              "mean_confidence": 0.9826531159567695,
+              "accuracy": 0.7189306358381503
+            }
+          ],
+          "error_detection_auroc_confidence": 0.6562253141358498,
+          "error_detection_auprc_confidence": 0.5151607925555233,
+          "error_detection_auroc_entropy": 0.6573691583371074,
+          "selective_accuracy_at_0.50_coverage": 0.7396856581532416,
+          "selective_accuracy_at_0.80_coverage": 0.6957055214723926,
+          "selective_accuracy_at_0.90_coverage": 0.6726677577741408,
+          "selective_accuracy_at_0.95_coverage": 0.661498708010336
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.6142633440511344,
+          0.6740476886087705
+        ],
+        "per_donor": {
+          "H1": {
+            "n": 350,
+            "accuracy": 0.58
+          },
+          "H2": {
+            "n": 350,
+            "accuracy": 0.7028571428571428
+          },
+          "H3": {
+            "n": 304,
+            "accuracy": 0.6578947368421053
+          },
+          "H4": {
+            "n": 350,
+            "accuracy": 0.6628571428571428
+          },
+          "H5": {
+            "n": 350,
+            "accuracy": 0.6285714285714286
+          },
+          "H6": {
+            "n": 333,
+            "accuracy": 0.6426426426426426
+          }
+        },
+        "donor_accuracy_mean": 0.6458038489617437,
+        "donor_accuracy_sd": 0.04081465134682294,
+        "per_class_recall": {
+          "B cells": {
+            "n": 300,
+            "recall": 0.8466666666666667
+          },
+          "CD14+ Monocytes": {
+            "n": 300,
+            "recall": 0.7966666666666666
+          },
+          "CD4 T cells": {
+            "n": 300,
+            "recall": 0.48333333333333334
+          },
+          "CD8 T cells": {
+            "n": 300,
+            "recall": 0.07333333333333333
+          },
+          "Dendritic cells": {
+            "n": 269,
+            "recall": 0.724907063197026
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 268,
+            "recall": 0.5970149253731343
+          },
+          "NK cells": {
+            "n": 300,
+            "recall": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            254,
+            6,
+            10,
+            2,
+            0,
+            0,
+            28
+          ],
+          [
+            0,
+            239,
+            0,
+            1,
+            3,
+            1,
+            56
+          ],
+          [
+            0,
+            0,
+            145,
+            76,
+            2,
+            0,
+            77
+          ],
+          [
+            1,
+            0,
+            6,
+            22,
+            1,
+            0,
+            270
+          ],
+          [
+            0,
+            15,
+            0,
+            0,
+            195,
+            0,
+            59
+          ],
+          [
+            0,
+            24,
+            0,
+            6,
+            0,
+            160,
+            78
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            300
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "aida"
+        ],
+        "test_cohort": "wilk",
+        "model": "geneformer",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2674,
+        "n_test": 2037,
+        "n_test_donors": 6,
+        "metrics": {
+          "accuracy": 0.7319587628865979,
+          "balanced_accuracy": 0.7274279954449737,
+          "macro_f1": 0.7166305744054122,
+          "log_loss": 1.3528767861956215,
+          "brier": 0.4485137020126505,
+          "ece": 0.19392004297478388,
+          "mean_confidence": 0.9258788058613818,
+          "mean_entropy": 0.18581843554432956,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 3,
+              "mean_confidence": 0.3511931896209717,
+              "accuracy": 0.0
+            },
+            {
+              "bin": 4,
+              "n": 23,
+              "mean_confidence": 0.46548525924267975,
+              "accuracy": 0.17391304347826086
+            },
+            {
+              "bin": 5,
+              "n": 89,
+              "mean_confidence": 0.5491779379630357,
+              "accuracy": 0.47191011235955055
+            },
+            {
+              "bin": 6,
+              "n": 102,
+              "mean_confidence": 0.647311292442621,
+              "accuracy": 0.4215686274509804
+            },
+            {
+              "bin": 7,
+              "n": 87,
+              "mean_confidence": 0.7515914118152925,
+              "accuracy": 0.5632183908045977
+            },
+            {
+              "bin": 8,
+              "n": 150,
+              "mean_confidence": 0.8568141539891561,
+              "accuracy": 0.5466666666666666
+            },
+            {
+              "bin": 9,
+              "n": 1583,
+              "mean_confidence": 0.9889085424978072,
+              "accuracy": 0.802905874921036
+            }
+          ],
+          "error_detection_auroc_confidence": 0.760850205015195,
+          "error_detection_auprc_confidence": 0.5150817908408895,
+          "error_detection_auroc_entropy": 0.7638173362519439,
+          "selective_accuracy_at_0.50_coverage": 0.8919449901768173,
+          "selective_accuracy_at_0.80_coverage": 0.7944785276073619,
+          "selective_accuracy_at_0.90_coverage": 0.7675941080196399,
+          "selective_accuracy_at_0.95_coverage": 0.7509043927648579
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.7025316455696202,
+          0.7579105976896032
+        ],
+        "per_donor": {
+          "H1": {
+            "n": 350,
+            "accuracy": 0.6742857142857143
+          },
+          "H2": {
+            "n": 350,
+            "accuracy": 0.7714285714285715
+          },
+          "H3": {
+            "n": 304,
+            "accuracy": 0.7664473684210527
+          },
+          "H4": {
+            "n": 350,
+            "accuracy": 0.76
+          },
+          "H5": {
+            "n": 350,
+            "accuracy": 0.7114285714285714
+          },
+          "H6": {
+            "n": 333,
+            "accuracy": 0.7117117117117117
+          }
+        },
+        "donor_accuracy_mean": 0.7325503228792702,
+        "donor_accuracy_sd": 0.039215184291427986,
+        "per_class_recall": {
+          "B cells": {
+            "n": 300,
+            "recall": 0.8466666666666667
+          },
+          "CD14+ Monocytes": {
+            "n": 300,
+            "recall": 0.9733333333333334
+          },
+          "CD4 T cells": {
+            "n": 300,
+            "recall": 0.83
+          },
+          "CD8 T cells": {
+            "n": 300,
+            "recall": 0.32
+          },
+          "Dendritic cells": {
+            "n": 269,
+            "recall": 0.37174721189591076
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 268,
+            "recall": 0.7835820895522388
+          },
+          "NK cells": {
+            "n": 300,
+            "recall": 0.9666666666666667
+          }
+        },
+        "confusion_matrix": [
+          [
+            254,
+            1,
+            13,
+            9,
+            0,
+            0,
+            23
+          ],
+          [
+            0,
+            292,
+            2,
+            0,
+            0,
+            6,
+            0
+          ],
+          [
+            0,
+            2,
+            249,
+            37,
+            0,
+            0,
+            12
+          ],
+          [
+            1,
+            0,
+            49,
+            96,
+            0,
+            0,
+            154
+          ],
+          [
+            2,
+            98,
+            0,
+            1,
+            100,
+            4,
+            64
+          ],
+          [
+            0,
+            57,
+            0,
+            0,
+            0,
+            210,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            9,
+            0,
+            0,
+            290
+          ]
+        ]
+      }
+    }
+  },
+  "secondary_pooled_loco_7class": {
+    "wilk+aida_to_kang": {
+      "scgpt": {
+        "train_cohorts": [
+          "wilk",
+          "aida"
+        ],
+        "test_cohort": "kang",
+        "model": "scgpt",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 4711,
+        "n_test": 2445,
+        "n_test_donors": 8,
+        "metrics": {
+          "accuracy": 0.5370143149284253,
+          "balanced_accuracy": 0.5585828560692835,
+          "macro_f1": 0.470302637433725,
+          "log_loss": 3.9752804358457956,
+          "brier": 0.8371367433931334,
+          "ece": 0.3978240017632522,
+          "mean_confidence": 0.9343179591959971,
+          "mean_entropy": 0.16411144723444906,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 1,
+              "mean_confidence": 0.3638629615306854,
+              "accuracy": 1.0
+            },
+            {
+              "bin": 4,
+              "n": 13,
+              "mean_confidence": 0.46741382433817935,
+              "accuracy": 0.46153846153846156
+            },
+            {
+              "bin": 5,
+              "n": 84,
+              "mean_confidence": 0.5562823329653058,
+              "accuracy": 0.35714285714285715
+            },
+            {
+              "bin": 6,
+              "n": 105,
+              "mean_confidence": 0.6462566631180899,
+              "accuracy": 0.34285714285714286
+            },
+            {
+              "bin": 7,
+              "n": 123,
+              "mean_confidence": 0.7501791129267312,
+              "accuracy": 0.35772357723577236
+            },
+            {
+              "bin": 8,
+              "n": 171,
+              "mean_confidence": 0.8559636518969174,
+              "accuracy": 0.38011695906432746
+            },
+            {
+              "bin": 9,
+              "n": 1948,
+              "mean_confidence": 0.988059900716345,
+              "accuracy": 0.5805954825462012
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7123172326746129,
+          "error_detection_auprc_confidence": 0.6160972905875199,
+          "error_detection_auroc_entropy": 0.7132426751780914,
+          "selective_accuracy_at_0.50_coverage": 0.7021276595744681,
+          "selective_accuracy_at_0.80_coverage": 0.5802658486707567,
+          "selective_accuracy_at_0.90_coverage": 0.5563636363636364,
+          "selective_accuracy_at_0.95_coverage": 0.5462763667671114
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.5174708818635607,
+          0.5579846257269309
+        ],
+        "per_donor": {
+          "101": {
+            "n": 321,
+            "accuracy": 0.5015576323987538
+          },
+          "1015": {
+            "n": 330,
+            "accuracy": 0.5151515151515151
+          },
+          "1016": {
+            "n": 319,
+            "accuracy": 0.5172413793103449
+          },
+          "1039": {
+            "n": 215,
+            "accuracy": 0.5162790697674419
+          },
+          "107": {
+            "n": 244,
+            "accuracy": 0.5573770491803278
+          },
+          "1244": {
+            "n": 347,
+            "accuracy": 0.5734870317002881
+          },
+          "1256": {
+            "n": 326,
+            "accuracy": 0.5276073619631901
+          },
+          "1488": {
+            "n": 343,
+            "accuracy": 0.5801749271137027
+          }
+        },
+        "donor_accuracy_mean": 0.5361094958231956,
+        "donor_accuracy_sd": 0.029870571679604403,
+        "per_class_recall": {
+          "B cells": {
+            "n": 371,
+            "recall": 0.20754716981132076
+          },
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.545
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.94
+          },
+          "CD8 T cells": {
+            "n": 346,
+            "recall": 0.03757225433526012
+          },
+          "Dendritic cells": {
+            "n": 203,
+            "recall": 0.9950738916256158
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 366,
+            "recall": 0.23224043715846995
+          },
+          "NK cells": {
+            "n": 359,
+            "recall": 0.9526462395543176
+          }
+        },
+        "confusion_matrix": [
+          [
+            77,
+            1,
+            2,
+            0,
+            291,
+            0,
+            0
+          ],
+          [
+            0,
+            218,
+            1,
+            0,
+            165,
+            0,
+            16
+          ],
+          [
+            0,
+            2,
+            376,
+            1,
+            8,
+            0,
+            13
+          ],
+          [
+            0,
+            0,
+            142,
+            13,
+            11,
+            0,
+            180
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            202,
+            0,
+            0
+          ],
+          [
+            0,
+            218,
+            1,
+            1,
+            54,
+            85,
+            7
+          ],
+          [
+            0,
+            1,
+            14,
+            1,
+            1,
+            0,
+            342
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "wilk",
+          "aida"
+        ],
+        "test_cohort": "kang",
+        "model": "geneformer",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 4711,
+        "n_test": 2445,
+        "n_test_donors": 8,
+        "metrics": {
+          "accuracy": 0.7190184049079754,
+          "balanced_accuracy": 0.7307038136381462,
+          "macro_f1": 0.6936695695433784,
+          "log_loss": 1.5866185477886547,
+          "brier": 0.48284538665691384,
+          "ece": 0.22369045850445649,
+          "mean_confidence": 0.942665758527861,
+          "mean_entropy": 0.14237457872622625,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 2,
+              "mean_confidence": 0.34571652114391327,
+              "accuracy": 0.0
+            },
+            {
+              "bin": 4,
+              "n": 15,
+              "mean_confidence": 0.46315361857414244,
+              "accuracy": 0.4666666666666667
+            },
+            {
+              "bin": 5,
+              "n": 79,
+              "mean_confidence": 0.5494506434549259,
+              "accuracy": 0.379746835443038
+            },
+            {
+              "bin": 6,
+              "n": 85,
+              "mean_confidence": 0.6477541572907392,
+              "accuracy": 0.4235294117647059
+            },
+            {
+              "bin": 7,
+              "n": 111,
+              "mean_confidence": 0.7569983655268008,
+              "accuracy": 0.45045045045045046
+            },
+            {
+              "bin": 8,
+              "n": 136,
+              "mean_confidence": 0.8565655999323901,
+              "accuracy": 0.5073529411764706
+            },
+            {
+              "bin": 9,
+              "n": 2017,
+              "mean_confidence": 0.9906760525100587,
+              "accuracy": 0.7764005949429846
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7613244009915991,
+          "error_detection_auprc_confidence": 0.5117794554187862,
+          "error_detection_auroc_entropy": 0.7609737477913403,
+          "selective_accuracy_at_0.50_coverage": 0.8846153846153846,
+          "selective_accuracy_at_0.80_coverage": 0.7832310838445807,
+          "selective_accuracy_at_0.90_coverage": 0.7527272727272727,
+          "selective_accuracy_at_0.95_coverage": 0.7348256564786914
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.7005597014925373,
+          0.7359625705223952
+        ],
+        "per_donor": {
+          "101": {
+            "n": 321,
+            "accuracy": 0.6915887850467289
+          },
+          "1015": {
+            "n": 330,
+            "accuracy": 0.7424242424242424
+          },
+          "1016": {
+            "n": 319,
+            "accuracy": 0.7053291536050157
+          },
+          "1039": {
+            "n": 215,
+            "accuracy": 0.6511627906976745
+          },
+          "107": {
+            "n": 244,
+            "accuracy": 0.7377049180327869
+          },
+          "1244": {
+            "n": 347,
+            "accuracy": 0.7262247838616714
+          },
+          "1256": {
+            "n": 326,
+            "accuracy": 0.754601226993865
+          },
+          "1488": {
+            "n": 343,
+            "accuracy": 0.7230320699708455
+          }
+        },
+        "donor_accuracy_mean": 0.7165084963291039,
+        "donor_accuracy_sd": 0.033219969324166224,
+        "per_class_recall": {
+          "B cells": {
+            "n": 371,
+            "recall": 0.9137466307277629
+          },
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.2025
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.9775
+          },
+          "CD8 T cells": {
+            "n": 346,
+            "recall": 0.33236994219653176
+          },
+          "Dendritic cells": {
+            "n": 203,
+            "recall": 0.896551724137931
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 366,
+            "recall": 0.9398907103825137
+          },
+          "NK cells": {
+            "n": 359,
+            "recall": 0.8523676880222841
+          }
+        },
+        "confusion_matrix": [
+          [
+            339,
+            1,
+            6,
+            0,
+            23,
+            0,
+            2
+          ],
+          [
+            0,
+            81,
+            2,
+            2,
+            18,
+            292,
+            5
+          ],
+          [
+            0,
+            0,
+            391,
+            3,
+            2,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            162,
+            115,
+            0,
+            0,
+            69
+          ],
+          [
+            3,
+            1,
+            3,
+            0,
+            182,
+            11,
+            3
+          ],
+          [
+            0,
+            4,
+            3,
+            1,
+            14,
+            344,
+            0
+          ],
+          [
+            0,
+            0,
+            19,
+            33,
+            1,
+            0,
+            306
+          ]
+        ]
+      }
+    },
+    "kang+aida_to_wilk": {
+      "scgpt": {
+        "train_cohorts": [
+          "kang",
+          "aida"
+        ],
+        "test_cohort": "wilk",
+        "model": "scgpt",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 5119,
+        "n_test": 2037,
+        "n_test_donors": 6,
+        "metrics": {
+          "accuracy": 0.6931762395679921,
+          "balanced_accuracy": 0.699519423593662,
+          "macro_f1": 0.656183918492309,
+          "log_loss": 2.2442909951909495,
+          "brier": 0.5513116653796644,
+          "ece": 0.2613057764096183,
+          "mean_confidence": 0.9542466568695194,
+          "mean_entropy": 0.12155745023771544,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 2,
+              "mean_confidence": 0.3801433742046356,
+              "accuracy": 0.5
+            },
+            {
+              "bin": 4,
+              "n": 11,
+              "mean_confidence": 0.46660084886984393,
+              "accuracy": 0.36363636363636365
+            },
+            {
+              "bin": 5,
+              "n": 50,
+              "mean_confidence": 0.5520862162113189,
+              "accuracy": 0.48
+            },
+            {
+              "bin": 6,
+              "n": 51,
+              "mean_confidence": 0.6549745786423776,
+              "accuracy": 0.43137254901960786
+            },
+            {
+              "bin": 7,
+              "n": 60,
+              "mean_confidence": 0.7488218357165655,
+              "accuracy": 0.5166666666666667
+            },
+            {
+              "bin": 8,
+              "n": 117,
+              "mean_confidence": 0.854854449757144,
+              "accuracy": 0.46153846153846156
+            },
+            {
+              "bin": 9,
+              "n": 1746,
+              "mean_confidence": 0.9919543235230964,
+              "accuracy": 0.7308132875143184
+            }
+          ],
+          "error_detection_auroc_confidence": 0.6984521246458923,
+          "error_detection_auprc_confidence": 0.4704479079572247,
+          "error_detection_auroc_entropy": 0.6987025495750708,
+          "selective_accuracy_at_0.50_coverage": 0.8163064833005894,
+          "selective_accuracy_at_0.80_coverage": 0.7466257668711657,
+          "selective_accuracy_at_0.90_coverage": 0.7152209492635024,
+          "selective_accuracy_at_0.95_coverage": 0.7059431524547803
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.6812749003984063,
+          0.702537252068175
+        ],
+        "per_donor": {
+          "H1": {
+            "n": 350,
+            "accuracy": 0.6657142857142857
+          },
+          "H2": {
+            "n": 350,
+            "accuracy": 0.7057142857142857
+          },
+          "H3": {
+            "n": 304,
+            "accuracy": 0.694078947368421
+          },
+          "H4": {
+            "n": 350,
+            "accuracy": 0.6885714285714286
+          },
+          "H5": {
+            "n": 350,
+            "accuracy": 0.7028571428571428
+          },
+          "H6": {
+            "n": 333,
+            "accuracy": 0.7027027027027027
+          }
+        },
+        "donor_accuracy_mean": 0.6932731321547111,
+        "donor_accuracy_sd": 0.014951907808888066,
+        "per_class_recall": {
+          "B cells": {
+            "n": 300,
+            "recall": 0.9533333333333334
+          },
+          "CD14+ Monocytes": {
+            "n": 300,
+            "recall": 0.9133333333333333
+          },
+          "CD4 T cells": {
+            "n": 300,
+            "recall": 0.22
+          },
+          "CD8 T cells": {
+            "n": 300,
+            "recall": 0.0033333333333333335
+          },
+          "Dendritic cells": {
+            "n": 269,
+            "recall": 0.8215613382899628
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 268,
+            "recall": 0.9850746268656716
+          },
+          "NK cells": {
+            "n": 300,
+            "recall": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            286,
+            0,
+            0,
+            0,
+            0,
+            0,
+            14
+          ],
+          [
+            0,
+            274,
+            0,
+            0,
+            0,
+            25,
+            1
+          ],
+          [
+            1,
+            0,
+            66,
+            1,
+            1,
+            0,
+            231
+          ],
+          [
+            2,
+            0,
+            3,
+            1,
+            0,
+            0,
+            294
+          ],
+          [
+            7,
+            22,
+            0,
+            0,
+            221,
+            9,
+            10
+          ],
+          [
+            0,
+            3,
+            0,
+            0,
+            0,
+            264,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            300
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "kang",
+          "aida"
+        ],
+        "test_cohort": "wilk",
+        "model": "geneformer",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 5119,
+        "n_test": 2037,
+        "n_test_donors": 6,
+        "metrics": {
+          "accuracy": 0.8208149239077074,
+          "balanced_accuracy": 0.8234188853924748,
+          "macro_f1": 0.8150421165630323,
+          "log_loss": 0.656209089653024,
+          "brier": 0.2823648124814703,
+          "ece": 0.11397291856708627,
+          "mean_confidence": 0.9315746379472136,
+          "mean_entropy": 0.17266925854156312,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 3,
+              "mean_confidence": 0.37900827328364056,
+              "accuracy": 0.3333333333333333
+            },
+            {
+              "bin": 4,
+              "n": 21,
+              "mean_confidence": 0.4632071994599842,
+              "accuracy": 0.6190476190476191
+            },
+            {
+              "bin": 5,
+              "n": 74,
+              "mean_confidence": 0.5469416967920355,
+              "accuracy": 0.43243243243243246
+            },
+            {
+              "bin": 6,
+              "n": 81,
+              "mean_confidence": 0.6447203527262182,
+              "accuracy": 0.48148148148148145
+            },
+            {
+              "bin": 7,
+              "n": 90,
+              "mean_confidence": 0.7541328893767463,
+              "accuracy": 0.5777777777777777
+            },
+            {
+              "bin": 8,
+              "n": 152,
+              "mean_confidence": 0.8549148832496843,
+              "accuracy": 0.5328947368421053
+            },
+            {
+              "bin": 9,
+              "n": 1616,
+              "mean_confidence": 0.9877711046155137,
+              "accuracy": 0.8997524752475248
+            }
+          ],
+          "error_detection_auroc_confidence": 0.8503047781346268,
+          "error_detection_auprc_confidence": 0.47538296760030296,
+          "error_detection_auroc_entropy": 0.8502703677000721,
+          "selective_accuracy_at_0.50_coverage": 0.9744597249508841,
+          "selective_accuracy_at_0.80_coverage": 0.8975460122699387,
+          "selective_accuracy_at_0.90_coverage": 0.8597926895799236,
+          "selective_accuracy_at_0.95_coverage": 0.8392764857881136
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.801980198019802,
+          0.8442857142857143
+        ],
+        "per_donor": {
+          "H1": {
+            "n": 350,
+            "accuracy": 0.8085714285714286
+          },
+          "H2": {
+            "n": 350,
+            "accuracy": 0.8714285714285714
+          },
+          "H3": {
+            "n": 304,
+            "accuracy": 0.805921052631579
+          },
+          "H4": {
+            "n": 350,
+            "accuracy": 0.8371428571428572
+          },
+          "H5": {
+            "n": 350,
+            "accuracy": 0.8057142857142857
+          },
+          "H6": {
+            "n": 333,
+            "accuracy": 0.7927927927927928
+          }
+        },
+        "donor_accuracy_mean": 0.8202618313802525,
+        "donor_accuracy_sd": 0.029022429039429733,
+        "per_class_recall": {
+          "B cells": {
+            "n": 300,
+            "recall": 0.8433333333333334
+          },
+          "CD14+ Monocytes": {
+            "n": 300,
+            "recall": 0.8666666666666667
+          },
+          "CD4 T cells": {
+            "n": 300,
+            "recall": 0.9266666666666666
+          },
+          "CD8 T cells": {
+            "n": 300,
+            "recall": 0.38666666666666666
+          },
+          "Dendritic cells": {
+            "n": 269,
+            "recall": 0.8661710037174721
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 268,
+            "recall": 0.9477611940298507
+          },
+          "NK cells": {
+            "n": 300,
+            "recall": 0.9266666666666666
+          }
+        },
+        "confusion_matrix": [
+          [
+            253,
+            0,
+            21,
+            11,
+            2,
+            1,
+            12
+          ],
+          [
+            0,
+            260,
+            0,
+            0,
+            5,
+            35,
+            0
+          ],
+          [
+            0,
+            0,
+            278,
+            16,
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            57,
+            116,
+            1,
+            0,
+            126
+          ],
+          [
+            0,
+            18,
+            3,
+            0,
+            233,
+            15,
+            0
+          ],
+          [
+            0,
+            14,
+            0,
+            0,
+            0,
+            254,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            16,
+            0,
+            0,
+            278
+          ]
+        ]
+      }
+    },
+    "kang+wilk_to_aida": {
+      "scgpt": {
+        "train_cohorts": [
+          "kang",
+          "wilk"
+        ],
+        "test_cohort": "aida",
+        "model": "scgpt",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 4482,
+        "n_test": 2674,
+        "n_test_donors": 20,
+        "metrics": {
+          "accuracy": 0.7902019446522064,
+          "balanced_accuracy": 0.7915252239509665,
+          "macro_f1": 0.7969063817649336,
+          "log_loss": 1.186205943207977,
+          "brier": 0.3465634592827936,
+          "ece": 0.1470555592559573,
+          "mean_confidence": 0.9372575039081638,
+          "mean_entropy": 0.15320434186582868,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 2,
+              "mean_confidence": 0.3752305805683136,
+              "accuracy": 0.0
+            },
+            {
+              "bin": 4,
+              "n": 6,
+              "mean_confidence": 0.4545758018891017,
+              "accuracy": 0.16666666666666666
+            },
+            {
+              "bin": 5,
+              "n": 82,
+              "mean_confidence": 0.5524842484695155,
+              "accuracy": 0.4024390243902439
+            },
+            {
+              "bin": 6,
+              "n": 115,
+              "mean_confidence": 0.6472804997278296,
+              "accuracy": 0.43478260869565216
+            },
+            {
+              "bin": 7,
+              "n": 133,
+              "mean_confidence": 0.7534673101919934,
+              "accuracy": 0.42105263157894735
+            },
+            {
+              "bin": 8,
+              "n": 210,
+              "mean_confidence": 0.8508944414910816,
+              "accuracy": 0.5714285714285714
+            },
+            {
+              "bin": 9,
+              "n": 2126,
+              "mean_confidence": 0.9897030567573357,
+              "accuracy": 0.8715898400752587
+            }
+          ],
+          "error_detection_auroc_confidence": 0.8091978778346084,
+          "error_detection_auprc_confidence": 0.5019980798646659,
+          "error_detection_auroc_entropy": 0.8105463757589255,
+          "selective_accuracy_at_0.50_coverage": 0.9416604338070307,
+          "selective_accuracy_at_0.80_coverage": 0.8700327255726975,
+          "selective_accuracy_at_0.90_coverage": 0.8321562110511009,
+          "selective_accuracy_at_0.95_coverage": 0.8110236220472441
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.7709012962125535,
+          0.8101175035936834
+        ],
+        "per_donor": {
+          "JP_RIK_H010": {
+            "n": 136,
+            "accuracy": 0.75
+          },
+          "JP_RIK_H072": {
+            "n": 140,
+            "accuracy": 0.8928571428571429
+          },
+          "JP_RIK_H078": {
+            "n": 140,
+            "accuracy": 0.7928571428571428
+          },
+          "JP_RIK_H111": {
+            "n": 135,
+            "accuracy": 0.725925925925926
+          },
+          "JP_RIK_H121": {
+            "n": 129,
+            "accuracy": 0.751937984496124
+          },
+          "KR_SGI_H023": {
+            "n": 134,
+            "accuracy": 0.7238805970149254
+          },
+          "KR_SGI_H073": {
+            "n": 140,
+            "accuracy": 0.7357142857142858
+          },
+          "KR_SGI_H103": {
+            "n": 125,
+            "accuracy": 0.792
+          },
+          "KR_SGI_H108": {
+            "n": 140,
+            "accuracy": 0.8071428571428572
+          },
+          "KR_SGI_H156": {
+            "n": 130,
+            "accuracy": 0.7692307692307693
+          },
+          "SG_HEL_H074": {
+            "n": 131,
+            "accuracy": 0.8015267175572519
+          },
+          "SG_HEL_H220": {
+            "n": 140,
+            "accuracy": 0.8
+          },
+          "SG_HEL_H273": {
+            "n": 130,
+            "accuracy": 0.8615384615384616
+          },
+          "SG_HEL_H323": {
+            "n": 140,
+            "accuracy": 0.8428571428571429
+          },
+          "SG_HEL_H365": {
+            "n": 127,
+            "accuracy": 0.7716535433070866
+          },
+          "SG_HEL_H443": {
+            "n": 122,
+            "accuracy": 0.8032786885245902
+          },
+          "TH_MAH_H007": {
+            "n": 139,
+            "accuracy": 0.7553956834532374
+          },
+          "TH_MAH_H023": {
+            "n": 122,
+            "accuracy": 0.7786885245901639
+          },
+          "TH_MAH_H039": {
+            "n": 134,
+            "accuracy": 0.7985074626865671
+          },
+          "TH_MAH_H045": {
+            "n": 140,
+            "accuracy": 0.8428571428571429
+          }
+        },
+        "donor_accuracy_mean": 0.789892503630541,
+        "donor_accuracy_sd": 0.04509566070370538,
+        "per_class_recall": {
+          "B cells": {
+            "n": 371,
+            "recall": 1.0
+          },
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.945
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.695
+          },
+          "CD8 T cells": {
+            "n": 400,
+            "recall": 0.495
+          },
+          "Dendritic cells": {
+            "n": 303,
+            "recall": 0.7656765676567657
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 400,
+            "recall": 0.8775
+          },
+          "NK cells": {
+            "n": 400,
+            "recall": 0.7625
+          }
+        },
+        "confusion_matrix": [
+          [
+            371,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            378,
+            0,
+            0,
+            1,
+            20,
+            1
+          ],
+          [
+            0,
+            54,
+            278,
+            68,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            60,
+            131,
+            198,
+            0,
+            0,
+            11
+          ],
+          [
+            0,
+            65,
+            0,
+            0,
+            232,
+            4,
+            2
+          ],
+          [
+            0,
+            49,
+            0,
+            0,
+            0,
+            351,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            94,
+            0,
+            0,
+            305
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "kang",
+          "wilk"
+        ],
+        "test_cohort": "aida",
+        "model": "geneformer",
+        "classes": [
+          "B cells",
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 4482,
+        "n_test": 2674,
+        "n_test_donors": 20,
+        "metrics": {
+          "accuracy": 0.7763649962602842,
+          "balanced_accuracy": 0.7650483262611977,
+          "macro_f1": 0.7524532539755064,
+          "log_loss": 1.0685466480449337,
+          "brier": 0.38739453508236804,
+          "ece": 0.1700731919007062,
+          "mean_confidence": 0.9449521504348128,
+          "mean_entropy": 0.14051389445398374,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 2,
+              "mean_confidence": 0.3837755024433136,
+              "accuracy": 0.0
+            },
+            {
+              "bin": 4,
+              "n": 11,
+              "mean_confidence": 0.4725617630915208,
+              "accuracy": 0.45454545454545453
+            },
+            {
+              "bin": 5,
+              "n": 68,
+              "mean_confidence": 0.5443112876485375,
+              "accuracy": 0.5735294117647058
+            },
+            {
+              "bin": 6,
+              "n": 85,
+              "mean_confidence": 0.6433720728930306,
+              "accuracy": 0.4823529411764706
+            },
+            {
+              "bin": 7,
+              "n": 126,
+              "mean_confidence": 0.7495642058433049,
+              "accuracy": 0.48412698412698413
+            },
+            {
+              "bin": 8,
+              "n": 175,
+              "mean_confidence": 0.855152473790305,
+              "accuracy": 0.6057142857142858
+            },
+            {
+              "bin": 9,
+              "n": 2207,
+              "mean_confidence": 0.990049729614059,
+              "accuracy": 0.826461259628455
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7645028225104877,
+          "error_detection_auprc_confidence": 0.42844180835606915,
+          "error_detection_auroc_entropy": 0.7649341736423917,
+          "selective_accuracy_at_0.50_coverage": 0.9094988780852655,
+          "selective_accuracy_at_0.80_coverage": 0.8302945301542777,
+          "selective_accuracy_at_0.90_coverage": 0.8063980058163689,
+          "selective_accuracy_at_0.95_coverage": 0.7905511811023622
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.7588857813621394,
+          0.7929614757962755
+        ],
+        "per_donor": {
+          "JP_RIK_H010": {
+            "n": 136,
+            "accuracy": 0.7352941176470589
+          },
+          "JP_RIK_H072": {
+            "n": 140,
+            "accuracy": 0.8071428571428572
+          },
+          "JP_RIK_H078": {
+            "n": 140,
+            "accuracy": 0.6857142857142857
+          },
+          "JP_RIK_H111": {
+            "n": 135,
+            "accuracy": 0.7407407407407407
+          },
+          "JP_RIK_H121": {
+            "n": 129,
+            "accuracy": 0.7131782945736435
+          },
+          "KR_SGI_H023": {
+            "n": 134,
+            "accuracy": 0.7835820895522388
+          },
+          "KR_SGI_H073": {
+            "n": 140,
+            "accuracy": 0.7785714285714286
+          },
+          "KR_SGI_H103": {
+            "n": 125,
+            "accuracy": 0.856
+          },
+          "KR_SGI_H108": {
+            "n": 140,
+            "accuracy": 0.8071428571428572
+          },
+          "KR_SGI_H156": {
+            "n": 130,
+            "accuracy": 0.7923076923076923
+          },
+          "SG_HEL_H074": {
+            "n": 131,
+            "accuracy": 0.7557251908396947
+          },
+          "SG_HEL_H220": {
+            "n": 140,
+            "accuracy": 0.7857142857142857
+          },
+          "SG_HEL_H273": {
+            "n": 130,
+            "accuracy": 0.7769230769230769
+          },
+          "SG_HEL_H323": {
+            "n": 140,
+            "accuracy": 0.7642857142857142
+          },
+          "SG_HEL_H365": {
+            "n": 127,
+            "accuracy": 0.7637795275590551
+          },
+          "SG_HEL_H443": {
+            "n": 122,
+            "accuracy": 0.8278688524590164
+          },
+          "TH_MAH_H007": {
+            "n": 139,
+            "accuracy": 0.7697841726618705
+          },
+          "TH_MAH_H023": {
+            "n": 122,
+            "accuracy": 0.7704918032786885
+          },
+          "TH_MAH_H039": {
+            "n": 134,
+            "accuracy": 0.7835820895522388
+          },
+          "TH_MAH_H045": {
+            "n": 140,
+            "accuracy": 0.8357142857142857
+          }
+        },
+        "donor_accuracy_mean": 0.7766771681190364,
+        "donor_accuracy_sd": 0.0402847604460894,
+        "per_class_recall": {
+          "B cells": {
+            "n": 371,
+            "recall": 1.0
+          },
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.9975
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.8775
+          },
+          "CD8 T cells": {
+            "n": 400,
+            "recall": 0.3675
+          },
+          "Dendritic cells": {
+            "n": 303,
+            "recall": 0.38283828382838286
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 400,
+            "recall": 0.7525
+          },
+          "NK cells": {
+            "n": 400,
+            "recall": 0.9775
+          }
+        },
+        "confusion_matrix": [
+          [
+            371,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            399,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            351,
+            43,
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            194,
+            147,
+            0,
+            0,
+            59
+          ],
+          [
+            4,
+            124,
+            0,
+            0,
+            116,
+            59,
+            0
+          ],
+          [
+            0,
+            99,
+            0,
+            0,
+            0,
+            301,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            9,
+            0,
+            0,
+            391
+          ]
+        ]
+      }
+    }
+  },
+  "sensitivity_pairwise_6class_no_b": {
+    "kang_to_wilk": {
+      "scgpt": {
+        "train_cohorts": [
+          "kang"
+        ],
+        "test_cohort": "wilk",
+        "model": "scgpt",
+        "classes": [
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2074,
+        "n_test": 1737,
+        "n_test_donors": 6,
+        "metrics": {
+          "accuracy": 0.5474956822107081,
+          "balanced_accuracy": 0.5612205700123916,
+          "macro_f1": 0.4608996271819669,
+          "log_loss": 3.6376457394883266,
+          "brier": 0.8364609478939943,
+          "ece": 0.40450894235535195,
+          "mean_confidence": 0.95200462456606,
+          "mean_entropy": 0.12585164309877972,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 2,
+              "mean_confidence": 0.3617801070213318,
+              "accuracy": 0.0
+            },
+            {
+              "bin": 4,
+              "n": 18,
+              "mean_confidence": 0.46510834495226544,
+              "accuracy": 0.16666666666666666
+            },
+            {
+              "bin": 5,
+              "n": 46,
+              "mean_confidence": 0.5563214291696963,
+              "accuracy": 0.41304347826086957
+            },
+            {
+              "bin": 6,
+              "n": 43,
+              "mean_confidence": 0.6534100008565326,
+              "accuracy": 0.32558139534883723
+            },
+            {
+              "bin": 7,
+              "n": 51,
+              "mean_confidence": 0.750091855432473,
+              "accuracy": 0.29411764705882354
+            },
+            {
+              "bin": 8,
+              "n": 95,
+              "mean_confidence": 0.8562945510211744,
+              "accuracy": 0.3684210526315789
+            },
+            {
+              "bin": 9,
+              "n": 1482,
+              "mean_confidence": 0.9927438864341149,
+              "accuracy": 0.5836707152496626
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7201017811704835,
+          "error_detection_auprc_confidence": 0.6313495073903814,
+          "error_detection_auroc_entropy": 0.7209780517628424,
+          "selective_accuracy_at_0.50_coverage": 0.7085253456221198,
+          "selective_accuracy_at_0.80_coverage": 0.5964028776978417,
+          "selective_accuracy_at_0.90_coverage": 0.5732565579014716,
+          "selective_accuracy_at_0.95_coverage": 0.5593939393939394
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.5221027479091995,
+          0.5711111111111111
+        ],
+        "per_donor": {
+          "H1": {
+            "n": 300,
+            "accuracy": 0.5566666666666666
+          },
+          "H2": {
+            "n": 300,
+            "accuracy": 0.5366666666666666
+          },
+          "H3": {
+            "n": 254,
+            "accuracy": 0.5118110236220472
+          },
+          "H4": {
+            "n": 300,
+            "accuracy": 0.5766666666666667
+          },
+          "H5": {
+            "n": 300,
+            "accuracy": 0.59
+          },
+          "H6": {
+            "n": 283,
+            "accuracy": 0.5053003533568905
+          }
+        },
+        "donor_accuracy_mean": 0.5461852294964896,
+        "donor_accuracy_sd": 0.034358331787737596,
+        "per_class_recall": {
+          "CD14+ Monocytes": {
+            "n": 300,
+            "recall": 0.02666666666666667
+          },
+          "CD4 T cells": {
+            "n": 300,
+            "recall": 0.4633333333333333
+          },
+          "CD8 T cells": {
+            "n": 300,
+            "recall": 0.0
+          },
+          "Dendritic cells": {
+            "n": 269,
+            "recall": 0.8773234200743495
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 268,
+            "recall": 1.0
+          },
+          "NK cells": {
+            "n": 300,
+            "recall": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            8,
+            0,
+            0,
+            2,
+            290,
+            0
+          ],
+          [
+            0,
+            139,
+            0,
+            26,
+            9,
+            126
+          ],
+          [
+            0,
+            1,
+            0,
+            6,
+            3,
+            290
+          ],
+          [
+            0,
+            0,
+            0,
+            236,
+            33,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            268,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            300
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "kang"
+        ],
+        "test_cohort": "wilk",
+        "model": "geneformer",
+        "classes": [
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2074,
+        "n_test": 1737,
+        "n_test_donors": 6,
+        "metrics": {
+          "accuracy": 0.7812320092112838,
+          "balanced_accuracy": 0.780983989593544,
+          "macro_f1": 0.7809677125032707,
+          "log_loss": 0.876666929553071,
+          "brier": 0.35077160696243287,
+          "ece": 0.1402623793759014,
+          "mean_confidence": 0.9125883614598298,
+          "mean_entropy": 0.2121738232604373,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 1,
+              "mean_confidence": 0.3913479447364807,
+              "accuracy": 0.0
+            },
+            {
+              "bin": 4,
+              "n": 14,
+              "mean_confidence": 0.4535094712461744,
+              "accuracy": 0.2857142857142857
+            },
+            {
+              "bin": 5,
+              "n": 84,
+              "mean_confidence": 0.5507751838082359,
+              "accuracy": 0.6428571428571429
+            },
+            {
+              "bin": 6,
+              "n": 96,
+              "mean_confidence": 0.6480311285704374,
+              "accuracy": 0.40625
+            },
+            {
+              "bin": 7,
+              "n": 110,
+              "mean_confidence": 0.7580718874931336,
+              "accuracy": 0.5909090909090909
+            },
+            {
+              "bin": 8,
+              "n": 177,
+              "mean_confidence": 0.8575346894183401,
+              "accuracy": 0.5932203389830508
+            },
+            {
+              "bin": 9,
+              "n": 1255,
+              "mean_confidence": 0.9838867345654158,
+              "accuracy": 0.8685258964143426
+            }
+          ],
+          "error_detection_auroc_confidence": 0.763085172400419,
+          "error_detection_auprc_confidence": 0.4340298490010098,
+          "error_detection_auroc_entropy": 0.7655470658961331,
+          "selective_accuracy_at_0.50_coverage": 0.9193548387096774,
+          "selective_accuracy_at_0.80_coverage": 0.8431654676258993,
+          "selective_accuracy_at_0.90_coverage": 0.8106206014075495,
+          "selective_accuracy_at_0.95_coverage": 0.7927272727272727
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.7507146941109205,
+          0.8111111111111111
+        ],
+        "per_donor": {
+          "H1": {
+            "n": 300,
+            "accuracy": 0.76
+          },
+          "H2": {
+            "n": 300,
+            "accuracy": 0.8166666666666667
+          },
+          "H3": {
+            "n": 254,
+            "accuracy": 0.7834645669291339
+          },
+          "H4": {
+            "n": 300,
+            "accuracy": 0.8366666666666667
+          },
+          "H5": {
+            "n": 300,
+            "accuracy": 0.77
+          },
+          "H6": {
+            "n": 283,
+            "accuracy": 0.7173144876325088
+          }
+        },
+        "donor_accuracy_mean": 0.780685397982496,
+        "donor_accuracy_sd": 0.042412766045072874,
+        "per_class_recall": {
+          "CD14+ Monocytes": {
+            "n": 300,
+            "recall": 0.8366666666666667
+          },
+          "CD4 T cells": {
+            "n": 300,
+            "recall": 0.8
+          },
+          "CD8 T cells": {
+            "n": 300,
+            "recall": 0.7133333333333334
+          },
+          "Dendritic cells": {
+            "n": 269,
+            "recall": 0.5910780669144982
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 268,
+            "recall": 0.9514925373134329
+          },
+          "NK cells": {
+            "n": 300,
+            "recall": 0.7933333333333333
+          }
+        },
+        "confusion_matrix": [
+          [
+            251,
+            0,
+            0,
+            1,
+            48,
+            0
+          ],
+          [
+            0,
+            240,
+            59,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            13,
+            214,
+            1,
+            0,
+            72
+          ],
+          [
+            60,
+            4,
+            3,
+            159,
+            43,
+            0
+          ],
+          [
+            13,
+            0,
+            0,
+            0,
+            255,
+            0
+          ],
+          [
+            0,
+            1,
+            61,
+            0,
+            0,
+            238
+          ]
+        ]
+      }
+    },
+    "kang_to_aida": {
+      "scgpt": {
+        "train_cohorts": [
+          "kang"
+        ],
+        "test_cohort": "aida",
+        "model": "scgpt",
+        "classes": [
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2074,
+        "n_test": 2303,
+        "n_test_donors": 20,
+        "metrics": {
+          "accuracy": 0.7251411202778983,
+          "balanced_accuracy": 0.7201100110011002,
+          "macro_f1": 0.7066081247361984,
+          "log_loss": 2.3663441966783045,
+          "brier": 0.4852754446267133,
+          "ece": 0.20410391270363787,
+          "mean_confidence": 0.9290545138389299,
+          "mean_entropy": 0.17627767384924323,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 2,
+              "mean_confidence": 0.39030860364437103,
+              "accuracy": 0.5
+            },
+            {
+              "bin": 4,
+              "n": 12,
+              "mean_confidence": 0.45999367783466977,
+              "accuracy": 0.3333333333333333
+            },
+            {
+              "bin": 5,
+              "n": 85,
+              "mean_confidence": 0.547152615294737,
+              "accuracy": 0.5294117647058824
+            },
+            {
+              "bin": 6,
+              "n": 113,
+              "mean_confidence": 0.6468883046006735,
+              "accuracy": 0.5132743362831859
+            },
+            {
+              "bin": 7,
+              "n": 115,
+              "mean_confidence": 0.7516414968863777,
+              "accuracy": 0.5478260869565217
+            },
+            {
+              "bin": 8,
+              "n": 184,
+              "mean_confidence": 0.8566529744345209,
+              "accuracy": 0.5163043478260869
+            },
+            {
+              "bin": 9,
+              "n": 1792,
+              "mean_confidence": 0.9875238470267504,
+              "accuracy": 0.7834821428571429
+            }
+          ],
+          "error_detection_auroc_confidence": 0.697352215001277,
+          "error_detection_auprc_confidence": 0.43639752004713495,
+          "error_detection_auroc_entropy": 0.6981175090577141,
+          "selective_accuracy_at_0.50_coverage": 0.8428819444444444,
+          "selective_accuracy_at_0.80_coverage": 0.7757871878393051,
+          "selective_accuracy_at_0.90_coverage": 0.7486734201640135,
+          "selective_accuracy_at_0.95_coverage": 0.7372029250457038
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.6831696103626019,
+          0.7636153444803068
+        ],
+        "per_donor": {
+          "JP_RIK_H010": {
+            "n": 116,
+            "accuracy": 0.6896551724137931
+          },
+          "JP_RIK_H072": {
+            "n": 120,
+            "accuracy": 0.6916666666666667
+          },
+          "JP_RIK_H078": {
+            "n": 120,
+            "accuracy": 0.625
+          },
+          "JP_RIK_H111": {
+            "n": 115,
+            "accuracy": 0.5130434782608696
+          },
+          "JP_RIK_H121": {
+            "n": 120,
+            "accuracy": 0.6333333333333333
+          },
+          "KR_SGI_H023": {
+            "n": 114,
+            "accuracy": 0.7894736842105263
+          },
+          "KR_SGI_H073": {
+            "n": 120,
+            "accuracy": 0.7833333333333333
+          },
+          "KR_SGI_H103": {
+            "n": 105,
+            "accuracy": 0.8
+          },
+          "KR_SGI_H108": {
+            "n": 120,
+            "accuracy": 0.8333333333333334
+          },
+          "KR_SGI_H156": {
+            "n": 110,
+            "accuracy": 0.8272727272727273
+          },
+          "SG_HEL_H074": {
+            "n": 119,
+            "accuracy": 0.773109243697479
+          },
+          "SG_HEL_H220": {
+            "n": 120,
+            "accuracy": 0.5333333333333333
+          },
+          "SG_HEL_H273": {
+            "n": 120,
+            "accuracy": 0.7083333333333334
+          },
+          "SG_HEL_H323": {
+            "n": 120,
+            "accuracy": 0.7333333333333333
+          },
+          "SG_HEL_H365": {
+            "n": 107,
+            "accuracy": 0.6448598130841121
+          },
+          "SG_HEL_H443": {
+            "n": 102,
+            "accuracy": 0.7745098039215687
+          },
+          "TH_MAH_H007": {
+            "n": 119,
+            "accuracy": 0.7478991596638656
+          },
+          "TH_MAH_H023": {
+            "n": 102,
+            "accuracy": 0.8333333333333334
+          },
+          "TH_MAH_H039": {
+            "n": 114,
+            "accuracy": 0.8070175438596491
+          },
+          "TH_MAH_H045": {
+            "n": 120,
+            "accuracy": 0.7916666666666666
+          }
+        },
+        "donor_accuracy_mean": 0.7266753646525628,
+        "donor_accuracy_sd": 0.0953432411324321,
+        "per_class_recall": {
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.7475
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.8325
+          },
+          "CD8 T cells": {
+            "n": 400,
+            "recall": 0.285
+          },
+          "Dendritic cells": {
+            "n": 303,
+            "recall": 0.6006600660066007
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 400,
+            "recall": 0.92
+          },
+          "NK cells": {
+            "n": 400,
+            "recall": 0.935
+          }
+        },
+        "confusion_matrix": [
+          [
+            299,
+            0,
+            0,
+            2,
+            96,
+            3
+          ],
+          [
+            12,
+            333,
+            28,
+            3,
+            0,
+            24
+          ],
+          [
+            23,
+            173,
+            114,
+            1,
+            0,
+            89
+          ],
+          [
+            115,
+            0,
+            0,
+            182,
+            2,
+            4
+          ],
+          [
+            16,
+            0,
+            0,
+            1,
+            368,
+            15
+          ],
+          [
+            0,
+            0,
+            25,
+            1,
+            0,
+            374
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "kang"
+        ],
+        "test_cohort": "aida",
+        "model": "geneformer",
+        "classes": [
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2074,
+        "n_test": 2303,
+        "n_test_donors": 20,
+        "metrics": {
+          "accuracy": 0.7016934433347807,
+          "balanced_accuracy": 0.6853382838283828,
+          "macro_f1": 0.6660490767393145,
+          "log_loss": 1.3285493008921745,
+          "brier": 0.4870937188275803,
+          "ece": 0.20964003011707216,
+          "mean_confidence": 0.9096403941997382,
+          "mean_entropy": 0.22599678598899411,
+          "calibration_bins": [
+            {
+              "bin": 2,
+              "n": 1,
+              "mean_confidence": 0.27179181575775146,
+              "accuracy": 1.0
+            },
+            {
+              "bin": 3,
+              "n": 5,
+              "mean_confidence": 0.35572548508644103,
+              "accuracy": 0.6
+            },
+            {
+              "bin": 4,
+              "n": 42,
+              "mean_confidence": 0.4616060796238127,
+              "accuracy": 0.35714285714285715
+            },
+            {
+              "bin": 5,
+              "n": 115,
+              "mean_confidence": 0.5527523802674335,
+              "accuracy": 0.3652173913043478
+            },
+            {
+              "bin": 6,
+              "n": 129,
+              "mean_confidence": 0.6539790510207184,
+              "accuracy": 0.4573643410852713
+            },
+            {
+              "bin": 7,
+              "n": 134,
+              "mean_confidence": 0.7515429609747075,
+              "accuracy": 0.5298507462686567
+            },
+            {
+              "bin": 8,
+              "n": 210,
+              "mean_confidence": 0.8522082731837318,
+              "accuracy": 0.5
+            },
+            {
+              "bin": 9,
+              "n": 1667,
+              "mean_confidence": 0.9873207185392832,
+              "accuracy": 0.7918416316736653
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7871278121261909,
+          "error_detection_auprc_confidence": 0.5361249816697099,
+          "error_detection_auroc_entropy": 0.7860793448340467,
+          "selective_accuracy_at_0.50_coverage": 0.9019097222222222,
+          "selective_accuracy_at_0.80_coverage": 0.7627578718783931,
+          "selective_accuracy_at_0.90_coverage": 0.7375783888084901,
+          "selective_accuracy_at_0.95_coverage": 0.7189213893967094
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.6792567435720629,
+          0.7239410783617203
+        ],
+        "per_donor": {
+          "JP_RIK_H010": {
+            "n": 116,
+            "accuracy": 0.6379310344827587
+          },
+          "JP_RIK_H072": {
+            "n": 120,
+            "accuracy": 0.7166666666666667
+          },
+          "JP_RIK_H078": {
+            "n": 120,
+            "accuracy": 0.6333333333333333
+          },
+          "JP_RIK_H111": {
+            "n": 115,
+            "accuracy": 0.6260869565217392
+          },
+          "JP_RIK_H121": {
+            "n": 120,
+            "accuracy": 0.6166666666666667
+          },
+          "KR_SGI_H023": {
+            "n": 114,
+            "accuracy": 0.7456140350877193
+          },
+          "KR_SGI_H073": {
+            "n": 120,
+            "accuracy": 0.7166666666666667
+          },
+          "KR_SGI_H103": {
+            "n": 105,
+            "accuracy": 0.7523809523809524
+          },
+          "KR_SGI_H108": {
+            "n": 120,
+            "accuracy": 0.7333333333333333
+          },
+          "KR_SGI_H156": {
+            "n": 110,
+            "accuracy": 0.7909090909090909
+          },
+          "SG_HEL_H074": {
+            "n": 119,
+            "accuracy": 0.7478991596638656
+          },
+          "SG_HEL_H220": {
+            "n": 120,
+            "accuracy": 0.65
+          },
+          "SG_HEL_H273": {
+            "n": 120,
+            "accuracy": 0.6666666666666666
+          },
+          "SG_HEL_H323": {
+            "n": 120,
+            "accuracy": 0.7
+          },
+          "SG_HEL_H365": {
+            "n": 107,
+            "accuracy": 0.6822429906542056
+          },
+          "SG_HEL_H443": {
+            "n": 102,
+            "accuracy": 0.7843137254901961
+          },
+          "TH_MAH_H007": {
+            "n": 119,
+            "accuracy": 0.6386554621848739
+          },
+          "TH_MAH_H023": {
+            "n": 102,
+            "accuracy": 0.7254901960784313
+          },
+          "TH_MAH_H039": {
+            "n": 114,
+            "accuracy": 0.7368421052631579
+          },
+          "TH_MAH_H045": {
+            "n": 120,
+            "accuracy": 0.7583333333333333
+          }
+        },
+        "donor_accuracy_mean": 0.7030016187691828,
+        "donor_accuracy_sd": 0.05514693297532167,
+        "per_class_recall": {
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.9825
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.615
+          },
+          "CD8 T cells": {
+            "n": 400,
+            "recall": 0.3925
+          },
+          "Dendritic cells": {
+            "n": 303,
+            "recall": 0.297029702970297
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 400,
+            "recall": 0.8375
+          },
+          "NK cells": {
+            "n": 400,
+            "recall": 0.9875
+          }
+        },
+        "confusion_matrix": [
+          [
+            393,
+            0,
+            0,
+            1,
+            6,
+            0
+          ],
+          [
+            0,
+            246,
+            121,
+            0,
+            19,
+            14
+          ],
+          [
+            0,
+            118,
+            157,
+            2,
+            16,
+            107
+          ],
+          [
+            74,
+            0,
+            0,
+            90,
+            139,
+            0
+          ],
+          [
+            65,
+            0,
+            0,
+            0,
+            335,
+            0
+          ],
+          [
+            0,
+            0,
+            5,
+            0,
+            0,
+            395
+          ]
+        ]
+      }
+    },
+    "wilk_to_kang": {
+      "scgpt": {
+        "train_cohorts": [
+          "wilk"
+        ],
+        "test_cohort": "kang",
+        "model": "scgpt",
+        "classes": [
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 1737,
+        "n_test": 2074,
+        "n_test_donors": 8,
+        "metrics": {
+          "accuracy": 0.4648023143683703,
+          "balanced_accuracy": 0.48653256938379325,
+          "macro_f1": 0.4159697396734579,
+          "log_loss": 6.711671090659511,
+          "brier": 0.9891058928635317,
+          "ece": 0.4677049634168095,
+          "mean_confidence": 0.9318388363520688,
+          "mean_entropy": 0.1662797573429154,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 9,
+              "mean_confidence": 0.3674251370959812,
+              "accuracy": 0.4444444444444444
+            },
+            {
+              "bin": 4,
+              "n": 40,
+              "mean_confidence": 0.45972316190600393,
+              "accuracy": 0.35
+            },
+            {
+              "bin": 5,
+              "n": 84,
+              "mean_confidence": 0.5504363016003654,
+              "accuracy": 0.39285714285714285
+            },
+            {
+              "bin": 6,
+              "n": 67,
+              "mean_confidence": 0.6473827789078898,
+              "accuracy": 0.4925373134328358
+            },
+            {
+              "bin": 7,
+              "n": 86,
+              "mean_confidence": 0.7503725297229235,
+              "accuracy": 0.38372093023255816
+            },
+            {
+              "bin": 8,
+              "n": 126,
+              "mean_confidence": 0.8536682696569533,
+              "accuracy": 0.42063492063492064
+            },
+            {
+              "bin": 9,
+              "n": 1662,
+              "mean_confidence": 0.9923179656016123,
+              "accuracy": 0.4777376654632972
+            }
+          ],
+          "error_detection_auroc_confidence": 0.6089295727262533,
+          "error_detection_auprc_confidence": 0.5902997038791296,
+          "error_detection_auroc_entropy": 0.6176675638293896,
+          "selective_accuracy_at_0.50_coverage": 0.5216972034715526,
+          "selective_accuracy_at_0.80_coverage": 0.47860156720916214,
+          "selective_accuracy_at_0.90_coverage": 0.46973754686663094,
+          "selective_accuracy_at_0.95_coverage": 0.4685279187817259
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.43587598631890534,
+          0.4918192611215867
+        ],
+        "per_donor": {
+          "101": {
+            "n": 271,
+            "accuracy": 0.4612546125461255
+          },
+          "1015": {
+            "n": 280,
+            "accuracy": 0.40714285714285714
+          },
+          "1016": {
+            "n": 269,
+            "accuracy": 0.4758364312267658
+          },
+          "1039": {
+            "n": 188,
+            "accuracy": 0.44148936170212766
+          },
+          "107": {
+            "n": 200,
+            "accuracy": 0.435
+          },
+          "1244": {
+            "n": 297,
+            "accuracy": 0.5286195286195287
+          },
+          "1256": {
+            "n": 276,
+            "accuracy": 0.4420289855072464
+          },
+          "1488": {
+            "n": 293,
+            "accuracy": 0.5051194539249146
+          }
+        },
+        "donor_accuracy_mean": 0.4620614038336957,
+        "donor_accuracy_sd": 0.03972630469686842,
+        "per_class_recall": {
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.485
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.995
+          },
+          "CD8 T cells": {
+            "n": 346,
+            "recall": 0.028901734104046242
+          },
+          "Dendritic cells": {
+            "n": 203,
+            "recall": 0.9458128078817734
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 366,
+            "recall": 0.4644808743169399
+          },
+          "NK cells": {
+            "n": 359,
+            "recall": 0.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            194,
+            108,
+            4,
+            49,
+            45,
+            0
+          ],
+          [
+            1,
+            398,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            336,
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            4,
+            0,
+            192,
+            0,
+            0
+          ],
+          [
+            77,
+            89,
+            2,
+            28,
+            170,
+            0
+          ],
+          [
+            0,
+            354,
+            5,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "wilk"
+        ],
+        "test_cohort": "kang",
+        "model": "geneformer",
+        "classes": [
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 1737,
+        "n_test": 2074,
+        "n_test_donors": 8,
+        "metrics": {
+          "accuracy": 0.6769527483124397,
+          "balanced_accuracy": 0.68054239713531,
+          "macro_f1": 0.6411692706814697,
+          "log_loss": 2.477790181301199,
+          "brier": 0.5554601576127258,
+          "ece": 0.2433018077132557,
+          "mean_confidence": 0.9202545560256954,
+          "mean_entropy": 0.19656334498349437,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 3,
+              "mean_confidence": 0.35194893678029376,
+              "accuracy": 0.3333333333333333
+            },
+            {
+              "bin": 4,
+              "n": 25,
+              "mean_confidence": 0.4608516454696655,
+              "accuracy": 0.36
+            },
+            {
+              "bin": 5,
+              "n": 100,
+              "mean_confidence": 0.5471827954053878,
+              "accuracy": 0.41
+            },
+            {
+              "bin": 6,
+              "n": 91,
+              "mean_confidence": 0.6521307871891902,
+              "accuracy": 0.45054945054945056
+            },
+            {
+              "bin": 7,
+              "n": 128,
+              "mean_confidence": 0.7503515034914017,
+              "accuracy": 0.484375
+            },
+            {
+              "bin": 8,
+              "n": 152,
+              "mean_confidence": 0.8528907459817434,
+              "accuracy": 0.506578947368421
+            },
+            {
+              "bin": 9,
+              "n": 1575,
+              "mean_confidence": 0.9881169804694161,
+              "accuracy": 0.7447619047619047
+            }
+          ],
+          "error_detection_auroc_confidence": 0.723424543946932,
+          "error_detection_auprc_confidence": 0.5141265531307941,
+          "error_detection_auroc_entropy": 0.7245141812305991,
+          "selective_accuracy_at_0.50_coverage": 0.8235294117647058,
+          "selective_accuracy_at_0.80_coverage": 0.731163351416516,
+          "selective_accuracy_at_0.90_coverage": 0.7059453668987681,
+          "selective_accuracy_at_0.95_coverage": 0.6918781725888324
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.6549934475806451,
+          0.6984291828292079
+        ],
+        "per_donor": {
+          "101": {
+            "n": 271,
+            "accuracy": 0.6715867158671587
+          },
+          "1015": {
+            "n": 280,
+            "accuracy": 0.7
+          },
+          "1016": {
+            "n": 269,
+            "accuracy": 0.6468401486988847
+          },
+          "1039": {
+            "n": 188,
+            "accuracy": 0.6276595744680851
+          },
+          "107": {
+            "n": 200,
+            "accuracy": 0.69
+          },
+          "1244": {
+            "n": 297,
+            "accuracy": 0.6363636363636364
+          },
+          "1256": {
+            "n": 276,
+            "accuracy": 0.7210144927536232
+          },
+          "1488": {
+            "n": 293,
+            "accuracy": 0.7098976109215017
+          }
+        },
+        "donor_accuracy_mean": 0.6754202723841112,
+        "donor_accuracy_sd": 0.03529928364073517,
+        "per_class_recall": {
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.6125
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.9825
+          },
+          "CD8 T cells": {
+            "n": 346,
+            "recall": 0.12427745664739884
+          },
+          "Dendritic cells": {
+            "n": 203,
+            "recall": 0.8374384236453202
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 366,
+            "recall": 0.7103825136612022
+          },
+          "NK cells": {
+            "n": 359,
+            "recall": 0.8161559888579387
+          }
+        },
+        "confusion_matrix": [
+          [
+            245,
+            5,
+            0,
+            43,
+            103,
+            4
+          ],
+          [
+            0,
+            393,
+            0,
+            5,
+            0,
+            2
+          ],
+          [
+            1,
+            216,
+            43,
+            9,
+            0,
+            77
+          ],
+          [
+            16,
+            13,
+            0,
+            170,
+            2,
+            2
+          ],
+          [
+            63,
+            5,
+            0,
+            33,
+            260,
+            5
+          ],
+          [
+            1,
+            51,
+            11,
+            2,
+            1,
+            293
+          ]
+        ]
+      }
+    },
+    "wilk_to_aida": {
+      "scgpt": {
+        "train_cohorts": [
+          "wilk"
+        ],
+        "test_cohort": "aida",
+        "model": "scgpt",
+        "classes": [
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 1737,
+        "n_test": 2303,
+        "n_test_donors": 20,
+        "metrics": {
+          "accuracy": 0.6704298740772905,
+          "balanced_accuracy": 0.6729455445544555,
+          "macro_f1": 0.6565996779467519,
+          "log_loss": 3.037771745513292,
+          "brier": 0.623841258820484,
+          "ece": 0.3053156879095217,
+          "mean_confidence": 0.9749852501590305,
+          "mean_entropy": 0.06282265710466327,
+          "calibration_bins": [
+            {
+              "bin": 4,
+              "n": 3,
+              "mean_confidence": 0.4648859202861786,
+              "accuracy": 0.3333333333333333
+            },
+            {
+              "bin": 5,
+              "n": 24,
+              "mean_confidence": 0.546854205429554,
+              "accuracy": 0.5833333333333334
+            },
+            {
+              "bin": 6,
+              "n": 39,
+              "mean_confidence": 0.6582393203026209,
+              "accuracy": 0.5128205128205128
+            },
+            {
+              "bin": 7,
+              "n": 48,
+              "mean_confidence": 0.7489679281910261,
+              "accuracy": 0.3541666666666667
+            },
+            {
+              "bin": 8,
+              "n": 70,
+              "mean_confidence": 0.8521565573556082,
+              "accuracy": 0.4857142857142857
+            },
+            {
+              "bin": 9,
+              "n": 2119,
+              "mean_confidence": 0.9955635296673975,
+              "accuracy": 0.6880604058518169
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7009871183108398,
+          "error_detection_auprc_confidence": 0.4833433159891396,
+          "error_detection_auroc_entropy": 0.7041128222982244,
+          "selective_accuracy_at_0.50_coverage": 0.8098958333333334,
+          "selective_accuracy_at_0.80_coverage": 0.7258414766558089,
+          "selective_accuracy_at_0.90_coverage": 0.6917510853835022,
+          "selective_accuracy_at_0.95_coverage": 0.6819012797074955
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.6488695198031136,
+          0.6904298779007891
+        ],
+        "per_donor": {
+          "JP_RIK_H010": {
+            "n": 116,
+            "accuracy": 0.6206896551724138
+          },
+          "JP_RIK_H072": {
+            "n": 120,
+            "accuracy": 0.7583333333333333
+          },
+          "JP_RIK_H078": {
+            "n": 120,
+            "accuracy": 0.5916666666666667
+          },
+          "JP_RIK_H111": {
+            "n": 115,
+            "accuracy": 0.5565217391304348
+          },
+          "JP_RIK_H121": {
+            "n": 120,
+            "accuracy": 0.6416666666666667
+          },
+          "KR_SGI_H023": {
+            "n": 114,
+            "accuracy": 0.6842105263157895
+          },
+          "KR_SGI_H073": {
+            "n": 120,
+            "accuracy": 0.65
+          },
+          "KR_SGI_H103": {
+            "n": 105,
+            "accuracy": 0.6857142857142857
+          },
+          "KR_SGI_H108": {
+            "n": 120,
+            "accuracy": 0.7166666666666667
+          },
+          "KR_SGI_H156": {
+            "n": 110,
+            "accuracy": 0.6545454545454545
+          },
+          "SG_HEL_H074": {
+            "n": 119,
+            "accuracy": 0.7058823529411765
+          },
+          "SG_HEL_H220": {
+            "n": 120,
+            "accuracy": 0.6833333333333333
+          },
+          "SG_HEL_H273": {
+            "n": 120,
+            "accuracy": 0.7333333333333333
+          },
+          "SG_HEL_H323": {
+            "n": 120,
+            "accuracy": 0.7333333333333333
+          },
+          "SG_HEL_H365": {
+            "n": 107,
+            "accuracy": 0.6915887850467289
+          },
+          "SG_HEL_H443": {
+            "n": 102,
+            "accuracy": 0.6470588235294118
+          },
+          "TH_MAH_H007": {
+            "n": 119,
+            "accuracy": 0.6722689075630253
+          },
+          "TH_MAH_H023": {
+            "n": 102,
+            "accuracy": 0.6372549019607843
+          },
+          "TH_MAH_H039": {
+            "n": 114,
+            "accuracy": 0.6491228070175439
+          },
+          "TH_MAH_H045": {
+            "n": 120,
+            "accuracy": 0.6833333333333333
+          }
+        },
+        "donor_accuracy_mean": 0.6698262452801858,
+        "donor_accuracy_sd": 0.04892869573393294,
+        "per_class_recall": {
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.99
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.855
+          },
+          "CD8 T cells": {
+            "n": 400,
+            "recall": 0.505
+          },
+          "Dendritic cells": {
+            "n": 303,
+            "recall": 0.7326732673267327
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 400,
+            "recall": 0.8225
+          },
+          "NK cells": {
+            "n": 400,
+            "recall": 0.1325
+          }
+        },
+        "confusion_matrix": [
+          [
+            396,
+            0,
+            0,
+            2,
+            2,
+            0
+          ],
+          [
+            1,
+            342,
+            57,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            197,
+            202,
+            0,
+            0,
+            0
+          ],
+          [
+            81,
+            0,
+            0,
+            222,
+            0,
+            0
+          ],
+          [
+            71,
+            0,
+            0,
+            0,
+            329,
+            0
+          ],
+          [
+            0,
+            2,
+            345,
+            0,
+            0,
+            53
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "wilk"
+        ],
+        "test_cohort": "aida",
+        "model": "geneformer",
+        "classes": [
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 1737,
+        "n_test": 2303,
+        "n_test_donors": 20,
+        "metrics": {
+          "accuracy": 0.6178897090751194,
+          "balanced_accuracy": 0.6049216171617161,
+          "macro_f1": 0.5350535616626704,
+          "log_loss": 4.72936676802402,
+          "brier": 0.7094903288545436,
+          "ece": 0.3413439330022542,
+          "mean_confidence": 0.9592336420773735,
+          "mean_entropy": 0.10143956901307923,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 3,
+              "mean_confidence": 0.3680729071299235,
+              "accuracy": 0.0
+            },
+            {
+              "bin": 4,
+              "n": 17,
+              "mean_confidence": 0.47219711366821737,
+              "accuracy": 0.47058823529411764
+            },
+            {
+              "bin": 5,
+              "n": 54,
+              "mean_confidence": 0.5508686999479929,
+              "accuracy": 0.42592592592592593
+            },
+            {
+              "bin": 6,
+              "n": 51,
+              "mean_confidence": 0.6522493911724464,
+              "accuracy": 0.3137254901960784
+            },
+            {
+              "bin": 7,
+              "n": 67,
+              "mean_confidence": 0.7513386758405771,
+              "accuracy": 0.34328358208955223
+            },
+            {
+              "bin": 8,
+              "n": 90,
+              "mean_confidence": 0.85182393723064,
+              "accuracy": 0.37777777777777777
+            },
+            {
+              "bin": 9,
+              "n": 2021,
+              "mean_confidence": 0.9945413328408605,
+              "accuracy": 0.65264720435428
+            }
+          ],
+          "error_detection_auroc_confidence": 0.6992597265699866,
+          "error_detection_auprc_confidence": 0.5600204514152692,
+          "error_detection_auroc_entropy": 0.6941001724908964,
+          "selective_accuracy_at_0.50_coverage": 0.7855902777777778,
+          "selective_accuracy_at_0.80_coverage": 0.6796959826275787,
+          "selective_accuracy_at_0.90_coverage": 0.6454413892908828,
+          "selective_accuracy_at_0.95_coverage": 0.6293418647166362
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.5980137639468719,
+          0.6357668943093325
+        ],
+        "per_donor": {
+          "JP_RIK_H010": {
+            "n": 116,
+            "accuracy": 0.5344827586206896
+          },
+          "JP_RIK_H072": {
+            "n": 120,
+            "accuracy": 0.625
+          },
+          "JP_RIK_H078": {
+            "n": 120,
+            "accuracy": 0.5666666666666667
+          },
+          "JP_RIK_H111": {
+            "n": 115,
+            "accuracy": 0.6
+          },
+          "JP_RIK_H121": {
+            "n": 120,
+            "accuracy": 0.6083333333333333
+          },
+          "KR_SGI_H023": {
+            "n": 114,
+            "accuracy": 0.6754385964912281
+          },
+          "KR_SGI_H073": {
+            "n": 120,
+            "accuracy": 0.6916666666666667
+          },
+          "KR_SGI_H103": {
+            "n": 105,
+            "accuracy": 0.638095238095238
+          },
+          "KR_SGI_H108": {
+            "n": 120,
+            "accuracy": 0.6666666666666666
+          },
+          "KR_SGI_H156": {
+            "n": 110,
+            "accuracy": 0.6090909090909091
+          },
+          "SG_HEL_H074": {
+            "n": 119,
+            "accuracy": 0.6554621848739496
+          },
+          "SG_HEL_H220": {
+            "n": 120,
+            "accuracy": 0.5083333333333333
+          },
+          "SG_HEL_H273": {
+            "n": 120,
+            "accuracy": 0.6333333333333333
+          },
+          "SG_HEL_H323": {
+            "n": 120,
+            "accuracy": 0.5833333333333334
+          },
+          "SG_HEL_H365": {
+            "n": 107,
+            "accuracy": 0.6542056074766355
+          },
+          "SG_HEL_H443": {
+            "n": 102,
+            "accuracy": 0.6372549019607843
+          },
+          "TH_MAH_H007": {
+            "n": 119,
+            "accuracy": 0.6386554621848739
+          },
+          "TH_MAH_H023": {
+            "n": 102,
+            "accuracy": 0.6078431372549019
+          },
+          "TH_MAH_H039": {
+            "n": 114,
+            "accuracy": 0.6228070175438597
+          },
+          "TH_MAH_H045": {
+            "n": 120,
+            "accuracy": 0.6083333333333333
+          }
+        },
+        "donor_accuracy_mean": 0.6182501240129867,
+        "donor_accuracy_sd": 0.045217649134774794,
+        "per_class_recall": {
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 1.0
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.955
+          },
+          "CD8 T cells": {
+            "n": 400,
+            "recall": 0.005
+          },
+          "Dendritic cells": {
+            "n": 303,
+            "recall": 0.297029702970297
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 400,
+            "recall": 0.3875
+          },
+          "NK cells": {
+            "n": 400,
+            "recall": 0.985
+          }
+        },
+        "confusion_matrix": [
+          [
+            400,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            382,
+            1,
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            268,
+            2,
+            0,
+            0,
+            130
+          ],
+          [
+            185,
+            1,
+            0,
+            90,
+            0,
+            27
+          ],
+          [
+            225,
+            0,
+            0,
+            1,
+            155,
+            19
+          ],
+          [
+            0,
+            2,
+            4,
+            0,
+            0,
+            394
+          ]
+        ]
+      }
+    },
+    "aida_to_kang": {
+      "scgpt": {
+        "train_cohorts": [
+          "aida"
+        ],
+        "test_cohort": "kang",
+        "model": "scgpt",
+        "classes": [
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2303,
+        "n_test": 2074,
+        "n_test_donors": 8,
+        "metrics": {
+          "accuracy": 0.4127290260366442,
+          "balanced_accuracy": 0.45975955570080784,
+          "macro_f1": 0.37600160913602315,
+          "log_loss": 4.572352166291045,
+          "brier": 1.0035262064229558,
+          "ece": 0.4731357224364634,
+          "mean_confidence": 0.8858647484731076,
+          "mean_entropy": 0.28759670640014406,
+          "calibration_bins": [
+            {
+              "bin": 2,
+              "n": 2,
+              "mean_confidence": 0.2667139619588852,
+              "accuracy": 0.0
+            },
+            {
+              "bin": 3,
+              "n": 12,
+              "mean_confidence": 0.3721451411644618,
+              "accuracy": 0.3333333333333333
+            },
+            {
+              "bin": 4,
+              "n": 51,
+              "mean_confidence": 0.4664602308881049,
+              "accuracy": 0.19607843137254902
+            },
+            {
+              "bin": 5,
+              "n": 120,
+              "mean_confidence": 0.5534179190794627,
+              "accuracy": 0.16666666666666666
+            },
+            {
+              "bin": 6,
+              "n": 147,
+              "mean_confidence": 0.6499763593381765,
+              "accuracy": 0.25170068027210885
+            },
+            {
+              "bin": 7,
+              "n": 161,
+              "mean_confidence": 0.7514222475312511,
+              "accuracy": 0.18633540372670807
+            },
+            {
+              "bin": 8,
+              "n": 223,
+              "mean_confidence": 0.8513267475927891,
+              "accuracy": 0.21524663677130046
+            },
+            {
+              "bin": 9,
+              "n": 1358,
+              "mean_confidence": 0.9835886047585196,
+              "accuracy": 0.520618556701031
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7863727306907293,
+          "error_detection_auprc_confidence": 0.7809716834657969,
+          "error_detection_auroc_entropy": 0.7855819253257216,
+          "selective_accuracy_at_0.50_coverage": 0.6017357762777242,
+          "selective_accuracy_at_0.80_coverage": 0.4641350210970464,
+          "selective_accuracy_at_0.90_coverage": 0.437064809855383,
+          "selective_accuracy_at_0.95_coverage": 0.4248730964467005
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.3678322550957109,
+          0.45288144282653775
+        ],
+        "per_donor": {
+          "101": {
+            "n": 271,
+            "accuracy": 0.3985239852398524
+          },
+          "1015": {
+            "n": 280,
+            "accuracy": 0.4107142857142857
+          },
+          "1016": {
+            "n": 269,
+            "accuracy": 0.44981412639405205
+          },
+          "1039": {
+            "n": 188,
+            "accuracy": 0.2765957446808511
+          },
+          "107": {
+            "n": 200,
+            "accuracy": 0.315
+          },
+          "1244": {
+            "n": 297,
+            "accuracy": 0.49158249158249157
+          },
+          "1256": {
+            "n": 276,
+            "accuracy": 0.39855072463768115
+          },
+          "1488": {
+            "n": 293,
+            "accuracy": 0.4812286689419795
+          }
+        },
+        "donor_accuracy_mean": 0.40275125339889917,
+        "donor_accuracy_sd": 0.07557307401894904,
+        "per_class_recall": {
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.195
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.2
+          },
+          "CD8 T cells": {
+            "n": 346,
+            "recall": 0.18208092485549132
+          },
+          "Dendritic cells": {
+            "n": 203,
+            "recall": 0.9605911330049262
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 366,
+            "recall": 0.24316939890710382
+          },
+          "NK cells": {
+            "n": 359,
+            "recall": 0.9777158774373259
+          }
+        },
+        "confusion_matrix": [
+          [
+            78,
+            0,
+            4,
+            225,
+            1,
+            92
+          ],
+          [
+            11,
+            80,
+            142,
+            102,
+            1,
+            64
+          ],
+          [
+            0,
+            5,
+            63,
+            35,
+            0,
+            243
+          ],
+          [
+            5,
+            0,
+            1,
+            195,
+            0,
+            2
+          ],
+          [
+            150,
+            0,
+            10,
+            78,
+            89,
+            39
+          ],
+          [
+            0,
+            1,
+            3,
+            4,
+            0,
+            351
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "aida"
+        ],
+        "test_cohort": "kang",
+        "model": "geneformer",
+        "classes": [
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2303,
+        "n_test": 2074,
+        "n_test_donors": 8,
+        "metrics": {
+          "accuracy": 0.6133076181292189,
+          "balanced_accuracy": 0.6027280383042578,
+          "macro_f1": 0.5660445752309234,
+          "log_loss": 2.676813536496019,
+          "brier": 0.6775461654419312,
+          "ece": 0.31608220729384157,
+          "mean_confidence": 0.9293898254230604,
+          "mean_entropy": 0.1748245007321764,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 5,
+              "mean_confidence": 0.3728519856929779,
+              "accuracy": 0.2
+            },
+            {
+              "bin": 4,
+              "n": 27,
+              "mean_confidence": 0.46597888513847635,
+              "accuracy": 0.37037037037037035
+            },
+            {
+              "bin": 5,
+              "n": 83,
+              "mean_confidence": 0.5497761885803866,
+              "accuracy": 0.42168674698795183
+            },
+            {
+              "bin": 6,
+              "n": 85,
+              "mean_confidence": 0.652879468833699,
+              "accuracy": 0.3411764705882353
+            },
+            {
+              "bin": 7,
+              "n": 113,
+              "mean_confidence": 0.7536287413234204,
+              "accuracy": 0.40707964601769914
+            },
+            {
+              "bin": 8,
+              "n": 116,
+              "mean_confidence": 0.8470686283604852,
+              "accuracy": 0.39655172413793105
+            },
+            {
+              "bin": 9,
+              "n": 1645,
+              "mean_confidence": 0.9900076723026288,
+              "accuracy": 0.6717325227963525
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7395549059740585,
+          "error_detection_auprc_confidence": 0.5805243818823925,
+          "error_detection_auroc_entropy": 0.7404876174344015,
+          "selective_accuracy_at_0.50_coverage": 0.8042430086788814,
+          "selective_accuracy_at_0.80_coverage": 0.6690777576853526,
+          "selective_accuracy_at_0.90_coverage": 0.6395286555972148,
+          "selective_accuracy_at_0.95_coverage": 0.6243654822335025
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.59498031496063,
+          0.6292850146914789
+        ],
+        "per_donor": {
+          "101": {
+            "n": 271,
+            "accuracy": 0.6383763837638377
+          },
+          "1015": {
+            "n": 280,
+            "accuracy": 0.6285714285714286
+          },
+          "1016": {
+            "n": 269,
+            "accuracy": 0.5947955390334573
+          },
+          "1039": {
+            "n": 188,
+            "accuracy": 0.5425531914893617
+          },
+          "107": {
+            "n": 200,
+            "accuracy": 0.65
+          },
+          "1244": {
+            "n": 297,
+            "accuracy": 0.6127946127946128
+          },
+          "1256": {
+            "n": 276,
+            "accuracy": 0.6014492753623188
+          },
+          "1488": {
+            "n": 293,
+            "accuracy": 0.6245733788395904
+          }
+        },
+        "donor_accuracy_mean": 0.6116392262318259,
+        "donor_accuracy_sd": 0.03338557504680456,
+        "per_class_recall": {
+          "CD14+ Monocytes": {
+            "n": 400,
+            "recall": 0.235
+          },
+          "CD4 T cells": {
+            "n": 400,
+            "recall": 0.8175
+          },
+          "CD8 T cells": {
+            "n": 346,
+            "recall": 0.17630057803468208
+          },
+          "Dendritic cells": {
+            "n": 203,
+            "recall": 0.4729064039408867
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 366,
+            "recall": 0.9480874316939891
+          },
+          "NK cells": {
+            "n": 359,
+            "recall": 0.9665738161559888
+          }
+        },
+        "confusion_matrix": [
+          [
+            94,
+            2,
+            1,
+            6,
+            294,
+            3
+          ],
+          [
+            1,
+            327,
+            20,
+            1,
+            3,
+            48
+          ],
+          [
+            0,
+            128,
+            61,
+            0,
+            6,
+            151
+          ],
+          [
+            11,
+            9,
+            0,
+            96,
+            50,
+            37
+          ],
+          [
+            10,
+            1,
+            3,
+            4,
+            347,
+            1
+          ],
+          [
+            0,
+            8,
+            3,
+            0,
+            1,
+            347
+          ]
+        ]
+      }
+    },
+    "aida_to_wilk": {
+      "scgpt": {
+        "train_cohorts": [
+          "aida"
+        ],
+        "test_cohort": "wilk",
+        "model": "scgpt",
+        "classes": [
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2303,
+        "n_test": 1737,
+        "n_test_donors": 6,
+        "metrics": {
+          "accuracy": 0.6361542890040299,
+          "balanced_accuracy": 0.639392843712047,
+          "macro_f1": 0.6349111570512361,
+          "log_loss": 2.0423638230464554,
+          "brier": 0.6136996009454417,
+          "ece": 0.25569557944590426,
+          "mean_confidence": 0.8918498684499342,
+          "mean_entropy": 0.27036905842124537,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 9,
+              "mean_confidence": 0.3769493036799961,
+              "accuracy": 0.2222222222222222
+            },
+            {
+              "bin": 4,
+              "n": 40,
+              "mean_confidence": 0.46336997747421266,
+              "accuracy": 0.4
+            },
+            {
+              "bin": 5,
+              "n": 113,
+              "mean_confidence": 0.5552736330876308,
+              "accuracy": 0.4690265486725664
+            },
+            {
+              "bin": 6,
+              "n": 109,
+              "mean_confidence": 0.6533131774412383,
+              "accuracy": 0.41284403669724773
+            },
+            {
+              "bin": 7,
+              "n": 111,
+              "mean_confidence": 0.7466863168252481,
+              "accuracy": 0.6126126126126126
+            },
+            {
+              "bin": 8,
+              "n": 177,
+              "mean_confidence": 0.8490546904714767,
+              "accuracy": 0.5706214689265536
+            },
+            {
+              "bin": 9,
+              "n": 1178,
+              "mean_confidence": 0.9847996268288591,
+              "accuracy": 0.6960950764006791
+            }
+          ],
+          "error_detection_auroc_confidence": 0.647363823815797,
+          "error_detection_auprc_confidence": 0.49721816622084275,
+          "error_detection_auroc_entropy": 0.6515622315138324,
+          "selective_accuracy_at_0.50_coverage": 0.7223502304147466,
+          "selective_accuracy_at_0.80_coverage": 0.6784172661870503,
+          "selective_accuracy_at_0.90_coverage": 0.6564299424184261,
+          "selective_accuracy_at_0.95_coverage": 0.6484848484848484
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.5933333333333334,
+          0.6706966033390904
+        ],
+        "per_donor": {
+          "H1": {
+            "n": 300,
+            "accuracy": 0.5433333333333333
+          },
+          "H2": {
+            "n": 300,
+            "accuracy": 0.69
+          },
+          "H3": {
+            "n": 254,
+            "accuracy": 0.6692913385826772
+          },
+          "H4": {
+            "n": 300,
+            "accuracy": 0.6733333333333333
+          },
+          "H5": {
+            "n": 300,
+            "accuracy": 0.62
+          },
+          "H6": {
+            "n": 283,
+            "accuracy": 0.6254416961130742
+          }
+        },
+        "donor_accuracy_mean": 0.6368999502270697,
+        "donor_accuracy_sd": 0.05360563483817124,
+        "per_class_recall": {
+          "CD14+ Monocytes": {
+            "n": 300,
+            "recall": 0.82
+          },
+          "CD4 T cells": {
+            "n": 300,
+            "recall": 0.48333333333333334
+          },
+          "CD8 T cells": {
+            "n": 300,
+            "recall": 0.07333333333333333
+          },
+          "Dendritic cells": {
+            "n": 269,
+            "recall": 0.8029739776951673
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 268,
+            "recall": 0.6567164179104478
+          },
+          "NK cells": {
+            "n": 300,
+            "recall": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            246,
+            0,
+            1,
+            4,
+            1,
+            48
+          ],
+          [
+            0,
+            145,
+            73,
+            0,
+            0,
+            82
+          ],
+          [
+            1,
+            4,
+            22,
+            1,
+            0,
+            272
+          ],
+          [
+            17,
+            0,
+            0,
+            216,
+            0,
+            36
+          ],
+          [
+            25,
+            0,
+            7,
+            0,
+            176,
+            60
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            300
+          ]
+        ]
+      },
+      "geneformer": {
+        "train_cohorts": [
+          "aida"
+        ],
+        "test_cohort": "wilk",
+        "model": "geneformer",
+        "classes": [
+          "CD14+ Monocytes",
+          "CD4 T cells",
+          "CD8 T cells",
+          "Dendritic cells",
+          "FCGR3A+ Monocytes",
+          "NK cells"
+        ],
+        "n_train": 2303,
+        "n_test": 1737,
+        "n_test_donors": 6,
+        "metrics": {
+          "accuracy": 0.7271157167530224,
+          "balanced_accuracy": 0.7233438137688264,
+          "macro_f1": 0.7110236979681095,
+          "log_loss": 1.39307865860438,
+          "brier": 0.4576522336846097,
+          "ece": 0.19548888867383168,
+          "mean_confidence": 0.9225316081296869,
+          "mean_entropy": 0.19028006818446067,
+          "calibration_bins": [
+            {
+              "bin": 3,
+              "n": 3,
+              "mean_confidence": 0.3913003106911977,
+              "accuracy": 0.3333333333333333
+            },
+            {
+              "bin": 4,
+              "n": 15,
+              "mean_confidence": 0.4624401231606801,
+              "accuracy": 0.4666666666666667
+            },
+            {
+              "bin": 5,
+              "n": 82,
+              "mean_confidence": 0.5477039130722604,
+              "accuracy": 0.4268292682926829
+            },
+            {
+              "bin": 6,
+              "n": 84,
+              "mean_confidence": 0.6475661829823539,
+              "accuracy": 0.5
+            },
+            {
+              "bin": 7,
+              "n": 95,
+              "mean_confidence": 0.7568918372455397,
+              "accuracy": 0.5052631578947369
+            },
+            {
+              "bin": 8,
+              "n": 132,
+              "mean_confidence": 0.856334800973083,
+              "accuracy": 0.5303030303030303
+            },
+            {
+              "bin": 9,
+              "n": 1326,
+              "mean_confidence": 0.9879929879581946,
+              "accuracy": 0.799396681749623
+            }
+          ],
+          "error_detection_auroc_confidence": 0.7329494773344558,
+          "error_detection_auprc_confidence": 0.469570221509284,
+          "error_detection_auroc_entropy": 0.7358025062556167,
+          "selective_accuracy_at_0.50_coverage": 0.8721198156682027,
+          "selective_accuracy_at_0.80_coverage": 0.7863309352517985,
+          "selective_accuracy_at_0.90_coverage": 0.7575175943698017,
+          "selective_accuracy_at_0.95_coverage": 0.7424242424242424
+        },
+        "accuracy_donor_bootstrap_95ci": [
+          0.6983333333333334,
+          0.7536806342015855
+        ],
+        "per_donor": {
+          "H1": {
+            "n": 300,
+            "accuracy": 0.6666666666666666
+          },
+          "H2": {
+            "n": 300,
+            "accuracy": 0.7566666666666667
+          },
+          "H3": {
+            "n": 254,
+            "accuracy": 0.7440944881889764
+          },
+          "H4": {
+            "n": 300,
+            "accuracy": 0.7666666666666667
+          },
+          "H5": {
+            "n": 300,
+            "accuracy": 0.7
+          },
+          "H6": {
+            "n": 283,
+            "accuracy": 0.7314487632508834
+          }
+        },
+        "donor_accuracy_mean": 0.7275905419066433,
+        "donor_accuracy_sd": 0.03776926594232705,
+        "per_class_recall": {
+          "CD14+ Monocytes": {
+            "n": 300,
+            "recall": 0.9733333333333334
+          },
+          "CD4 T cells": {
+            "n": 300,
+            "recall": 0.8433333333333334
+          },
+          "CD8 T cells": {
+            "n": 300,
+            "recall": 0.33
+          },
+          "Dendritic cells": {
+            "n": 269,
+            "recall": 0.44981412639405205
+          },
+          "FCGR3A+ Monocytes": {
+            "n": 268,
+            "recall": 0.7835820895522388
+          },
+          "NK cells": {
+            "n": 300,
+            "recall": 0.96
+          }
+        },
+        "confusion_matrix": [
+          [
+            292,
+            2,
+            0,
+            0,
+            6,
+            0
+          ],
+          [
+            2,
+            253,
+            34,
+            0,
+            0,
+            11
+          ],
+          [
+            0,
+            49,
+            99,
+            1,
+            0,
+            151
+          ],
+          [
+            88,
+            2,
+            1,
+            121,
+            2,
+            55
+          ],
+          [
+            57,
+            0,
+            0,
+            0,
+            210,
+            1
+          ],
+          [
+            1,
+            2,
+            9,
+            0,
+            0,
+            288
+          ]
+        ]
+      }
+    }
+  },
+  "paired_contrasts": {
+    "kang_to_wilk": {
+      "scgpt_minus_geneformer_accuracy": -0.2950417280314188,
+      "donor_bootstrap_95ci": [
+        -0.32030848329048844,
+        -0.26884301488238116
+      ],
+      "material": true
+    },
+    "kang_to_aida": {
+      "scgpt_minus_geneformer_accuracy": -0.09311892296185487,
+      "donor_bootstrap_95ci": [
+        -0.12414571436558873,
+        -0.06259368918372409
+      ],
+      "material": true
+    },
+    "wilk_to_kang": {
+      "scgpt_minus_geneformer_accuracy": -0.17096114519427397,
+      "donor_bootstrap_95ci": [
+        -0.20442615634664876,
+        -0.13798809508012547
+      ],
+      "material": true
+    },
+    "wilk_to_aida": {
+      "scgpt_minus_geneformer_accuracy": 0.03889304412864614,
+      "donor_bootstrap_95ci": [
+        0.018924877764039272,
+        0.05982994477911646
+      ],
+      "material": true
+    },
+    "aida_to_kang": {
+      "scgpt_minus_geneformer_accuracy": -0.22985685071574646,
+      "donor_bootstrap_95ci": [
+        -0.2686689999070703,
+        -0.1966434683368078
+      ],
+      "material": true
+    },
+    "aida_to_wilk": {
+      "scgpt_minus_geneformer_accuracy": -0.08640157093765333,
+      "donor_bootstrap_95ci": [
+        -0.09734964322120285,
+        -0.07537205952952472
+      ],
+      "material": true
+    }
+  }
+}

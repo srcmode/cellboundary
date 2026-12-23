@@ -1,0 +1,20 @@
+{
+  "experiment_id": "CB-015",
+  "title": "AIDA bounded unseen cohort donor held out pilot",
+  "protocol_sha256": "8ff0f601ad9c70a54f5489e2a9ec6b4ce8699b943d166b5b1d9fd5ed445e6664",
+  "amendment01_sha256": "55b14538d4543d6ef660f46f6b4005c4cbfe6427ed2f643c80a54fc6c5614e83",
+  "selected_cells": 2900,
+  "donors": 20,
+  "classes": [
+    "B cells",
+    "CD4 T cells",
+    "CD8 T cells",
+    "NK cells",
+    "CD14 monocytes",
+    "FCGR3A monocytes",
+    "dendritic cells",
+    "platelet or megakaryocyte lineage"
+  ],
+  "full_cohort_extraction": "NO_GO",
+  "scope": "bounded pilot"
+}

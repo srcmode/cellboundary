@@ -1,0 +1,14 @@
+{
+  "experiment_id": "CB-014",
+  "study": "Runtime study",
+  "started_utc": "2026-12-21T17:03:16.323237+00:00",
+  "finished_utc": "2026-12-21T17:10:22.728531+00:00",
+  "real_cells_max_subset": 48,
+  "nested_subsets": [
+    12,
+    24,
+    48
+  ],
+  "repeats_24_cells": 3,
+  "historical_artifacts_modified": false
+}

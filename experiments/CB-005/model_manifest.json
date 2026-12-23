@@ -1,0 +1,4 @@
+{
+  "model": "Geneformer V1-10M frozen embeddings from CB-004 (see experiments/CB-004/model_manifest.json)",
+  "new_inference": false
+}

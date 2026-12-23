@@ -1,0 +1,113 @@
+{
+  "model": "Geneformer V1-10M frozen CB-004 revision",
+  "weights_sha256": "a5e33a757431643b3697de7ef6127950cdc49e06e58d4266b3a3ab191b683f14",
+  "config_sha256": "9cf69ca3bdb0215c4188b54c451b6f02adfe68b8f66011a57d0f32845133fd4b",
+  "dictionary_sha256": {
+    "geneformer_gene_dictionaries_30m_ensembl_mapping_dict_gc30M.pkl": "eac0fb0b3007267871b6305ac0003ceba19d4f28d85686cb9067ecf142787869",
+    "geneformer_gene_dictionaries_30m_gene_median_dictionary_gc30M.pkl": "b3b589bb5ec75040d05fc44dd6bf0184cf87f3c362cf158d196a6ed3b7fe5f39",
+    "geneformer_gene_dictionaries_30m_token_dictionary_gc30M.pkl": "ab9dc40973fa5224d77b793e2fd114cacf3d08423ed9c4c49caf0ba9c7f218f1"
+  },
+  "batch_size": 16,
+  "pooling": "mean non pad",
+  "head": "StandardScaler plus logistic regression C 1.0 max_iter 1000 trained on full CB-004 Kang pilot embeddings; subset baseline is in sample for the head",
+  "variant_source": {
+    "delete_t_cell": {
+      "source": "reused_cb019_checkpoint_exact_sequence_key_match",
+      "cache_key": "971b273a32e9a0adc16732b7a35260c848a68b55d9a9e8bccf0f0af332f01517",
+      "historical_artifact_pathath": "data/raw/cb004/embeddings_cb007_delete_t_cell.npz",
+      "historical_cache_sha256": "2ed82b001174411238344e8f404be9db20b14650097727c40a7ab5f1cd57d5f4",
+      "marker_tokens_remaining_total": 0,
+      "deletion_count_total": 860,
+      "deletion_count_mean_per_cell": 0.7131011608623549,
+      "deletion_count_min": 0,
+      "deletion_count_max": 5
+    },
+    "delete_b_cell": {
+      "source": "reused_cb019_checkpoint_exact_sequence_key_match",
+      "cache_key": "65817e07ace6436f933203eea6ec2b7adca882f0c7e5d0d57c44dd14f0fa3f75",
+      "historical_artifact_pathath": "data/raw/cb004/embeddings_cb007_delete_b_cell.npz",
+      "historical_cache_sha256": "83bed9e65b90a7cb1ca61f48feae6aee2f43439cd50c5d17dd0ae8b006998f2c",
+      "marker_tokens_remaining_total": 0,
+      "deletion_count_total": 2143,
+      "deletion_count_mean_per_cell": 1.7769485903814262,
+      "deletion_count_min": 0,
+      "deletion_count_max": 6
+    },
+    "delete_monocyte": {
+      "source": "reused_cb019_checkpoint_exact_sequence_key_match",
+      "cache_key": "2930e38780bb90d59fd54d8b0997289551fc197459f0a6927f13d317f85a0fd1",
+      "historical_artifact_pathath": "data/raw/cb004/embeddings_cb007_delete_monocyte.npz",
+      "historical_cache_sha256": "8213f50bb6e38d128ecfdc1eeef25e7be191f6ba8f8316c86a33430290019e49",
+      "marker_tokens_remaining_total": 0,
+      "deletion_count_total": 2115,
+      "deletion_count_mean_per_cell": 1.7537313432835822,
+      "deletion_count_min": 0,
+      "deletion_count_max": 7
+    },
+    "delete_nk": {
+      "source": "reused_cb019_checkpoint_exact_sequence_key_match",
+      "cache_key": "4bb3c6b30ac23d4c27288f8c9286368b33729d80df90307045180e194a0cd690",
+      "historical_artifact_pathath": "data/raw/cb004/embeddings_cb007_delete_nk.npz",
+      "historical_cache_sha256": "b6650c13137be30323e9f5b9f7593400138f4390cb0de75fa339a80939b59aab",
+      "marker_tokens_remaining_total": 0,
+      "deletion_count_total": 996,
+      "deletion_count_mean_per_cell": 0.8258706467661692,
+      "deletion_count_min": 0,
+      "deletion_count_max": 5
+    },
+    "delete_megakaryocyte": {
+      "source": "reused_cb019_checkpoint_exact_sequence_key_match",
+      "cache_key": "e969da6d3a6696e130e4d69c98f8df854bc5df5a0c83952d1a15ac37b553707e",
+      "historical_artifact_pathath": "data/raw/cb004/embeddings_cb007_delete_megakaryocyte.npz",
+      "historical_cache_sha256": "7fc1a8e73c891be51422ffddb60b00265ed7c0ac6911f5b79b663b9a52be6fca",
+      "marker_tokens_remaining_total": 0,
+      "deletion_count_total": 294,
+      "deletion_count_mean_per_cell": 0.24378109452736318,
+      "deletion_count_min": 0,
+      "deletion_count_max": 4
+    },
+    "delete_all_markers": {
+      "source": "reused_cb019_checkpoint_exact_sequence_key_match",
+      "cache_key": "ccdee4ef90884d07cc4e97b91aa224d19d6ff1f055182808861762548f9e2508",
+      "historical_artifact_pathath": "data/raw/cb004/embeddings_cb007_delete_all_markers.npz",
+      "historical_cache_sha256": "651af4d9c4a313b14beb2e3154c66cfcdaa491499fb7615794d24d5ccc0047d5",
+      "marker_tokens_remaining_total": 0,
+      "deletion_count_total": 6408,
+      "deletion_count_mean_per_cell": 5.313432835820896,
+      "deletion_count_min": 0,
+      "deletion_count_max": 14
+    },
+    "delete_random_matched": {
+      "source": "reused_cb019_checkpoint_exact_sequence_key_match",
+      "cache_key": "8df08f1a1dac8917801c232da43c4b7b4303c50a1a0f1567db39e5f9b4ec8be2",
+      "historical_artifact_pathath": "data/raw/cb004/embeddings_cb007_delete_random_matched.npz",
+      "historical_cache_sha256": "cea80ec99ec06124e8298f180f16266f34179c57fd439a5f2d70c216708c35eb",
+      "marker_tokens_remaining_total": 6408,
+      "deletion_count_total": 6408,
+      "deletion_count_mean_per_cell": 5.313432835820896,
+      "deletion_count_min": 0,
+      "deletion_count_max": 14
+    }
+  },
+  "preregistration_sha256": "7ba93cf03f9da9e27c9a772b8cdf6b31a2892df85b48a3b5c1a747f5a0365bbc",
+  "script_sha256": "7eaf3bd71c42fd29972a662512bf1d57cf05c2cb319d7ed45feff83804a6f6d6",
+  "fixed_cb007_script_sha256": "8bddb67057ca4a6c48e70a83b0d6202271a69895a5c681359c3990884b6f78a6",
+  "embeddings_pilot_sha256": "09a1038b66c8896f36579a1e08ae5b733b98935ab522c9ec6c06b7788329ba38",
+  "historical_hashes": {
+    "metrics.json": "70ba511679d7b58e9ecc5b2da374f78f2ca7161626fe07eccf6a1cf74a92d602",
+    "analysis_report.md": "b23cea034096259a7725368bc5595cce03c7368362ae009a7419d2e4d679d913",
+    "experiment_metadata.json": "1c7e3bc1967ef4be1025c443da68f896cbb4cfbd450f6489ec1f40def4dbc466",
+    "dataset_manifest.json": "3f02a5a8f416238ef7a82330a8ae0a595ea49edf6b18a4615e9f200f013b18c1",
+    "model_manifest.json": "84cc4350dbc3bc422048c07c189f7f8fe2376cae8d0bacd44da60f2379bde9c0",
+    "run.log": "11a860d353ca1ebc212a349d5a81097a0571bde0acc2a2faf79f97e56c302b04"
+  },
+  "historical_cache_hashes": {
+    "delete_t_cell": "2ed82b001174411238344e8f404be9db20b14650097727c40a7ab5f1cd57d5f4",
+    "delete_b_cell": "83bed9e65b90a7cb1ca61f48feae6aee2f43439cd50c5d17dd0ae8b006998f2c",
+    "delete_monocyte": "8213f50bb6e38d128ecfdc1eeef25e7be191f6ba8f8316c86a33430290019e49",
+    "delete_nk": "b6650c13137be30323e9f5b9f7593400138f4390cb0de75fa339a80939b59aab",
+    "delete_megakaryocyte": "7fc1a8e73c891be51422ffddb60b00265ed7c0ac6911f5b79b663b9a52be6fca",
+    "delete_all_markers": "651af4d9c4a313b14beb2e3154c66cfcdaa491499fb7615794d24d5ccc0047d5",
+    "delete_random_matched": "cea80ec99ec06124e8298f180f16266f34179c57fd439a5f2d70c216708c35eb"
+  }
+}

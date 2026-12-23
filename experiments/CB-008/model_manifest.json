@@ -1,0 +1,4 @@
+{
+  "model": "Geneformer V1-10M frozen CB-004 embeddings; no new inference",
+  "meta_classifier": "Logistic regression on geometry+confidence, donor-held-out"
+}

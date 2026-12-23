@@ -1,0 +1,22 @@
+{
+  "experiment_id": "CB-005",
+  "title": "Context-shift decomposition in Geneformer embedding space",
+  "hypothesis": "Cohort context explains a material share of embedding variation beyond label, donor-within-cohort less, and larger class centroid shift predicts worse transfer recall.",
+  "started_utc": "2026-12-20T20:59:43.936242+00:00",
+  "runtime_seconds": 38.194647789001465,
+  "config": {
+    "seed": 20261220,
+    "cap": 50,
+    "shared_classes": [
+      "B cells",
+      "CD14+ Monocytes",
+      "CD4 T cells",
+      "CD8 T cells",
+      "Dendritic cells",
+      "FCGR3A+ Monocytes",
+      "NK cells"
+    ],
+    "logistic_C": 1.0
+  },
+  "hardware": "CPU only, no GPU"
+}

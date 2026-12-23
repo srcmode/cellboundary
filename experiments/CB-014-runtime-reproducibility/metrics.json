@@ -1,0 +1,69 @@
+{
+  "repeat_summary": {
+    "scgpt": {
+      "seconds_per_cell_values": [
+        2.129054062083327,
+        2.215758643749998,
+        2.5467021346666647
+      ],
+      "median": 2.215758643749998,
+      "mean": 2.2971716134999967,
+      "stdev": 0.22040538075505303,
+      "coefficient_of_variation": 0.09594641491292019
+    },
+    "geneformer": {
+      "seconds_per_cell_values": [
+        0.5959595065833317,
+        0.6001833251249972,
+        0.5752345909999974
+      ],
+      "median": 0.5959595065833317,
+      "mean": 0.5904591409027754,
+      "stdev": 0.013352915433524737,
+      "coefficient_of_variation": 0.022614461371719907
+    }
+  },
+  "scaling_seconds_per_cell": {
+    "scgpt": {
+      "12": 2.7102779559166756,
+      "24": 2.215758643749998,
+      "48": 2.308820813708332
+    },
+    "geneformer": {
+      "12": 0.7833439723333223,
+      "24": 0.5959595065833317,
+      "48": 0.880083878000003
+    }
+  },
+  "reproducibility": {
+    "scgpt": {
+      "rep2_vs_rep1": {
+        "hash_equal": true,
+        "max_abs_diff": 0.0,
+        "median_cosine": 1.0,
+        "min_cosine": 1.0
+      },
+      "rep3_vs_rep1": {
+        "hash_equal": true,
+        "max_abs_diff": 0.0,
+        "median_cosine": 1.0,
+        "min_cosine": 1.0
+      }
+    },
+    "geneformer": {
+      "rep2_vs_rep1": {
+        "hash_equal": true,
+        "max_abs_diff": 0.0,
+        "median_cosine": 1.0,
+        "min_cosine": 0.9999999403953552
+      },
+      "rep3_vs_rep1": {
+        "hash_equal": true,
+        "max_abs_diff": 0.0,
+        "median_cosine": 1.0,
+        "min_cosine": 0.9999999403953552
+      }
+    }
+  },
+  "peak_rss_gib": 1.5505409240722656
+}

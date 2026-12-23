@@ -1,0 +1,4 @@
+CB-008 started 2026-12-20T20:59:05.857885+00:00
+kang: conf AUROC 0.7830 geometry 0.8468 combined 0.8555 features {'knn_pred_purity': 0.8469221256757643, 'knn_mean_cosine': 0.6240200048151634, 'centroid_margin': 0.7987174155704875, 'pred_centroid_cosine': 0.6935750399439691, 'embeddings_norm': 0.5284160301166583, 'donor_centroid_cosine': 0.4628696185077371}
+wilk: conf AUROC 0.8609 geometry 0.8828 combined 0.8988 features {'knn_pred_purity': 0.8827779116032197, 'knn_mean_cosine': 0.5957624866059192, 'centroid_margin': 0.8248760268795323, 'pred_centroid_cosine': 0.6564698602031748, 'embeddings_norm': 0.5586494613295234, 'donor_centroid_cosine': 0.39962953425977454}
+Completed in 30.3s

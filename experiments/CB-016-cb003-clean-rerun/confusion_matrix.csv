@@ -1,0 +1,9 @@
+,B cells,CD14+ Monocytes,CD4 T cells,CD8 T cells,Dendritic cells,FCGR3A+ Monocytes,NK cells,Platelet
+B cells,1850,2,3,7,1,0,5,1
+CD14+ Monocytes,0,1677,0,0,9,24,0,12
+CD4 T cells,7,1,2620,138,0,0,20,2
+CD8 T cells,8,0,170,2324,0,0,342,2
+Dendritic cells,1,25,0,1,269,2,0,3
+FCGR3A+ Monocytes,0,30,0,0,0,695,0,2
+NK cells,5,0,16,401,0,0,4233,3
+Platelet,2,11,10,8,0,1,2,29

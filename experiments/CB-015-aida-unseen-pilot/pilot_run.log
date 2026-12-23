@@ -1,0 +1,47 @@
+2026-12-21T20:24:24.984082+00:00 CB015 pilot started cells 2900 fingerprint cda3e82ff8c04ff7ebd0dcf2fbd0ca23fda6314fb40ec02f7c6fcc5a7ecc9ba2
+2026-12-21T20:24:27.299427+00:00 scGPT checkpoint hit 0 256
+2026-12-21T20:24:27.326365+00:00 scGPT checkpoint hit 256 512
+2026-12-21T20:24:27.341681+00:00 scGPT checkpoint hit 512 768
+2026-12-21T20:34:17.074588+00:00 scGPT 768 embedded 256 of 256 cells
+2026-12-21T20:34:17.271456+00:00 scGPT checkpoint saved 768 1024 589.9s rss 0.913 GiB
+2026-12-21T20:44:25.782414+00:00 scGPT 1024 embedded 256 of 256 cells
+2026-12-21T20:44:25.973373+00:00 scGPT checkpoint saved 1024 1280 608.6s rss 0.913 GiB
+2026-12-21T20:54:00.993323+00:00 scGPT 1280 embedded 256 of 256 cells
+2026-12-21T20:54:01.220064+00:00 scGPT checkpoint saved 1280 1536 575.2s rss 0.913 GiB
+2026-12-21T21:04:23.902818+00:00 scGPT 1536 embedded 256 of 256 cells
+2026-12-21T21:04:24.065937+00:00 scGPT checkpoint saved 1536 1792 622.8s rss 0.913 GiB
+2026-12-21T21:11:49.359323+00:00 scGPT 1792 embedded 256 of 256 cells
+2026-12-21T21:11:49.562711+00:00 scGPT checkpoint saved 1792 2048 445.4s rss 0.913 GiB
+2026-12-21T21:18:22.658380+00:00 scGPT 2048 embedded 256 of 256 cells
+2026-12-21T21:18:22.839974+00:00 scGPT checkpoint saved 2048 2304 393.2s rss 0.913 GiB
+2026-12-21T21:28:05.690217+00:00 scGPT 2304 embedded 256 of 256 cells
+2026-12-21T21:28:05.894124+00:00 scGPT checkpoint saved 2304 2560 583.0s rss 0.913 GiB
+2026-12-21T21:37:40.300714+00:00 scGPT 2560 embedded 256 of 256 cells
+2026-12-21T21:37:40.449114+00:00 scGPT checkpoint saved 2560 2816 574.5s rss 0.913 GiB
+2026-12-21T21:40:48.989960+00:00 scGPT 2816 embedded 84 of 84 cells
+2026-12-21T21:40:49.105633+00:00 scGPT checkpoint saved 2816 2900 188.6s rss 0.913 GiB
+2026-12-21T21:40:55.899555+00:00 Geneformer checkpoint hit 0 256
+2026-12-21T21:41:04.254679+00:00 Geneformer 256 embedded 16/256 elapsed 8s
+2026-12-21T21:44:55.233501+00:00 Geneformer checkpoint saved 256 512 239.3s rss 1.638 GiB
+2026-12-21T21:45:04.755199+00:00 Geneformer 512 embedded 16/256 elapsed 9s
+2026-12-21T21:49:05.400088+00:00 Geneformer checkpoint saved 512 768 250.0s rss 1.638 GiB
+2026-12-21T21:49:19.157434+00:00 Geneformer 768 embedded 16/256 elapsed 14s
+2026-12-21T21:53:31.586818+00:00 Geneformer checkpoint saved 768 1024 266.1s rss 1.638 GiB
+2026-12-21T21:53:38.383361+00:00 Geneformer 1024 embedded 16/256 elapsed 7s
+2026-12-21T21:57:52.024712+00:00 Geneformer checkpoint saved 1024 1280 260.4s rss 1.638 GiB
+2026-12-21T21:58:05.637689+00:00 Geneformer 1280 embedded 16/256 elapsed 13s
+2026-12-21T22:02:20.884545+00:00 Geneformer checkpoint saved 1280 1536 268.8s rss 1.638 GiB
+2026-12-21T22:02:32.981437+00:00 Geneformer 1536 embedded 16/256 elapsed 12s
+2026-12-21T22:06:43.360420+00:00 Geneformer checkpoint saved 1536 1792 262.4s rss 1.638 GiB
+2026-12-21T22:06:45.250839+00:00 Geneformer 1792 embedded 16/256 elapsed 2s
+2026-12-21T22:09:47.537593+00:00 Geneformer checkpoint saved 1792 2048 184.1s rss 1.638 GiB
+2026-12-21T22:09:49.176899+00:00 Geneformer 2048 embedded 16/256 elapsed 2s
+2026-12-21T22:12:10.812911+00:00 Geneformer checkpoint saved 2048 2304 143.2s rss 1.638 GiB
+2026-12-21T22:12:20.270962+00:00 Geneformer 2304 embedded 16/256 elapsed 9s
+2026-12-21T22:16:02.549795+00:00 Geneformer checkpoint saved 2304 2560 231.7s rss 1.658 GiB
+2026-12-21T22:16:14.278635+00:00 Geneformer 2560 embedded 16/256 elapsed 12s
+2026-12-21T22:20:07.934390+00:00 Geneformer checkpoint saved 2560 2816 245.2s rss 1.658 GiB
+2026-12-21T22:20:22.057382+00:00 Geneformer 2816 embedded 16/84 elapsed 14s
+2026-12-21T22:21:33.404521+00:00 Geneformer checkpoint saved 2816 2900 85.4s rss 1.658 GiB
+2026-12-21T22:21:34.598176+00:00 runtime gate PASS scGPT 1.882h Geneformer 0.880h combined 2.829h RSS 1.654 GiB
+2026-12-21T22:23:59.515658+00:00 CB015 pilot complete

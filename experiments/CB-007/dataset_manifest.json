@@ -1,0 +1,4 @@
+{
+  "cells": "Deterministic 20-per-donor-label subset of CB-004 Kang pilot real cells",
+  "intervention": "Marker tokens removed from rank-value sequence; counts and labels untouched; random matched-count deletion control"
+}

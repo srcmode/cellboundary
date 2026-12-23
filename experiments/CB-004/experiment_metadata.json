@@ -1,0 +1,26 @@
+{
+  "experiment_id": "CB-004",
+  "title": "Geneformer V1-10M frozen embeddings vs logistic baseline under identical donor-held-out splits",
+  "hypothesis": "Frozen Geneformer embeddings improve donor-held-out annotation and error detection over top-2000-gene logistic regression on identical pilot cells, with cohort-dependent gains.",
+  "started_utc": "2026-12-20T20:58:04.321163+00:00",
+  "runtime_seconds": 116.44084143638611,
+  "config": {
+    "batch_size": 16,
+    "cap_per_donor_label": 50,
+    "cohorts": [
+      "kang_gse96583_ctrl",
+      "wilk_gse150728_healthy"
+    ],
+    "experiment_id": "CB-004",
+    "licence": "Apache-2.0",
+    "logistic_C": 1.0,
+    "max_len": 2048,
+    "model_repo": "ctheodoris/Geneformer",
+    "model_revision": "1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5",
+    "model_subfolder": "Geneformer-V1-10M",
+    "pooling": "mean_nonpad_last_hidden",
+    "seed": 20261220,
+    "splits": "leave-one-donor-out identical to CB-002 and CB-003 donor folds, pilot cells stratified cap per donor-label",
+    "top_genes": 2000
+  }
+}

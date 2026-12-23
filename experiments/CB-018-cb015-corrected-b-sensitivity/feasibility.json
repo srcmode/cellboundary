@@ -1,0 +1,29 @@
+{
+  "experiment_id": "CB-018",
+  "status": "post hoc exploratory sensitivity, not confirmatory",
+  "preregistration": "docs/preregistrations/cb018_cb015_corrected_b_sensitivity.md",
+  "preregistration_sha256": "f7a9443b4e7638155052f6a5b0ce9dca1fb9f64d132da7d5e6a70617d6e912b4",
+  "checked_utc": "2026-12-21T23:24:15.922428+00:00",
+  "window_deadline_utc": "2026-12-22T01:20:00+00:00",
+  "audit_buffer_deadline_utc": "2026-12-22T01:10:00+00:00",
+  "selected_cells": 2929,
+  "retained_from_cb015": 2613,
+  "new_b_cells": 316,
+  "b_pool_cells_20_donors": 2463,
+  "b_selected_cells": 400,
+  "b_overlap_with_cb015": 84,
+  "projected_scgpt_new_seconds": 738.2332787231836,
+  "projected_geneformer_new_seconds": 345.34116508607383,
+  "projected_total_seconds_including_buffer": 1983.5744438092574,
+  "full_rerun_projected_hours_cb015_gate": 2.8286604199962033,
+  "full_rerun_feasible_in_window": false,
+  "reuse_design_feasible": true,
+  "cb015_hashes_before": {
+    "experiments/CB-015-aida-unseen-pilot/sampling_manifest.csv.gz": "eda48cbdcc7d71b15b9bc618a81215b3b2cd434f1ddbd7defd3a195ef0838c9e",
+    "experiments/CB-015-aida-unseen-pilot/embeddings.npz": "5eea958210e9fbf83552cf582c4d0e6fdea3738b6b5fbd34cabe8e651e78de45",
+    "experiments/CB-015-aida-unseen-pilot/data_manifest.json": "e90d7a845db688d7180209b7994aefd0ad216c22bbe9638d3c22920b5f9b49bb",
+    "experiments/CB-015-aida-unseen-pilot/label_map.json": "10cf93da33ae9ea0b10a8a13d4ee759c9193994f1bc798e41810525e020db57b",
+    "data/raw/cb015/selected_counts.npz": "2c909b2a0bc1527f61128486d362b503556676d0c7ff9e5616040e865de77ff3",
+    "data/raw/cb015/selected_var.json": "aded2db3ee69300dc01ea128941a342a5d379dca9b1e289a8598433ecb4bd998"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "decision": "CONDITIONAL_GO_METADATA_ONLY",
+  "download_decision": "NO_DOWNLOAD_YET",
+  "cells": 1265624,
+  "healthy_donors": 619,
+  "controls": 6,
+  "unverified_fields": [
+    "exact v2 dataset_id from primary curation API",
+    "dataset_version_id",
+    "h5ad asset URL",
+    "asset byte size",
+    "asset checksum or MD5 exposed by API",
+    "CELLxGENE published_at and updated timestamps",
+    "actual obs columns and cardinalities in pinned asset",
+    "raw count slot in pinned asset",
+    "cell counts by country and donor after excluding controls"
+  ],
+  "full_cohort_extraction": "NO_GO"
+}

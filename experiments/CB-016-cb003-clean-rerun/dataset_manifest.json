@@ -1,0 +1,171 @@
+{
+  "download_url": "https://datasets.cellxgene.cziscience.com/b99d7006-3c5f-4c80-bbd9-3bd4b842b782.h5ad",
+  "file": "wilk_cellxgene_b99d7006.h5ad",
+  "bytes": 201047155,
+  "sha256": "488cc9f4be95e95bab854ede5b00985f08bde78956258fbb7ecf0526312f05bd",
+  "geo_primary_url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE150nnn/GSE150728/suppl/GSE150728_RAW.tar",
+  "matrix_cells_before_filter": 41305,
+  "matrix_genes": 24591,
+  "healthy_cells_before_label_filter": 15765,
+  "retained_cells": 14974,
+  "excluded_healthy_cells_by_label": {
+    "PB": 86,
+    "RBC": 178,
+    "Granulocyte": 136,
+    "gd T": 391
+  },
+  "label_map": {
+    "B": "B cells",
+    "CD14 Monocyte": "CD14+ Monocytes",
+    "CD16 Monocyte": "FCGR3A+ Monocytes",
+    "CD4 T": "CD4 T cells",
+    "CD8 T": "CD8 T cells",
+    "NK": "NK cells",
+    "DC": "Dendritic cells",
+    "pDC": "Dendritic cells",
+    "Platelet": "Platelet"
+  },
+  "donors": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6"
+  ],
+  "cells_per_donor": {
+    "H1": 1723,
+    "H2": 1788,
+    "H3": 1996,
+    "H4": 4891,
+    "H5": 2853,
+    "H6": 1723
+  },
+  "label_counts": {
+    "B cells": 1869,
+    "CD14+ Monocytes": 1722,
+    "CD4 T cells": 2788,
+    "CD8 T cells": 2846,
+    "Dendritic cells": 301,
+    "FCGR3A+ Monocytes": 727,
+    "NK cells": 4658,
+    "Platelet": 63
+  },
+  "donor_label_counts": {
+    "H1": {
+      "B cells": 170,
+      "CD14+ Monocytes": 528,
+      "CD4 T cells": 185,
+      "CD8 T cells": 249,
+      "Dendritic cells": 50,
+      "FCGR3A+ Monocytes": 116,
+      "NK cells": 419,
+      "Platelet": 6
+    },
+    "H2": {
+      "B cells": 291,
+      "CD14+ Monocytes": 298,
+      "CD4 T cells": 197,
+      "CD8 T cells": 628,
+      "Dendritic cells": 60,
+      "FCGR3A+ Monocytes": 67,
+      "NK cells": 220,
+      "Platelet": 27
+    },
+    "H3": {
+      "B cells": 279,
+      "CD14+ Monocytes": 193,
+      "CD4 T cells": 692,
+      "CD8 T cells": 512,
+      "Dendritic cells": 28,
+      "FCGR3A+ Monocytes": 26,
+      "NK cells": 256,
+      "Platelet": 10
+    },
+    "H4": {
+      "B cells": 520,
+      "CD14+ Monocytes": 136,
+      "CD4 T cells": 450,
+      "CD8 T cells": 622,
+      "Dendritic cells": 50,
+      "FCGR3A+ Monocytes": 152,
+      "NK cells": 2956,
+      "Platelet": 5
+    },
+    "H5": {
+      "B cells": 445,
+      "CD14+ Monocytes": 376,
+      "CD4 T cells": 775,
+      "CD8 T cells": 256,
+      "Dendritic cells": 72,
+      "FCGR3A+ Monocytes": 324,
+      "NK cells": 592,
+      "Platelet": 13
+    },
+    "H6": {
+      "B cells": 164,
+      "CD14+ Monocytes": 191,
+      "CD4 T cells": 489,
+      "CD8 T cells": 579,
+      "Dendritic cells": 41,
+      "FCGR3A+ Monocytes": 42,
+      "NK cells": 215,
+      "Platelet": 2
+    }
+  },
+  "raw_counts_integer_verified": true,
+  "raw_count_sum_percentiles": {
+    "0": 630.0,
+    "25": 1312.0,
+    "50": 1545.0,
+    "75": 1938.0,
+    "100": 3094.0
+  },
+  "uns": {
+    "citation": "Publication: https://doi.org/10.1016/j.isci.2021.103115 Dataset Version: https://datasets.cellxgene.cziscience.com/b99d7006-3c5f-4c80-bbd9-3bd4b842b782.h5ad curated and distributed by CZ CELLxGENE Discover in Collection: https://cellxgene.cziscience.com/collections/b9fc3d70-5a72-4479-a046-c2cc1ab19efc",
+    "doi": "10.1038/s41591-020-0944-y",
+    "is_pre_analysis": "False",
+    "organism": "Homo sapiens",
+    "organism_ontology_term_id": "NCBITaxon:9606",
+    "schema_reference": "https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/7.1.0/schema.md",
+    "schema_version": "7.1.0",
+    "title": "Individual Single-Cell RNA-seq PBMC Data from Wilk et al."
+  },
+  "experiment_id": "CB-016-cb003-clean-rerun",
+  "rerun_of": "CB-003",
+  "dataset_id": "Wilk et al. 2020 healthy controls H1-H6, GEO GSE150728, via CZ CELLxGENE Discover dataset version b99d7006-3c5f-4c80-bbd9-3bd4b842b782",
+  "licence": "CZ CELLxGENE Discover data are distributed under CC BY 4.0; raw data are not redistributed in this repository; cite Wilk et al. 2020 and the CELLxGENE dataset version. GEO data use follows the GEO disclaimer.",
+  "input_files": {
+    "wilk_h5ad_sha256": "488cc9f4be95e95bab854ede5b00985f08bde78956258fbb7ecf0526312f05bd",
+    "geo_primary_archive": {
+      "file": "GSE150728_RAW.tar",
+      "bytes": 389806080,
+      "sha256": "f3f95563d57bec2e9fd06edc2ca4bae03b104032d3a19aeb5f6b2fcd14eac222"
+    },
+    "transfer_cb001_raw_sha256": "847d6ebd9a1ec9a768f2be7e40ca42cbfe75ebeb6d76a4c24167041699dc28b5",
+    "transfer_cb001_label_sha256": "0db367b991dd95809732b218539ede489bea99113807f62ebd7ccc970025fe38",
+    "transfer_kang_files": {
+      "raw_tar": {
+        "file": "GSE96583_RAW.tar",
+        "bytes": 76195840,
+        "sha256": "e5d41a3248a813f99d68fd5c9eb9773de7f46a83680a67f4a02d683b8955fe80"
+      },
+      "genes": {
+        "file": "GSE96583_batch2.genes.tsv.gz",
+        "bytes": 277054,
+        "sha256": "93aa4e9b530ef9d6411ca129b416324c5cc1cc5a01a1fa6ed4f4a845480ed3ca"
+      },
+      "metadata": {
+        "file": "GSE96583_batch2.total.tsne.df.tsv.gz",
+        "bytes": 756342,
+        "sha256": "1d57e72e92ca8695250e88cc0f1c3fa8c0be1175d974f8b427c58f1274dc6c09"
+      }
+    }
+  },
+  "known_data_issues": [
+    "CELLxGENE object is a harmonized secondary version; exact upstream provenance of cell_type_coarse is not stated in the object",
+    "Labels are annotation-derived, not independently sorted ground truth",
+    "Platelet class is very small and not identical to CB-001/CB-002 Megakaryocytes; excluded from transfer",
+    "Donor H4 composition is NK-dominated; donor-level results must be read with per-donor label counts"
+  ]
+}

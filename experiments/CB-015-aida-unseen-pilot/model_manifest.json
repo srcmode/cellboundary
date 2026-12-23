@@ -1,0 +1,844 @@
+{
+  "scgpt": {
+    "repo": "perturblab/scgpt-blood",
+    "revision": "f750d986",
+    "licence": "MIT",
+    "checkpoint_sha256": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+    "vocab_sha256": "9b8df99caf1da1d58f0b7c7f871c64b75f2c5fba256d1f18fe14b29c4529e64c",
+    "pooling": "CLS L2 normalized",
+    "preprocessing": "CB010 frozen pipeline seed 20261220 plus selected row index",
+    "mapping_info": {
+      "input_gene_columns": 35477,
+      "unique_input_symbols": 35468,
+      "vocab_gene_columns": 23969,
+      "unique_vocab_symbols_retained": 23969,
+      "duplicate_symbol_columns_collapsed": 0
+    },
+    "model_info": {
+      "checkpoint_tensors": 163,
+      "encoder_tensors_loaded": 153,
+      "ignored_non_encoder_tensors": [
+        "decoder.fc.0.bias",
+        "decoder.fc.0.weight",
+        "decoder.fc.2.bias",
+        "decoder.fc.2.weight",
+        "decoder.fc.4.bias",
+        "decoder.fc.4.weight",
+        "flag_encoder.weight",
+        "mvc_decoder.W.weight",
+        "mvc_decoder.gene2query.bias",
+        "mvc_decoder.gene2query.weight"
+      ],
+      "parameters_loaded": 37927424,
+      "vocab_size": 36574
+    },
+    "detected_vocab_genes": {
+      "min": 288,
+      "median": 2076.0,
+      "max": 5203,
+      "truncated_cells": 2580
+    }
+  },
+  "geneformer": {
+    "repo": "ctheodoris/Geneformer",
+    "revision": "1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5",
+    "subfolder": "Geneformer-V1-10M",
+    "licence": "Apache-2.0",
+    "weights_sha256": "a5e33a757431643b3697de7ef6127950cdc49e06e58d4266b3a3ab191b683f14",
+    "pooling": "mean non pad last hidden",
+    "preprocessing": "CB004 frozen V1 rank value tokenization truncation 2048",
+    "collapse_stats": {
+      "input_genes": 35477,
+      "kept_genes": 19512,
+      "input_columns_mapped": 19512,
+      "collapsed_duplicate_columns": 0
+    },
+    "token_lengths": {
+      "min": 285,
+      "median": 2045.5,
+      "max": 2048,
+      "truncated_cells": 1444
+    }
+  },
+  "fingerprint": "cda3e82ff8c04ff7ebd0dcf2fbd0ca23fda6314fb40ec02f7c6fcc5a7ecc9ba2",
+  "runtime_gate": {
+    "experiment_id": "CB-015",
+    "gate_utc": "2026-12-21T19:58:42.682065+00:00",
+    "selected_cells": 2900,
+    "first_cells": 256,
+    "formula": "elapsed preprocessing plus inference seconds divided by 256 times selected cells times 1.25 divided by 3600",
+    "scgpt_first_256_elapsed_seconds": 478.44992241299997,
+    "geneformer_first_256_elapsed_seconds": 223.81604623299972,
+    "scgpt_projected_hours": 1.8819237942134603,
+    "geneformer_projected_hours": 0.88035282942125,
+    "head_projection_seconds": 233.58910865937474,
+    "model_load_overhead_seconds": 5.392558241999723,
+    "fingerprint": "cda3e82ff8c04ff7ebd0dcf2fbd0ca23fda6314fb40ec02f7c6fcc5a7ecc9ba2",
+    "protocol_sha256": "8ff0f601ad9c70a54f5489e2a9ec6b4ce8699b943d166b5b1d9fd5ed445e6664",
+    "amendment01_sha256": "55b14538d4543d6ef660f46f6b4005c4cbfe6427ed2f643c80a54fc6c5614e83",
+    "first_256_detected_genes_median": 1829.0,
+    "all_selected_detected_genes_median": 2120.5,
+    "head_projection_detail": {
+      "scgpt_head": {
+        "max_measured_seconds_per_fold_cb012": 4.368775415999991,
+        "projected_20_folds_with_25pct_overhead_seconds": 109.21938539999978
+      },
+      "geneformer_head": {
+        "max_measured_seconds_per_fold_cb012": 1.5639679702500047,
+        "projected_20_folds_with_25pct_overhead_seconds": 39.09919925625012
+      },
+      "logistic_top2000_baseline": {
+        "max_measured_seconds_per_fold_cb012": 3.410820960124994,
+        "projected_20_folds_with_25pct_overhead_seconds": 85.27052400312485
+      }
+    },
+    "combined_projected_hours": 2.8286604199962033,
+    "peak_rss_gib": 1.6544265747070312,
+    "checks": {
+      "scgpt_projection_le_6h": true,
+      "geneformer_projection_le_3h": true,
+      "combined_projection_le_8h": true,
+      "peak_rss_le_4_gib": true
+    },
+    "decision": "PASS",
+    "performance_inspected": false
+  },
+  "checkpoint_chunks": {
+    "scgpt": [
+      {
+        "artifacts": "hit",
+        "checkpoint_sha256": "5a05e98aea31c0abe1108a30ddac7ee0cda25c4a18afc7186c3b668c20c8c50e",
+        "info": {
+          "batch_size": 16,
+          "cells": 256,
+          "cells_sampled_to_max_length": 237,
+          "chunk_elapsed_seconds": 478.3315391230003,
+          "collapse_seconds_gate_or_full_selected": 0.07165768100003334,
+          "detected_vocab_genes_per_cell": {
+            "max": 2888,
+            "median": 1788.5,
+            "min": 988
+          },
+          "embedding_dim": 512,
+          "gate_elapsed_seconds": 478.44992241299997,
+          "mapping": {
+            "duplicate_symbol_columns_collapsed": 0,
+            "input_gene_columns": 35477,
+            "unique_input_symbols": 35468,
+            "unique_vocab_symbols_retained": 23969,
+            "vocab_gene_columns": 23969
+          },
+          "max_length": 1200,
+          "model_load_seconds": 1.0943678809999255,
+          "peak_rss_gib_after": 0.84735107421875,
+          "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+          "retained_genes_per_cell": {
+            "max": 1199,
+            "median": 1199.0,
+            "min": 988
+          },
+          "row_indices_sha256": "bbd330b12e8159e117376ef24fa106413bc9fc18032a0d43e95c5dae5e47953f",
+          "seed": 20261220
+        }
+      },
+      {
+        "artifacts": "hit",
+        "checkpoint_sha256": "e9700898b85d0c3a3ba46e71ee2ed86c215a4edb536d7688642e9aa91b291825",
+        "info": {
+          "batch_size": 16,
+          "cells": 256,
+          "cells_sampled_to_max_length": 240,
+          "chunk_elapsed_seconds": 492.5639949669994,
+          "collapse_seconds_gate_or_full_selected": 0.5827741430002789,
+          "detected_vocab_genes_per_cell": {
+            "max": 4523,
+            "median": 2177.5,
+            "min": 555
+          },
+          "embedding_dim": 512,
+          "gate_elapsed_seconds": 492.5639949669994,
+          "mapping": {
+            "duplicate_symbol_columns_collapsed": 0,
+            "input_gene_columns": 35477,
+            "unique_input_symbols": 35468,
+            "unique_vocab_symbols_retained": 23969,
+            "vocab_gene_columns": 23969
+          },
+          "max_length": 1200,
+          "model_load_seconds": 1.3019838840000375,
+          "peak_rss_gib_after": 0.9211349487304688,
+          "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+          "retained_genes_per_cell": {
+            "max": 1199,
+            "median": 1199.0,
+            "min": 555
+          },
+          "row_indices_sha256": "c2bfa53f4875ea30b6038be32645f2674c508602d7dfe6d175dfdc604a5def98",
+          "seed": 20261220
+        }
+      },
+      {
+        "artifacts": "hit",
+        "checkpoint_sha256": "82fb51bc31d44a609525245d0aacd0f2a303bc1b8bf436c5ecbe094ad7d55378",
+        "info": {
+          "batch_size": 16,
+          "cells": 256,
+          "cells_sampled_to_max_length": 241,
+          "chunk_elapsed_seconds": 485.549499795,
+          "collapse_seconds_gate_or_full_selected": 0.5827741430002789,
+          "detected_vocab_genes_per_cell": {
+            "max": 4779,
+            "median": 2570.5,
+            "min": 640
+          },
+          "embedding_dim": 512,
+          "gate_elapsed_seconds": 485.549499795,
+          "mapping": {
+            "duplicate_symbol_columns_collapsed": 0,
+            "input_gene_columns": 35477,
+            "unique_input_symbols": 35468,
+            "unique_vocab_symbols_retained": 23969,
+            "vocab_gene_columns": 23969
+          },
+          "max_length": 1200,
+          "model_load_seconds": 1.3019838840000375,
+          "peak_rss_gib_after": 0.924591064453125,
+          "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+          "retained_genes_per_cell": {
+            "max": 1199,
+            "median": 1199.0,
+            "min": 640
+          },
+          "row_indices_sha256": "1d576e0db9e0829c0133cde0a4ab070e669f6e3678c3edd04682d638848c8108",
+          "seed": 20261220
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "c00c3a8614f6289c11f285fcef8a4e273ca1585d33dc220d1527fead71540a46",
+        "info": {
+          "cells": 256,
+          "embedding_dim": 512,
+          "detected_vocab_genes_per_cell": {
+            "min": 669,
+            "median": 2815.5,
+            "max": 5203
+          },
+          "retained_genes_per_cell": {
+            "min": 669,
+            "median": 1199.0,
+            "max": 1199
+          },
+          "cells_sampled_to_max_length": 253,
+          "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+          "seed": 20261220,
+          "batch_size": 16,
+          "max_length": 1200,
+          "row_indices_sha256": "10d3b8df321ec5e07965dd89b21046ee8c7192372efeb8bb23c428128c3f50e5",
+          "mapping": {
+            "input_gene_columns": 35477,
+            "unique_input_symbols": 35468,
+            "vocab_gene_columns": 23969,
+            "unique_vocab_symbols_retained": 23969,
+            "duplicate_symbol_columns_collapsed": 0
+          },
+          "collapse_seconds_gate_or_full_selected": 0.9827515500000032,
+          "model_load_seconds": 1.2729767750000036,
+          "chunk_elapsed_seconds": 589.855316104,
+          "gate_elapsed_seconds": 589.855316104,
+          "peak_rss_gib_after": 0.9133644104003906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "10123aee2cba7f51622ec5960fe39ecb6135dea932b46b73dd2c5dc55c485540",
+        "info": {
+          "cells": 256,
+          "embedding_dim": 512,
+          "detected_vocab_genes_per_cell": {
+            "min": 589,
+            "median": 2514.0,
+            "max": 4623
+          },
+          "retained_genes_per_cell": {
+            "min": 589,
+            "median": 1199.0,
+            "max": 1199
+          },
+          "cells_sampled_to_max_length": 235,
+          "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+          "seed": 20261220,
+          "batch_size": 16,
+          "max_length": 1200,
+          "row_indices_sha256": "f209d1cde107ca52d9664a41d8ec4ef0dc4d519eeb5c9209f5c69f0bc0507720",
+          "mapping": {
+            "input_gene_columns": 35477,
+            "unique_input_symbols": 35468,
+            "vocab_gene_columns": 23969,
+            "unique_vocab_symbols_retained": 23969,
+            "duplicate_symbol_columns_collapsed": 0
+          },
+          "collapse_seconds_gate_or_full_selected": 0.9827515500000032,
+          "model_load_seconds": 1.2729767750000036,
+          "chunk_elapsed_seconds": 608.639334163,
+          "gate_elapsed_seconds": 608.639334163,
+          "peak_rss_gib_after": 0.9133644104003906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "8c294bfed2252784111b6a33878ad63af6fe9720624b430785de7ac83939c68f",
+        "info": {
+          "cells": 256,
+          "embedding_dim": 512,
+          "detected_vocab_genes_per_cell": {
+            "min": 750,
+            "median": 2282.5,
+            "max": 4896
+          },
+          "retained_genes_per_cell": {
+            "min": 750,
+            "median": 1199.0,
+            "max": 1199
+          },
+          "cells_sampled_to_max_length": 252,
+          "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+          "seed": 20261220,
+          "batch_size": 16,
+          "max_length": 1200,
+          "row_indices_sha256": "c1d6eee5273caba5a17c9b0b2a634a1c847ab685fff6a0ca79986e639962a29f",
+          "mapping": {
+            "input_gene_columns": 35477,
+            "unique_input_symbols": 35468,
+            "vocab_gene_columns": 23969,
+            "unique_vocab_symbols_retained": 23969,
+            "duplicate_symbol_columns_collapsed": 0
+          },
+          "collapse_seconds_gate_or_full_selected": 0.9827515500000032,
+          "model_load_seconds": 1.2729767750000036,
+          "chunk_elapsed_seconds": 575.159484004,
+          "gate_elapsed_seconds": 575.159484004,
+          "peak_rss_gib_after": 0.9133644104003906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "b5ac469e24e3407f3e367f172c4aef8f329c6c5f5e297a46f7f57dfeab98891d",
+        "info": {
+          "cells": 256,
+          "embedding_dim": 512,
+          "detected_vocab_genes_per_cell": {
+            "min": 1082,
+            "median": 2053.0,
+            "max": 2824
+          },
+          "retained_genes_per_cell": {
+            "min": 1082,
+            "median": 1199.0,
+            "max": 1199
+          },
+          "cells_sampled_to_max_length": 253,
+          "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+          "seed": 20261220,
+          "batch_size": 16,
+          "max_length": 1200,
+          "row_indices_sha256": "0662582b61ab84c12e2b7b8dfe464e0d29ad24b8a3ecbadd18024612830bc168",
+          "mapping": {
+            "input_gene_columns": 35477,
+            "unique_input_symbols": 35468,
+            "vocab_gene_columns": 23969,
+            "unique_vocab_symbols_retained": 23969,
+            "duplicate_symbol_columns_collapsed": 0
+          },
+          "collapse_seconds_gate_or_full_selected": 0.9827515500000032,
+          "model_load_seconds": 1.2729767750000036,
+          "chunk_elapsed_seconds": 622.7800068880001,
+          "gate_elapsed_seconds": 622.7800068880001,
+          "peak_rss_gib_after": 0.9133644104003906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "b050dd20554259fd59b24bd6485a8519268c21c69e2ab43c933b4af50e949c4d",
+        "info": {
+          "cells": 256,
+          "embedding_dim": 512,
+          "detected_vocab_genes_per_cell": {
+            "min": 289,
+            "median": 1733.5,
+            "max": 4317
+          },
+          "retained_genes_per_cell": {
+            "min": 289,
+            "median": 1199.0,
+            "max": 1199
+          },
+          "cells_sampled_to_max_length": 159,
+          "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+          "seed": 20261220,
+          "batch_size": 16,
+          "max_length": 1200,
+          "row_indices_sha256": "c89abdd370f1cef66e85f2eb6999793b4ca0aa152ad2923fd83a0acd7b78011a",
+          "mapping": {
+            "input_gene_columns": 35477,
+            "unique_input_symbols": 35468,
+            "vocab_gene_columns": 23969,
+            "unique_vocab_symbols_retained": 23969,
+            "duplicate_symbol_columns_collapsed": 0
+          },
+          "collapse_seconds_gate_or_full_selected": 0.9827515500000032,
+          "model_load_seconds": 1.2729767750000036,
+          "chunk_elapsed_seconds": 445.445457327,
+          "gate_elapsed_seconds": 445.445457327,
+          "peak_rss_gib_after": 0.9133644104003906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "f9bd9465f923225e063d3571628cb14c61d61f9d2bf18125253a31c0c40d30d2",
+        "info": {
+          "cells": 256,
+          "embedding_dim": 512,
+          "detected_vocab_genes_per_cell": {
+            "min": 288,
+            "median": 1107.5,
+            "max": 2811
+          },
+          "retained_genes_per_cell": {
+            "min": 288,
+            "median": 1107.5,
+            "max": 1199
+          },
+          "cells_sampled_to_max_length": 122,
+          "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+          "seed": 20261220,
+          "batch_size": 16,
+          "max_length": 1200,
+          "row_indices_sha256": "1cf70d0d408183e085c4632e8899423571ca57b95747797217113a15ca85f89d",
+          "mapping": {
+            "input_gene_columns": 35477,
+            "unique_input_symbols": 35468,
+            "vocab_gene_columns": 23969,
+            "unique_vocab_symbols_retained": 23969,
+            "duplicate_symbol_columns_collapsed": 0
+          },
+          "collapse_seconds_gate_or_full_selected": 0.9827515500000032,
+          "model_load_seconds": 1.2729767750000036,
+          "chunk_elapsed_seconds": 393.2102999680001,
+          "gate_elapsed_seconds": 393.2102999680001,
+          "peak_rss_gib_after": 0.9133644104003906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "68373735f6beeb54308d35825b19f5e789bd58a37b375cf3591fd2d824ca5f81",
+        "info": {
+          "cells": 256,
+          "embedding_dim": 512,
+          "detected_vocab_genes_per_cell": {
+            "min": 1066,
+            "median": 1856.5,
+            "max": 2803
+          },
+          "retained_genes_per_cell": {
+            "min": 1066,
+            "median": 1199.0,
+            "max": 1199
+          },
+          "cells_sampled_to_max_length": 248,
+          "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+          "seed": 20261220,
+          "batch_size": 16,
+          "max_length": 1200,
+          "row_indices_sha256": "6daa2c21e36297089bb8f0bed8592cf699533e193eaf2ccc8ec961dd6c0db929",
+          "mapping": {
+            "input_gene_columns": 35477,
+            "unique_input_symbols": 35468,
+            "vocab_gene_columns": 23969,
+            "unique_vocab_symbols_retained": 23969,
+            "duplicate_symbol_columns_collapsed": 0
+          },
+          "collapse_seconds_gate_or_full_selected": 0.9827515500000032,
+          "model_load_seconds": 1.2729767750000036,
+          "chunk_elapsed_seconds": 582.978200306,
+          "gate_elapsed_seconds": 582.978200306,
+          "peak_rss_gib_after": 0.9133644104003906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "47f8b8de0d1fdb374eeeef68ca3264ae0a4827a4cb406dcdfbe11cdfae558ad7",
+        "info": {
+          "cells": 256,
+          "embedding_dim": 512,
+          "detected_vocab_genes_per_cell": {
+            "min": 1217,
+            "median": 2060.5,
+            "max": 2821
+          },
+          "retained_genes_per_cell": {
+            "min": 1199,
+            "median": 1199.0,
+            "max": 1199
+          },
+          "cells_sampled_to_max_length": 256,
+          "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+          "seed": 20261220,
+          "batch_size": 16,
+          "max_length": 1200,
+          "row_indices_sha256": "97bd15614e3d1b1eb0fc9505b85790f426aae40f2790aaf9bff1352d225f992f",
+          "mapping": {
+            "input_gene_columns": 35477,
+            "unique_input_symbols": 35468,
+            "vocab_gene_columns": 23969,
+            "unique_vocab_symbols_retained": 23969,
+            "duplicate_symbol_columns_collapsed": 0
+          },
+          "collapse_seconds_gate_or_full_selected": 0.9827515500000032,
+          "model_load_seconds": 1.2729767750000036,
+          "chunk_elapsed_seconds": 574.4955176009998,
+          "gate_elapsed_seconds": 574.4955176009998,
+          "peak_rss_gib_after": 0.9133644104003906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "cf81b5283197373c0923ac00c76235b0a809e7a0027bfacdfd1fc7b43e62165a",
+        "info": {
+          "cells": 84,
+          "embedding_dim": 512,
+          "detected_vocab_genes_per_cell": {
+            "min": 1493,
+            "median": 2170.5,
+            "max": 2695
+          },
+          "retained_genes_per_cell": {
+            "min": 1199,
+            "median": 1199.0,
+            "max": 1199
+          },
+          "cells_sampled_to_max_length": 84,
+          "preprocessing": "duplicate symbols summed, vocabulary genes only, total count normalize 10000, log1p, per cell quantile binning into 51 bins, CLS token, seeded gene sampling above 1199 detected vocabulary genes, CLS embedding L2 normalized",
+          "seed": 20261220,
+          "batch_size": 16,
+          "max_length": 1200,
+          "row_indices_sha256": "462a2e8183ff02e5ed6af14b098197212012f512a439b30233598fbb032a8b5f",
+          "mapping": {
+            "input_gene_columns": 35477,
+            "unique_input_symbols": 35468,
+            "vocab_gene_columns": 23969,
+            "unique_vocab_symbols_retained": 23969,
+            "duplicate_symbol_columns_collapsed": 0
+          },
+          "collapse_seconds_gate_or_full_selected": 0.9827515500000032,
+          "model_load_seconds": 1.2729767750000036,
+          "chunk_elapsed_seconds": 188.61624784800006,
+          "gate_elapsed_seconds": 188.61624784800006,
+          "peak_rss_gib_after": 0.9133644104003906
+        }
+      }
+    ],
+    "geneformer": [
+      {
+        "artifacts": "hit",
+        "checkpoint_sha256": "be5683b6a94bf80cbf384316e545d28a2efe5a7a758ff13cd05622bc94f6a2dc",
+        "info": {
+          "chunk_elapsed_seconds": 223.7289999880004,
+          "collapse": {
+            "collapsed_duplicate_columns": 0,
+            "input_columns_mapped": 19512,
+            "input_genes": 35477,
+            "kept_genes": 19512
+          },
+          "collapse_seconds_gate_or_full_selected": 0.05576130699955684,
+          "gate_elapsed_seconds": 223.81604623299972,
+          "inference_seconds": 223.64888381958008,
+          "model_load_seconds": 4.298190360999797,
+          "peak_rss_gib_after": 1.6544265747070312,
+          "tokenization": {
+            "cells": 256,
+            "empty_cells": 0,
+            "token_length_max": 2048,
+            "token_length_median": 1755.5,
+            "truncated_cells": 63
+          }
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "a1e4daec5dd6ae25044547023db098f99437df5a406b9b835d154457f770ecf3",
+        "info": {
+          "collapse": {
+            "input_genes": 35477,
+            "kept_genes": 19512,
+            "input_columns_mapped": 19512,
+            "collapsed_duplicate_columns": 0
+          },
+          "tokenization": {
+            "cells": 256,
+            "empty_cells": 0,
+            "truncated_cells": 140,
+            "token_length_median": 2048.0,
+            "token_length_max": 2048
+          },
+          "collapse_seconds_gate_or_full_selected": 0.42382264800016856,
+          "model_load_seconds": 5.269348085999809,
+          "inference_seconds": 239.14456248283386,
+          "chunk_elapsed_seconds": 239.26645362,
+          "gate_elapsed_seconds": 239.26645362,
+          "peak_rss_gib_after": 1.6383399963378906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "1f2a279c7ff2efda58a07f8973818c50662ccfb5a851afcd18ce7729a4e40661",
+        "info": {
+          "collapse": {
+            "input_genes": 35477,
+            "kept_genes": 19512,
+            "input_columns_mapped": 19512,
+            "collapsed_duplicate_columns": 0
+          },
+          "tokenization": {
+            "cells": 256,
+            "empty_cells": 0,
+            "truncated_cells": 180,
+            "token_length_median": 2048.0,
+            "token_length_max": 2048
+          },
+          "collapse_seconds_gate_or_full_selected": 0.42382264800016856,
+          "model_load_seconds": 5.269348085999809,
+          "inference_seconds": 249.92032861709595,
+          "chunk_elapsed_seconds": 250.04408635599975,
+          "gate_elapsed_seconds": 250.04408635599975,
+          "peak_rss_gib_after": 1.6383399963378906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "71aaab59f03a0e76772e1bce33cce0631fd1e67d39e16ca6a22848ba1db0b854",
+        "info": {
+          "collapse": {
+            "input_genes": 35477,
+            "kept_genes": 19512,
+            "input_columns_mapped": 19512,
+            "collapsed_duplicate_columns": 0
+          },
+          "tokenization": {
+            "cells": 256,
+            "empty_cells": 0,
+            "truncated_cells": 222,
+            "token_length_median": 2048.0,
+            "token_length_max": 2048
+          },
+          "collapse_seconds_gate_or_full_selected": 0.42382264800016856,
+          "model_load_seconds": 5.269348085999809,
+          "inference_seconds": 265.9451801776886,
+          "chunk_elapsed_seconds": 266.0885101059994,
+          "gate_elapsed_seconds": 266.0885101059994,
+          "peak_rss_gib_after": 1.6383399963378906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "20032b280a7006682a277b9fd432f0543f6c41318472a4b3efa0e87fd67de4bf",
+        "info": {
+          "collapse": {
+            "input_genes": 35477,
+            "kept_genes": 19512,
+            "input_columns_mapped": 19512,
+            "collapsed_duplicate_columns": 0
+          },
+          "tokenization": {
+            "cells": 256,
+            "empty_cells": 0,
+            "truncated_cells": 185,
+            "token_length_median": 2048.0,
+            "token_length_max": 2048
+          },
+          "collapse_seconds_gate_or_full_selected": 0.42382264800016856,
+          "model_load_seconds": 5.269348085999809,
+          "inference_seconds": 260.17090821266174,
+          "chunk_elapsed_seconds": 260.3785290570004,
+          "gate_elapsed_seconds": 260.3785290570004,
+          "peak_rss_gib_after": 1.6383399963378906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "aa093a370830ee76c0a4e54c01f85cdb59fcb741ee7367d1e8dc7bd48f82568f",
+        "info": {
+          "collapse": {
+            "input_genes": 35477,
+            "kept_genes": 19512,
+            "input_columns_mapped": 19512,
+            "collapsed_duplicate_columns": 0
+          },
+          "tokenization": {
+            "cells": 256,
+            "empty_cells": 0,
+            "truncated_cells": 167,
+            "token_length_median": 2048.0,
+            "token_length_max": 2048
+          },
+          "collapse_seconds_gate_or_full_selected": 0.42382264800016856,
+          "model_load_seconds": 5.269348085999809,
+          "inference_seconds": 268.62102818489075,
+          "chunk_elapsed_seconds": 268.7762485680005,
+          "gate_elapsed_seconds": 268.7762485680005,
+          "peak_rss_gib_after": 1.6383399963378906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "086416516290ad655c5365f7173ab35f44fbf5a52f8f1981568efe16c21e84cd",
+        "info": {
+          "collapse": {
+            "input_genes": 35477,
+            "kept_genes": 19512,
+            "input_columns_mapped": 19512,
+            "collapsed_duplicate_columns": 0
+          },
+          "tokenization": {
+            "cells": 256,
+            "empty_cells": 0,
+            "truncated_cells": 123,
+            "token_length_median": 2032.0,
+            "token_length_max": 2048
+          },
+          "collapse_seconds_gate_or_full_selected": 0.42382264800016856,
+          "model_load_seconds": 5.269348085999809,
+          "inference_seconds": 262.2390470504761,
+          "chunk_elapsed_seconds": 262.40406030899976,
+          "gate_elapsed_seconds": 262.40406030899976,
+          "peak_rss_gib_after": 1.6383399963378906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "b71ffdd7eb3870ca7c50f877268dfbe0b64edaae31d30507b792e57787e2d7b6",
+        "info": {
+          "collapse": {
+            "input_genes": 35477,
+            "kept_genes": 19512,
+            "input_columns_mapped": 19512,
+            "collapsed_duplicate_columns": 0
+          },
+          "tokenization": {
+            "cells": 256,
+            "empty_cells": 0,
+            "truncated_cells": 86,
+            "token_length_median": 1712.5,
+            "token_length_max": 2048
+          },
+          "collapse_seconds_gate_or_full_selected": 0.42382264800016856,
+          "model_load_seconds": 5.269348085999809,
+          "inference_seconds": 184.00432920455933,
+          "chunk_elapsed_seconds": 184.1067115040005,
+          "gate_elapsed_seconds": 184.1067115040005,
+          "peak_rss_gib_after": 1.6383399963378906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "57aad4785272795145209b64223c246c6b9d69a3f6b049e81c351742a866dc01",
+        "info": {
+          "collapse": {
+            "input_genes": 35477,
+            "kept_genes": 19512,
+            "input_columns_mapped": 19512,
+            "collapsed_duplicate_columns": 0
+          },
+          "tokenization": {
+            "cells": 256,
+            "empty_cells": 0,
+            "truncated_cells": 35,
+            "token_length_median": 1083.5,
+            "token_length_max": 2048
+          },
+          "collapse_seconds_gate_or_full_selected": 0.42382264800016856,
+          "model_load_seconds": 5.269348085999809,
+          "inference_seconds": 143.15434193611145,
+          "chunk_elapsed_seconds": 143.23380429499957,
+          "gate_elapsed_seconds": 143.23380429499957,
+          "peak_rss_gib_after": 1.6383399963378906
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "424c9381085122f19f24574f6e61e6799fca66a5f173a6faaaf3d04c055ee1c8",
+        "info": {
+          "collapse": {
+            "input_genes": 35477,
+            "kept_genes": 19512,
+            "input_columns_mapped": 19512,
+            "collapsed_duplicate_columns": 0
+          },
+          "tokenization": {
+            "cells": 256,
+            "empty_cells": 0,
+            "truncated_cells": 71,
+            "token_length_median": 1823.0,
+            "token_length_max": 2048
+          },
+          "collapse_seconds_gate_or_full_selected": 0.42382264800016856,
+          "model_load_seconds": 5.269348085999809,
+          "inference_seconds": 231.56743621826172,
+          "chunk_elapsed_seconds": 231.6677138770001,
+          "gate_elapsed_seconds": 231.6677138770001,
+          "peak_rss_gib_after": 1.6577644348144531
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "fc389e8dd0f1a4697c191bc916f8f04419b2926d1b8e28a23b354dbcf03d565a",
+        "info": {
+          "collapse": {
+            "input_genes": 35477,
+            "kept_genes": 19512,
+            "input_columns_mapped": 19512,
+            "collapsed_duplicate_columns": 0
+          },
+          "tokenization": {
+            "cells": 256,
+            "empty_cells": 0,
+            "truncated_cells": 119,
+            "token_length_median": 2017.0,
+            "token_length_max": 2048
+          },
+          "collapse_seconds_gate_or_full_selected": 0.42382264800016856,
+          "model_load_seconds": 5.269348085999809,
+          "inference_seconds": 245.1342945098877,
+          "chunk_elapsed_seconds": 245.23997443999997,
+          "gate_elapsed_seconds": 245.23997443999997,
+          "peak_rss_gib_after": 1.6577644348144531
+        }
+      },
+      {
+        "artifacts": "miss",
+        "checkpoint_sha256": "9933c0440f2cc066c8d92c8ae669679e30bc23e5aa110b8cd06f783e1edda35e",
+        "info": {
+          "collapse": {
+            "input_genes": 35477,
+            "kept_genes": 19512,
+            "input_columns_mapped": 19512,
+            "collapsed_duplicate_columns": 0
+          },
+          "tokenization": {
+            "cells": 84,
+            "empty_cells": 0,
+            "truncated_cells": 53,
+            "token_length_median": 2048.0,
+            "token_length_max": 2048
+          },
+          "collapse_seconds_gate_or_full_selected": 0.42382264800016856,
+          "model_load_seconds": 5.269348085999809,
+          "inference_seconds": 85.36608409881592,
+          "chunk_elapsed_seconds": 85.4082151599996,
+          "gate_elapsed_seconds": 85.4082151599996,
+          "peak_rss_gib_after": 1.6577644348144531
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "models": [
+    "scGPT blood",
+    "Geneformer V1-10M"
+  ],
+  "inference_run": false,
+  "overlap_claim": "no evidence of public availability before cutoffs; private sharing cannot be excluded"
+}

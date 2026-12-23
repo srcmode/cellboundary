@@ -1,0 +1,976 @@
+{
+  "n_subset": 1206,
+  "marker_found": {
+    "t_cell": [
+      "CD3D",
+      "CD3E",
+      "CD3G",
+      "CD4",
+      "CD8A",
+      "CD8B",
+      "IL7R"
+    ],
+    "b_cell": [
+      "MS4A1",
+      "CD79A",
+      "CD79B",
+      "CD74",
+      "HLA-DRA",
+      "CD37"
+    ],
+    "monocyte": [
+      "LYZ",
+      "S100A8",
+      "S100A9",
+      "CD14",
+      "FCGR3A",
+      "CST3",
+      "CTSS"
+    ],
+    "nk": [
+      "NKG7",
+      "GNLY",
+      "PRF1",
+      "GZMB",
+      "KLRD1"
+    ],
+    "megakaryocyte": [
+      "PPBP",
+      "PF4",
+      "GP9",
+      "TUBB1"
+    ]
+  },
+  "baseline": {
+    "accuracy": 0.9908789386401327,
+    "balanced_accuracy": 0.9913816823899371,
+    "macro_f1": 0.99138393120375,
+    "log_loss": 0.0670012426035254,
+    "brier": 0.02788404932276626,
+    "ece": 0.04546003730637124,
+    "mean_confidence": 0.9454189013337615,
+    "mean_entropy": 0.15478293611790075,
+    "calibration_bins": [
+      {
+        "bin": 3,
+        "n": 1,
+        "mean_confidence": 0.39579010009765625,
+        "accuracy": 1.0
+      },
+      {
+        "bin": 4,
+        "n": 3,
+        "mean_confidence": 0.4586872359116872,
+        "accuracy": 0.6666666666666666
+      },
+      {
+        "bin": 5,
+        "n": 22,
+        "mean_confidence": 0.5477998771450736,
+        "accuracy": 0.6818181818181818
+      },
+      {
+        "bin": 6,
+        "n": 35,
+        "mean_confidence": 0.6583831701959882,
+        "accuracy": 0.9714285714285714
+      },
+      {
+        "bin": 7,
+        "n": 52,
+        "mean_confidence": 0.7540744073115863,
+        "accuracy": 0.9615384615384616
+      },
+      {
+        "bin": 8,
+        "n": 93,
+        "mean_confidence": 0.8566272585622726,
+        "accuracy": 1.0
+      },
+      {
+        "bin": 9,
+        "n": 1000,
+        "mean_confidence": 0.9844301307201385,
+        "accuracy": 1.0
+      }
+    ],
+    "error_detection_auroc_confidence": 0.9825028527957398,
+    "error_detection_auprc_confidence": 0.30224905791424633,
+    "error_detection_auroc_entropy": 0.9669836439710917,
+    "selective_accuracy_at_0.50_coverage": 1.0,
+    "selective_accuracy_at_0.80_coverage": 1.0,
+    "selective_accuracy_at_0.90_coverage": 1.0,
+    "selective_accuracy_at_0.95_coverage": 0.9982547993019197
+  },
+  "variants": {
+    "delete_t_cell": {
+      "metrics": {
+        "accuracy": 0.972636815920398,
+        "balanced_accuracy": 0.9742138364779874,
+        "macro_f1": 0.973600045765165,
+        "log_loss": 0.0980710263178045,
+        "brier": 0.049332313699415715,
+        "ece": 0.0363958548649429,
+        "mean_confidence": 0.9373025026784014,
+        "mean_entropy": 0.16986557728856308,
+        "calibration_bins": [
+          {
+            "bin": 4,
+            "n": 10,
+            "mean_confidence": 0.4640109598636627,
+            "accuracy": 0.4
+          },
+          {
+            "bin": 5,
+            "n": 36,
+            "mean_confidence": 0.5495851818058226,
+            "accuracy": 0.6944444444444444
+          },
+          {
+            "bin": 6,
+            "n": 34,
+            "mean_confidence": 0.6614591619547676,
+            "accuracy": 0.8529411764705882
+          },
+          {
+            "bin": 7,
+            "n": 56,
+            "mean_confidence": 0.7569666749664715,
+            "accuracy": 0.8928571428571429
+          },
+          {
+            "bin": 8,
+            "n": 100,
+            "mean_confidence": 0.8558382558822631,
+            "accuracy": 0.97
+          },
+          {
+            "bin": 9,
+            "n": 970,
+            "mean_confidence": 0.9850495579316444,
+            "accuracy": 0.9979381443298969
+          }
+        ],
+        "error_detection_auroc_confidence": 0.9460073884626314,
+        "error_detection_auprc_confidence": 0.3832018872476599,
+        "error_detection_auroc_entropy": 0.936164716215867,
+        "selective_accuracy_at_0.50_coverage": 1.0,
+        "selective_accuracy_at_0.80_coverage": 0.9979274611398964,
+        "selective_accuracy_at_0.90_coverage": 0.9953917050691244,
+        "selective_accuracy_at_0.95_coverage": 0.987783595113438
+      },
+      "mean_displacement": 0.17415262758731842,
+      "per_label": {
+        "B cells": {
+          "n": 160,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.02148442342877388,
+          "mean_moved_away_from_own_centroid": -0.004417841788381338
+        },
+        "CD14+ Monocytes": {
+          "n": 160,
+          "recall": 0.9875,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.030477842316031456,
+          "mean_moved_away_from_own_centroid": -0.0009860626887530088
+        },
+        "CD4 T cells": {
+          "n": 160,
+          "recall": 0.99375,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.4235723912715912,
+          "mean_moved_away_from_own_centroid": 0.0044958642683923244
+        },
+        "CD8 T cells": {
+          "n": 160,
+          "recall": 0.83125,
+          "baseline_recall": 0.975,
+          "mean_displacement": 0.49044904112815857,
+          "mean_moved_away_from_own_centroid": 0.025134658440947533
+        },
+        "Dendritic cells": {
+          "n": 136,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.13709229230880737,
+          "mean_moved_away_from_own_centroid": 0.002946921158581972
+        },
+        "FCGR3A+ Monocytes": {
+          "n": 160,
+          "recall": 0.9875,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.035370178520679474,
+          "mean_moved_away_from_own_centroid": -0.0034333914518356323
+        },
+        "Megakaryocytes": {
+          "n": 111,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.1313452571630478,
+          "mean_moved_away_from_own_centroid": -0.00982925295829773
+        },
+        "NK cells": {
+          "n": 159,
+          "recall": 0.9937106918238994,
+          "baseline_recall": 0.9685534591194969,
+          "mean_displacement": 0.10432442277669907,
+          "mean_moved_away_from_own_centroid": -0.0032569034956395626
+        }
+      }
+    },
+    "delete_b_cell": {
+      "metrics": {
+        "accuracy": 0.9643449419568823,
+        "balanced_accuracy": 0.964742011191269,
+        "macro_f1": 0.9651068514223424,
+        "log_loss": 0.11997921429956912,
+        "brier": 0.06317269825573953,
+        "ece": 0.034144820784454966,
+        "mean_confidence": 0.9308323810992154,
+        "mean_entropy": 0.18796002216088487,
+        "calibration_bins": [
+          {
+            "bin": 3,
+            "n": 1,
+            "mean_confidence": 0.3812527358531952,
+            "accuracy": 0.0
+          },
+          {
+            "bin": 4,
+            "n": 2,
+            "mean_confidence": 0.47957152128219604,
+            "accuracy": 1.0
+          },
+          {
+            "bin": 5,
+            "n": 50,
+            "mean_confidence": 0.5481465947628021,
+            "accuracy": 0.64
+          },
+          {
+            "bin": 6,
+            "n": 39,
+            "mean_confidence": 0.6453653696255807,
+            "accuracy": 0.8717948717948718
+          },
+          {
+            "bin": 7,
+            "n": 56,
+            "mean_confidence": 0.7547760978341103,
+            "accuracy": 0.875
+          },
+          {
+            "bin": 8,
+            "n": 115,
+            "mean_confidence": 0.8581296889678292,
+            "accuracy": 0.9391304347826087
+          },
+          {
+            "bin": 9,
+            "n": 943,
+            "mean_confidence": 0.9837905630579935,
+            "accuracy": 0.9946977730646872
+          }
+        ],
+        "error_detection_auroc_confidence": 0.9199544082065229,
+        "error_detection_auprc_confidence": 0.2891395870785389,
+        "error_detection_auroc_entropy": 0.910516107100722,
+        "selective_accuracy_at_0.50_coverage": 1.0,
+        "selective_accuracy_at_0.80_coverage": 0.9927461139896373,
+        "selective_accuracy_at_0.90_coverage": 0.9852534562211982,
+        "selective_accuracy_at_0.95_coverage": 0.9799301919720768
+      },
+      "mean_displacement": 0.4391326606273651,
+      "per_label": {
+        "B cells": {
+          "n": 160,
+          "recall": 0.94375,
+          "baseline_recall": 1.0,
+          "mean_displacement": 1.2624828815460205,
+          "mean_moved_away_from_own_centroid": 0.23070529103279114
+        },
+        "CD14+ Monocytes": {
+          "n": 160,
+          "recall": 1.0,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.43362507224082947,
+          "mean_moved_away_from_own_centroid": 0.014684301801025867
+        },
+        "CD4 T cells": {
+          "n": 160,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.1524115949869156,
+          "mean_moved_away_from_own_centroid": 0.0010217182571068406
+        },
+        "CD8 T cells": {
+          "n": 160,
+          "recall": 0.94375,
+          "baseline_recall": 0.975,
+          "mean_displacement": 0.1522262543439865,
+          "mean_moved_away_from_own_centroid": 0.003302183700725436
+        },
+        "Dendritic cells": {
+          "n": 136,
+          "recall": 0.9117647058823529,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.6187105178833008,
+          "mean_moved_away_from_own_centroid": 0.0703524723649025
+        },
+        "FCGR3A+ Monocytes": {
+          "n": 160,
+          "recall": 0.93125,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.4481896758079529,
+          "mean_moved_away_from_own_centroid": 0.015844041481614113
+        },
+        "Megakaryocytes": {
+          "n": 111,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.25927814841270447,
+          "mean_moved_away_from_own_centroid": -0.027263078838586807
+        },
+        "NK cells": {
+          "n": 159,
+          "recall": 0.9874213836477987,
+          "baseline_recall": 0.9685534591194969,
+          "mean_displacement": 0.1562253087759018,
+          "mean_moved_away_from_own_centroid": 0.0014911628095433116
+        }
+      }
+    },
+    "delete_monocyte": {
+      "metrics": {
+        "accuracy": 0.9601990049751243,
+        "balanced_accuracy": 0.9621898700517943,
+        "macro_f1": 0.9617555323303231,
+        "log_loss": 0.11665531426664671,
+        "brier": 0.06303647212201381,
+        "ece": 0.027620166070623398,
+        "mean_confidence": 0.9336062147101359,
+        "mean_entropy": 0.177566609237702,
+        "calibration_bins": [
+          {
+            "bin": 3,
+            "n": 1,
+            "mean_confidence": 0.3537112772464752,
+            "accuracy": 1.0
+          },
+          {
+            "bin": 4,
+            "n": 5,
+            "mean_confidence": 0.46498823165893555,
+            "accuracy": 0.6
+          },
+          {
+            "bin": 5,
+            "n": 36,
+            "mean_confidence": 0.5449863225221634,
+            "accuracy": 0.5277777777777778
+          },
+          {
+            "bin": 6,
+            "n": 42,
+            "mean_confidence": 0.6527684061300187,
+            "accuracy": 0.8095238095238095
+          },
+          {
+            "bin": 7,
+            "n": 71,
+            "mean_confidence": 0.7517508385886609,
+            "accuracy": 0.7887323943661971
+          },
+          {
+            "bin": 8,
+            "n": 96,
+            "mean_confidence": 0.8615172822028399,
+            "accuracy": 0.9895833333333334
+          },
+          {
+            "bin": 9,
+            "n": 955,
+            "mean_confidence": 0.9844342337228865,
+            "accuracy": 0.9947643979057592
+          }
+        ],
+        "error_detection_auroc_confidence": 0.9367983592400692,
+        "error_detection_auprc_confidence": 0.34016088914147213,
+        "error_detection_auroc_entropy": 0.9282347438111687,
+        "selective_accuracy_at_0.50_coverage": 1.0,
+        "selective_accuracy_at_0.80_coverage": 0.9948186528497409,
+        "selective_accuracy_at_0.90_coverage": 0.9898617511520738,
+        "selective_accuracy_at_0.95_coverage": 0.9764397905759162
+      },
+      "mean_displacement": 0.2853403091430664,
+      "per_label": {
+        "B cells": {
+          "n": 160,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.10325606167316437,
+          "mean_moved_away_from_own_centroid": 0.0006615362945012748
+        },
+        "CD14+ Monocytes": {
+          "n": 160,
+          "recall": 0.8375,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.8067482113838196,
+          "mean_moved_away_from_own_centroid": 0.05656075477600098
+        },
+        "CD4 T cells": {
+          "n": 160,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.04250247776508331,
+          "mean_moved_away_from_own_centroid": 1.8399954569758847e-05
+        },
+        "CD8 T cells": {
+          "n": 160,
+          "recall": 0.96875,
+          "baseline_recall": 0.975,
+          "mean_displacement": 0.04558736830949783,
+          "mean_moved_away_from_own_centroid": 0.0004592999757733196
+        },
+        "Dendritic cells": {
+          "n": 136,
+          "recall": 0.9852941176470589,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.4394609332084656,
+          "mean_moved_away_from_own_centroid": -0.009060682728886604
+        },
+        "FCGR3A+ Monocytes": {
+          "n": 160,
+          "recall": 0.95,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.5731108784675598,
+          "mean_moved_away_from_own_centroid": 0.0023192674852907658
+        },
+        "Megakaryocytes": {
+          "n": 111,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.15343210101127625,
+          "mean_moved_away_from_own_centroid": -0.003820314072072506
+        },
+        "NK cells": {
+          "n": 159,
+          "recall": 0.9559748427672956,
+          "baseline_recall": 0.9685534591194969,
+          "mean_displacement": 0.10018856823444366,
+          "mean_moved_away_from_own_centroid": -0.007723968010395765
+        }
+      }
+    },
+    "delete_nk": {
+      "metrics": {
+        "accuracy": 0.9527363184079602,
+        "balanced_accuracy": 0.9552722091194968,
+        "macro_f1": 0.9542105033989389,
+        "log_loss": 0.14637112006751382,
+        "brier": 0.0773926074617682,
+        "ece": 0.019000599682825317,
+        "mean_confidence": 0.9337357187251348,
+        "mean_entropy": 0.1811596622168716,
+        "calibration_bins": [
+          {
+            "bin": 3,
+            "n": 2,
+            "mean_confidence": 0.3622787743806839,
+            "accuracy": 0.5
+          },
+          {
+            "bin": 4,
+            "n": 11,
+            "mean_confidence": 0.4486441910266876,
+            "accuracy": 0.6363636363636364
+          },
+          {
+            "bin": 5,
+            "n": 27,
+            "mean_confidence": 0.552268593399613,
+            "accuracy": 0.5925925925925926
+          },
+          {
+            "bin": 6,
+            "n": 49,
+            "mean_confidence": 0.6552451788162699,
+            "accuracy": 0.7346938775510204
+          },
+          {
+            "bin": 7,
+            "n": 56,
+            "mean_confidence": 0.7558263817003795,
+            "accuracy": 0.8392857142857143
+          },
+          {
+            "bin": 8,
+            "n": 104,
+            "mean_confidence": 0.854097476372352,
+            "accuracy": 0.8942307692307693
+          },
+          {
+            "bin": 9,
+            "n": 957,
+            "mean_confidence": 0.9845924267823669,
+            "accuracy": 0.9916405433646813
+          }
+        ],
+        "error_detection_auroc_confidence": 0.9112424228543509,
+        "error_detection_auprc_confidence": 0.3392319547099691,
+        "error_detection_auroc_entropy": 0.9056693081703389,
+        "selective_accuracy_at_0.50_coverage": 0.9983416252072969,
+        "selective_accuracy_at_0.80_coverage": 0.9906735751295337,
+        "selective_accuracy_at_0.90_coverage": 0.9788018433179724,
+        "selective_accuracy_at_0.95_coverage": 0.9677137870855148
+      },
+      "mean_displacement": 0.26979729533195496,
+      "per_label": {
+        "B cells": {
+          "n": 160,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.0054283058270812035,
+          "mean_moved_away_from_own_centroid": 0.00040111690759658813
+        },
+        "CD14+ Monocytes": {
+          "n": 160,
+          "recall": 0.99375,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.009799612686038017,
+          "mean_moved_away_from_own_centroid": 0.0004356488643679768
+        },
+        "CD4 T cells": {
+          "n": 160,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.007893314585089684,
+          "mean_moved_away_from_own_centroid": -0.0005634434637613595
+        },
+        "CD8 T cells": {
+          "n": 160,
+          "recall": 0.9125,
+          "baseline_recall": 0.975,
+          "mean_displacement": 0.6501887440681458,
+          "mean_moved_away_from_own_centroid": -0.03045748546719551
+        },
+        "Dendritic cells": {
+          "n": 136,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.06055159494280815,
+          "mean_moved_away_from_own_centroid": -0.0007439808105118573
+        },
+        "FCGR3A+ Monocytes": {
+          "n": 160,
+          "recall": 0.9875,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.023075364530086517,
+          "mean_moved_away_from_own_centroid": -3.386810567462817e-05
+        },
+        "Megakaryocytes": {
+          "n": 111,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.03010936826467514,
+          "mean_moved_away_from_own_centroid": -0.006116482429206371
+        },
+        "NK cells": {
+          "n": 159,
+          "recall": 0.7484276729559748,
+          "baseline_recall": 0.9685534591194969,
+          "mean_displacement": 1.272809624671936,
+          "mean_moved_away_from_own_centroid": 0.22197118401527405
+        }
+      }
+    },
+    "delete_megakaryocyte": {
+      "metrics": {
+        "accuracy": 0.9593698175787728,
+        "balanced_accuracy": 0.9489337657232705,
+        "macro_f1": 0.951738070069625,
+        "log_loss": 0.15492785968070233,
+        "brier": 0.07450898981435558,
+        "ece": 0.022192262817378138,
+        "mean_confidence": 0.9377403286213107,
+        "mean_entropy": 0.16883049766649602,
+        "calibration_bins": [
+          {
+            "bin": 3,
+            "n": 2,
+            "mean_confidence": 0.3948880732059479,
+            "accuracy": 0.5
+          },
+          {
+            "bin": 4,
+            "n": 7,
+            "mean_confidence": 0.47705037678991047,
+            "accuracy": 0.42857142857142855
+          },
+          {
+            "bin": 5,
+            "n": 30,
+            "mean_confidence": 0.5488374809424083,
+            "accuracy": 0.6
+          },
+          {
+            "bin": 6,
+            "n": 41,
+            "mean_confidence": 0.6546421080100827,
+            "accuracy": 0.8536585365853658
+          },
+          {
+            "bin": 7,
+            "n": 56,
+            "mean_confidence": 0.7550630431090083,
+            "accuracy": 0.875
+          },
+          {
+            "bin": 8,
+            "n": 100,
+            "mean_confidence": 0.8588947904109955,
+            "accuracy": 0.93
+          },
+          {
+            "bin": 9,
+            "n": 970,
+            "mean_confidence": 0.9848528321870823,
+            "accuracy": 0.9876288659793815
+          }
+        ],
+        "error_detection_auroc_confidence": 0.8652567336355459,
+        "error_detection_auprc_confidence": 0.2976679082572446,
+        "error_detection_auroc_entropy": 0.8635281251653644,
+        "selective_accuracy_at_0.50_coverage": 0.9950248756218906,
+        "selective_accuracy_at_0.80_coverage": 0.9875647668393782,
+        "selective_accuracy_at_0.90_coverage": 0.9788018433179724,
+        "selective_accuracy_at_0.95_coverage": 0.974694589877836
+      },
+      "mean_displacement": 0.07769665122032166,
+      "per_label": {
+        "B cells": {
+          "n": 160,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.013225209899246693,
+          "mean_moved_away_from_own_centroid": -0.0001267939805984497
+        },
+        "CD14+ Monocytes": {
+          "n": 160,
+          "recall": 0.99375,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.022597484290599823,
+          "mean_moved_away_from_own_centroid": -0.0001530185400042683
+        },
+        "CD4 T cells": {
+          "n": 160,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.013033682480454445,
+          "mean_moved_away_from_own_centroid": -0.0014283187920227647
+        },
+        "CD8 T cells": {
+          "n": 160,
+          "recall": 0.975,
+          "baseline_recall": 0.975,
+          "mean_displacement": 0.03435619920492172,
+          "mean_moved_away_from_own_centroid": -0.0011601485311985016
+        },
+        "Dendritic cells": {
+          "n": 136,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.01274843979626894,
+          "mean_moved_away_from_own_centroid": -0.0007333308458328247
+        },
+        "FCGR3A+ Monocytes": {
+          "n": 160,
+          "recall": 0.9875,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.020227249711751938,
+          "mean_moved_away_from_own_centroid": -0.0006051600212231278
+        },
+        "Megakaryocytes": {
+          "n": 111,
+          "recall": 0.6666666666666666,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.6604701280593872,
+          "mean_moved_away_from_own_centroid": 0.0844346284866333
+        },
+        "NK cells": {
+          "n": 159,
+          "recall": 0.9685534591194969,
+          "baseline_recall": 0.9685534591194969,
+          "mean_displacement": 0.013244184665381908,
+          "mean_moved_away_from_own_centroid": -0.0008513987413607538
+        }
+      }
+    },
+    "delete_all_markers": {
+      "metrics": {
+        "accuracy": 0.8805970149253731,
+        "balanced_accuracy": 0.8756178070412255,
+        "macro_f1": 0.8791413977309912,
+        "log_loss": 0.31379664313099287,
+        "brier": 0.17872134874967543,
+        "ece": 0.027172435871997323,
+        "mean_confidence": 0.8996360371164224,
+        "mean_entropy": 0.25981231063532145,
+        "calibration_bins": [
+          {
+            "bin": 3,
+            "n": 1,
+            "mean_confidence": 0.3281932473182678,
+            "accuracy": 0.0
+          },
+          {
+            "bin": 4,
+            "n": 17,
+            "mean_confidence": 0.45686767381780286,
+            "accuracy": 0.4117647058823529
+          },
+          {
+            "bin": 5,
+            "n": 67,
+            "mean_confidence": 0.5466460825792,
+            "accuracy": 0.5671641791044776
+          },
+          {
+            "bin": 6,
+            "n": 68,
+            "mean_confidence": 0.6511793662520016,
+            "accuracy": 0.6617647058823529
+          },
+          {
+            "bin": 7,
+            "n": 97,
+            "mean_confidence": 0.7545367743551117,
+            "accuracy": 0.7835051546391752
+          },
+          {
+            "bin": 8,
+            "n": 115,
+            "mean_confidence": 0.8534659914348437,
+            "accuracy": 0.7652173913043478
+          },
+          {
+            "bin": 9,
+            "n": 841,
+            "mean_confidence": 0.9805255368546839,
+            "accuracy": 0.9607609988109393
+          }
+        ],
+        "error_detection_auroc_confidence": 0.850236712701402,
+        "error_detection_auprc_confidence": 0.4169219358554981,
+        "error_detection_auroc_entropy": 0.8444365976145638,
+        "selective_accuracy_at_0.50_coverage": 0.9917081260364843,
+        "selective_accuracy_at_0.80_coverage": 0.9347150259067357,
+        "selective_accuracy_at_0.90_coverage": 0.9142857142857143,
+        "selective_accuracy_at_0.95_coverage": 0.900523560209424
+      },
+      "mean_displacement": 0.8898535370826721,
+      "per_label": {
+        "B cells": {
+          "n": 160,
+          "recall": 0.95,
+          "baseline_recall": 1.0,
+          "mean_displacement": 1.2589938640594482,
+          "mean_moved_away_from_own_centroid": 0.2247985601425171
+        },
+        "CD14+ Monocytes": {
+          "n": 160,
+          "recall": 0.8625,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.8958457708358765,
+          "mean_moved_away_from_own_centroid": 0.07457123696804047
+        },
+        "CD4 T cells": {
+          "n": 160,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.48023849725723267,
+          "mean_moved_away_from_own_centroid": 0.0025577410124242306
+        },
+        "CD8 T cells": {
+          "n": 160,
+          "recall": 0.79375,
+          "baseline_recall": 0.975,
+          "mean_displacement": 0.9023452997207642,
+          "mean_moved_away_from_own_centroid": -0.009516444988548756
+        },
+        "Dendritic cells": {
+          "n": 136,
+          "recall": 0.9264705882352942,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.7239751219749451,
+          "mean_moved_away_from_own_centroid": 0.05746981129050255
+        },
+        "FCGR3A+ Monocytes": {
+          "n": 160,
+          "recall": 0.94375,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.7033954858779907,
+          "mean_moved_away_from_own_centroid": 0.018235649913549423
+        },
+        "Megakaryocytes": {
+          "n": 111,
+          "recall": 0.7297297297297297,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.8006008267402649,
+          "mean_moved_away_from_own_centroid": 0.035451263189315796
+        },
+        "NK cells": {
+          "n": 159,
+          "recall": 0.7987421383647799,
+          "baseline_recall": 0.9685534591194969,
+          "mean_displacement": 1.3038043975830078,
+          "mean_moved_away_from_own_centroid": 0.2189009040594101
+        }
+      }
+    },
+    "delete_random_matched": {
+      "metrics": {
+        "accuracy": 0.9709784411276948,
+        "balanced_accuracy": 0.9713164051954285,
+        "macro_f1": 0.9712736789430944,
+        "log_loss": 0.1007081450680513,
+        "brier": 0.05198319804484575,
+        "ece": 0.03053235906372411,
+        "mean_confidence": 0.941619497799557,
+        "mean_entropy": 0.15800750055213317,
+        "calibration_bins": [
+          {
+            "bin": 4,
+            "n": 8,
+            "mean_confidence": 0.4634462110698223,
+            "accuracy": 0.375
+          },
+          {
+            "bin": 5,
+            "n": 29,
+            "mean_confidence": 0.5439750531624103,
+            "accuracy": 0.7586206896551724
+          },
+          {
+            "bin": 6,
+            "n": 36,
+            "mean_confidence": 0.6487976478205787,
+            "accuracy": 0.7777777777777778
+          },
+          {
+            "bin": 7,
+            "n": 61,
+            "mean_confidence": 0.7572536957068522,
+            "accuracy": 0.8852459016393442
+          },
+          {
+            "bin": 8,
+            "n": 83,
+            "mean_confidence": 0.8606154157454708,
+            "accuracy": 0.963855421686747
+          },
+          {
+            "bin": 9,
+            "n": 989,
+            "mean_confidence": 0.9859757308892462,
+            "accuracy": 0.9949443882709808
+          }
+        ],
+        "error_detection_auroc_confidence": 0.9379529096010736,
+        "error_detection_auprc_confidence": 0.3582952077733751,
+        "error_detection_auroc_entropy": 0.9342686348664145,
+        "selective_accuracy_at_0.50_coverage": 1.0,
+        "selective_accuracy_at_0.80_coverage": 0.9958549222797928,
+        "selective_accuracy_at_0.90_coverage": 0.9917050691244239,
+        "selective_accuracy_at_0.95_coverage": 0.9851657940663177
+      },
+      "mean_displacement": 0.5952900648117065,
+      "per_label": {
+        "B cells": {
+          "n": 160,
+          "recall": 1.0,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.6708388328552246,
+          "mean_moved_away_from_own_centroid": 0.027921006083488464
+        },
+        "CD14+ Monocytes": {
+          "n": 160,
+          "recall": 0.975,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.6141691207885742,
+          "mean_moved_away_from_own_centroid": 0.03166317939758301
+        },
+        "CD4 T cells": {
+          "n": 160,
+          "recall": 0.99375,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.48933306336402893,
+          "mean_moved_away_from_own_centroid": 0.010735911317169666
+        },
+        "CD8 T cells": {
+          "n": 160,
+          "recall": 0.95,
+          "baseline_recall": 0.975,
+          "mean_displacement": 0.6660981178283691,
+          "mean_moved_away_from_own_centroid": 0.02400974929332733
+        },
+        "Dendritic cells": {
+          "n": 136,
+          "recall": 0.9852941176470589,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.4973318576812744,
+          "mean_moved_away_from_own_centroid": 0.014067130163311958
+        },
+        "FCGR3A+ Monocytes": {
+          "n": 160,
+          "recall": 0.93125,
+          "baseline_recall": 0.99375,
+          "mean_displacement": 0.5774065256118774,
+          "mean_moved_away_from_own_centroid": 0.016162708401679993
+        },
+        "Megakaryocytes": {
+          "n": 111,
+          "recall": 0.972972972972973,
+          "baseline_recall": 1.0,
+          "mean_displacement": 0.5316208004951477,
+          "mean_moved_away_from_own_centroid": 0.018372708931565285
+        },
+        "NK cells": {
+          "n": 159,
+          "recall": 0.9622641509433962,
+          "baseline_recall": 0.9685534591194969,
+          "mean_displacement": 0.6818711161613464,
+          "mean_moved_away_from_own_centroid": 0.026565251871943474
+        }
+      }
+    }
+  },
+  "specificity_contrasts": {
+    "t_cell": {
+      "target_recall_drop": 0.07499999999999996,
+      "nontarget_recall_drop": -0.0021095387840670923,
+      "specificity": 0.07710953878406705
+    },
+    "b_cell": {
+      "target_recall_drop": 0.05625000000000002,
+      "nontarget_recall_drop": 0.022409624227049316,
+      "specificity": 0.03384037577295071
+    },
+    "monocyte": {
+      "target_recall_drop": 0.10000000000000003,
+      "nontarget_recall_drop": 0.005589083117523726,
+      "specificity": 0.09441091688247631
+    },
+    "nk": {
+      "target_recall_drop": 0.22012578616352207,
+      "nontarget_recall_drop": 0.009821428571428568,
+      "specificity": 0.2103043575920935
+    },
+    "megakaryocyte": {
+      "target_recall_drop": 0.33333333333333337,
+      "nontarget_recall_drop": 0.0008928571428571397,
+      "specificity": 0.33244047619047623
+    }
+  }
+}

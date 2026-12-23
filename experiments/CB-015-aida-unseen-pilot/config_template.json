@@ -1,0 +1,29 @@
+{
+  "author_label_map": {},
+  "control_donor_ids": [],
+  "control_field_values": {},
+  "eighth_label": "platelet or megakaryocyte lineage",
+  "eighth_label_basis": "to be recorded after metadata inspection",
+  "fields": {
+    "age": "development_stage",
+    "assay": "assay",
+    "author_label": "author_cell_type",
+    "cell_type": "cell_type",
+    "cell_type_ontology_term_id": "cell_type_ontology_term_id",
+    "country": null,
+    "disease": "disease",
+    "donor_id": "donor_id",
+    "is_primary_data": "is_primary_data",
+    "population_group": "self_reported_ethnicity",
+    "sample_id": null,
+    "sex": "sex",
+    "tissue": "tissue",
+    "library_id": null
+  },
+  "healthy_disease_values": [
+    "normal"
+  ],
+  "min_labels_present": 8,
+  "min_potential_cells": 128,
+  "var_gene_name_field": "feature_name"
+}

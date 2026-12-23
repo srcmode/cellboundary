@@ -1,0 +1,124 @@
+{
+  "audited_commit": "532b3de",
+  "experiment": "CB-011",
+  "full_cohort_extraction": "NO_GO",
+  "identity": {
+    "barcode_donor_label_match_cb010": true,
+    "kang_cells": 2567,
+    "kang_donors": 8,
+    "kang_truncated": 47,
+    "pilot_cells": 4667,
+    "reference_prediction_agreement_with_saved_cb010": 1.0,
+    "truncated_cells": 659,
+    "truncated_flag_equals_detected_gt_1199": true,
+    "wilk_cells": 2100,
+    "wilk_donors": 6,
+    "wilk_exactly_1199_detected_vocab_genes": 2,
+    "wilk_truncated": 612
+  },
+  "integrity": {
+    "git_diff_cb010_historical_artifacts_fa317f6_to_532b3de": "none",
+    "historical_cb010_artifacts_checked": 9,
+    "historical_cb010_hashes_match": true,
+    "required_artifacts_present_nonzero": true,
+    "test_command": "PYTHONPATH=src .venv/bin/python -m unittest discover -s tests",
+    "tests_passed": 69
+  },
+  "limitations": [
+    "Pilot cells only, not full cohorts.",
+    "Wilk pretraining overlap probable and Kang exclusion probable; unseen cohort generalization not established.",
+    "Tier 2 official preprocessing equivalence not established; CB011 tests CB010 pipeline gene selection only.",
+    "Full length arm exceeds checkpoint maximum sequence length and is exploratory, not official protocol.",
+    "Kang truncated subgroup has only 47 cells; donor bootstrap uses 8 Kang and 6 Wilk donors.",
+    "Resumed execution reused 10 arm embedding caches; runner cache load does not validate cache fingerprint, checkpoint hash, or code version before reuse.",
+    "No new inference parity control for non truncated or near threshold cells and no per cell selected gene list manifest; gene selection seed replay was not independently executed.",
+    "Reference raw CLS magnitude unavailable because CB010 saved normalized embeddings only.",
+    "Metadata runtime excludes first attempt inference already cached, as disclosed."
+  ],
+  "materiality": {
+    "kang_material_head_arms": "16_of_16",
+    "kang_max_abs_accuracy_change": 0.005453837164004605,
+    "largest_cohort_drop": {
+      "accuracy": 0.9176190476190476,
+      "accuracy_diff": -0.006666666666666599,
+      "arm": "random_replicate_1",
+      "cohort": "wilk",
+      "donor_bootstrap_95ci": [
+        -0.011353,
+        -0.00281
+      ],
+      "head": "retrained_head",
+      "truncated_flips": 17
+    },
+    "median_cosine_range_kang": [
+      0.9994952975277434,
+      0.9998301111133554
+    ],
+    "median_cosine_range_wilk": [
+      0.9992260812340812,
+      0.9996649919017756
+    ],
+    "rule": {
+      "absolute_accuracy_change_at_least": 0.01,
+      "donor_bootstrap_interval_excludes_zero": true,
+      "truncated_prediction_flip_rate_at_least": 0.02
+    },
+    "wilk_material": [
+      "top_expression fixed_head",
+      "random_replicate_1 retrained_head",
+      "random_replicate_2 retrained_head",
+      "random_replicate_4 retrained_head",
+      "random_replicate_5 fixed_head",
+      "random_replicate_5 retrained_head"
+    ],
+    "wilk_material_head_arms": "6_of_16",
+    "wilk_max_abs_accuracy_change": 0.006666666666666599
+  },
+  "next_gates": [
+    "CB-012 runtime and memory benchmark",
+    "CB-013 acquisition time unseen cohort verification",
+    "dataset and compute design review before bounded unseen cohort pilot"
+  ],
+  "recomputation": {
+    "csv_probability_max_abs_diff_vs_npz": 1.1102230246251563e-16,
+    "embedding_diagnostics_rows": 5272,
+    "head_reproduction_checked": [
+      "kang reference fixed_head",
+      "wilk reference fixed_head",
+      "kang top_expression retrained_head",
+      "wilk random_replicate_1 retrained_head",
+      "wilk full_length_exploratory fixed_head"
+    ],
+    "head_reproduction_max_abs_probability_diff": 0.0,
+    "head_reproduction_prediction_agreement": 1.0,
+    "materiality_mismatches": 0,
+    "max_discrepancy_vs_metrics_json": 0.0,
+    "metrics_recomputed_from_saved_probabilities": [
+      "accuracy",
+      "balanced_accuracy",
+      "macro_f1",
+      "log_loss",
+      "brier",
+      "ece",
+      "error_detection_auroc_confidence",
+      "prediction_flips_truncated",
+      "prediction_flip_rate_truncated",
+      "accuracy_diff",
+      "donor_bootstrap_95ci_all",
+      "donor_bootstrap_95ci_truncated",
+      "embedding_cosine_median_mean_min"
+    ],
+    "prediction_csv_groups": 32,
+    "prediction_csv_rows": 74672,
+    "probability_matrices": 36,
+    "probability_rowsum_max_deviation": 1.8532907608559412e-07
+  },
+  "reference": {
+    "kang_accuracy": 0.8617062719127386,
+    "kang_truncated_accuracy": 0.6808510638297872,
+    "wilk_accuracy": 0.9242857142857144,
+    "wilk_truncated_accuracy": 0.954248366013072
+  },
+  "title": "CB010 truncation sensitivity independent audit",
+  "verdict": "PASS_WITH_LIMITATIONS"
+}

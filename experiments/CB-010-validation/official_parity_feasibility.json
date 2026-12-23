@@ -1,0 +1,507 @@
+{
+  "study": "CB010 Part 2 official scGPT parity feasibility",
+  "date": "2026-12-21",
+  "branch": "research/cb010-validation",
+  "repository_head": "73fb497a3ccbdb29e85e2bda5572a958204ad0e0",
+  "verdict": "CONDITIONAL_GO_FOR_CPU_PARITY_EXECUTION",
+  "parity_claim_status": "NOT_ESTABLISHED",
+  "official_source": {
+    "repository": "https://github.com/bowang-lab/scGPT",
+    "commit": "cebd6fae655b9c585a4807daa3ac31bb764f06b4",
+    "package_version_in_pyproject": "0.2.5",
+    "pypi_latest_identified": "0.2.4",
+    "recommended_source": "pinned git commit, not PyPI 0.2.4",
+    "flash_attention_required_for_cpu": false,
+    "official_cpu_route": "TransformerModel(use_fast_transformer=False) plus load_pretrained key renaming from Wqkv to PyTorch MultiheadAttention in_proj",
+    "important_semantic_difference": "Official non-flash PyTorch TransformerEncoderLayer defaults to GELU, whereas official FlashTransformerEncoderLayer and CB010 encoder use ReLU. CPU fallback is therefore not mathematically identical to the flash path."
+  },
+  "checkpoint": {
+    "directory": "data/raw/cb010",
+    "args_sha256": "1e7f50dd1229e9901a330e6ca1b6d1810748bfe37bca396a30407f742f50942c",
+    "vocab_sha256": "9b8df99caf1da1d58f0b7c7f871c64b75f2c5fba256d1f18fe14b29c4529e64c",
+    "best_model_sha256": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+    "tensors": 163,
+    "parameters": 38979073,
+    "attention_layout": "transformer_encoder.layers.*.self_attn.Wqkv.weight shape 1536x512 and out_proj.weight shape 512x512",
+    "config": {
+      "nlayers": 12,
+      "nheads": 8,
+      "embsize": 512,
+      "d_hid": 512,
+      "dropout": 0.2,
+      "n_bins": 51,
+      "max_seq_len": 1200,
+      "input_embeddings_style": "continuous",
+      "fast_transformer": true,
+      "pre_norm": false,
+      "pad_token": "<pad>",
+      "pad_value": -2,
+      "ntoken": 36574
+    }
+  },
+  "local_environment": {
+    "python": "3.12.3",
+    "platform": "Linux x86_64 glibc 2.39",
+    "torch": "2.4.1+cpu",
+    "numpy": "1.26.4",
+    "scipy": "1.11.4",
+    "pandas": "2.1.4",
+    "scikit_learn": "1.9.1",
+    "tqdm": "4.70.2",
+    "cuda_available": false,
+    "cpu_threads": 4,
+    "ram_gib": 7.8,
+    "tmp_free_mib": 482,
+    "missing": [
+      "anndata",
+      "scanpy",
+      "scvi-tools",
+      "datasets",
+      "numba",
+      "umap-learn",
+      "leidenalg",
+      "scib",
+      "cell-gears",
+      "orbax",
+      "flash-attn",
+      "einops"
+    ]
+  },
+  "dependency_assessment": {
+    "declared_python": ">=3.7.12,<4",
+    "declared_core": [
+      "pandas>=1.3.5",
+      "pyarrow>=22.0.0",
+      "scvi-tools>=0.16.0,<1.0",
+      "scanpy>=1.9.1,<2.0.0",
+      "torch>=1.13.0",
+      "numba>=0.55.1",
+      "scikit-misc>=0.1.4",
+      "umap-learn>=0.5.3",
+      "leidenalg>=0.8.10",
+      "datasets>=2.20.0,<3",
+      "typing-extensions>=4.2.0,<5.0.0",
+      "scib>=1.0.3,<2.0.0",
+      "cell-gears<0.0.3",
+      "orbax<0.1.8"
+    ],
+    "optional_fa2": [
+      "torch>=2.2.0",
+      "flash-attn>=2.8.0",
+      "einops>=0.6.0"
+    ],
+    "conflict_risks": [
+      "Only Python 3.12.3 is installed locally; no Python 3.10 or 3.11 interpreter was found.",
+      "Full install pulls old capped scvi-tools, datasets, cell-gears and orbax beside pyarrow>=22, creating a high resolver and binary wheel risk on Python 3.12.",
+      "Package __init__ eagerly imports model, tokenizer, scbank, utils, tasks and trainer, so even direct TransformerModel import requires scanpy, anndata, datasets, numba, matplotlib, IPython, networkx, seaborn, requests and typing-extensions in the import closure.",
+      "/tmp has only about 482 MiB free, insufficient for a full isolated dependency install. A system-site-packages venv or workspace-backed environment is required.",
+      "FlashAttention itself requires CUDA and must not be installed for this CPU parity task."
+    ],
+    "install_attempted": false,
+    "install_blocker": "Execution-risk gate stopped installation or import of the cloned official code pending a separate protocol decision. No official code was installed, imported, patched, or executed in this feasibility pass.",
+    "retry_limit": "After protocol decision, maximum two bounded attempts: one full pinned install without fa2, then one no-deps pinned install plus minimal import closure if the full resolver fails. Stop after the second failure and preserve logs."
+  },
+  "recommended_install_route_after_approval": [
+    "Create an isolated environment outside the 512 MiB /tmp tmpfs, preferably workspace-backed and ignored by git, with --system-site-packages to reuse torch 2.4.1+cpu, numpy, scipy, pandas, scikit-learn and tqdm.",
+    "Attempt 1: pip install --no-cache-dir git+https://github.com/bowang-lab/scGPT.git@cebd6fae655b9c585a4807daa3ac31bb764f06b4 without the fa2 extra. Bound to 20 minutes and record resolver output and pip freeze.",
+    "Attempt 2 only if Attempt 1 fails: pip install --no-cache-dir --no-deps the same pinned git commit, then install only the import closure anndata, scanpy, datasets, numba, typing-extensions, matplotlib, ipython, networkx, seaborn and requests. Record every resolved version. This changes peripheral dependencies only and does not patch official model code.",
+    "Do not install flash-attn or einops for CPU parity. Construct TransformerModel with use_fast_transformer=False and load weights through official load_pretrained.",
+    "Verify loaded, missing and unexpected keys explicitly because official load_pretrained is non-strict by default. Require all 153 CB010 encoder tensors to map and load."
+  ],
+  "parity_script_design": {
+    "tier_1_identical_tensors": "Feed identical CB010 gene ID, binned value and padding-mask tensors to CB010 encoder and official TransformerModel._encode. This isolates architecture and checkpoint loading from preprocessing.",
+    "tier_2_official_end_to_end": "Run official embed_data or get_batch_cell_embeddings on real AnnData with device=cpu and use_fast_transformer=False. Record gene order, duplicate handling, normalization state, token IDs, binned values, sampled genes, padding and CLS embeddings.",
+    "preprocessing_differences_to_record": [
+      "CB010 sums duplicate gene symbols and sorts retained genes by vocabulary ID. Official embed_data filters vocabulary genes in AnnData column order and does not collapse duplicate symbols.",
+      "CB010 total-count normalizes to 10000 and applies log1p before quantile binning. Official embed_data does not normalize or log transform; caller supplied AnnData state must be fixed and recorded.",
+      "Both use per-cell quantile binning into 51 bins, but official tie spreading and truncation sampling use global torch randomness while CB010 uses seeded per-cell generators.",
+      "Official sampling permutes retained gene order. CB010 sorts sampled indices. No positional encoding is used, so order should not affect CLS output in eval mode apart from numerical effects.",
+      "Official embed_data hardcodes do_mvc=True and constructs a classification decoder even though checkpoint args record MVC=false and no cls_decoder tensors. This should not affect _encode but missing-key accounting must disclose it."
+    ],
+    "metrics": [
+      "loaded/missing/unexpected tensor counts",
+      "token ID equality",
+      "binned value equality",
+      "retained gene set Jaccard",
+      "CLS cosine similarity",
+      "CLS max absolute difference",
+      "CLS relative L2 difference",
+      "pre-normalization and L2-normalized embedding differences",
+      "donor-fold head prediction agreement",
+      "confidence absolute difference"
+    ],
+    "proposed_parity_gate": "Identical-tensor tier passes only if all 153 encoder tensors load, median CLS cosine is at least 0.999, and maximum absolute normalized embedding difference is at most 0.001. Failure is a valid result and must not be hidden by patching activation or preprocessing.",
+    "expected_risk": "The GELU versus ReLU feed-forward activation difference may cause the identical-tensor gate to fail even with perfect checkpoint mapping."
+  },
+  "fixed_cell_selection": {
+    "n": 32,
+    "design": "16 Kang and 16 Wilk real CB010 pilot cells. Within each cohort, 8 non-truncated and 8 truncated at detected vocabulary genes above 1199. Deterministic SHA256 ordering with greedy donor and label coverage. All 8 Kang donors, all 6 Wilk donors, and 8 labels per cohort are represented.",
+    "cells": [
+      {
+        "cohort": "kang",
+        "barcode": "ATACGGACAATCGC-1",
+        "donor": "101",
+        "label": "B cells",
+        "row_index_full": 2850,
+        "detected_vocab_genes": 451,
+        "truncated": false,
+        "scgpt_pred": "B cells",
+        "scgpt_conf": 0.9998340607
+      },
+      {
+        "cohort": "kang",
+        "barcode": "TAAGAGGAGTCGTA-1",
+        "donor": "1015",
+        "label": "CD14+ Monocytes",
+        "row_index_full": 9585,
+        "detected_vocab_genes": 1082,
+        "truncated": false,
+        "scgpt_pred": "CD14+ Monocytes",
+        "scgpt_conf": 0.9976423383
+      },
+      {
+        "cohort": "kang",
+        "barcode": "GCCCAGGAGAAGGC-1",
+        "donor": "107",
+        "label": "CD4 T cells",
+        "row_index_full": 7918,
+        "detected_vocab_genes": 537,
+        "truncated": false,
+        "scgpt_pred": "CD4 T cells",
+        "scgpt_conf": 0.8953347802
+      },
+      {
+        "cohort": "kang",
+        "barcode": "ACCATTACTCTCGC-1",
+        "donor": "1256",
+        "label": "CD8 T cells",
+        "row_index_full": 1171,
+        "detected_vocab_genes": 344,
+        "truncated": false,
+        "scgpt_pred": "CD8 T cells",
+        "scgpt_conf": 0.9989750385
+      },
+      {
+        "cohort": "kang",
+        "barcode": "ATGCGCCTATTTCC-1",
+        "donor": "1244",
+        "label": "Megakaryocytes",
+        "row_index_full": 3363,
+        "detected_vocab_genes": 466,
+        "truncated": false,
+        "scgpt_pred": "Megakaryocytes",
+        "scgpt_conf": 0.6766060591
+      },
+      {
+        "cohort": "kang",
+        "barcode": "TCACCGTGTTCAGG-1",
+        "donor": "1016",
+        "label": "NK cells",
+        "row_index_full": 10515,
+        "detected_vocab_genes": 496,
+        "truncated": false,
+        "scgpt_pred": "NK cells",
+        "scgpt_conf": 0.6352137327
+      },
+      {
+        "cohort": "kang",
+        "barcode": "ATCACGGAGCGATT-1",
+        "donor": "1488",
+        "label": "FCGR3A+ Monocytes",
+        "row_index_full": 3024,
+        "detected_vocab_genes": 904,
+        "truncated": false,
+        "scgpt_pred": "FCGR3A+ Monocytes",
+        "scgpt_conf": 0.9994989634
+      },
+      {
+        "cohort": "kang",
+        "barcode": "AGGATAGATGCTAG-1",
+        "donor": "1039",
+        "label": "Dendritic cells",
+        "row_index_full": 2345,
+        "detected_vocab_genes": 870,
+        "truncated": false,
+        "scgpt_pred": "Dendritic cells",
+        "scgpt_conf": 0.9989125729
+      },
+      {
+        "cohort": "kang",
+        "barcode": "GAATTAACAGATGA-1",
+        "donor": "1015",
+        "label": "Dendritic cells",
+        "row_index_full": 6870,
+        "detected_vocab_genes": 1355,
+        "truncated": true,
+        "scgpt_pred": "Dendritic cells",
+        "scgpt_conf": 0.8265611529
+      },
+      {
+        "cohort": "kang",
+        "barcode": "TCGATACTGAGGCA-1",
+        "donor": "1256",
+        "label": "CD14+ Monocytes",
+        "row_index_full": 10822,
+        "detected_vocab_genes": 1346,
+        "truncated": true,
+        "scgpt_pred": "CD14+ Monocytes",
+        "scgpt_conf": 0.9996999502
+      },
+      {
+        "cohort": "kang",
+        "barcode": "CAGTGTGAGAGCAG-1",
+        "donor": "101",
+        "label": "Megakaryocytes",
+        "row_index_full": 4378,
+        "detected_vocab_genes": 1778,
+        "truncated": true,
+        "scgpt_pred": "B cells",
+        "scgpt_conf": 0.9993002415
+      },
+      {
+        "cohort": "kang",
+        "barcode": "TTTAGCTGTGTCAG-1",
+        "donor": "1016",
+        "label": "FCGR3A+ Monocytes",
+        "row_index_full": 12263,
+        "detected_vocab_genes": 1312,
+        "truncated": true,
+        "scgpt_pred": "FCGR3A+ Monocytes",
+        "scgpt_conf": 0.9996575117
+      },
+      {
+        "cohort": "kang",
+        "barcode": "CAGGTTGATTTGGG-1",
+        "donor": "1488",
+        "label": "B cells",
+        "row_index_full": 4359,
+        "detected_vocab_genes": 1906,
+        "truncated": true,
+        "scgpt_pred": "B cells",
+        "scgpt_conf": 0.9954013824
+      },
+      {
+        "cohort": "kang",
+        "barcode": "TGGATGACTGTGGT-1",
+        "donor": "1244",
+        "label": "Dendritic cells",
+        "row_index_full": 11522,
+        "detected_vocab_genes": 1257,
+        "truncated": true,
+        "scgpt_pred": "CD14+ Monocytes",
+        "scgpt_conf": 0.4879888296
+      },
+      {
+        "cohort": "kang",
+        "barcode": "TATCTCGACAGTCA-1",
+        "donor": "1039",
+        "label": "CD14+ Monocytes",
+        "row_index_full": 10336,
+        "detected_vocab_genes": 1275,
+        "truncated": true,
+        "scgpt_pred": "FCGR3A+ Monocytes",
+        "scgpt_conf": 0.6475927234
+      },
+      {
+        "cohort": "kang",
+        "barcode": "GTGACCCTATCACG-1",
+        "donor": "107",
+        "label": "CD14+ Monocytes",
+        "row_index_full": 9198,
+        "detected_vocab_genes": 1408,
+        "truncated": true,
+        "scgpt_pred": "FCGR3A+ Monocytes",
+        "scgpt_conf": 0.6293181181
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP002.471",
+        "donor": "H1",
+        "label": "B cells",
+        "row_index_full": 1258,
+        "detected_vocab_genes": 665,
+        "truncated": false,
+        "scgpt_pred": "B cells",
+        "scgpt_conf": 1.0
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP044.787",
+        "donor": "H5",
+        "label": "Dendritic cells",
+        "row_index_full": 13121,
+        "detected_vocab_genes": 623,
+        "truncated": false,
+        "scgpt_pred": "Dendritic cells",
+        "scgpt_conf": 1.0
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP043.1539",
+        "donor": "H4",
+        "label": "CD14+ Monocytes",
+        "row_index_full": 6034,
+        "detected_vocab_genes": 772,
+        "truncated": false,
+        "scgpt_pred": "CD14+ Monocytes",
+        "scgpt_conf": 0.999794662
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP045.1679",
+        "donor": "H6",
+        "label": "FCGR3A+ Monocytes",
+        "row_index_full": 13765,
+        "detected_vocab_genes": 810,
+        "truncated": false,
+        "scgpt_pred": "FCGR3A+ Monocytes",
+        "scgpt_conf": 0.9989880919
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP023.1642",
+        "donor": "H3",
+        "label": "CD8 T cells",
+        "row_index_full": 3882,
+        "detected_vocab_genes": 987,
+        "truncated": false,
+        "scgpt_pred": "NK cells",
+        "scgpt_conf": 0.9967730641
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP015.1471",
+        "donor": "H2",
+        "label": "CD4 T cells",
+        "row_index_full": 2139,
+        "detected_vocab_genes": 1179,
+        "truncated": false,
+        "scgpt_pred": "CD4 T cells",
+        "scgpt_conf": 0.6504012942
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP002.574",
+        "donor": "H1",
+        "label": "NK cells",
+        "row_index_full": 1346,
+        "detected_vocab_genes": 694,
+        "truncated": false,
+        "scgpt_pred": "NK cells",
+        "scgpt_conf": 0.9992665648
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP002.1411",
+        "donor": "H1",
+        "label": "Platelet",
+        "row_index_full": 367,
+        "detected_vocab_genes": 1046,
+        "truncated": false,
+        "scgpt_pred": "Platelet",
+        "scgpt_conf": 1.0
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP044.3512",
+        "donor": "H5",
+        "label": "CD14+ Monocytes",
+        "row_index_full": 12248,
+        "detected_vocab_genes": 1204,
+        "truncated": true,
+        "scgpt_pred": "CD14+ Monocytes",
+        "scgpt_conf": 0.9983699918
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP015.1893",
+        "donor": "H2",
+        "label": "CD4 T cells",
+        "row_index_full": 2530,
+        "detected_vocab_genes": 1530,
+        "truncated": true,
+        "scgpt_pred": "CD4 T cells",
+        "scgpt_conf": 0.9988327622
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP043.5273",
+        "donor": "H4",
+        "label": "CD8 T cells",
+        "row_index_full": 9790,
+        "detected_vocab_genes": 1783,
+        "truncated": true,
+        "scgpt_pred": "CD8 T cells",
+        "scgpt_conf": 0.999394536
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP023.2441",
+        "donor": "H3",
+        "label": "B cells",
+        "row_index_full": 4413,
+        "detected_vocab_genes": 1235,
+        "truncated": true,
+        "scgpt_pred": "B cells",
+        "scgpt_conf": 1.0
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP002.1556",
+        "donor": "H1",
+        "label": "Dendritic cells",
+        "row_index_full": 495,
+        "detected_vocab_genes": 1263,
+        "truncated": true,
+        "scgpt_pred": "Dendritic cells",
+        "scgpt_conf": 1.0
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP045.2353",
+        "donor": "H6",
+        "label": "FCGR3A+ Monocytes",
+        "row_index_full": 14334,
+        "detected_vocab_genes": 1234,
+        "truncated": true,
+        "scgpt_pred": "FCGR3A+ Monocytes",
+        "scgpt_conf": 0.9993004799
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP023.2602",
+        "donor": "H3",
+        "label": "NK cells",
+        "row_index_full": 4530,
+        "detected_vocab_genes": 1327,
+        "truncated": true,
+        "scgpt_pred": "NK cells",
+        "scgpt_conf": 0.9998108745
+      },
+      {
+        "cohort": "wilk",
+        "barcode": "Wilk-HIP023.3342",
+        "donor": "H3",
+        "label": "Platelet",
+        "row_index_full": 5095,
+        "detected_vocab_genes": 1258,
+        "truncated": true,
+        "scgpt_pred": "Platelet",
+        "scgpt_conf": 1.0
+      }
+    ]
+  },
+  "commands_run": [
+    "git clone --depth 1 https://github.com/bowang-lab/scGPT.git build/scgpt_official_parity",
+    "git rev-parse HEAD in the official clone returned cebd6fae655b9c585a4807daa3ac31bb764f06b4",
+    "Repository venv module probe for torch, numpy, scipy, sklearn, pandas, anndata, scanpy, scvi, datasets, numba, umap, leidenalg, scib, cell_gears, orbax, flash_attn, einops and tqdm",
+    "Checkpoint tensor and SHA256 inspection with torch.load weights_only=True",
+    "Deterministic fixed-cell selection from CB010 predictions and real Kang/Wilk loaders"
+  ],
+  "failures": [
+    "Official install/import was not attempted after the execution-risk gate required a separate protocol decision.",
+    "Current repository environment cannot import official scGPT because anndata, scanpy and other import-closure packages are missing.",
+    "FlashAttention path cannot run locally because CUDA is unavailable and flash-attn is not installed."
+  ],
+  "decision": "GO to a bounded official CPU parity execution after a separate protocol decision for installing/importing pinned official code and provisioning dependencies. NO-GO for any parity claim until that execution and audit are complete. NO-GO for full-cohort extraction on parity grounds alone."
+}

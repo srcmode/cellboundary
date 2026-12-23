@@ -1,0 +1,7 @@
+# CB-004+ foundation model inference on CPU.
+# Install after requirements.txt with:
+# .venv/bin/pip install -r requirements-foundation.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.4.1+cpu
+transformers==4.44.2
+safetensors>=0.4

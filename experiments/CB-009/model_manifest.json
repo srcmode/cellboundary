@@ -1,0 +1,4 @@
+{
+  "models": "Geneformer frozen head and logistic counts, CB-004 protocol",
+  "new_inference": false
+}

@@ -1,0 +1,45 @@
+CB022 started 2026-12-22T01:22:33.212660+00:00
+preregistration sha256 1c40e2ed46c058f45a8bb207d70d35af93a393d3c0c2f6d6d40675c82969af54
+kang geneformer outer 101 T=2.813 q=0.756818
+kang geneformer outer 1015 T=2.421 q=0.739953
+kang geneformer outer 1016 T=2.437 q=0.741733
+kang geneformer outer 1039 T=2.198 q=0.724234
+kang geneformer outer 107 T=2.498 q=0.733250
+kang geneformer outer 1244 T=2.444 q=0.756681
+kang geneformer outer 1256 T=2.484 q=0.752536
+kang geneformer outer 1488 T=2.438 q=0.734286
+kang geneformer: raw ECE 0.1020 scaled ECE 0.0235 conformal cov 0.9046 size 1.1944 mondrian cov 0.8995 size 1.5255
+kang logistic outer 101 T=1.770 q=0.638261
+kang logistic outer 1015 T=1.798 q=0.617580
+kang logistic outer 1016 T=1.782 q=0.596394
+kang logistic outer 1039 T=1.795 q=0.557540
+kang logistic outer 107 T=1.783 q=0.621172
+kang logistic outer 1244 T=1.821 q=0.614173
+kang logistic outer 1256 T=1.757 q=0.640574
+kang logistic outer 1488 T=1.791 q=0.655293
+kang logistic: raw ECE 0.0597 scaled ECE 0.0125 conformal cov 0.8995 size 1.0245 mondrian cov 0.9034 size 1.0904
+wilk geneformer outer H1 T=1.926 q=0.639695
+wilk geneformer outer H2 T=2.004 q=0.675438
+wilk geneformer outer H3 T=1.941 q=0.660274
+wilk geneformer outer H4 T=1.905 q=0.648390
+wilk geneformer outer H5 T=2.008 q=0.715371
+wilk geneformer outer H6 T=1.853 q=0.653795
+wilk geneformer: raw ECE 0.0774 scaled ECE 0.0131 conformal cov 0.9033 size 1.0629 mondrian cov 0.9052 size 1.1119
+wilk logistic outer H1 T=1.838 q=0.557351
+wilk logistic outer H2 T=1.843 q=0.597136
+wilk logistic outer H3 T=1.730 q=0.538527
+wilk logistic outer H4 T=1.849 q=0.584086
+wilk logistic outer H5 T=1.911 q=0.600977
+wilk logistic outer H6 T=1.923 q=0.528384
+wilk logistic: raw ECE 0.0661 scaled ECE 0.0283 conformal cov 0.8995 size 1.0062 mondrian cov 0.9024 size 1.1952
+audit probability_rows: PASS max row sum error 4.441e-16
+audit temperature_scaling_recompute: PASS max error 0.000e+00
+audit quantile_recompute_independent: PASS max error 0.000e+00
+audit coverage_recompute: PASS max error 0.000e+00
+audit donor_disjoint_folds: PASS outer donor absent from train and inner folds; inner donor absent from its own train fold
+audit logistic_unchanged_parts_reproduce_historical: PASS max logistic raw ECE temperature difference 0.000e+00
+audit geneformer_float64_shift_bounded_and_disclosed: PASS max Geneformer raw ECE temperature difference 1.274e-02
+audit corrected_sets_not_larger_than_historical: PASS corrected coverage and mean set size no larger than historical in every cohort and method
+audit historical_preserved: PASS CB-009 artifacts byte identical
+audit sha256sums_provisional: PASS mismatches []
+Completed in 317.1s audit PASS

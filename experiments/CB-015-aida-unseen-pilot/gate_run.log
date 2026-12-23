@@ -1,0 +1,6 @@
+2026-12-21T19:46:54.575636+00:00 CB015 gate started cells 2900 fingerprint cda3e82ff8c04ff7ebd0dcf2fbd0ca23fda6314fb40ec02f7c6fcc5a7ecc9ba2
+2026-12-21T19:54:54.044602+00:00 scGPT 0 embedded 256 of 256 cells
+2026-12-21T19:54:54.205006+00:00 scGPT checkpoint saved 0 256 478.3s rss 0.847 GiB
+2026-12-21T19:55:05.837702+00:00 Geneformer 0 embedded 16/256 elapsed 7s
+2026-12-21T19:58:42.501290+00:00 Geneformer checkpoint saved 0 256 223.7s rss 1.654 GiB
+2026-12-21T19:58:42.683539+00:00 runtime gate PASS scGPT 1.882h Geneformer 0.880h combined 2.829h RSS 1.654 GiB

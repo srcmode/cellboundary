@@ -1,0 +1,4 @@
+{
+  "cohorts": "CB-004 pilot cells, 7 shared classes; Megakaryocytes/Platelet excluded as non-identical",
+  "context_bundle": "cohort = chemistry + disease + depth + label provenance + site; not separately identifiable with two cohorts"
+}

@@ -1,0 +1,11 @@
+{
+  "experiment_id": "CB-017-leave-cohort-out",
+  "title": "Leave cohort out linear head transfer of frozen scGPT and Geneformer embeddings among Kang, Wilk, and AIDA pilots",
+  "preregistration": "docs/preregistrations/leave_domain_out_2026-12-22.md",
+  "preregistration_sha256": "4338554e7753a601b0a867f4dbf1c98910aabef8be899bf2f2457a83add95328",
+  "repository_commit_at_registration": "f37243f1e09cda978144d9bc4bfec4534c466a39",
+  "started_utc": "2026-12-21T23:16:05.952242+00:00",
+  "runtime_seconds": 41.57288098335266,
+  "seed": 20261222,
+  "hardware": "CPU only; see environment.txt"
+}

@@ -1,0 +1,12 @@
+CB-006 started 2026-12-20T21:00:28.270708+00:00
+Traceback (most recent call last):
+  File "scripts/run_cb006.py", line 197, in <module>
+    main()
+  File "scripts/run_cb006.py", line 46, in main
+    idx = pilot_indices(y, donors, CFG["cap"], CFG["seed"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/cellboundary/pilot.py", line 12, in pilot_indices
+    for lab in sorted(set(y)):
+               ^^^^^^^^^^^^^^
+TypeError: '<' not supported between instances of 'float' and 'str'
+CB006_EXIT=1
