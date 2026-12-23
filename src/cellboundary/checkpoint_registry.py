@@ -11,9 +11,10 @@ vocabulary file supplied by the user.
 from __future__ import annotations
 
 import copy
+import re
 from typing import Any
 
-REGISTRY_VERSION = "1.0"
+REGISTRY_VERSION = "1.1"
 
 CHECKPOINTS: dict[str, dict[str, Any]] = {
     "scgpt-blood": {
@@ -145,6 +146,69 @@ CHECKPOINTS: dict[str, dict[str, Any]] = {
         },
     },
 }
+
+_ARCHITECTURE_FAMILIES = {
+    "scgpt-blood": "scGPT transformer",
+    "scgpt-human": "scGPT transformer",
+    "geneformer-v1-10m": "BertForMaskedLM",
+    "geneformer-v2-104m": "Geneformer BERT encoder",
+}
+_VERIFICATION_REQUIREMENTS = [
+    "local checkpoint vocabulary list",
+    "vocabulary version or file digest",
+    "observed checkpoint config metadata",
+    "observed checkpoint file digest and version",
+    "candidate input scale and preprocessing steps",
+]
+for _checkpoint_id, _contract in CHECKPOINTS.items():
+    _contract["architecture_family"] = _ARCHITECTURE_FAMILIES[_checkpoint_id]
+    _contract["config_expectations"] = {
+        "hidden_size": _contract["embedding_dimension"],
+        "vocab_size": _contract["vocabulary_size"],
+        "max_position_embeddings": _contract["max_sequence_length"],
+    }
+    _contract["verification_requirements"] = list(_VERIFICATION_REQUIREMENTS)
+    _contract["metadata_only_verification"] = True
+del _checkpoint_id, _contract
+
+
+def validate_registry() -> list[str]:
+    """Return structural errors in the built in contracts.
+
+    Missing checkpoint hashes, versions, and vocabulary sizes are
+    deliberate UNKNOWNs for some checkpoints and are not errors.
+    Malformed recorded values are errors.
+    """
+    errors: list[str] = []
+    for checkpoint_id, contract in CHECKPOINTS.items():
+        if contract.get("id") != checkpoint_id:
+            errors.append(f"{checkpoint_id} id does not match registry key")
+        for field in ("vocabulary_sha256", "checkpoint_sha256"):
+            value = contract.get(field)
+            if value is not None and not re.fullmatch(r"[0-9a-fA-F]{64}", str(value)):
+                errors.append(f"{checkpoint_id} {field} is malformed")
+        for field in ("max_sequence_length", "max_gene_tokens", "embedding_dimension"):
+            value = contract.get(field)
+            if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
+                errors.append(f"{checkpoint_id} {field} must be a positive integer")
+        vocabulary_size = contract.get("vocabulary_size")
+        if vocabulary_size is not None and (
+            not isinstance(vocabulary_size, int) or isinstance(vocabulary_size, bool) or vocabulary_size <= 0
+        ):
+            errors.append(f"{checkpoint_id} vocabulary_size must be positive or null")
+        if contract.get("gene_namespace") not in ("symbol", "ensembl"):
+            errors.append(f"{checkpoint_id} gene_namespace is not recognised")
+        if not contract.get("preprocessing_steps") or not contract.get("expected_input_scale"):
+            errors.append(f"{checkpoint_id} preprocessing contract is incomplete")
+        if not contract.get("sources"):
+            errors.append(f"{checkpoint_id} sources are missing")
+    return errors
+
+
+def checkpoint_contract(name: str) -> dict[str, Any]:
+    """Return a contract copy ready for checkpoint verification."""
+    return get_checkpoint(name)
+
 
 ALIASES = {
     "scgpt_blood": "scgpt-blood",

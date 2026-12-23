@@ -1,0 +1,273 @@
+{
+  "$id": "cellboundary/performance_evidence_input_v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Canonical input bundle for the performance evidence companion with all eight keys present, using null for missing evidence. The CLI also accepts omitted keys and treats them as missing evidence producing UNKNOWN. Present values must match these types exactly in the CLI, including integer labels and comparison family size, which JSON schema integer alone does not enforce.",
+  "properties": {
+    "baseline_probabilities": {
+      "items": {
+        "items": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maxItems": 200,
+        "minItems": 2,
+        "type": "array"
+      },
+      "maxItems": 500000,
+      "minItems": 1,
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "candidate_probabilities": {
+      "items": {
+        "items": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maxItems": 200,
+        "minItems": 2,
+        "type": "array"
+      },
+      "maxItems": 500000,
+      "minItems": 1,
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "cell_ids": {
+      "items": {
+        "maxLength": 256,
+        "pattern": "^[\\x21-\\x7e]+$",
+        "type": "string"
+      },
+      "maxItems": 500000,
+      "minItems": 1,
+      "type": [
+        "array",
+        "null"
+      ],
+      "uniqueItems": true
+    },
+    "classes": {
+      "items": {
+        "maxLength": 256,
+        "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+        "type": "string"
+      },
+      "maxItems": 200,
+      "minItems": 2,
+      "type": [
+        "array",
+        "null"
+      ],
+      "uniqueItems": true
+    },
+    "decision_rule": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_fairness_basis": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "baseline_fit_excludes_evaluation_donor": {
+          "type": "boolean"
+        },
+        "baseline_id": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "baseline_kind": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "calibration_fit_excludes_evaluation_donor": {
+          "type": "boolean"
+        },
+        "calibration_state": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "candidate_checkpoint_sha256": {
+          "maxLength": 256,
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "candidate_fit_excludes_evaluation_donor": {
+          "type": "boolean"
+        },
+        "candidate_id": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "candidate_kind": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "claim_scope": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "comparison_family_size": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "evaluation_design": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "maxLength": 256,
+            "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+            "type": "string"
+          },
+          "maxItems": 10000,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "material_accuracy_margin": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_brier_ratio_vs_baseline": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_classwise_ece_equal_width_10_macro": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_classwise_ece_per_class": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_confidence_at_least_0_999_error_rate": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_confidence_exact_1_error_rate": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_donor_top_label_ece": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_donor_top_label_ece_q90": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_log_loss_ratio_vs_baseline": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_top_label_ece_equal_count_10": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_top_label_ece_equal_width_10": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "minimum_balanced_accuracy": {
+          "maximum": 1,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "minimum_class_support": {
+          "minimum": 5,
+          "type": "integer"
+        },
+        "minimum_per_class_recall": {
+          "maximum": 1,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "multiplicity_rule": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "rule_recorded_before_results": {
+          "type": "boolean"
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "donor_ids": {
+      "items": {
+        "maxLength": 256,
+        "pattern": "^[\\x21-\\x7e]+$",
+        "type": "string"
+      },
+      "maxItems": 500000,
+      "minItems": 1,
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "evidence_refs": {
+      "items": {
+        "maxLength": 256,
+        "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+        "type": "string"
+      },
+      "maxItems": 10000,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "labels": {
+      "items": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "maxItems": 500000,
+      "minItems": 1,
+      "type": [
+        "array",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "candidate_probabilities",
+    "baseline_probabilities",
+    "labels",
+    "donor_ids",
+    "classes",
+    "decision_rule",
+    "evidence_refs",
+    "cell_ids"
+  ],
+  "title": "Performance evidence input bundle",
+  "type": "object"
+}

@@ -1,0 +1,2155 @@
+{
+  "$id": "cellboundary/performance_evidence_report_v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "overall_disposition": {
+            "const": "PASS"
+          }
+        },
+        "required": [
+          "overall_disposition"
+        ]
+      },
+      "then": {
+        "properties": {
+          "decision_rule": {
+            "properties": {
+              "baseline_fit_excludes_evaluation_donor": {
+                "const": true
+              },
+              "calibration_fit_excludes_evaluation_donor": {
+                "const": true
+              },
+              "candidate_fit_excludes_evaluation_donor": {
+                "const": true
+              },
+              "comparison_family_size": {
+                "const": 1
+              },
+              "rule_recorded_before_results": {
+                "const": true
+              }
+            },
+            "required": [
+              "material_accuracy_margin",
+              "maximum_top_label_ece_equal_width_10",
+              "maximum_classwise_ece_equal_width_10_macro",
+              "maximum_log_loss_ratio_vs_baseline",
+              "maximum_brier_ratio_vs_baseline",
+              "maximum_confidence_exact_1_error_rate",
+              "maximum_top_label_ece_equal_count_10",
+              "maximum_classwise_ece_per_class",
+              "maximum_donor_top_label_ece_q90",
+              "maximum_donor_top_label_ece",
+              "maximum_confidence_at_least_0_999_error_rate",
+              "minimum_balanced_accuracy",
+              "minimum_per_class_recall",
+              "minimum_class_support",
+              "rule_recorded_before_results",
+              "candidate_id",
+              "candidate_kind",
+              "candidate_checkpoint_sha256",
+              "baseline_id",
+              "baseline_kind",
+              "baseline_fairness_basis",
+              "evaluation_design",
+              "calibration_state",
+              "claim_scope",
+              "candidate_fit_excludes_evaluation_donor",
+              "baseline_fit_excludes_evaluation_donor",
+              "calibration_fit_excludes_evaluation_donor",
+              "comparison_family_size",
+              "multiplicity_rule"
+            ]
+          },
+          "evidence_refs": {
+            "minItems": 1
+          },
+          "gates": {
+            "items": {
+              "properties": {
+                "details": {
+                  "minProperties": 1,
+                  "type": "object"
+                },
+                "missing_information": {
+                  "maxItems": 0
+                },
+                "result": {
+                  "const": "PASS"
+                }
+              },
+              "required": [
+                "details",
+                "result"
+              ]
+            }
+          },
+          "input_identity": {
+            "required": [
+              "candidate_probabilities_sha256",
+              "baseline_probabilities_sha256",
+              "labels_sha256",
+              "donor_ids_sha256",
+              "cell_ids_sha256",
+              "classes",
+              "cells",
+              "donors"
+            ]
+          },
+          "metrics": {
+            "required": [
+              "candidate",
+              "baseline",
+              "paired_baseline_comparison",
+              "definitions"
+            ]
+          },
+          "missing_information": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gates": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "properties": {
+                  "details": {
+                    "minProperties": 1,
+                    "type": "object"
+                  },
+                  "missing_information": {
+                    "maxItems": 0
+                  },
+                  "result": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "result",
+                  "missing_information",
+                  "details"
+                ]
+              }
+            ],
+            "type": "array"
+          }
+        },
+        "required": [
+          "gates"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence_refs": {
+            "minItems": 1
+          },
+          "gates": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "properties": {
+                  "details": {
+                    "minProperties": 1,
+                    "type": "object"
+                  },
+                  "missing_information": {
+                    "maxItems": 0
+                  },
+                  "result": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "result",
+                  "missing_information",
+                  "details"
+                ]
+              }
+            ],
+            "type": "array"
+          },
+          "input_identity": {
+            "required": [
+              "candidate_probabilities_sha256",
+              "baseline_probabilities_sha256",
+              "labels_sha256",
+              "donor_ids_sha256",
+              "cell_ids_sha256",
+              "classes",
+              "cells",
+              "donors"
+            ]
+          },
+          "metrics": {
+            "required": [
+              "candidate",
+              "baseline",
+              "paired_baseline_comparison",
+              "definitions"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gates": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              true,
+              {
+                "properties": {
+                  "details": {
+                    "minProperties": 1,
+                    "type": "object"
+                  },
+                  "missing_information": {
+                    "maxItems": 0
+                  },
+                  "result": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "result",
+                  "missing_information",
+                  "details"
+                ]
+              }
+            ],
+            "type": "array"
+          }
+        },
+        "required": [
+          "gates"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence_refs": {
+            "minItems": 1
+          },
+          "gates": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              true,
+              {
+                "properties": {
+                  "details": {
+                    "minProperties": 1,
+                    "type": "object"
+                  },
+                  "missing_information": {
+                    "maxItems": 0
+                  },
+                  "result": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "result",
+                  "missing_information",
+                  "details"
+                ]
+              }
+            ],
+            "type": "array"
+          },
+          "input_identity": {
+            "required": [
+              "candidate_probabilities_sha256",
+              "baseline_probabilities_sha256",
+              "labels_sha256",
+              "donor_ids_sha256",
+              "cell_ids_sha256",
+              "classes",
+              "cells",
+              "donors"
+            ]
+          },
+          "metrics": {
+            "required": [
+              "candidate",
+              "baseline",
+              "paired_baseline_comparison",
+              "definitions"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "description": "Structural subset only. The Python validator is authoritative where they differ, including exact integer types and PASS gate recomputation from metrics and the recorded rule. Single PASS gate conditions are stated here, but schema alone is not a PASS instrument.",
+  "properties": {
+    "decision_rule": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_fairness_basis": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "baseline_fit_excludes_evaluation_donor": {
+          "type": "boolean"
+        },
+        "baseline_id": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "baseline_kind": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "calibration_fit_excludes_evaluation_donor": {
+          "type": "boolean"
+        },
+        "calibration_state": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "candidate_checkpoint_sha256": {
+          "maxLength": 256,
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "candidate_fit_excludes_evaluation_donor": {
+          "type": "boolean"
+        },
+        "candidate_id": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "candidate_kind": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "claim_scope": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "comparison_family_size": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "evaluation_design": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "maxLength": 256,
+            "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+            "type": "string"
+          },
+          "maxItems": 10000,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "material_accuracy_margin": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_brier_ratio_vs_baseline": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_classwise_ece_equal_width_10_macro": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_classwise_ece_per_class": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_confidence_at_least_0_999_error_rate": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_confidence_exact_1_error_rate": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_donor_top_label_ece": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_donor_top_label_ece_q90": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_log_loss_ratio_vs_baseline": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_top_label_ece_equal_count_10": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "maximum_top_label_ece_equal_width_10": {
+          "maximum": 0.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "minimum_balanced_accuracy": {
+          "maximum": 1,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "minimum_class_support": {
+          "minimum": 5,
+          "type": "integer"
+        },
+        "minimum_per_class_recall": {
+          "maximum": 1,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "multiplicity_rule": {
+          "maxLength": 256,
+          "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+          "type": "string"
+        },
+        "rule_recorded_before_results": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "engine_version": {
+      "const": "1.0"
+    },
+    "evidence_refs": {
+      "items": {
+        "maxLength": 256,
+        "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+        "type": "string"
+      },
+      "maxItems": 10000,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "gates": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "details": {
+            "minProperties": 1,
+            "type": "object"
+          },
+          "findings": {
+            "items": {
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "gate": {
+            "enum": [
+              "baseline_comparison",
+              "calibration_evidence"
+            ]
+          },
+          "missing_information": {
+            "items": {
+              "pattern": "^[\\x21-\\x7e]+$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "result": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN"
+            ]
+          }
+        },
+        "required": [
+          "gate",
+          "result",
+          "findings",
+          "missing_information"
+        ],
+        "type": "object"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "properties": {
+            "gate": {
+              "const": "baseline_comparison"
+            }
+          }
+        },
+        {
+          "properties": {
+            "gate": {
+              "const": "calibration_evidence"
+            }
+          }
+        }
+      ],
+      "type": "array"
+    },
+    "input_identity": {
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "maxProperties": 0
+        },
+        {
+          "required": [
+            "candidate_probabilities_sha256",
+            "baseline_probabilities_sha256",
+            "labels_sha256",
+            "donor_ids_sha256",
+            "cell_ids_sha256",
+            "classes",
+            "cells",
+            "donors"
+          ]
+        }
+      ],
+      "properties": {
+        "baseline_probabilities_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "candidate_probabilities_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "cell_ids_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "cells": {
+          "maximum": 500000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "classes": {
+          "items": {
+            "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+            "type": "string"
+          },
+          "maxItems": 200,
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "donor_ids_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "donors": {
+          "maximum": 2000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "labels_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metrics": {
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "maxProperties": 0
+        },
+        {
+          "required": [
+            "candidate",
+            "baseline",
+            "paired_baseline_comparison",
+            "definitions"
+          ]
+        }
+      ],
+      "properties": {
+        "baseline": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "accuracy_donor_mean": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "accuracy_pooled_cells": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "balanced_accuracy": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "brier_mean_average_over_classes": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "brier_mean_sum_over_classes": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "calibration_bins_equal_width_10": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "absolute_gap": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "accuracy": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "bin": {
+                    "maximum": 9,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "mean_confidence": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "n": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "bin",
+                  "n",
+                  "mean_confidence",
+                  "accuracy",
+                  "absolute_gap"
+                ],
+                "type": "object"
+              },
+              "maxItems": 10,
+              "minItems": 10,
+              "type": "array"
+            },
+            "calibration_groups_equal_count_10": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "absolute_gap": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "accuracy": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "group": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maximum_confidence": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "mean_confidence": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "minimum_confidence": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "n": {
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "group",
+                  "n",
+                  "mean_confidence",
+                  "accuracy",
+                  "absolute_gap",
+                  "minimum_confidence",
+                  "maximum_confidence"
+                ],
+                "type": "object"
+              },
+              "maxItems": 10,
+              "minItems": 1,
+              "type": "array"
+            },
+            "cells": {
+              "maximum": 500000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "classwise_calibration": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "properties": {
+                  "ece": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "support": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "support",
+                  "ece"
+                ],
+                "type": "object"
+              },
+              "type": "object"
+            },
+            "classwise_calibration_bins_equal_width_10": {
+              "additionalProperties": {
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "minItems": 10,
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "classwise_ece_equal_width_10_macro": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "confidence_at_least_0_80_cells": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_80_error_rate": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_80_errors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_80_mean_confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_90_cells": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_90_error_rate": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_90_errors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_90_mean_confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_95_cells": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_95_error_rate": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_95_errors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_95_mean_confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_999_cells": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_999_error_rate": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_999_errors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_999_mean_confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_99_cells": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_99_error_rate": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_99_errors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_99_mean_confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_exact_1_cells": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_exact_1_errors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "donor_accuracy_distribution": {
+              "additionalProperties": false,
+              "properties": {
+                "maximum": {
+                  "type": "number"
+                },
+                "mean": {
+                  "type": "number"
+                },
+                "median": {
+                  "type": "number"
+                },
+                "minimum": {
+                  "type": "number"
+                },
+                "n": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "q25": {
+                  "type": "number"
+                },
+                "q75": {
+                  "type": "number"
+                },
+                "q90": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "n",
+                "minimum",
+                "q25",
+                "median",
+                "q75",
+                "q90",
+                "maximum",
+                "mean"
+              ],
+              "type": "object"
+            },
+            "donor_log_loss_distribution": {
+              "additionalProperties": false,
+              "properties": {
+                "maximum": {
+                  "type": "number"
+                },
+                "mean": {
+                  "type": "number"
+                },
+                "median": {
+                  "type": "number"
+                },
+                "minimum": {
+                  "type": "number"
+                },
+                "n": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "q25": {
+                  "type": "number"
+                },
+                "q75": {
+                  "type": "number"
+                },
+                "q90": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "n",
+                "minimum",
+                "q25",
+                "median",
+                "q75",
+                "q90",
+                "maximum",
+                "mean"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "donor_top_label_ece_equal_width_10_distribution": {
+              "additionalProperties": false,
+              "properties": {
+                "maximum": {
+                  "type": "number"
+                },
+                "mean": {
+                  "type": "number"
+                },
+                "median": {
+                  "type": "number"
+                },
+                "minimum": {
+                  "type": "number"
+                },
+                "n": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "q25": {
+                  "type": "number"
+                },
+                "q75": {
+                  "type": "number"
+                },
+                "q90": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "n",
+                "minimum",
+                "q25",
+                "median",
+                "q75",
+                "q90",
+                "maximum",
+                "mean"
+              ],
+              "type": "object"
+            },
+            "donors": {
+              "maximum": 2000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "log_loss_natural": {
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "minimum_class_support": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "per_class_recall": {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "type": "object"
+            },
+            "per_donor_accuracy": {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "per_donor_calibration_bins_equal_width_10": {
+              "additionalProperties": {
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "minItems": 10,
+                "type": "array"
+              },
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "per_donor_cells": {
+              "additionalProperties": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "per_donor_log_loss": {
+              "additionalProperties": {
+                "minimum": 0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "per_donor_top_label_ece_equal_width_10": {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "top_label_ece_equal_count_10": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "top_label_ece_equal_width_10": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "zero_true_probability_cells": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "cells",
+            "donors",
+            "accuracy_pooled_cells",
+            "accuracy_donor_mean",
+            "balanced_accuracy",
+            "per_class_recall",
+            "minimum_class_support",
+            "log_loss_natural",
+            "brier_mean_sum_over_classes",
+            "top_label_ece_equal_width_10",
+            "top_label_ece_equal_count_10",
+            "classwise_ece_equal_width_10_macro",
+            "confidence_exact_1_cells",
+            "confidence_at_least_0_80_cells",
+            "confidence_at_least_0_90_cells",
+            "confidence_at_least_0_95_cells",
+            "confidence_at_least_0_99_cells",
+            "confidence_at_least_0_999_cells",
+            "brier_mean_average_over_classes",
+            "zero_true_probability_cells",
+            "confidence_exact_1_errors",
+            "calibration_bins_equal_width_10",
+            "classwise_calibration",
+            "donor_accuracy_distribution",
+            "donor_top_label_ece_equal_width_10_distribution",
+            "per_donor_accuracy",
+            "per_donor_top_label_ece_equal_width_10",
+            "confidence_at_least_0_80_errors",
+            "confidence_at_least_0_80_mean_confidence",
+            "confidence_at_least_0_80_error_rate",
+            "confidence_at_least_0_90_errors",
+            "confidence_at_least_0_90_mean_confidence",
+            "confidence_at_least_0_90_error_rate",
+            "confidence_at_least_0_95_errors",
+            "confidence_at_least_0_95_mean_confidence",
+            "confidence_at_least_0_95_error_rate",
+            "confidence_at_least_0_99_errors",
+            "confidence_at_least_0_99_mean_confidence",
+            "confidence_at_least_0_99_error_rate",
+            "confidence_at_least_0_999_errors",
+            "confidence_at_least_0_999_mean_confidence",
+            "confidence_at_least_0_999_error_rate",
+            "donor_log_loss_distribution",
+            "calibration_groups_equal_count_10",
+            "classwise_calibration_bins_equal_width_10",
+            "per_donor_cells",
+            "per_donor_calibration_bins_equal_width_10",
+            "per_donor_log_loss"
+          ],
+          "type": "object"
+        },
+        "candidate": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "accuracy_donor_mean": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "accuracy_pooled_cells": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "balanced_accuracy": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "brier_mean_average_over_classes": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "brier_mean_sum_over_classes": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "calibration_bins_equal_width_10": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "absolute_gap": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "accuracy": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "bin": {
+                    "maximum": 9,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "mean_confidence": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "n": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "bin",
+                  "n",
+                  "mean_confidence",
+                  "accuracy",
+                  "absolute_gap"
+                ],
+                "type": "object"
+              },
+              "maxItems": 10,
+              "minItems": 10,
+              "type": "array"
+            },
+            "calibration_groups_equal_count_10": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "absolute_gap": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "accuracy": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "group": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maximum_confidence": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "mean_confidence": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "minimum_confidence": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "n": {
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "group",
+                  "n",
+                  "mean_confidence",
+                  "accuracy",
+                  "absolute_gap",
+                  "minimum_confidence",
+                  "maximum_confidence"
+                ],
+                "type": "object"
+              },
+              "maxItems": 10,
+              "minItems": 1,
+              "type": "array"
+            },
+            "cells": {
+              "maximum": 500000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "classwise_calibration": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "properties": {
+                  "ece": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "support": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "support",
+                  "ece"
+                ],
+                "type": "object"
+              },
+              "type": "object"
+            },
+            "classwise_calibration_bins_equal_width_10": {
+              "additionalProperties": {
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "minItems": 10,
+                "type": "array"
+              },
+              "type": "object"
+            },
+            "classwise_ece_equal_width_10_macro": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "confidence_at_least_0_80_cells": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_80_error_rate": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_80_errors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_80_mean_confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_90_cells": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_90_error_rate": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_90_errors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_90_mean_confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_95_cells": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_95_error_rate": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_95_errors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_95_mean_confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_999_cells": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_999_error_rate": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_999_errors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_999_mean_confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_99_cells": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_99_error_rate": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_at_least_0_99_errors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_at_least_0_99_mean_confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "confidence_exact_1_cells": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "confidence_exact_1_errors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "donor_accuracy_distribution": {
+              "additionalProperties": false,
+              "properties": {
+                "maximum": {
+                  "type": "number"
+                },
+                "mean": {
+                  "type": "number"
+                },
+                "median": {
+                  "type": "number"
+                },
+                "minimum": {
+                  "type": "number"
+                },
+                "n": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "q25": {
+                  "type": "number"
+                },
+                "q75": {
+                  "type": "number"
+                },
+                "q90": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "n",
+                "minimum",
+                "q25",
+                "median",
+                "q75",
+                "q90",
+                "maximum",
+                "mean"
+              ],
+              "type": "object"
+            },
+            "donor_log_loss_distribution": {
+              "additionalProperties": false,
+              "properties": {
+                "maximum": {
+                  "type": "number"
+                },
+                "mean": {
+                  "type": "number"
+                },
+                "median": {
+                  "type": "number"
+                },
+                "minimum": {
+                  "type": "number"
+                },
+                "n": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "q25": {
+                  "type": "number"
+                },
+                "q75": {
+                  "type": "number"
+                },
+                "q90": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "n",
+                "minimum",
+                "q25",
+                "median",
+                "q75",
+                "q90",
+                "maximum",
+                "mean"
+              ],
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "donor_top_label_ece_equal_width_10_distribution": {
+              "additionalProperties": false,
+              "properties": {
+                "maximum": {
+                  "type": "number"
+                },
+                "mean": {
+                  "type": "number"
+                },
+                "median": {
+                  "type": "number"
+                },
+                "minimum": {
+                  "type": "number"
+                },
+                "n": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "q25": {
+                  "type": "number"
+                },
+                "q75": {
+                  "type": "number"
+                },
+                "q90": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "n",
+                "minimum",
+                "q25",
+                "median",
+                "q75",
+                "q90",
+                "maximum",
+                "mean"
+              ],
+              "type": "object"
+            },
+            "donors": {
+              "maximum": 2000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "log_loss_natural": {
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "minimum_class_support": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "per_class_recall": {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "type": "object"
+            },
+            "per_donor_accuracy": {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "per_donor_calibration_bins_equal_width_10": {
+              "additionalProperties": {
+                "items": {
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "minItems": 10,
+                "type": "array"
+              },
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "per_donor_cells": {
+              "additionalProperties": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "per_donor_log_loss": {
+              "additionalProperties": {
+                "minimum": 0,
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "per_donor_top_label_ece_equal_width_10": {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "top_label_ece_equal_count_10": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "top_label_ece_equal_width_10": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "zero_true_probability_cells": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "cells",
+            "donors",
+            "accuracy_pooled_cells",
+            "accuracy_donor_mean",
+            "balanced_accuracy",
+            "per_class_recall",
+            "minimum_class_support",
+            "log_loss_natural",
+            "brier_mean_sum_over_classes",
+            "top_label_ece_equal_width_10",
+            "top_label_ece_equal_count_10",
+            "classwise_ece_equal_width_10_macro",
+            "confidence_exact_1_cells",
+            "confidence_at_least_0_80_cells",
+            "confidence_at_least_0_90_cells",
+            "confidence_at_least_0_95_cells",
+            "confidence_at_least_0_99_cells",
+            "confidence_at_least_0_999_cells",
+            "brier_mean_average_over_classes",
+            "zero_true_probability_cells",
+            "confidence_exact_1_errors",
+            "calibration_bins_equal_width_10",
+            "classwise_calibration",
+            "donor_accuracy_distribution",
+            "donor_top_label_ece_equal_width_10_distribution",
+            "per_donor_accuracy",
+            "per_donor_top_label_ece_equal_width_10",
+            "confidence_at_least_0_80_errors",
+            "confidence_at_least_0_80_mean_confidence",
+            "confidence_at_least_0_80_error_rate",
+            "confidence_at_least_0_90_errors",
+            "confidence_at_least_0_90_mean_confidence",
+            "confidence_at_least_0_90_error_rate",
+            "confidence_at_least_0_95_errors",
+            "confidence_at_least_0_95_mean_confidence",
+            "confidence_at_least_0_95_error_rate",
+            "confidence_at_least_0_99_errors",
+            "confidence_at_least_0_99_mean_confidence",
+            "confidence_at_least_0_99_error_rate",
+            "confidence_at_least_0_999_errors",
+            "confidence_at_least_0_999_mean_confidence",
+            "confidence_at_least_0_999_error_rate",
+            "donor_log_loss_distribution",
+            "calibration_groups_equal_count_10",
+            "classwise_calibration_bins_equal_width_10",
+            "per_donor_cells",
+            "per_donor_calibration_bins_equal_width_10",
+            "per_donor_log_loss"
+          ],
+          "type": "object"
+        },
+        "definitions": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "balanced_accuracy": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "bootstrap_mc_margin_clearance": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "brier_mean_average_over_classes": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "brier_mean_sum_over_classes": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "candidate_baseline_mean_absolute_probability_difference": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "candidate_baseline_mean_squared_probability_difference": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "candidate_worse_than_margin_donor_share": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "classwise_ece_equal_width_10_macro": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "confidence_at_least_0_999_error_rate": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "confidence_exact_1_error_rate": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "detailed_calibration_bins": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "donor_bootstrap": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "donor_difference_q10": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "donor_harm_guards": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "donor_mean_accuracy": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "donor_top_label_ece_q90": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "equal_count_grouping": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "equal_width_bin_edges": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "graded_high_confidence_bands": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "log_loss_natural": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "paired_donor_difference": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "per_class_recall": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "per_donor_log_loss": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "per_donor_mean_absolute_probability_difference": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "pooled_cell_accuracy": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "ratio_absolute_floor": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "size_caps": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "top_label_ece_equal_count_10": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "top_label_ece_equal_width_10": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            },
+            "usefulness_floor": {
+              "maxLength": 256,
+              "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "balanced_accuracy",
+            "bootstrap_mc_margin_clearance",
+            "brier_mean_average_over_classes",
+            "brier_mean_sum_over_classes",
+            "candidate_baseline_mean_absolute_probability_difference",
+            "candidate_baseline_mean_squared_probability_difference",
+            "candidate_worse_than_margin_donor_share",
+            "classwise_ece_equal_width_10_macro",
+            "confidence_at_least_0_999_error_rate",
+            "confidence_exact_1_error_rate",
+            "detailed_calibration_bins",
+            "donor_bootstrap",
+            "donor_difference_q10",
+            "donor_harm_guards",
+            "donor_mean_accuracy",
+            "donor_top_label_ece_q90",
+            "equal_count_grouping",
+            "equal_width_bin_edges",
+            "graded_high_confidence_bands",
+            "log_loss_natural",
+            "paired_donor_difference",
+            "per_class_recall",
+            "per_donor_log_loss",
+            "per_donor_mean_absolute_probability_difference",
+            "pooled_cell_accuracy",
+            "ratio_absolute_floor",
+            "size_caps",
+            "top_label_ece_equal_count_10",
+            "top_label_ece_equal_width_10",
+            "usefulness_floor"
+          ],
+          "type": "object"
+        },
+        "paired_baseline_comparison": {
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "bootstrap_lower_bound_mc_se_batch_estimate": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "bootstrap_resamples": {
+              "const": 20000
+            },
+            "bootstrap_seed": {
+              "const": 20261223
+            },
+            "candidate_baseline_mean_absolute_probability_difference": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "candidate_baseline_mean_squared_probability_difference": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "candidate_better_donors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "candidate_worse_donor_share": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "candidate_worse_donors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "candidate_worse_than_margin_donor_share": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "donor_bootstrap_95ci": {
+              "items": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "donor_difference_q10": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "donor_mean_difference": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "donors": {
+              "maximum": 2000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "per_donor_difference": {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "per_donor_mean_absolute_probability_difference": {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxProperties": 2000,
+              "type": "object"
+            },
+            "pooled_cell_accuracy_difference": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "tied_donors": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "worst_donor_difference": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            }
+          },
+          "required": [
+            "bootstrap_lower_bound_mc_se_batch_estimate",
+            "bootstrap_resamples",
+            "bootstrap_seed",
+            "candidate_baseline_mean_absolute_probability_difference",
+            "candidate_baseline_mean_squared_probability_difference",
+            "candidate_better_donors",
+            "candidate_worse_donor_share",
+            "candidate_worse_donors",
+            "candidate_worse_than_margin_donor_share",
+            "donor_bootstrap_95ci",
+            "donor_difference_q10",
+            "donor_mean_difference",
+            "donors",
+            "per_donor_difference",
+            "per_donor_mean_absolute_probability_difference",
+            "pooled_cell_accuracy_difference",
+            "tied_donors",
+            "worst_donor_difference"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "missing_information": {
+      "items": {
+        "pattern": "^[\\x21-\\x7e]+$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "overall_disposition": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "reproducibility": {
+      "additionalProperties": false,
+      "properties": {
+        "bootstrap_resamples": {
+          "const": 20000
+        },
+        "bootstrap_seed": {
+          "const": 20261223
+        },
+        "engine": {
+          "const": "cellboundary.performance_evidence"
+        },
+        "foundation_inference_run": {
+          "const": false
+        },
+        "network_used": {
+          "const": false
+        }
+      },
+      "required": [
+        "engine",
+        "foundation_inference_run",
+        "network_used",
+        "bootstrap_resamples",
+        "bootstrap_seed"
+      ],
+      "type": "object"
+    },
+    "run_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "unauthenticated_fields": {
+      "const": [
+        "warnings",
+        "reproducibility"
+      ]
+    },
+    "warnings": {
+      "items": {
+        "pattern": "^[\\x21-\\x7e]+( [\\x21-\\x7e]+)*$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "engine_version",
+    "run_id",
+    "overall_disposition",
+    "gates",
+    "metrics",
+    "decision_rule",
+    "input_identity",
+    "evidence_refs",
+    "missing_information",
+    "unauthenticated_fields",
+    "warnings",
+    "reproducibility"
+  ],
+  "title": "CellBoundary performance evidence companion report",
+  "type": "object"
+}

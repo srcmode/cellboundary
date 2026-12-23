@@ -18,7 +18,21 @@
     },
     "dataset": {
       "type": "object",
-      "additionalProperties": true
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "organism": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
     },
     "cells": {
       "type": "object",

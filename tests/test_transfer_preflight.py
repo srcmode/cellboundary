@@ -1,6 +1,7 @@
 """Software fixture tests only. These are not biological evidence."""
 
 import copy
+import hashlib
 import json
 import tempfile
 import unittest
@@ -15,9 +16,43 @@ from cellboundary.transfer_preflight import (
 )
 
 
-def complete_manifest():
+GATE_EVIDENCE_REF = "fixture-evidence.txt"
+GATE_EVIDENCE_TEXT = "fixture gate evidence\n"
+PRETRAINING_EVIDENCE_REF = "pretraining-evidence.txt"
+PRETRAINING_EVIDENCE_TEXT = "fixture pretraining evidence\n"
+
+
+def _sha(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def provenance_record(ref, text):
+    """Complete provenance for a real fixture evidence file."""
     return {
         "schema_version": "1.0",
+        "ref": ref,
+        "sha256": _sha(text),
+        "created_at": "2020-01-01T00:00:00Z",
+        "source_identity": "fixture source",
+        "software_name": "fixture software",
+        "software_version": "1.0",
+        "dataset_id": "fixture",
+        "checkpoint_id": "fixture-model",
+        "digest_origin": "supplied_by_source",
+    }
+
+
+def write_evidence_files(base):
+    """Write the real evidence files the complete fixture references."""
+    base = Path(base)
+    (base / GATE_EVIDENCE_REF).write_text(GATE_EVIDENCE_TEXT)
+    (base / PRETRAINING_EVIDENCE_REF).write_text(PRETRAINING_EVIDENCE_TEXT)
+
+
+def complete_manifest():
+    """Schema 1.1 fixture. PASS needs the evidence files under the base."""
+    return {
+        "schema_version": "1.1",
         "artifact_id": "fixture-a",
         "dataset": {"id": "fixture", "version": "1", "organism": "human", "provenance": "fixture"},
         "cells": {
@@ -44,13 +79,17 @@ def complete_manifest():
             "input_dimension": 2,
         },
         "truncation": {"sequence_limit": 10, "rule": "none", "truncated_cells": 0, "total_cells": 4, "label_flip_cells": 0},
-        "pretraining_overlap": {"status": "evidence_no_overlap", "evidence_refs": [{"ref": "LICENSE", "sha256": "96120244605b6841bf55162bd71690c33457416bce7ab939444064127b0c2e7f"}]},
+        "pretraining_overlap": {"status": "evidence_no_overlap", "evidence_refs": [{"ref": PRETRAINING_EVIDENCE_REF, "sha256": _sha(PRETRAINING_EVIDENCE_TEXT)}]},
         "batch": {"batch_by_group": {"b1": {"g1": 1, "g2": 1}, "b2": {"g1": 1, "g2": 1}}, "batch_field": "batch", "group_field": "group"},
         "stability": {"exact_equal": True, "maximum_absolute_difference": 0.0, "label_flip_cells": 0, "replicates": 2},
         "artifact": {"kind": "embedding", "shape": [4, 2]},
         "provenance": {"source_refs": ["fixture-source"]},
-        "evidence_refs": ["fixture-evidence"],
-        "gate_evidence": {name: ["fixture-evidence"] for name in ("manifest_completeness", "cell_identity", "gene_vocabulary", "input_scale", "checkpoint", "truncation", "label_compatibility", "label_rejection", "donor_leakage", "pretraining_overlap", "batch_confounders", "stability", "artifact_compatibility")},
+        "evidence_refs": [GATE_EVIDENCE_REF],
+        "gate_evidence": {name: [GATE_EVIDENCE_REF] for name in ("manifest_completeness", "cell_identity", "gene_vocabulary", "input_scale", "checkpoint", "truncation", "label_compatibility", "label_rejection", "donor_leakage", "pretraining_overlap", "batch_confounders", "stability", "artifact_compatibility")},
+        "evidence_provenance": [
+            provenance_record(GATE_EVIDENCE_REF, GATE_EVIDENCE_TEXT),
+            provenance_record(PRETRAINING_EVIDENCE_REF, PRETRAINING_EVIDENCE_TEXT),
+        ],
     }
 
 
@@ -59,17 +98,34 @@ def gate(report, name):
 
 
 class TransferPreflightTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        write_evidence_files(self.base)
+
     def pair(self, mutate=None):
         reference = complete_manifest()
         candidate = copy.deepcopy(reference)
         candidate["artifact_id"] = "fixture-b"
         if mutate:
             mutate(reference, candidate)
-        return run_preflight(reference, candidate, evidence_base=Path(__file__).resolve().parents[1])
+        return run_preflight(reference, candidate, evidence_base=self.base)
 
     def test_complete_fixture_passes_and_report_contract(self):
         report = self.pair()
         self.assertEqual(report["overall_disposition"], "PASS")
+        self.assertEqual(report["evidence_integrity"]["status"], "VERIFIED")
+        # Legacy schema 1.0 without provenance stays UNKNOWN overall.
+        def legacy(reference, candidate):
+            for manifest in (reference, candidate):
+                manifest["schema_version"] = "1.0"
+                manifest.pop("evidence_provenance")
+        legacy_report = self.pair(legacy)
+        self.assertTrue(all(item["result"] == "PASS" for item in legacy_report["gates"]))
+        self.assertEqual(legacy_report["evidence_integrity"]["status"], "UNVERIFIED")
+        self.assertEqual(legacy_report["overall_disposition"], "UNKNOWN")
+        self.assertEqual(validate_report(legacy_report), [])
         self.assertEqual(validate_report(report), [])
         self.assertNotIn("trust_score", json.dumps(report))
         markdown = render_markdown(report)
@@ -150,9 +206,18 @@ class TransferPreflightTests(unittest.TestCase):
     def test_manifest_validation_and_schemas_exist(self):
         self.assertEqual(validate_manifest(complete_manifest()), [])
         root = Path(__file__).resolve().parents[1]
-        for name in ("transfer_preflight_manifest_v1.schema.json", "transfer_preflight_report_v1_2.schema.json"):
+        expected = {
+            "transfer_preflight_manifest_v1.schema.json": "1.0",
+            "transfer_preflight_manifest_v1_1.schema.json": "1.1",
+            "transfer_preflight_report_v1_2.schema.json": "1.2",
+            "transfer_preflight_report_v1_3.schema.json": "1.3",
+            "evidence_provenance_v1.schema.json": "1.0",
+        }
+        for name, version in expected.items():
             schema = json.loads((root / "schemas" / name).read_text())
-            self.assertIn(schema["properties"]["schema_version"]["const"], ("1.0", "1.2"))
+            self.assertEqual(schema["properties"]["schema_version"]["const"], version)
+            packaged = json.loads((root / "src" / "cellboundary" / "schemas" / name).read_text())
+            self.assertEqual(packaged, schema)
 
     def test_load_manifest_rejects_wrong_version(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -271,10 +336,10 @@ class TransferPreflightTests(unittest.TestCase):
         report = self.pair(lambda r, c: c["gate_evidence"].pop("stability"))
         stability = gate(report, "stability")
         self.assertEqual(stability["result"], "UNKNOWN")
-        self.assertEqual(stability["evidence_refs_by_side"]["reference"], ["fixture-evidence"])
+        self.assertEqual(stability["evidence_refs_by_side"]["reference"], [GATE_EVIDENCE_REF])
         self.assertEqual(stability["evidence_refs_by_side"]["candidate"], [])
         self.assertIn("candidate.gate_evidence.stability", stability["missing_information"])
-        self.assertIn("Evidence reference fixture-evidence", render_markdown(report))
+        self.assertIn(f"Evidence reference {GATE_EVIDENCE_REF}", render_markdown(report))
         # A report claiming PASS with one sided evidence is invalid.
         report = self.pair()
         stability = gate(report, "stability")
@@ -422,11 +487,12 @@ class TransferPreflightTests(unittest.TestCase):
         reports=[]
         for _ in range(2):
             with tempfile.TemporaryDirectory() as tmp:
-                Path(tmp,"LICENSE").write_bytes(Path("LICENSE").read_bytes())
+                write_evidence_files(tmp)
                 reference=complete_manifest();candidate=copy.deepcopy(reference);candidate["artifact_id"]="fixture-b"
                 reports.append(run_preflight(reference,candidate,evidence_base=tmp))
         self.assertEqual(reports[0]["run_id"],reports[1]["run_id"])
         self.assertEqual(reports[0]["overall_disposition"],"PASS")
+        self.assertEqual(reports[0]["evidence_integrity"]["status"],"VERIFIED")
 
 
 if __name__ == "__main__":

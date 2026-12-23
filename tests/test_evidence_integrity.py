@@ -1,0 +1,148 @@
+"""Software fixture tests only. These are not biological evidence."""
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from cellboundary.evidence_integrity import (
+    assess_evidence,
+    make_provenance_record,
+    sha256_bytes,
+    validate_provenance_record,
+    verify_report_evidence,
+)
+
+
+def complete_record(path, ref="evidence.txt", **overrides):
+    values = dict(
+        path=path,
+        created_at="2026-12-23T00:00:00Z",
+        source_identity="fixture source",
+        software_name="fixture software",
+        software_version="1.0",
+        dataset_id="fixture-dataset",
+        checkpoint_id="fixture-checkpoint",
+    )
+    values.update(overrides)
+    return make_provenance_record(ref, **values)
+
+
+class EvidenceIntegrityTests(unittest.TestCase):
+    def test_verified_requires_independent_recomputation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "evidence.txt"
+            path.write_text("fixture evidence\n")
+            record = complete_record(path)
+            self.assertEqual(validate_provenance_record(record), [])
+            self_reported = assess_evidence([record])
+            self.assertEqual(self_reported["status"], "UNVERIFIED")
+            self.assertEqual(self_reported["verification_basis"], "self_reported")
+            self.assertFalse(self_reported["independently_verified"])
+            verified = assess_evidence([record], evidence_base=tmp)
+            self.assertEqual(verified["status"], "VERIFIED")
+            self.assertEqual(verified["verification_basis"], "independent_recomputation")
+            self.assertTrue(verified["independently_verified"])
+            self.assertIn("not truth", verified["digest_meaning"])
+
+    def test_missing_provenance_never_verified_even_when_digest_matches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "evidence.txt"
+            path.write_bytes(b"fixture")
+            record = make_provenance_record(
+                "evidence.txt",
+                sha256=sha256_bytes(b"fixture"),
+                created_at="2026-12-23T00:00:00Z",
+            )
+            result = assess_evidence([record], evidence_base=tmp)
+            self.assertEqual(result["status"], "UNVERIFIED")
+            self.assertIn("DIGEST_MATCHES_BUT_PROVENANCE_INCOMPLETE", result["reason_codes"])
+            self.assertIn("source_identity", result["items"][0]["missing_provenance_fields"])
+            self.assertIn("dataset_id", result["items"][0]["missing_provenance_fields"])
+            self.assertIn("checkpoint_id", result["items"][0]["missing_provenance_fields"])
+
+    def test_missing_and_modified_evidence_after_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "evidence.txt"
+            path.write_text("original")
+            record = complete_record(path)
+            report = {
+                "schema_version": "1.3",
+                "run_id": "a" * 64,
+                "evidence_integrity": assess_evidence([record], evidence_base=tmp),
+                "gates": [],
+            }
+            self.assertEqual(verify_report_evidence(report, tmp)["status"], "VERIFIED")
+            path.write_text("modified")
+            modified = verify_report_evidence(report, tmp)
+            self.assertEqual(modified["status"], "INVALID")
+            self.assertIn(
+                "EVIDENCE_DIGEST_MISMATCH_MODIFIED_OR_WRONG_FILE",
+                modified["reason_codes"],
+            )
+            path.unlink()
+            missing = verify_report_evidence(report, tmp)
+            self.assertEqual(missing["status"], "MISSING")
+            self.assertIn("EVIDENCE_FILE_MISSING", missing["reason_codes"])
+
+    def test_bare_ref_and_no_evidence_states(self):
+        bare = assess_evidence((), refs=["fixture-evidence"])
+        self.assertEqual(bare["status"], "UNVERIFIED")
+        self.assertEqual(bare["verification_basis"], "none")
+        empty = assess_evidence(())
+        self.assertEqual(empty["status"], "MISSING")
+        self.assertIn("NO_EVIDENCE_REFERENCED", empty["reason_codes"])
+
+    def test_malformed_conflicting_future_and_unsafe_records_are_invalid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "evidence.txt"
+            path.write_text("fixture")
+            malformed = complete_record(path, sha256=None) if False else complete_record(path)
+            malformed["sha256"] = "not-a-digest"
+            self.assertEqual(assess_evidence([malformed], evidence_base=tmp)["status"], "INVALID")
+
+            bad_time = complete_record(path, created_at="2026-12-23")
+            result = assess_evidence([bad_time], evidence_base=tmp)
+            self.assertEqual(result["status"], "INVALID")
+            self.assertIn(
+                "PROVENANCE_CREATED_AT_MALFORMED_OR_TIMEZONE_MISSING",
+                result["reason_codes"],
+            )
+
+            future = complete_record(path, created_at="2999-01-01T00:00:00Z")
+            result = assess_evidence([future], evidence_base=tmp, now="2026-12-23T00:00:00Z")
+            self.assertEqual(result["status"], "INVALID")
+            self.assertIn("PROVENANCE_CREATED_AT_IN_FUTURE", result["reason_codes"])
+
+            other = complete_record(path)
+            other["sha256"] = "b" * 64
+            result = assess_evidence([complete_record(path), other], evidence_base=tmp)
+            self.assertEqual(result["status"], "INVALID")
+            self.assertIn("CONFLICTING_PROVENANCE_DIGESTS_FOR_REF", result["reason_codes"])
+
+            unsafe = complete_record(path, ref="../evidence.txt")
+            result = assess_evidence([unsafe], evidence_base=tmp)
+            self.assertEqual(result["status"], "INVALID")
+            self.assertIn("UNSAFE_EVIDENCE_REF_OUTSIDE_EVIDENCE_BASE", result["reason_codes"])
+
+    def test_framework_computed_digest_trusted_only_at_issuance(self):
+        record = make_provenance_record(
+            "candidate_manifest.json",
+            data=b"{}",
+            created_at="2026-12-23T00:00:00Z",
+            source_identity="fixture",
+            software_name="fixture",
+            software_version="1.0",
+            dataset_id="dataset",
+            checkpoint_id="checkpoint",
+        )
+        self.assertEqual(assess_evidence([record])["status"], "UNVERIFIED")
+        issued = assess_evidence([record], trust_framework_computed_digests=True)
+        self.assertEqual(issued["status"], "VERIFIED")
+        self.assertIn(
+            "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES",
+            issued["reason_codes"],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cellboundary/evidence_provenance_v1",
+  "title": "CellBoundary evidence provenance record",
+  "description": "SHA-256 proves integrity against the recorded digest, not truth of the contents. Missing provenance fields are null and can never assess as VERIFIED.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "ref",
+    "sha256",
+    "created_at",
+    "source_identity",
+    "software_name",
+    "software_version",
+    "dataset_id",
+    "checkpoint_id",
+    "digest_origin"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "ref": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "created_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "\\S"
+    },
+    "source_identity": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "software_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "software_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dataset_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "checkpoint_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "digest_origin": {
+      "enum": [
+        "computed_by_framework",
+        "supplied_by_source",
+        "unknown"
+      ]
+    },
+    "media_type": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "side": {
+      "enum": [
+        "reference",
+        "candidate",
+        "report",
+        null
+      ]
+    }
+  }
+}

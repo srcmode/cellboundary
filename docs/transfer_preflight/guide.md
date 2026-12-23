@@ -9,14 +9,19 @@ fastest entry point. The module and script equivalents are
 `PYTHONPATH=src python3 -m cellboundary inspect cohort.h5ad --checkpoint scgpt-blood`
 and `PYTHONPATH=src python3 scripts/cellboundary_inspect.py cohort.h5ad --checkpoint scgpt-blood`.
 
-Inspect reads obs and var metadata, safe scalar uns metadata, and
-detected genes per cell metadata. X count values are never opened.
-Non scalar uns values are not read. Donor, label, batch, partition, and
+Inspect reads obs and var metadata and detected genes per cell
+metadata. From uns it reads only allowlisted scalar input scale
+keys. Those keys are `input_scale`, `expression_scale`,
+`preprocessing_input_scale`, and `scale`, and only when the value is
+a recognised documented scale. Every other uns entry is not read.
+Its value and key name are not copied into outputs. X count values
+are never opened. Non scalar uns values are not read. Donor, label, batch, partition, and
 n_genes columns are auto detected from common obs names and can be named
 explicitly. Cell and donor identifiers are hashed. The command writes
 `candidate_manifest.json`, `checkpoint_contract_manifest.json`,
-`inspect_record.json`, `report.json`, and `report.md`, then exits 0 for
-PASS, 10 for FAIL, or 11 for UNKNOWN.
+`inspect_record.json`, `report.json`, `report.md`, and
+`evidence_integrity.json`, then exits 0 for PASS, 10 for FAIL, or 11
+for UNKNOWN.
 
 Built in contracts are `scgpt-blood`, `scgpt-human`,
 `geneformer-v1-10m`, and `geneformer-v2-104m`. Registry fields are
@@ -25,7 +30,21 @@ limited to verified contract facts with sources recorded in
 sizes stay missing and block PASS where the gate needs them.
 
 Exact vocabulary overlap is computed only when `--checkpoint-vocab`
-supplies a local vocab.json, JSON list, CSV, or text token list. No
+supplies a local vocab.json, JSON list, CSV, or text token list.
+Overlap is reported exactly and after namespace normalization.
+Ensembl version suffixes are removed for comparison. Human gene
+symbols are upper cased for comparison. Recorded identifiers are not
+rewritten. Duplicate candidate genes and duplicate vocabulary entries
+are reported after normalization. Duplicate JSON vocabulary keys are
+preserved as duplicate evidence instead of being silently collapsed.
+A local checkpoint config JSON file can be supplied with
+`--checkpoint-config`. Only allowlisted scalar config fields are read
+as data. A local checkpoint file can be supplied with
+`--checkpoint-file` and is hashed without loading weights. No
+checkpoint code is executed and nothing is downloaded. Candidate
+preprocessing steps can be recorded with repeated
+`--preprocessing-step` flags in order. They are never copied from the
+checkpoint contract. No
 verified vocabulary list is bundled, so overlap is UNKNOWN without that
 file. HGNC alias mismatch is computed only when `--gene-mapping`
 supplies a local source and target CSV. Expression scale is taken only
@@ -46,9 +65,11 @@ effects, or absent pretraining overlap.
 
 One command builds both manifests and runs all thirteen gates.
 
-`PYTHONPATH=src python3 scripts/transfer_preflight_auto.py --reference reference.h5ad --candidate candidate.h5ad --donor-column donor_id --label-column cell_type --batch-column batch --partition-column split --embedding-key X_scGPT --out-dir preflight-out`
+`cellboundary auto --reference reference.h5ad --candidate candidate.h5ad --donor-column donor_id --label-column cell_type --batch-column batch --partition-column split --embedding-key X_scGPT --out-dir preflight-out`
 
-For h5ad files the builder reads obs and var metadata only. It never reads X count values, raw values, layer values, obsm values or obsp values. Shape comes from obs and var index lengths. A selected obsm embedding entry contributes shape only. Uns values are not read. Only key names are recorded. Donor, label, batch, group, partition and detected genes per cell columns are read only when named on the command line. Known var identifier columns such as gene_ids and ensembl_id are detected from var column names. Use `--gene-id-column` to choose another column.
+The checkout script `scripts/transfer_preflight_auto.py` is a thin wrapper over the same command.
+
+For h5ad files the builder reads obs and var metadata only. It never reads X count values, raw values, layer values, obsm values or obsp values. Shape comes from obs and var index lengths. A selected obsm embedding entry contributes shape only. The builder does not read uns values. Only uns key names are recorded in the build record. Inspect is stricter and reads only the allowlisted scalar input scale keys named above. Donor, label, batch, group, partition and detected genes per cell columns are read only when named on the command line. Known var identifier columns such as gene_ids and ensembl_id are detected from var column names. Use `--gene-id-column` to choose another column.
 
 Cell, donor, partition and batch identifiers are HMAC hashed by default with a key generated for the run and never written to disk. A pair built in one command remains comparable. Raw cell barcodes and donor identifiers are not exported. `--identity-mode omit` exports no identity lists. `--identity-mode raw` exists only for trusted local work where raw identifiers are required. `--redacted` hashes gene and label strings and writes redacted JSON and Markdown reports beside the normal reports.
 
@@ -62,7 +83,16 @@ This is the value beyond a short gene overlap script. The same run checks donor 
 
 ## Inputs
 
-Each manifest uses schema version 1.0 and an artifact identifier. Sections describe dataset, cells, genes, labels, preprocessing, model checkpoint, truncation, pretraining overlap, batch structure, stability, artifact shape and provenance. The schema is `schemas/transfer_preflight_manifest_v1.schema.json`. Missing scientific facts are allowed in the file and produce UNKNOWN gates. They are never filled by inference.
+Each manifest uses schema version 1.0 or 1.1 and an artifact
+identifier. Schema 1.1 adds structured provenance and an
+`evidence_provenance` list. Schema 1.0 manifests remain readable.
+They report UNKNOWN overall when evidence is unverified. Legacy
+schema never preserves a PASS. Migration to 1.1 is explicit through
+`migrate_manifest`. Migration adds empty provenance when no records
+are supplied. Empty provenance remains unverified and blocks overall
+PASS until complete records and real evidence files are supplied. Sections describe dataset, cells, genes, labels, preprocessing, model checkpoint, truncation, pretraining overlap, batch structure, stability, artifact shape and provenance. The schemas are
+`schemas/transfer_preflight_manifest_v1.schema.json` and
+`schemas/transfer_preflight_manifest_v1_1.schema.json`. Missing scientific facts are allowed in the file and produce UNKNOWN gates. They are never filled by inference.
 
 Gene identifiers must be explicit for a gene PASS. Similar names across namespaces are not treated as equivalent. Label definitions must be explicit for a label PASS. Identical label names alone are insufficient. Checkpoint identity requires recorded version, architecture, hash, training vocabulary, input dimension and preprocessing steps. Model name alone is insufficient.
 
@@ -72,19 +102,145 @@ The core command line tool needs only Python 3.11 or newer standard library, wit
 
 ## Command
 
-Automatic flow is shown above. Build one manifest only with `scripts/build_preflight_manifest.py --input artifact.h5ad --out manifest.json --record-out build_record.json` plus the same metadata column flags.
+The installed command covers every flow without a checkout.
 
-Existing manifests run from the repository root with the repository environment.
+```bash
+cellboundary inspect cohort.h5ad --checkpoint scgpt-blood
+cellboundary preflight --reference reference.json --candidate candidate.json --operation direct_embedding_comparison --json-out report.json --markdown-out report.md --evidence-base evidence
+cellboundary auto --reference reference.h5ad --candidate candidate.h5ad --out-dir preflight-out
+cellboundary manifest --input artifact.h5ad --out manifest.json --record-out build_record.json
+cellboundary verify-report report.json --evidence-base evidence
+cellboundary migrate-report old-report.json --out migrated-report.json
+cellboundary schemas
+cellboundary schemas --out-dir schemas-out
+cellboundary --version
+```
 
-`PYTHONPATH=src .venv/bin/python scripts/transfer_preflight.py --reference reference.json --candidate candidate.json --operation direct_embedding_comparison --json-out report.json --markdown-out report.md`
+The `verify` and `migrate` short names work as aliases for `verify-report` and `migrate-report`. Checkout scripts such as `scripts/transfer_preflight.py`, `scripts/transfer_preflight_auto.py` and `scripts/build_preflight_manifest.py` are thin wrappers over the same implementation.
 
-The default operation is direct embedding comparison. Recognised operations are direct_embedding_comparison, saved_probability_reuse and bounded_pipeline_comparison. Unknown operations are rejected. Checkpoint differences produce UNKNOWN for bounded operations rather than an assumed pass. Direct embedding comparison fails when checkpoint contract, input scale or embedding shape differs. Exit code is 0 for PASS, 10 for FAIL and 11 for UNKNOWN. Input and output paths must be distinct.
+The default operation is direct embedding comparison. Recognised operations are direct_embedding_comparison, saved_probability_reuse and bounded_pipeline_comparison. Unknown operations are rejected. Checkpoint differences produce UNKNOWN for bounded operations rather than an assumed pass. Direct embedding comparison fails when checkpoint contract, input scale or embedding shape differs. Exit code is 0 for PASS, 10 for FAIL, 11 for UNKNOWN and 2 for invalid input. Input and output paths must be distinct. Outputs must not overwrite inputs or evidence files.
 
 ## Outputs
 
-JSON follows `schemas/transfer_preflight_report_v1_2.schema.json for engine 1.2 reports. Legacy 1.1 and 1.0 reports remain readable by validate_report`. It contains deterministic run identifier, input artifact identifiers and hashes when supplied by the command, thirteen gates, evidence references, missing information, warnings and reproducibility information.
+JSON follows `schemas/transfer_preflight_report_v1_3.schema.json` for
+engine 1.3 reports. Legacy 1.2, 1.1, and 1.0 reports remain readable
+by `validate_report`. A new report contains the deterministic run
+identifier, generated timestamp, framework name and version, input
+artifact identifiers and hashes when supplied, dataset and checkpoint
+identities for both sides, thirteen gates, evidence integrity,
+checkpoint compatibility, report quality, machine reason codes,
+warnings, missing information, corrective actions, and reproducibility
+information. The generated timestamp is excluded from the run
+identifier so identical inputs keep the same run identifier.
 
-Every gate is PASS, FAIL or UNKNOWN. Overall disposition is FAIL if any gate fails, otherwise UNKNOWN if any gate is unknown, otherwise PASS. Markdown contains summary, inputs, findings, failed checks, unknown checks, evidence, limitations, corrective actions, reproducibility and overall result.
+Every gate is PASS, FAIL, or UNKNOWN and every gate is critical.
+Overall disposition is FAIL if any gate fails. It is UNKNOWN if any
+gate is unknown. Overall PASS requires every gate PASS, checkpoint
+compatibility COMPATIBLE, and evidence integrity VERIFIED. That rule
+covers every manifest schema version. Evidence that is UNVERIFIED,
+MISSING, or INVALID blocks overall PASS and caps the disposition at
+UNKNOWN when no gate fails. Legacy schema 1.0 manifests still parse.
+Unverified legacy evidence reports UNKNOWN. It never preserves a
+PASS disposition. The report shows the evidence status, a warning,
+and the PASS blocked reason code. Markdown contains
+summary, inputs, identities, findings, failed checks, unknown checks,
+evidence integrity, checkpoint compatibility, report quality,
+limitations, corrective actions, reproducibility, and overall result.
+
+## Evidence integrity
+
+Each provenance record carries the evidence reference, SHA-256
+digest, creation time with timezone, source identity, software name,
+software version, dataset identity, and checkpoint identity. The
+record schema is `schemas/evidence_provenance_v1.schema.json`.
+Missing fields stay null. Missing provenance is never VERIFIED.
+
+SHA proves integrity not truth. A matching SHA-256 digest proves the
+bytes match the recorded digest. It does not prove the contents are
+true, complete, or scientifically valid.
+
+Evidence states are VERIFIED, UNVERIFIED, MISSING, and INVALID.
+Overall PASS requires VERIFIED evidence for every manifest schema
+version, legacy schema 1.0 included. Gate evidence and pretraining
+evidence files must be real files under the evidence base.
+VERIFIED requires complete provenance and independent recomputation
+of the digest from the referenced local file. A digest carried in a
+manifest or report is self reported until that recomputation happens.
+A bare evidence reference without provenance is UNVERIFIED. No
+evidence referenced is MISSING. A referenced file that is absent is
+MISSING. A digest mismatch is INVALID because the evidence was
+modified or the wrong file was supplied. Malformed provenance,
+conflicting digests for one reference, a future creation time, and a
+reference escaping the evidence directory are INVALID.
+
+Inspect computes digests from the exact manifest bytes it writes and
+from any supplied vocabulary, mapping, config, or checkpoint file.
+After writing, inspect recomputes those digests from disk and writes
+`evidence_integrity.json`. Later modification or removal can be
+checked with `cellboundary verify-report report.json
+--evidence-base out-dir`. Repeat `--evidence-base` when supplied
+files live in other directories. Exit code is 0 for VERIFIED, 10 for
+INVALID, and 11 for MISSING or UNVERIFIED. Only local files under an
+explicit evidence directory are read.
+
+The manifest builder records provenance only for local files it
+hashes. It does not hash the source h5ad file because hashing the
+whole file would read count matrix bytes outside the metadata
+boundary.
+
+## Checkpoint verification
+
+Checkpoint verification is metadata only. It checks vocabulary
+availability, gene namespace after normalization, duplicate and
+namespace invalid identifiers, vocabulary version and file digest and
+size, normalized vocabulary overlap, architecture and config values,
+embedding dimensionality, preprocessing scale and steps, and
+checkpoint digest and version. Outcomes are COMPATIBLE,
+INCOMPATIBLE, and UNKNOWN. The result schema is
+`schemas/checkpoint_verification_v1.schema.json`.
+
+Metadata existing alone is UNKNOWN. A recorded vocabulary size,
+version, or hash without the vocabulary list does not establish gene
+compatibility. A recorded architecture or dimension without an
+observed config or declared counterpart does not establish
+compatibility. A recorded checkpoint hash without an observed file
+hash is self reported identity in strict inspect mode. COMPATIBLE
+requires every critical check to pass on comparable values. Recorded
+contradictions are INCOMPATIBLE. Missing comparable values remain
+UNKNOWN.
+
+Candidate genes outside the checkpoint vocabulary make overlap
+UNKNOWN by default because bounded reuse may drop them but no
+dropping policy has been established. The `--allow-unmatched-genes`
+inspect flag records that dropping policy explicitly. Full coverage
+can be required in the Python API.
+
+Transfer Preflight pair reports compare the two recorded checkpoint
+contracts and label that basis as recorded manifest comparison. That
+does not independently verify a checkpoint file. Inspect uses strict
+observed metadata mode and does not pass contract fields copied into
+the candidate manifest as observed checkpoint evidence.
+
+## Report quality and migration
+
+Report quality records overall disposition, gate counts, critical
+failed and unknown gates, evidence status and verification basis,
+checkpoint compatibility status, missing critical information,
+warnings, reproducibility status, corrective actions, machine reason
+codes, framework version, timestamp, dataset identities, checkpoint
+identities, and migration state. PASS cannot conceal an UNKNOWN
+critical gate. Structural validation rejects a fabricated PASS with
+an unknown gate, incompatible or unknown checkpoint compatibility,
+or evidence that is not VERIFIED.
+
+Legacy reports can be migrated explicitly with `cellboundary
+migrate-report old-report.json --out migrated-report.json` or the
+`migrate_report` Python function. Migration preserves the original
+run identifier and labels it as migrated. It does not invent a
+timestamp, identities, evidence provenance, or checkpoint
+compatibility. Those remain null, UNVERIFIED, or UNKNOWN. A legacy
+PASS becomes UNKNOWN after migration because the new critical quality
+dimensions cannot be established from the legacy report.
 
 ## Gate meaning
 
@@ -96,7 +252,7 @@ A PASS is limited to recorded fields and the named operation. It is not proof of
 
 ## Reproduction
 
-Run fixture tests with `PYTHONPATH=src .venv/bin/python -m unittest tests.test_transfer_preflight tests.test_manifest_builder tests.test_reliability -v`.
+Run fixture tests with `PYTHONPATH=src .venv/bin/python -m unittest tests.test_transfer_preflight tests.test_manifest_builder tests.test_inspect tests.test_evidence_integrity tests.test_checkpoint_verification tests.test_report_quality -v`.
 
 Run real saved artifact validation with `PYTHONPATH=src .venv/bin/python scripts/validate_cb027_transfer_preflight.py --output-dir results/cb027-validation`.
 

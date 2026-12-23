@@ -30,9 +30,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
+from .checkpoint_verification import inspect_vocabulary
+from .evidence_integrity import assess_evidence, make_provenance_record, utc_now_iso
 from .transfer_preflight import validate_manifest
 
-BUILDER_VERSION = "1.0"
+BUILDER_VERSION = "1.1"
 FORBIDDEN_HDF5_ROOTS = {"X", "raw", "layers", "obsp"}
 KNOWN_GENE_ID_COLUMNS = ("gene_ids", "ensembl_id", "ensembl_ids", "feature_id", "feature_ids")
 ENSEMBL_RE = re.compile(r"^ENS[A-Z]*G\d+(?:\.\d+)?$")
@@ -59,6 +61,7 @@ class BuilderOptions:
     embedding_key: str | None = None
     identity_mode: str = "hashed"
     redact_genes_and_labels: bool = False
+    redact_source_identity: bool = False
     gene_mapping: Path | None = None
     dataset_id: str | None = None
     dataset_version: str | None = None
@@ -79,6 +82,9 @@ class BuilderOptions:
     pretraining_status: str | None = None
     pretraining_evidence: Path | None = None
     evidence_ref: str = "auto_manifest_build_record.json"
+    evidence_source_identity: str | None = None
+    evidence_created_at: str | None = None
+    evidence_records: tuple[Mapping[str, Any], ...] = ()
     hash_key: bytes = field(default_factory=lambda: secrets.token_bytes(32), repr=False)
 
 
@@ -116,6 +122,10 @@ def _hash_value(key: bytes, domain: str, value: Any) -> str:
 
 def _hash_list(key: bytes, domain: str, values: Sequence[Any]) -> list[str]:
     return [_hash_value(key, domain, value) for value in values]
+
+
+def _redacted_token(value: Any) -> str:
+    return "redacted_" + hashlib.sha256(_text(value).encode()).hexdigest()[:16]
 
 
 def _digest(values: Sequence[Any]) -> str:
@@ -400,7 +410,8 @@ def _extract_npz(path: Path, options: BuilderOptions) -> Extracted:
     # explicit selection, matching the h5ad rule.
     selected_keys = {
         "donor_ids": options.donor_column, "labels": options.label_column,
-        "batch": options.batch_column, "group": options.group_column,
+        "batch": options.batch_column,
+        "group": options.group_column or (options.label_column if options.batch_column else None),
         "partition": options.partition_column, "genes_per_cell": options.genes_per_cell_column,
         "cell_ids": options.cell_id_column,
     }
@@ -441,7 +452,7 @@ def _extract_parquet(path: Path, options: BuilderOptions) -> Extracted:
     try:
         import pyarrow.parquet as pq
     except ImportError as error:
-        raise ManifestBuildError("Parquet metadata inspection needs optional pyarrow. Install it only where parquet artifacts are used.") from error
+        raise ManifestBuildError("Parquet metadata inspection needs optional pyarrow, which is not installed. Install the cellboundary[parquet] extra where parquet artifacts are used. Parquet behaviour is UNKNOWN without it.") from error
     parquet = pq.ParquetFile(path)
     fields = list(parquet.schema_arrow.names)
     selected = [name for name in (options.cell_id_column, options.donor_column, options.label_column, options.batch_column, options.group_column, options.partition_column, options.genes_per_cell_column) if name]
@@ -503,9 +514,16 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         raise ManifestBuildError(f"artifact not found {source}")
     data = _extract(source, options)
     key = options.hash_key
+    created_at = options.evidence_created_at or utc_now_iso()
+    source_label = _redacted_token(source.name) if options.redact_source_identity else source.name
+    artifact_identity = options.artifact_id or (
+        _redacted_token(source.stem) if options.redact_source_identity else source.stem)
+    source_identity = options.evidence_source_identity or f"local file {source_label} metadata only"
+    dataset_identity = options.dataset_id or f"local-artifact:{artifact_identity}"
+    checkpoint_identity = options.model_id or options.checkpoint_sha256
     manifest: dict[str, Any] = {
-        "schema_version": "1.0",
-        "artifact_id": options.artifact_id or source.stem,
+        "schema_version": "1.1",
+        "artifact_id": artifact_identity,
         "dataset": {},
         "cells": {},
         "genes": {},
@@ -514,9 +532,18 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         "model": {},
         "pretraining_overlap": {"status": options.pretraining_status or "unknown"},
         "artifact": {"kind": data.artifact_kind, "shape": data.shape},
-        "provenance": {"source_refs": [f"local file {source.name} metadata only"]},
+        "provenance": {
+            "source_refs": [f"local file {source_label} metadata only"],
+            "created_at": created_at,
+            "source_identity": source_identity,
+            "software_name": "cellboundary.manifest_builder",
+            "software_version": BUILDER_VERSION,
+            "dataset_id": dataset_identity,
+            "checkpoint_id": checkpoint_identity,
+        },
         "evidence_refs": [options.evidence_ref],
         "gate_evidence": {},
+        "evidence_provenance": [dict(record) for record in options.evidence_records],
     }
     for field_name, value in (
         ("id", options.dataset_id), ("version", options.dataset_version),
@@ -539,7 +566,15 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
                 }
             manifest["cells"]["partitions"] = partitions
     namespace, namespace_counts = detect_gene_namespace(data.gene_ids)
-    gene_record: dict[str, Any] = {"namespace_counts": namespace_counts, "gene_count": len(data.gene_ids), "gene_list_sha256": _digest(data.gene_ids), "source": data.gene_id_source}
+    gene_record: dict[str, Any] = {
+        "namespace_counts": namespace_counts,
+        "gene_count": len(data.gene_ids),
+        "gene_list_sha256": _digest(data.gene_ids),
+        "source": data.gene_id_source,
+        "vocabulary_inspection": inspect_vocabulary(
+            data.gene_ids, namespace=namespace, organism=options.organism
+        ),
+    }
     if data.gene_ids:
         manifest["genes"]["namespace"] = namespace
         manifest["genes"]["ids"] = _hash_list(key, "gene", data.gene_ids) if options.redact_genes_and_labels else list(data.gene_ids)
@@ -554,7 +589,7 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             _hash_list(key, "gene", unmapped + ambiguous) if options.redact_genes_and_labels else unmapped + ambiguous
         )
         gene_record["mapping"] = {
-            "source": options.gene_mapping.name, "mapped": len(mapped),
+            "source": _redacted_token(options.gene_mapping.name) if options.redact_source_identity else options.gene_mapping.name, "mapped": len(mapped),
             "unmapped": len(unmapped), "ambiguous": len(ambiguous),
             "ensembl_target_mismatches": sum(
                 1 for gene in mapped if ENSEMBL_RE.match(gene) and next(iter(mapping[gene])) != gene
@@ -596,7 +631,7 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     if data.batch_values is not None and data.group_values is not None:
         counts: dict[str, Counter[str]] = defaultdict(Counter)
         for batch, group in zip(data.batch_values, data.group_values):
-            batch_key = _hash_value(key, "batch", batch) if options.identity_mode == "hashed" else batch
+            batch_key = _hash_value(key, "batch", batch) if options.identity_mode in {"hashed", "omit"} else batch
             group_key = _hash_value(key, "label", group) if options.redact_genes_and_labels else group
             counts[batch_key][group_key] += 1
         manifest["batch"] = {
@@ -606,9 +641,33 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         }
     if options.pretraining_evidence:
         manifest["pretraining_overlap"]["evidence_refs"] = [{
-            "ref": str(options.pretraining_evidence),
+            "ref": _redacted_token(str(options.pretraining_evidence)) if options.redact_source_identity else str(options.pretraining_evidence),
             "sha256": _file_sha256(options.pretraining_evidence),
         }]
+    # Provenance is recorded only for local files this builder hashed.
+    # The source artifact itself is not hashed because hashing an h5ad
+    # would read count matrix bytes outside the metadata boundary.
+    def _record_for(path_value: Path | None, ref: str | None = None) -> None:
+        if path_value is None:
+            return
+        record_ref = ref or path_value.name
+        if options.redact_source_identity:
+            record_ref = _redacted_token(record_ref)
+        manifest["evidence_provenance"].append(make_provenance_record(
+            record_ref,
+            path=path_value,
+            created_at=created_at,
+            source_identity=source_identity,
+            software_name="cellboundary.manifest_builder",
+            software_version=BUILDER_VERSION,
+            dataset_id=dataset_identity,
+            checkpoint_id=checkpoint_identity or (manifest["model"].get("checkpoint_sha256") if isinstance(manifest.get("model"), Mapping) else None),
+        ))
+    _record_for(options.gene_mapping)
+    _record_for(options.label_definitions)
+    _record_for(options.checkpoint_file)
+    if options.pretraining_evidence:
+        _record_for(options.pretraining_evidence, ref=str(options.pretraining_evidence))
     # Evidence is claimed only for facts this builder actually derived.
     evidence = [options.evidence_ref]
     manifest["gate_evidence"]["artifact_compatibility"] = evidence
@@ -641,13 +700,14 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         ("pretraining_overlap evidence", bool(options.pretraining_evidence)),
         ("batch structure", bool(manifest.get("batch"))),
         ("stability", False),
+        ("evidence_provenance", bool(manifest["evidence_provenance"])),
     ):
         if not present:
             unknown.append(path_name)
     record = {
         "builder": "cellboundary.manifest_builder",
         "builder_version": BUILDER_VERSION,
-        "source_file": source.name,
+        "source_file": source_label,
         "format": data.format,
         "local_only": True,
         "network_used": False,
@@ -656,6 +716,7 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         "identity_mode": options.identity_mode,
         "raw_cell_ids_exported": options.identity_mode == "raw",
         "raw_donor_ids_exported": options.identity_mode == "raw" and data.donor_ids is not None,
+        "raw_batch_ids_exported": options.identity_mode == "raw" and data.batch_values is not None,
         "hash_key_exported": False,
         "shape": data.shape,
         "artifact_kind": data.artifact_kind,
@@ -671,14 +732,64 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         "available_columns": data.available_columns,
         "metadata_keys": data.metadata_keys,
         "unknown_fields": unknown,
+        "evidence_integrity": assess_evidence(
+            manifest["evidence_provenance"],
+            refs=[options.evidence_ref],
+        ),
+        "provenance": dict(manifest["provenance"]),
         "notes": data.notes + ["Unknown fields were omitted from the manifest and remain UNKNOWN in preflight."],
     }
+    if data.batch_values is not None and data.group_values is None:
+        record["notes"].append(
+            "Batch values were selected without group or label values. Batch by group counts remain UNKNOWN.")
+    if options.redact_source_identity or options.redact_genes_and_labels:
+        record["available_columns"] = {
+            name: [_redacted_token(column) for column in columns]
+            for name, columns in data.available_columns.items()
+        }
+        record["metadata_keys"] = {
+            name: [_redacted_token(key_name) for key_name in keys]
+            for name, keys in data.metadata_keys.items()
+        }
+        record["read"] = [_redacted_token(path_name) for path_name in data.read_paths]
+        if record["genes"].get("source"):
+            record["genes"]["source"] = _redacted_token(record["genes"]["source"])
+        # Vocabulary inspection may list duplicate or invalid gene
+        # strings. Hash those lists in redacted records.
+        def _scrub_gene_lists(value: Any) -> Any:
+            if isinstance(value, dict):
+                return {
+                    name: ([_redacted_token(item) for item in item_value]
+                           if name in {"duplicate_genes", "duplicate_normalized_genes",
+                                       "invalid_for_namespace", "duplicate_json_keys"}
+                           and isinstance(item_value, list)
+                           else _scrub_gene_lists(item_value))
+                    for name, item_value in value.items()
+                }
+            if isinstance(value, list):
+                return [_scrub_gene_lists(item) for item in value]
+            return value
+        record["genes"] = _scrub_gene_lists(record["genes"])
     return manifest, record
 
 
 def redact_report(report: Mapping[str, Any]) -> dict[str, Any]:
-    """Return a shareable report with detail strings replaced by hashes."""
+    """Return a shareable report with identifying strings hashed.
+
+    Every section is scrubbed, not only gate details. Artifact and
+    dataset and checkpoint identities, evidence references, gate
+    findings, missing information, checkpoint check findings and
+    vocabulary lists are replaced with deterministic hash tokens.
+    Statuses, reason codes, timestamps, counts and digests are
+    retained so the redacted report still validates. Corrective
+    actions are generic templates and are retained after scrubbing
+    any collected identifying substring.
+    """
     redacted = copy.deepcopy(dict(report))
+
+    def token(value: Any) -> str:
+        return _redacted_token(value)
+
     def scrub(value: Any) -> Any:
         if isinstance(value, Mapping):
             return {
@@ -688,14 +799,212 @@ def redact_report(report: Mapping[str, Any]) -> dict[str, Any]:
         if isinstance(value, list):
             return [scrub(item) for item in value]
         if isinstance(value, str):
-            return "redacted_" + hashlib.sha256(value.encode()).hexdigest()[:16]
+            return token(value)
         return value
-    for gate in redacted.get("gates", []):
-        if isinstance(gate, dict) and "details" in gate:
-            gate["details"] = scrub(gate["details"])
-    redacted.setdefault("warnings", []).append("Redacted report. Gate detail strings were replaced with hashes.")
-    return redacted
 
+    # Collect identifying strings so generic text fields can be
+    # scrubbed of any embedded occurrence.
+    sensitive: set[str] = set()
+
+    def collect(value: Any) -> None:
+        if isinstance(value, Mapping):
+            for name, item in value.items():
+                if isinstance(name, str) and len(name) >= 4:
+                    sensitive.add(name)
+                collect(item)
+        elif isinstance(value, list):
+            for item in value:
+                collect(item)
+        elif isinstance(value, str) and len(value) >= 4:
+            sensitive.add(value)
+
+    collect(redacted.get("inputs"))
+    collect(redacted.get("identities"))
+    for gate in redacted.get("gates", []):
+        if isinstance(gate, dict):
+            collect(gate.get("details"))
+            collect(gate.get("evidence_refs"))
+            collect(gate.get("evidence_refs_by_side"))
+    evidence = redacted.get("evidence_integrity")
+    if isinstance(evidence, dict):
+        for item in evidence.get("items", []):
+            if isinstance(item, dict):
+                collect(item.get("ref"))
+                collect(item.get("provenance"))
+    checkpoint = redacted.get("checkpoint_compatibility")
+    if isinstance(checkpoint, dict):
+        collect(checkpoint.get("checkpoint_id"))
+        for check in checkpoint.get("checks", []):
+            if isinstance(check, dict):
+                collect(check.get("details"))
+        collect(checkpoint.get("candidate_vocabulary"))
+        collect(checkpoint.get("checkpoint_vocabulary"))
+
+    def scrub_text(text: Any) -> Any:
+        if not isinstance(text, str):
+            return text
+        result = text
+        for secret in sorted(sensitive, key=len, reverse=True):
+            if secret in result:
+                result = result.replace(secret, token(secret))
+        return result
+
+    inputs = redacted.get("inputs")
+    if isinstance(inputs, dict):
+        for field in ("reference_artifact_id", "candidate_artifact_id"):
+            if isinstance(inputs.get(field), str):
+                inputs[field] = token(inputs[field])
+        hashes = inputs.get("input_hashes")
+        if isinstance(hashes, dict):
+            inputs["input_hashes"] = {
+                (name if name in {"reference_manifest", "candidate_manifest"}
+                 else token(name)): value
+                for name, value in hashes.items()
+            }
+
+    identities = redacted.get("identities")
+    if isinstance(identities, dict):
+        for identity in identities.values():
+            if not isinstance(identity, dict):
+                continue
+            for field in ("artifact_id", "dataset_id", "dataset_version",
+                          "organism", "checkpoint_id", "checkpoint_version"):
+                if isinstance(identity.get(field), str):
+                    identity[field] = token(identity[field])
+
+    for gate in redacted.get("gates", []):
+        if not isinstance(gate, dict):
+            continue
+        if "details" in gate:
+            gate["details"] = scrub(gate["details"])
+        gate["findings"] = [token(finding) for finding in gate.get("findings", [])]
+        gate["missing_information"] = sorted(
+            {token(item) for item in gate.get("missing_information", [])})
+        gate["evidence_refs"] = sorted(
+            {token(ref) for ref in gate.get("evidence_refs", [])})
+        by_side = gate.get("evidence_refs_by_side")
+        if isinstance(by_side, dict):
+            gate["evidence_refs_by_side"] = {
+                side: sorted({token(ref) for ref in values})
+                if isinstance(values, list) else values
+                for side, values in by_side.items()
+            }
+            gate["evidence_refs"] = sorted(
+                set(gate["evidence_refs_by_side"].get("reference", []))
+                | set(gate["evidence_refs_by_side"].get("candidate", [])))
+        gate["corrective_actions"] = [
+            scrub_text(action) for action in gate.get("corrective_actions", [])]
+
+    if isinstance(redacted.get("missing_information"), list):
+        redacted["missing_information"] = sorted(
+            {item for gate in redacted.get("gates", [])
+             if isinstance(gate, dict)
+             for item in gate.get("missing_information", [])})
+
+    if isinstance(evidence, dict):
+        for item in evidence.get("items", []):
+            if not isinstance(item, dict):
+                continue
+            if isinstance(item.get("ref"), str):
+                item["ref"] = token(item["ref"])
+            provenance = item.get("provenance")
+            if isinstance(provenance, dict):
+                for field in ("ref", "source_identity", "dataset_id",
+                              "checkpoint_id", "software_name",
+                              "software_version"):
+                    if isinstance(provenance.get(field), str):
+                        provenance[field] = token(provenance[field])
+            if isinstance(item.get("corrective_actions"), list):
+                item["corrective_actions"] = [
+                    scrub_text(action) for action in item["corrective_actions"]]
+        if isinstance(evidence.get("corrective_actions"), list):
+            evidence["corrective_actions"] = [
+                scrub_text(action) for action in evidence["corrective_actions"]]
+
+    if isinstance(checkpoint, dict):
+        if isinstance(checkpoint.get("checkpoint_id"), str):
+            checkpoint["checkpoint_id"] = token(checkpoint["checkpoint_id"])
+        for check in checkpoint.get("checks", []):
+            if not isinstance(check, dict):
+                continue
+            if "details" in check:
+                check["details"] = scrub(check["details"])
+            if isinstance(check.get("findings"), list):
+                check["findings"] = [token(finding) for finding in check["findings"]]
+            if isinstance(check.get("missing_information"), list):
+                check["missing_information"] = [
+                    token(item) for item in check["missing_information"]]
+            if isinstance(check.get("corrective_actions"), list):
+                check["corrective_actions"] = [
+                    scrub_text(action) for action in check["corrective_actions"]]
+        for field in ("candidate_vocabulary", "checkpoint_vocabulary"):
+            section = checkpoint.get(field)
+            if isinstance(section, dict):
+                checkpoint[field] = {
+                    name: (scrub(value) if isinstance(value, (dict, list))
+                           else token(value) if isinstance(value, str)
+                           and name not in {"status", "namespace"}
+                           else value)
+                    for name, value in section.items()
+                }
+        if isinstance(checkpoint.get("corrective_actions"), list):
+            checkpoint["corrective_actions"] = [
+                scrub_text(action) for action in checkpoint["corrective_actions"]]
+        if isinstance(checkpoint.get("missing_information"), list):
+            checkpoint["missing_information"] = [
+                token(item) for item in checkpoint["missing_information"]]
+        if isinstance(checkpoint.get("vocabulary_overlap"), dict):
+            checkpoint["vocabulary_overlap"] = scrub(
+                checkpoint["vocabulary_overlap"])
+
+    quality = redacted.get("report_quality")
+    if isinstance(quality, dict):
+        if isinstance(identities, dict):
+            quality["dataset_identities"] = {
+                side: {
+                    "dataset_id": identity.get("dataset_id"),
+                    "dataset_version": identity.get("dataset_version"),
+                    "organism": identity.get("organism"),
+                }
+                for side, identity in identities.items()
+                if isinstance(identity, dict)
+            }
+            quality["checkpoint_identities"] = {
+                side: {
+                    "checkpoint_id": identity.get("checkpoint_id"),
+                    "checkpoint_version": identity.get("checkpoint_version"),
+                    "checkpoint_sha256": identity.get("checkpoint_sha256"),
+                }
+                for side, identity in identities.items()
+                if isinstance(identity, dict)
+            }
+        if isinstance(quality.get("missing_critical_information"), list):
+            quality["missing_critical_information"] = sorted(
+                {token(item) for item in quality["missing_critical_information"]}
+                | {item for gate in redacted.get("gates", [])
+                   if isinstance(gate, dict)
+                   for item in gate.get("missing_information", [])})
+        if isinstance(quality.get("corrective_actions"), list):
+            quality["corrective_actions"] = [
+                scrub_text(action) for action in quality["corrective_actions"]]
+
+    warnings = [scrub_text(warning) for warning in redacted.get("warnings", [])]
+    warning = "Redacted report. Identifying strings in every section were replaced with hashes."
+    if warning not in warnings:
+        warnings.append(warning)
+    redacted["warnings"] = warnings
+    if isinstance(quality, dict):
+        quality["warnings"] = list(warnings)
+        # Quality corrective actions must include gate actions.
+        gate_actions = [action for gate in redacted.get("gates", [])
+                        if isinstance(gate, dict)
+                        for action in gate.get("corrective_actions", [])]
+        merged = list(quality.get("corrective_actions", []))
+        for action in gate_actions:
+            if action not in merged:
+                merged.append(action)
+        quality["corrective_actions"] = merged
+    return redacted
 
 def gate_summary_lines(report: Mapping[str, Any]) -> list[str]:
     lines = [
@@ -725,6 +1034,7 @@ def add_builder_arguments(parser: Any) -> None:
     parser.add_argument("--artifact-kind", choices=("embedding", "probabilities", "expression_matrix"))
     parser.add_argument("--identity-mode", choices=("hashed", "raw", "omit"), default="hashed")
     parser.add_argument("--redact-genes-and-labels", action="store_true", help="Hash gene and label strings in manifests.")
+    parser.add_argument("--redact-source-identity", action="store_true", help="Hash source file name and supplied evidence file names in manifests and records.")
     parser.add_argument("--gene-mapping", type=Path, help="Optional local CSV with source and target gene identifier columns.")
     parser.add_argument("--organism")
     parser.add_argument("--input-scale", help="Documented input scale. It is never inferred from counts.")
@@ -751,6 +1061,7 @@ def options_from_args(args: Any, **overrides: Any) -> BuilderOptions:
         sequence_limit=args.sequence_limit, embedding_key=args.embedding_key,
         artifact_kind=args.artifact_kind, identity_mode=args.identity_mode,
         redact_genes_and_labels=args.redact_genes_and_labels,
+        redact_source_identity=getattr(args, "redact_source_identity", False),
         gene_mapping=args.gene_mapping, organism=args.organism,
         input_scale=args.input_scale, preprocessing_steps=tuple(args.preprocessing_step),
         model_id=args.model_id, model_version=args.model_version,

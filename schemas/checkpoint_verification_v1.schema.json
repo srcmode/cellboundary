@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cellboundary/checkpoint_verification_v1",
+  "title": "CellBoundary checkpoint verification result",
+  "description": "Metadata only. COMPATIBLE requires every critical check to pass on comparable values. Metadata existing alone is UNKNOWN.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "outcome",
+    "checkpoint_id",
+    "checks",
+    "missing_information",
+    "corrective_actions",
+    "reason_codes",
+    "vocabulary_overlap",
+    "candidate_vocabulary",
+    "checkpoint_vocabulary",
+    "comparison_basis",
+    "metadata_only",
+    "downloads_used",
+    "untrusted_code_executed",
+    "weights_loaded",
+    "meaning"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "status": {
+      "enum": [
+        "COMPATIBLE",
+        "INCOMPATIBLE",
+        "UNKNOWN"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "COMPATIBLE",
+        "INCOMPATIBLE",
+        "UNKNOWN"
+      ]
+    },
+    "checkpoint_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "check",
+          "outcome",
+          "critical",
+          "reason_codes",
+          "findings",
+          "missing_information",
+          "corrective_actions"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "COMPATIBLE",
+              "INCOMPATIBLE",
+              "UNKNOWN"
+            ]
+          },
+          "critical": {
+            "const": true
+          },
+          "reason_codes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "findings": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "missing_information": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "corrective_actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "details": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "missing_information": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "corrective_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "vocabulary_overlap": {
+      "type": "object"
+    },
+    "candidate_vocabulary": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "checkpoint_vocabulary": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "comparison_basis": {
+      "enum": [
+        "observed_checkpoint_metadata",
+        "recorded_manifest_comparison"
+      ]
+    },
+    "metadata_only": {
+      "const": true
+    },
+    "downloads_used": {
+      "const": false
+    },
+    "untrusted_code_executed": {
+      "const": false
+    },
+    "weights_loaded": {
+      "const": false
+    },
+    "meaning": {
+      "type": "string"
+    }
+  }
+}

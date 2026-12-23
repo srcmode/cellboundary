@@ -9,16 +9,28 @@ the available evidence cannot establish the gate.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-SCHEMA_VERSION = "1.2"
-MANIFEST_SCHEMA_VERSION = "1.0"
-ENGINE_VERSION = "1.2"
-LEGACY_SCHEMA_VERSIONS = {"1.0": "1.0", "1.1": "1.1"}
+from .checkpoint_verification import verify_checkpoint_compatibility
+from .evidence_integrity import (
+    assess_evidence,
+    utc_now_iso,
+    validate_provenance_record,
+)
+
+SCHEMA_VERSION = "1.3"
+MANIFEST_SCHEMA_VERSION = "1.1"
+SUPPORTED_MANIFEST_SCHEMA_VERSIONS = ("1.0", "1.1")
+ENGINE_VERSION = "1.3"
+FRAMEWORK_NAME = "cellboundary.transfer_preflight"
+FRAMEWORK_VERSION = ENGINE_VERSION
+LEGACY_SCHEMA_VERSIONS = {"1.0": "1.0", "1.1": "1.1", "1.2": "1.2"}
 OPERATIONS = ("direct_embedding_comparison", "saved_probability_reuse", "bounded_pipeline_comparison")
 GATE_NAMES = ("manifest_completeness", "cell_identity", "gene_vocabulary", "input_scale", "checkpoint", "truncation", "label_compatibility", "label_rejection", "donor_leakage", "pretraining_overlap", "batch_confounders", "stability", "artifact_compatibility")
 RESULTS = ("PASS", "FAIL", "UNKNOWN")
@@ -71,6 +83,23 @@ def _missing(value: Any) -> bool:
     return value is None or value == "" or value == [] or value == {}
 
 
+GATE_CORRECTIVE_ACTIONS = {
+    "manifest_completeness": "Supply the missing or corrected manifest fields from source evidence before claiming compatibility.",
+    "cell_identity": "Record verified cell and donor identifiers for both artifacts and align artifacts by that identity before reuse.",
+    "gene_vocabulary": "Record namespace, vocabulary version and explicit gene identifiers with mapping provenance.",
+    "input_scale": "Record the exact input scale and preprocessing steps from source evidence.",
+    "checkpoint": "Record the full checkpoint contract from source evidence and use the same verified checkpoint contract for direct comparison or state a bounded pipeline comparison.",
+    "truncation": "Record sequence limit, truncation rule, truncated cells, total cells and label flip cells from source evidence, or restrict conclusions for truncation burden.",
+    "label_compatibility": "Record label vocabulary, definitions, mapping version, excluded and unlisted labels, and use a versioned complete label map.",
+    "label_rejection": "Record whether rejection or abstention is supported and the method used, or state that novel and unsupported states are forced into known classes.",
+    "donor_leakage": "Record cell, donor and train and test partition identifiers and rebuild partitions with donor separation before claiming held out evaluation.",
+    "pretraining_overlap": "Record pretraining overlap status with evidence files inside the evidence base and matching digests, or do not present the result as clean unseen cohort generalisation.",
+    "batch_confounders": "Record batch and group fields with crossed batch by group counts, or restrict claims to descriptive association.",
+    "stability": "Record repeat stability evidence across at least two replicates with exact equality or a recorded tolerance and basis, and report instability.",
+    "artifact_compatibility": "Record artifact kind and shape compatible with the named operation and the recorded model dimension, or bound the claim to a compatible operation.",
+}
+
+
 def _gate(
     name: str,
     result: str,
@@ -82,13 +111,16 @@ def _gate(
 ) -> dict[str, Any]:
     if result not in RESULTS:
         raise ValueError(f"invalid gate result {result}")
+    action_list = list(actions)
+    if result != "PASS" and not action_list:
+        action_list = [GATE_CORRECTIVE_ACTIONS[name]]
     gate = {
         "gate": name,
         "result": result,
         "findings": list(findings),
         "evidence_refs": sorted(set(evidence_refs)),
         "missing_information": sorted(set(missing)),
-        "corrective_actions": list(actions),
+        "corrective_actions": action_list,
     }
     if details is not None:
         gate["details"] = dict(details)
@@ -116,8 +148,8 @@ def _is_number(value: Any) -> bool:
 def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
     """Return structural errors. Missing scientific facts are not errors."""
     errors: list[str] = []
-    if manifest.get("schema_version") != MANIFEST_SCHEMA_VERSION:
-        errors.append("schema_version must be 1.0")
+    if manifest.get("schema_version") not in SUPPORTED_MANIFEST_SCHEMA_VERSIONS:
+        errors.append("schema_version must be 1.0 or 1.1")
     if not isinstance(manifest.get("artifact_id"), str) or not manifest["artifact_id"].strip():
         errors.append("artifact_id must be a non empty string")
     for section in ("dataset", "cells", "genes", "labels", "preprocessing", "model", "truncation", "pretraining_overlap", "batch", "stability", "artifact", "provenance"):
@@ -129,6 +161,23 @@ def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
         ge = manifest["gate_evidence"]
         if not isinstance(ge, Mapping) or not all(k in GATE_NAMES and isinstance(v, list) and all(isinstance(x, str) for x in v) for k, v in ge.items()):
             errors.append("gate_evidence must map known gates to arrays of strings")
+    if "evidence_provenance" in manifest:
+        if manifest.get("schema_version") != "1.1":
+            errors.append("evidence_provenance requires manifest schema_version 1.1")
+        records = manifest["evidence_provenance"]
+        if not isinstance(records, list) or not all(isinstance(record, Mapping) for record in records):
+            errors.append("evidence_provenance must be an array of objects")
+        else:
+            for record in records:
+                # Incomplete provenance is allowed in the file and
+                # assesses as UNVERIFIED. Malformed provenance is a
+                # structural error so it cannot masquerade as missing.
+                codes = [
+                    code for code in validate_provenance_record(record)
+                    if not code.startswith("MISSING_PROVENANCE_")
+                ]
+                if codes:
+                    errors.append("evidence_provenance record is malformed: " + ", ".join(codes))
     cells = manifest.get("cells") if isinstance(manifest.get("cells"), Mapping) else {}
     for field in ("ids", "donor_ids"):
         if field in cells and (not isinstance(cells[field], list) or not all(isinstance(x, (str, int)) and not isinstance(x, bool) for x in cells[field])):
@@ -205,10 +254,11 @@ def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
             errors.append("artifact.shape must be two positive integers")
         elif isinstance(cells.get("ids"), list) and shape[0] != len(cells["ids"]):
             errors.append("artifact.shape rows must equal cells.ids length")
-    allowed_top = {"schema_version", "artifact_id", "dataset", "cells", "genes", "labels", "preprocessing", "model", "truncation", "pretraining_overlap", "batch", "stability", "artifact", "provenance", "evidence_refs", "gate_evidence"}
+    allowed_top = {"schema_version", "artifact_id", "dataset", "cells", "genes", "labels", "preprocessing", "model", "truncation", "pretraining_overlap", "batch", "stability", "artifact", "provenance", "evidence_refs", "gate_evidence", "evidence_provenance"}
     if set(manifest) - allowed_top:
         errors.append("manifest contains unknown top level fields")
     allowed_sections = {
+        "dataset": {"id", "version", "organism", "provenance"},
         "cells": {"ids", "donor_ids", "partitions"},
         "genes": {"namespace", "vocabulary_version", "ids", "unresolved_mappings"},
         "labels": {"vocabulary", "definitions", "mapping_version", "excluded", "unlisted", "rejection"},
@@ -232,6 +282,11 @@ def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
     provenance = manifest.get("provenance") if isinstance(manifest.get("provenance"), Mapping) else {}
     if "source_refs" in provenance and (not isinstance(provenance["source_refs"], list) or not all(isinstance(x, str) and x.strip() for x in provenance["source_refs"])):
         errors.append("provenance.source_refs must be an array of non empty strings")
+    if set(provenance) - {"source_refs", "created_at", "source_identity", "software_name", "software_version", "dataset_id", "checkpoint_id"}:
+        errors.append("provenance contains unknown fields")
+    for field in ("created_at", "source_identity", "software_name", "software_version", "dataset_id", "checkpoint_id"):
+        if field in provenance and provenance[field] is not None and (not isinstance(provenance[field], str) or not provenance[field].strip()):
+            errors.append(f"provenance.{field} must be a non empty string or null")
     if isinstance(manifest.get("evidence_refs"), list) and not all(isinstance(x, str) and x.strip() for x in manifest["evidence_refs"]):
         errors.append("evidence_refs must contain non empty strings")
     if isinstance(manifest.get("gate_evidence"), Mapping) and not all(all(isinstance(x, str) and x.strip() for x in values) for values in manifest["gate_evidence"].values() if isinstance(values, list)):
@@ -322,6 +377,47 @@ def load_manifest(path: str | Path) -> dict[str, Any]:
     errors = validate_manifest(data)
     if errors:
         raise ValueError("invalid manifest: " + "; ".join(errors))
+    return data
+
+
+def migrate_manifest(
+    manifest: Mapping[str, Any],
+    *,
+    evidence_provenance: Sequence[Mapping[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Explicitly migrate a manifest to schema 1.1.
+
+    A 1.0 manifest gains an empty evidence provenance list unless
+    records are supplied. Empty provenance assesses as UNVERIFIED. It
+    is never upgraded to verified by migration.
+    """
+    errors = validate_manifest(manifest)
+    if errors:
+        raise ValueError("invalid manifest: " + "; ".join(errors))
+    migrated = copy.deepcopy(dict(manifest))
+    migrated["schema_version"] = MANIFEST_SCHEMA_VERSION
+    if evidence_provenance is not None:
+        migrated["evidence_provenance"] = copy.deepcopy(list(evidence_provenance))
+    elif "evidence_provenance" not in migrated:
+        migrated["evidence_provenance"] = []
+    errors = validate_manifest(migrated)
+    if errors:
+        raise ValueError("invalid migrated manifest: " + "; ".join(errors))
+    return migrated
+
+
+def load_report(path: str | Path) -> dict[str, Any]:
+    """Load a saved report with strict JSON parsing."""
+    data = json.loads(
+        Path(path).read_text(),
+        object_pairs_hook=_reject_duplicate_keys,
+        parse_constant=_reject_json_constant,
+    )
+    if not isinstance(data, dict):
+        raise ValueError("report must be a JSON object")
+    errors = validate_report(data)
+    if errors:
+        raise ValueError("invalid report: " + "; ".join(errors))
     return data
 
 
@@ -437,13 +533,6 @@ def _identity_gate(ref: Mapping[str, Any], cand: Mapping[str, Any]) -> dict[str,
         details["reference_donors"] = len(set(map(str, ref_donors)))
     if cand_donors is not None:
         details["candidate_donors"] = len(set(map(str, cand_donors)))
-    if ref_donors is not None and cand_donors is not None and len(ref_donors) == len(ref_ids) and len(cand_donors) == len(cand_ids):
-        ref_map = {str(cell): str(donor) for cell, donor in zip(ref_ids, ref_donors)}
-        cand_map = {str(cell): str(donor) for cell, donor in zip(cand_ids, cand_donors)}
-        shared = set(ref_map) & set(cand_map)
-        details["donor_mapping_mismatches"] = sum(ref_map[cell] != cand_map[cell] for cell in shared)
-        if details["donor_mapping_mismatches"]:
-            findings.append("Same cells carry different donor identifiers across artifacts.")
     if ref_donors is not None and cand_donors is not None and len(ref_donors) == len(ref_ids) and len(cand_donors) == len(cand_ids):
         ref_map = {str(cell): str(donor) for cell, donor in zip(ref_ids, ref_donors)}
         cand_map = {str(cell): str(donor) for cell, donor in zip(cand_ids, cand_donors)}
@@ -744,13 +833,25 @@ def _pretraining_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], evidence_
             for item in evidence:
                 if isinstance(item, Mapping):
                     raw_ref = str(item.get("ref", ""))
-                    path = Path(raw_ref)
-                    if not path.is_absolute():
-                        if evidence_base is None:
-                            missing.append(f"{side}.pretraining_overlap.evidence_base")
-                            resolved.append({"ref": raw_ref, "state": "missing_evidence_base"})
+                    if evidence_base is None:
+                        missing.append(f"{side}.pretraining_overlap.evidence_base")
+                        resolved.append({"ref": raw_ref, "state": "missing_evidence_base"})
+                        continue
+                    bases = [evidence_base] if isinstance(evidence_base, (str, Path)) else list(evidence_base)
+                    path = None
+                    for base in bases:
+                        try:
+                            resolved_base = Path(base).resolve()
+                            candidate = Path(raw_ref).resolve() if Path(raw_ref).is_absolute() else (resolved_base / raw_ref).resolve()
+                        except (OSError, RuntimeError):
                             continue
-                        path = Path(evidence_base) / path
+                        if candidate == resolved_base or resolved_base in candidate.parents:
+                            path = candidate
+                            break
+                    if path is None:
+                        missing.append(f"{side}.pretraining_overlap.evidence_refs.inside_evidence_base")
+                        resolved.append({"ref": raw_ref, "state": "outside_evidence_base"})
+                        continue
                     if not path.is_file():
                         missing.append(f"{side}.pretraining_overlap.evidence_refs.local_file")
                         resolved.append({"ref": raw_ref, "state": "missing_file"})
@@ -934,6 +1035,23 @@ def _artifact_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], operation: s
                 missing.append(f"{side}.artifact.{field}")
     ref_shape, cand_shape = _get(ref, "artifact.shape"), _get(cand, "artifact.shape")
     ref_kind, cand_kind = _get(ref, "artifact.kind"), _get(cand, "artifact.kind")
+    # Shared recorded dimension against embedding width. When the
+    # recorded dimensions differ across artifacts the checkpoint gate
+    # already blocks compatibility, so this check is conditioned on a
+    # shared dimension to avoid double counting that difference. A
+    # shared dimension that contradicts embedding width is recorded
+    # evidence contradicting itself and must not pass.
+    ref_dimension = _get(ref, "model.input_dimension")
+    cand_dimension = _get(cand, "model.input_dimension")
+    if _is_int(ref_dimension) and ref_dimension == cand_dimension:
+        for side, manifest in (("reference", ref), ("candidate", cand)):
+            shape = _get(manifest, "artifact.shape")
+            if (_get(manifest, "artifact.kind") == "embedding"
+                    and isinstance(shape, list) and len(shape) == 2
+                    and _is_int(shape[1]) and shape[1] != ref_dimension):
+                findings.append(
+                    f"{side} embedding width {shape[1]} contradicts recorded model input dimension {ref_dimension}.")
+                details[side] = {**details[side], "model_input_dimension": ref_dimension}
     for side, kind in (("reference", ref_kind), ("candidate", cand_kind)):
         if kind and kind not in ("embedding", "probabilities", "expression_matrix"):
             findings.append(f"{side} artifact kind {kind} is not recognised.")
@@ -954,14 +1072,273 @@ def _artifact_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], operation: s
     return _gate("artifact_compatibility", "PASS", ["Recorded artifact kind and shape are compatible with the named operation."], _refs(ref, cand), details=details)
 
 
+def _valid_timestamp(value: Any) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    text = value.strip()
+    try:
+        parsed = datetime.fromisoformat(text[:-1] + "+00:00" if text.endswith(("Z", "z")) else text)
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None
+
+
+def _manifest_identity(manifest: Mapping[str, Any]) -> dict[str, Any]:
+    checkpoint_sha256 = _get(manifest, "model.checkpoint_sha256")
+    if not (isinstance(checkpoint_sha256, str) and len(checkpoint_sha256) == 64
+            and all(char in "0123456789abcdefABCDEF" for char in checkpoint_sha256)):
+        # A malformed recorded hash is a gate FAIL, not a report the
+        # validator rejects. Identity records null rather than copying
+        # a value that is not a sha256 digest.
+        checkpoint_sha256 = None
+    return {
+        "artifact_id": manifest.get("artifact_id"),
+        "dataset_id": _get(manifest, "dataset.id"),
+        "dataset_version": _get(manifest, "dataset.version"),
+        "organism": _get(manifest, "dataset.organism"),
+        "checkpoint_id": _get(manifest, "model.id"),
+        "checkpoint_version": _get(manifest, "model.version"),
+        "checkpoint_sha256": checkpoint_sha256,
+        "manifest_schema_version": manifest.get("schema_version"),
+    }
+
+
+def _evidence_for_manifests(
+    reference: Mapping[str, Any],
+    candidate: Mapping[str, Any],
+    *,
+    evidence_base: str | Path | None,
+    extra_records: Sequence[Mapping[str, Any]] = (),
+    trust_framework_computed_digests: bool = False,
+    now: str | None = None,
+) -> dict[str, Any]:
+    records: list[dict[str, Any]] = []
+    refs: list[str] = []
+    for side, manifest in (("reference", reference), ("candidate", candidate)):
+        for record in manifest.get("evidence_provenance", []) if isinstance(manifest.get("evidence_provenance"), list) else []:
+            if isinstance(record, Mapping):
+                copied = dict(record)
+                copied.setdefault("side", side)
+                records.append(copied)
+        for ref in manifest.get("evidence_refs", []) if isinstance(manifest.get("evidence_refs"), list) else []:
+            refs.append(str(ref))
+        gate_evidence = manifest.get("gate_evidence")
+        if isinstance(gate_evidence, Mapping):
+            for values in gate_evidence.values():
+                if isinstance(values, list):
+                    refs.extend(str(ref) for ref in values)
+        pretraining = manifest.get("pretraining_overlap")
+        if isinstance(pretraining, Mapping) and isinstance(pretraining.get("evidence_refs"), list):
+            for item in pretraining["evidence_refs"]:
+                if isinstance(item, Mapping) and isinstance(item.get("ref"), str):
+                    # Pretraining evidence carries a digest but
+                    # no creation time, source, software, or identity
+                    # provenance. It can match a file and still stay
+                    # UNVERIFIED.
+                    records.append({
+                        "schema_version": "1.0",
+                        "ref": item["ref"],
+                        "sha256": item.get("sha256"),
+                        "created_at": None,
+                        "source_identity": None,
+                        "software_name": None,
+                        "software_version": None,
+                        "dataset_id": _get(manifest, "dataset.id"),
+                        "checkpoint_id": _get(manifest, "model.id"),
+                        "digest_origin": "supplied_by_source",
+                        "side": side,
+                    })
+    for record in extra_records:
+        if isinstance(record, Mapping):
+            records.append(dict(record))
+    return assess_evidence(
+        records,
+        refs=refs,
+        evidence_base=evidence_base,
+        trust_framework_computed_digests=trust_framework_computed_digests,
+        now=now,
+    )
+
+
+def _checkpoint_for_manifests(
+    reference: Mapping[str, Any],
+    candidate: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Compare the two recorded checkpoint contracts.
+
+    This is a recorded manifest comparison. It does not independently
+    verify a checkpoint file. Inspect uses the strict observed
+    metadata mode instead.
+    """
+    reference_genes = _get(reference, "genes.ids")
+    candidate_genes = _get(candidate, "genes.ids")
+    contract = {
+        "id": _get(reference, "model.id"),
+        "gene_namespace": _get(reference, "genes.namespace"),
+        "vocabulary_size": len(reference_genes) if isinstance(reference_genes, list) and reference_genes else None,
+        "vocabulary_version": _get(reference, "genes.vocabulary_version"),
+        "vocabulary_sha256": None,
+        "max_sequence_length": _get(reference, "truncation.sequence_limit"),
+        "embedding_dimension": _get(reference, "model.input_dimension"),
+        "architecture": _get(reference, "model.architecture"),
+        "model_version": _get(reference, "model.version"),
+        "checkpoint_sha256": _get(reference, "model.checkpoint_sha256"),
+        "expected_input_scale": _get(reference, "preprocessing.input_scale"),
+        "preprocessing_steps": _get(reference, "preprocessing.steps"),
+        "organism": _get(reference, "dataset.organism"),
+    }
+    candidate_record = {
+        "gene_ids": candidate_genes if isinstance(candidate_genes, list) else None,
+        "gene_namespace": _get(candidate, "genes.namespace"),
+        "organism": _get(candidate, "dataset.organism"),
+        "input_scale": _get(candidate, "preprocessing.input_scale"),
+        "preprocessing_steps": _get(candidate, "preprocessing.steps"),
+        "embedding_dimension": _get(candidate, "model.input_dimension"),
+        "architecture": _get(candidate, "model.architecture"),
+        "model_id": _get(candidate, "model.id"),
+        "model_version": _get(candidate, "model.version"),
+        "checkpoint_sha256": _get(candidate, "model.checkpoint_sha256"),
+    }
+    observed = {
+        "checkpoint_sha256": _get(candidate, "model.checkpoint_sha256"),
+        "checkpoint_sha256_basis": "candidate_declared",
+        "architecture": _get(candidate, "model.architecture"),
+        "model_version": _get(candidate, "model.version"),
+        "config": {
+            "fields": {
+                "vocab_size": len(candidate_genes) if isinstance(candidate_genes, list) and candidate_genes else None,
+                "max_position_embeddings": _get(candidate, "truncation.sequence_limit"),
+                "hidden_size": _get(candidate, "model.input_dimension"),
+            }
+        },
+    }
+    return verify_checkpoint_compatibility(
+        contract,
+        candidate_record,
+        vocabulary=reference_genes if isinstance(reference_genes, list) and reference_genes else None,
+        vocabulary_version=_get(reference, "genes.vocabulary_version"),
+        vocabulary_complete=True,
+        observed=observed,
+        declared_metadata_sufficient=True,
+    )
+
+
+def _gate_reason_codes(gate: Mapping[str, Any]) -> list[str]:
+    codes = [f"{str(gate['gate']).upper()}_{gate['result']}"]
+    if any("gate_evidence" in item for item in gate.get("missing_information", [])):
+        codes.append("GATE_EVIDENCE_MISSING_FROM_ONE_OR_BOTH_ARTIFACTS")
+    if gate.get("missing_information"):
+        codes.append("CRITICAL_INFORMATION_MISSING")
+    return sorted(set(codes))
+
+
+def _report_quality(
+    *,
+    overall: str,
+    gates: Sequence[Mapping[str, Any]],
+    evidence: Mapping[str, Any],
+    checkpoint: Mapping[str, Any],
+    identities: Mapping[str, Any],
+    generated_at: str | None,
+    warnings: Sequence[str],
+    reproducibility_status: str,
+    disposition_reason_codes: Sequence[str] = (),
+    migration: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    counts = Counter(str(gate["result"]) for gate in gates)
+    missing_critical = sorted(
+        {str(item) for gate in gates for item in gate.get("missing_information", [])}
+        | {f"evidence.{field}" for item in evidence.get("items", []) if isinstance(item, Mapping)
+           for field in item.get("missing_provenance_fields", [])}
+        | {f"checkpoint.{item}" for item in checkpoint.get("missing_information", [])}
+    )
+    actions: list[str] = []
+    for source in (
+        [action for gate in gates for action in gate.get("corrective_actions", [])],
+        list(evidence.get("corrective_actions", [])),
+        list(checkpoint.get("corrective_actions", [])),
+    ):
+        for action in source:
+            if action not in actions:
+                actions.append(str(action))
+    reason_codes = sorted(
+        {code for gate in gates for code in gate.get("reason_codes", [])}
+        | set(evidence.get("reason_codes", []))
+        | set(checkpoint.get("reason_codes", []))
+        | set(disposition_reason_codes)
+        | {f"OVERALL_{overall}"}
+    )
+    return {
+        "schema_version": "1.0",
+        "overall_disposition": overall,
+        "gate_counts": {result: counts.get(result, 0) for result in RESULTS},
+        "critical_gates": list(GATE_NAMES),
+        "critical_failed_gates": [gate["gate"] for gate in gates if gate["result"] == "FAIL"],
+        "critical_unknown_gates": [gate["gate"] for gate in gates if gate["result"] == "UNKNOWN"],
+        "evidence_status": evidence.get("status"),
+        "evidence_verification_basis": evidence.get("verification_basis"),
+        "checkpoint_compatibility_status": checkpoint.get("status"),
+        "missing_critical_information": missing_critical,
+        "warnings": list(warnings),
+        "reproducibility_status": reproducibility_status,
+        "corrective_actions": actions,
+        "reason_codes": reason_codes,
+        "framework_name": FRAMEWORK_NAME,
+        "framework_version": FRAMEWORK_VERSION,
+        "report_schema_version": SCHEMA_VERSION,
+        "generated_at": generated_at,
+        "dataset_identities": {
+            side: {
+                "dataset_id": identity.get("dataset_id"),
+                "dataset_version": identity.get("dataset_version"),
+                "organism": identity.get("organism"),
+            }
+            for side, identity in identities.items()
+        },
+        "checkpoint_identities": {
+            side: {
+                "checkpoint_id": identity.get("checkpoint_id"),
+                "checkpoint_version": identity.get("checkpoint_version"),
+                "checkpoint_sha256": identity.get("checkpoint_sha256"),
+            }
+            for side, identity in identities.items()
+        },
+        "migration": dict(migration) if migration is not None else {
+            "current_report_schema_version": SCHEMA_VERSION,
+            "legacy_report_schema_versions_supported": sorted(LEGACY_SCHEMA_VERSIONS),
+            "manifest_schema_versions_supported": list(SUPPORTED_MANIFEST_SCHEMA_VERSIONS),
+            "migrated_from": None,
+        },
+    }
+
+
 def run_preflight(
     reference: Mapping[str, Any],
     candidate: Mapping[str, Any],
     operation: str = "direct_embedding_comparison",
     input_hashes: Mapping[str, str] | None = None,
     evidence_base: str | Path | None = None,
+    *,
+    generated_at: str | None = None,
+    evidence_records: Sequence[Mapping[str, Any]] = (),
+    trust_framework_computed_digests: bool = False,
+    checkpoint_verification: Mapping[str, Any] | None = None,
+    require_verified_evidence: bool = False,
 ) -> dict[str, Any]:
-    """Run all gates and return a deterministic versioned report."""
+    """Run all gates and return a versioned report.
+
+    Existing gate fields, gate order, and disposition meaning are
+    preserved. Schema 1.3 adds evidence integrity, checkpoint
+    compatibility, identities, timestamp, framework version, machine
+    reason codes, and a report quality summary. Overall PASS requires
+    every gate PASS, checkpoint compatibility COMPATIBLE, and evidence
+    integrity VERIFIED. Missing or unverified evidence caps the
+    overall disposition at UNKNOWN for every manifest schema version,
+    legacy schema 1.0 included. Legacy manifests still parse and
+    report UNKNOWN. They do not preserve a PASS disposition.
+    ``require_verified_evidence`` is retained for call compatibility
+    and is now always in effect.
+    """
     if operation not in OPERATIONS:
         raise ValueError(f"operation must be one of {OPERATIONS}")
     for name, manifest in (("reference", reference), ("candidate", candidate)):
@@ -970,6 +1347,9 @@ def run_preflight(
         errors = validate_manifest(manifest)
         if errors:
             raise ValueError(f"invalid {name} manifest: " + "; ".join(errors))
+    timestamp = generated_at or utc_now_iso()
+    if not _valid_timestamp(timestamp):
+        raise ValueError("generated_at must be an ISO 8601 timestamp with timezone")
     gates = [
         _manifest_gate(reference, candidate),
         _identity_gate(reference, candidate),
@@ -1005,35 +1385,135 @@ def run_preflight(
                 gate["missing_information"] = sorted(set(
                     gate["missing_information"]
                     + [f"{side}.gate_evidence.{gate['gate']}" for side in lacking]))
+                if not gate["corrective_actions"]:
+                    gate["corrective_actions"] = [
+                        "Record gate evidence references from both artifacts with complete provenance inside the evidence base."]
+                gate["findings"] = gate["findings"]
+        gate["critical"] = True
+        gate["reason_codes"] = _gate_reason_codes(gate)
+
+    evidence = _evidence_for_manifests(
+        reference,
+        candidate,
+        evidence_base=evidence_base,
+        extra_records=evidence_records,
+        trust_framework_computed_digests=trust_framework_computed_digests,
+        now=timestamp,
+    )
+    if checkpoint_verification is not None and (
+        not isinstance(checkpoint_verification, Mapping)
+        or checkpoint_verification.get("status") not in ("COMPATIBLE", "INCOMPATIBLE", "UNKNOWN")
+        or not isinstance(checkpoint_verification.get("checks"), list)
+        or not checkpoint_verification.get("checks")
+    ):
+        raise ValueError("checkpoint_verification must be a checkpoint verification result")
+    checkpoint = (
+        copy.deepcopy(dict(checkpoint_verification))
+        if checkpoint_verification is not None
+        else _checkpoint_for_manifests(reference, candidate)
+    )
     results = Counter(gate["result"] for gate in gates)
-    overall = "FAIL" if results["FAIL"] else "UNKNOWN" if results["UNKNOWN"] else "PASS"
+    gate_overall = "FAIL" if results["FAIL"] else "UNKNOWN" if results["UNKNOWN"] else "PASS"
+    overall = gate_overall
+    disposition_codes: list[str] = []
+    if overall == "PASS" and checkpoint.get("status") != "COMPATIBLE":
+        overall = "UNKNOWN"
+        disposition_codes.append("PASS_BLOCKED_BY_CHECKPOINT_COMPATIBILITY_NOT_COMPATIBLE")
+    if overall == "PASS" and evidence.get("status") != "VERIFIED":
+        overall = "UNKNOWN"
+        item_statuses = {item.get("status") for item in evidence.get("items", [])
+                         if isinstance(item, Mapping)}
+        if evidence.get("status") in ("INVALID", "MISSING") or item_statuses & {"INVALID", "MISSING"}:
+            disposition_codes.append("PASS_BLOCKED_BY_EVIDENCE_INVALID_OR_MISSING")
+        if evidence.get("status") == "UNVERIFIED" or "UNVERIFIED" in item_statuses:
+            disposition_codes.append("PASS_BLOCKED_BY_EVIDENCE_UNVERIFIED")
+
     missing = sorted({item for gate in gates for item in gate["missing_information"]})
+    identities = {
+        "reference": _manifest_identity(reference),
+        "candidate": _manifest_identity(candidate),
+    }
+    warnings = [
+        "Overall disposition does not conceal individual FAIL or UNKNOWN gates.",
+        "Compatibility on recorded fields is not proof of biological validity.",
+        "No numerical trust score is produced.",
+        "SHA-256 proves integrity against the recorded digest, not truth of the contents.",
+    ]
+    if evidence.get("status") != "VERIFIED":
+        warnings.append(f"Evidence integrity is {evidence.get('status')} on a {evidence.get('verification_basis')} basis.")
+    if checkpoint.get("status") != "COMPATIBLE":
+        warnings.append(f"Checkpoint compatibility is {checkpoint.get('status')}.")
+    if disposition_codes:
+        warnings.append("Report quality reason codes record any PASS blocked by evidence or checkpoint status.")
+    reproducibility_status = (
+        "UNKNOWN" if evidence.get("status") in ("INVALID", "MISSING") or checkpoint.get("status") == "INCOMPATIBLE"
+        else "REPRODUCIBLE" if evidence.get("status") == "VERIFIED" and checkpoint.get("status") == "COMPATIBLE"
+        else "PARTIALLY_REPRODUCIBLE"
+    )
+    quality = _report_quality(
+        overall=overall,
+        gates=gates,
+        evidence=evidence,
+        checkpoint=checkpoint,
+        identities=identities,
+        generated_at=timestamp,
+        warnings=warnings,
+        reproducibility_status=reproducibility_status,
+        disposition_reason_codes=disposition_codes,
+    )
     canonical = json.dumps(
-        {"reference": reference, "candidate": candidate, "operation": operation, "input_hashes": dict(input_hashes or {}), "engine_version": ENGINE_VERSION, "schema_version": SCHEMA_VERSION, "resolved_pretraining_evidence": next(gate.get("details", {}) for gate in gates if gate["gate"] == "pretraining_overlap")},
+        {
+            "reference": reference,
+            "candidate": candidate,
+            "operation": operation,
+            "input_hashes": dict(input_hashes or {}),
+            "engine_version": ENGINE_VERSION,
+            "schema_version": SCHEMA_VERSION,
+            "resolved_pretraining_evidence": next(gate.get("details", {}) for gate in gates if gate["gate"] == "pretraining_overlap"),
+            "evidence_status": evidence.get("status"),
+            "evidence_items": [
+                {
+                    "ref": item.get("ref"),
+                    "status": item.get("status"),
+                    "expected_sha256": item.get("expected_sha256"),
+                    "observed_sha256": item.get("observed_sha256"),
+                }
+                for item in evidence.get("items", [])
+            ],
+            "checkpoint_status": checkpoint.get("status"),
+            "checkpoint_reason_codes": checkpoint.get("reason_codes", []),
+            "overall_disposition": overall,
+        },
         sort_keys=True, separators=(",", ":"), default=str,
     ).encode()
     return {
         "schema_version": SCHEMA_VERSION,
         "run_id": hashlib.sha256(canonical).hexdigest(),
+        "generated_at": timestamp,
+        "framework": {"name": FRAMEWORK_NAME, "version": FRAMEWORK_VERSION},
         "operation": operation,
         "inputs": {
             "reference_artifact_id": reference.get("artifact_id"),
             "candidate_artifact_id": candidate.get("artifact_id"),
             "input_hashes": dict(input_hashes or {}),
         },
+        "identities": identities,
         "gates": gates,
         "overall_disposition": overall,
-        "warnings": [
-            "Overall disposition does not conceal individual FAIL or UNKNOWN gates.",
-            "Compatibility on recorded fields is not proof of biological validity.",
-            "No numerical trust score is produced.",
-        ],
+        "evidence_integrity": evidence,
+        "checkpoint_compatibility": checkpoint,
+        "report_quality": quality,
+        "reason_codes": quality["reason_codes"],
+        "warnings": warnings,
         "missing_information": missing,
         "reproducibility": {
-            "engine": "cellboundary.transfer_preflight",
+            "engine": FRAMEWORK_NAME,
             "schema_version": SCHEMA_VERSION,
             "engine_version": ENGINE_VERSION,
-            "deterministic_run_id": "sha256 of canonical manifests, operation, input hashes, engine and schema versions and resolved pretraining evidence content hashes",
+            "framework_version": FRAMEWORK_VERSION,
+            "generated_at": timestamp,
+            "status": reproducibility_status,
+            "deterministic_run_id": "sha256 of canonical manifests, operation, input hashes, engine and schema versions, resolved pretraining evidence content hashes, evidence status and digests, checkpoint status and reason codes, and overall disposition. Generated timestamp is excluded.",
             "foundation_inference_run": False,
             "network_used": False,
         },
@@ -1048,29 +1528,67 @@ def _contains_key(value: Any, key: str) -> bool:
     return False
 
 
+def _is_sha256(value: Any) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdefABCDEF" for c in value)
+
+
+def _string_list(value: Any, *, allow_empty: bool = True) -> bool:
+    return (
+        isinstance(value, list)
+        and (allow_empty or bool(value))
+        and all(isinstance(item, str) and item.strip() for item in value)
+    )
+
+
 def validate_report(report: Mapping[str, Any]) -> list[str]:
-    """Validate the report contract without an external schema dependency."""
+    """Validate the report contract without an external schema dependency.
+
+    Legacy 1.0, 1.1, and 1.2 reports keep their original contract.
+    Schema 1.3 additionally requires evidence integrity, checkpoint
+    compatibility, report quality, identities, timestamp, framework
+    version, and machine reason codes, and forbids a PASS that conceals
+    an UNKNOWN critical gate, invalid or missing evidence, or a
+    checkpoint that is not COMPATIBLE.
+    """
     errors: list[str] = []
-    required = {"schema_version", "run_id", "operation", "inputs", "gates", "overall_disposition", "warnings", "missing_information", "reproducibility"}
-    if set(report) != required:
-        errors.append("report keys do not match version 1 contract")
-    if report.get("schema_version") not in (SCHEMA_VERSION, *LEGACY_SCHEMA_VERSIONS):
-        errors.append("schema_version must be 1.2 or legacy 1.1 or 1.0")
+    if not isinstance(report, Mapping):
+        return ["report must be an object"]
+    version = report.get("schema_version")
+    legacy_required = {"schema_version", "run_id", "operation", "inputs", "gates", "overall_disposition", "warnings", "missing_information", "reproducibility"}
+    current_required = legacy_required | {
+        "generated_at", "framework", "identities", "evidence_integrity",
+        "checkpoint_compatibility", "report_quality", "reason_codes",
+    }
+    if version == SCHEMA_VERSION:
+        if set(report) != current_required:
+            errors.append("report keys do not match version 1.3 contract")
+    elif version in LEGACY_SCHEMA_VERSIONS:
+        if set(report) != legacy_required:
+            errors.append("report keys do not match legacy version contract")
+    else:
+        errors.append("schema_version must be 1.3 or legacy 1.2, 1.1, or 1.0")
     run_id = report.get("run_id")
     if not isinstance(run_id, str) or len(run_id) != 64 or any(c not in "0123456789abcdef" for c in run_id):
         errors.append("run_id must be a sha256 hex string")
     if report.get("operation") not in OPERATIONS:
         errors.append("operation is not recognised")
+    if report.get("overall_disposition") not in RESULTS:
+        errors.append("overall_disposition must be PASS, FAIL, or UNKNOWN")
     if _contains_key(report, "trust_score"):
         errors.append("trust score is forbidden")
     inputs = report.get("inputs")
     if not isinstance(inputs, Mapping) or set(inputs) != {"reference_artifact_id", "candidate_artifact_id", "input_hashes"}:
         errors.append("inputs do not match version 1 contract")
-    elif not isinstance(inputs.get("input_hashes"), Mapping) or not all(isinstance(k, str) and k.strip() and isinstance(v, str) and len(v) == 64 and all(c in "0123456789abcdefABCDEF" for c in v) for k, v in inputs["input_hashes"].items()):
+    elif not isinstance(inputs.get("input_hashes"), Mapping) or not all(isinstance(k, str) and k.strip() and _is_sha256(v) for k, v in inputs["input_hashes"].items()):
         errors.append("input hashes must be sha256 hex strings")
+    if isinstance(inputs, Mapping):
+        for field in ("reference_artifact_id", "candidate_artifact_id"):
+            if not isinstance(inputs.get(field), str) or not inputs[field].strip():
+                errors.append(f"inputs.{field} must be a non empty string")
+
     gates = report.get("gates")
     if not isinstance(gates, list) or [gate.get("gate") if isinstance(gate, Mapping) else None for gate in gates] != list(GATE_NAMES):
-        errors.append("gates must contain the thirteen version 1 gates once each in order")
+        errors.append("gates must contain the thirteen gates once each in order")
         gates = gates if isinstance(gates, list) else []
     for gate in gates:
         if not isinstance(gate, Mapping) or gate.get("result") not in RESULTS:
@@ -1079,31 +1597,53 @@ def validate_report(report: Mapping[str, Any]) -> list[str]:
         if not {"gate", "result", "findings", "evidence_refs", "missing_information", "corrective_actions"}.issubset(gate):
             errors.append("every gate must contain findings, evidence, missing information and corrective actions")
             break
-    if gates and all(isinstance(gate, Mapping) and gate.get("result") in RESULTS for gate in gates):
-        expected = "FAIL" if any(gate["result"] == "FAIL" for gate in gates) else "UNKNOWN" if any(gate["result"] == "UNKNOWN" for gate in gates) else "PASS"
-        if report.get("overall_disposition") != expected:
+    gate_results_valid = bool(gates) and all(
+        isinstance(gate, Mapping) and gate.get("result") in RESULTS for gate in gates
+    )
+    if gate_results_valid:
+        gate_overall = "FAIL" if any(gate["result"] == "FAIL" for gate in gates) else "UNKNOWN" if any(gate["result"] == "UNKNOWN" for gate in gates) else "PASS"
+        if version == SCHEMA_VERSION:
+            # PASS may be blocked to UNKNOWN by evidence or checkpoint
+            # quality. FAIL and UNKNOWN gates can never be upgraded.
+            if gate_overall in ("FAIL", "UNKNOWN") and report.get("overall_disposition") != gate_overall:
+                errors.append("overall_disposition does not match gate results")
+            if gate_overall == "PASS" and report.get("overall_disposition") not in ("PASS", "UNKNOWN"):
+                errors.append("overall_disposition does not match gate results")
+        elif report.get("overall_disposition") != gate_overall:
             errors.append("overall_disposition does not match gate results")
     if gates and all(isinstance(gate, Mapping) for gate in gates):
+        allowed_gate_fields = {
+            "gate", "result", "findings", "evidence_refs", "evidence_refs_by_side",
+            "missing_information", "corrective_actions", "details",
+        }
+        if version == SCHEMA_VERSION:
+            allowed_gate_fields |= {"critical", "reason_codes"}
         for gate in gates:
-            if set(gate) - {"gate", "result", "findings", "evidence_refs", "evidence_refs_by_side", "missing_information", "corrective_actions", "details"}:
+            if set(gate) - allowed_gate_fields:
                 errors.append("gate contains unknown fields")
             for field in ("findings", "evidence_refs", "missing_information", "corrective_actions"):
-                if not isinstance(gate.get(field), list) or not all(isinstance(x, str) and x.strip() for x in gate.get(field, [])):
+                if not _string_list(gate.get(field)):
                     errors.append(f"gate {field} must be an array of non empty strings")
             if isinstance(gate.get("evidence_refs"), list) and len(gate["evidence_refs"]) != len(set(gate["evidence_refs"])):
                 errors.append("gate evidence_refs must not contain duplicates")
             if "details" in gate and not isinstance(gate["details"], Mapping):
                 errors.append("gate details must be an object")
-            if report.get("schema_version") == SCHEMA_VERSION and "evidence_refs_by_side" not in gate:
-                errors.append("version 1.1 and later gates must record evidence_refs_by_side")
-            # Optional for reports saved before side attribution existed.
-            # When present it must agree with evidence_refs, and a PASS
-            # must carry evidence from both artifacts.
+            if version in ("1.2", SCHEMA_VERSION) and "evidence_refs_by_side" not in gate:
+                errors.append("version 1.2 and later gates must record evidence_refs_by_side")
+            if version == SCHEMA_VERSION:
+                if gate.get("critical") is not True:
+                    errors.append("version 1.3 gates must record critical true")
+                codes = gate.get("reason_codes")
+                if not _string_list(codes, allow_empty=False) or len(codes) != len(set(codes)) or not all(
+                    code == code.upper() and " " not in code for code in codes
+                ):
+                    errors.append("version 1.3 gates must record unique machine reason codes")
+                elif f"{str(gate.get('gate')).upper()}_{gate.get('result')}" not in codes:
+                    errors.append("gate reason codes must include the gate result code")
             by_side = gate.get("evidence_refs_by_side")
             if by_side is not None:
                 if (not isinstance(by_side, Mapping) or set(by_side) != {"reference", "candidate"}
-                        or not all(isinstance(values, list) and all(isinstance(x, str) and x.strip() for x in values)
-                                   for values in by_side.values())):
+                        or not all(_string_list(values) for values in by_side.values())):
                     errors.append("gate evidence_refs_by_side must map reference and candidate to arrays of non empty strings")
                 elif isinstance(gate.get("evidence_refs"), list):
                     if sorted(set(by_side["reference"]) | set(by_side["candidate"])) != sorted(set(gate["evidence_refs"])):
@@ -1114,23 +1654,313 @@ def validate_report(report: Mapping[str, Any]) -> list[str]:
                 errors.append("PASS gate cannot carry missing information")
             if not gate.get("findings"):
                 errors.append("every gate must record findings")
+            if version == SCHEMA_VERSION and gate.get("result") != "PASS" and not gate.get("corrective_actions"):
+                errors.append("every FAIL or UNKNOWN gate must record corrective actions")
             if gate.get("result") == "PASS" and not gate.get("evidence_refs"):
                 errors.append("PASS gate must record evidence references")
         expected_missing = sorted({item for gate in gates for item in gate.get("missing_information", []) if isinstance(item, str)})
         if report.get("missing_information") != expected_missing:
             errors.append("top level missing information does not match gates")
-    if isinstance(inputs, Mapping):
-        for field in ("reference_artifact_id", "candidate_artifact_id"):
-            if not isinstance(inputs.get(field), str) or not inputs[field].strip():
-                errors.append(f"inputs.{field} must be a non empty string")
+
     warnings = report.get("warnings")
-    if not isinstance(warnings, list) or not warnings or not all(isinstance(x, str) and x.strip() for x in warnings):
+    if not _string_list(warnings, allow_empty=False):
         errors.append("warnings must be a non empty array of strings")
+
     reproducibility = report.get("reproducibility")
-    expected_engine = ENGINE_VERSION if report.get("schema_version") == SCHEMA_VERSION else LEGACY_SCHEMA_VERSIONS.get(report.get("schema_version"))
-    if not isinstance(reproducibility, Mapping) or set(reproducibility) != {"engine", "schema_version", "engine_version", "deterministic_run_id", "foundation_inference_run", "network_used"} or reproducibility.get("engine") != "cellboundary.transfer_preflight" or reproducibility.get("schema_version") != report.get("schema_version") or reproducibility.get("engine_version") != expected_engine or not isinstance(reproducibility.get("deterministic_run_id"), str) or not reproducibility["deterministic_run_id"].strip() or reproducibility.get("foundation_inference_run") is not False or reproducibility.get("network_used") is not False:
-        errors.append("reproducibility must record engine, versions, run id method and no inference or network use")
+    expected_engine = ENGINE_VERSION if version == SCHEMA_VERSION else LEGACY_SCHEMA_VERSIONS.get(version)
+    if version == SCHEMA_VERSION:
+        expected_repro_keys = {
+            "engine", "schema_version", "engine_version", "framework_version",
+            "generated_at", "status", "deterministic_run_id",
+            "foundation_inference_run", "network_used",
+        }
+        if (
+            not isinstance(reproducibility, Mapping)
+            or set(reproducibility) != expected_repro_keys
+            or reproducibility.get("engine") != FRAMEWORK_NAME
+            or reproducibility.get("schema_version") != SCHEMA_VERSION
+            or reproducibility.get("engine_version") != ENGINE_VERSION
+            or reproducibility.get("framework_version") != FRAMEWORK_VERSION
+            or reproducibility.get("generated_at") != report.get("generated_at")
+            or reproducibility.get("status") not in ("REPRODUCIBLE", "PARTIALLY_REPRODUCIBLE", "UNKNOWN")
+            or not isinstance(reproducibility.get("deterministic_run_id"), str)
+            or not reproducibility["deterministic_run_id"].strip()
+            or reproducibility.get("foundation_inference_run") is not False
+            or reproducibility.get("network_used") is not False
+        ):
+            errors.append("reproducibility must record engine, framework version, timestamp, status, run id method and no inference or network use")
+    else:
+        if not isinstance(reproducibility, Mapping) or set(reproducibility) != {"engine", "schema_version", "engine_version", "deterministic_run_id", "foundation_inference_run", "network_used"} or reproducibility.get("engine") != "cellboundary.transfer_preflight" or reproducibility.get("schema_version") != version or reproducibility.get("engine_version") != expected_engine or not isinstance(reproducibility.get("deterministic_run_id"), str) or not reproducibility["deterministic_run_id"].strip() or reproducibility.get("foundation_inference_run") is not False or reproducibility.get("network_used") is not False:
+            errors.append("reproducibility must record engine, versions, run id method and no inference or network use")
+        return errors
+
+    # Schema 1.3 quality sections.
+    framework = report.get("framework")
+    if framework != {"name": FRAMEWORK_NAME, "version": FRAMEWORK_VERSION}:
+        errors.append("framework must record name and version")
+    quality = report.get("report_quality")
+    migration = quality.get("migration") if isinstance(quality, Mapping) else None
+    migrated_from = migration.get("migrated_from") if isinstance(migration, Mapping) else None
+    generated_at = report.get("generated_at")
+    if generated_at is None:
+        if migrated_from not in LEGACY_SCHEMA_VERSIONS:
+            errors.append("generated_at may be null only for an explicitly migrated legacy report")
+    elif not _valid_timestamp(generated_at):
+        errors.append("generated_at must be an ISO 8601 timestamp with timezone")
+    identities = report.get("identities")
+    identity_fields = {
+        "artifact_id", "dataset_id", "dataset_version", "organism",
+        "checkpoint_id", "checkpoint_version", "checkpoint_sha256",
+        "manifest_schema_version",
+    }
+    if not isinstance(identities, Mapping) or set(identities) != {"reference", "candidate"} or not all(
+        isinstance(identity, Mapping) and set(identity) == identity_fields
+        for identity in identities.values()
+    ):
+        errors.append("identities must record reference and candidate dataset and checkpoint identities")
+        identities = {}
+    elif isinstance(inputs, Mapping):
+        if identities["reference"].get("artifact_id") != inputs.get("reference_artifact_id") or identities["candidate"].get("artifact_id") != inputs.get("candidate_artifact_id"):
+            errors.append("identities artifact ids must match inputs")
+        for identity in identities.values():
+            digest = identity.get("checkpoint_sha256")
+            if digest is not None and not _is_sha256(digest):
+                errors.append("identity checkpoint_sha256 must be null or sha256")
+
+    evidence = report.get("evidence_integrity")
+    evidence_status = evidence.get("status") if isinstance(evidence, Mapping) else None
+    if not isinstance(evidence, Mapping) or evidence_status not in ("VERIFIED", "UNVERIFIED", "MISSING", "INVALID"):
+        errors.append("evidence_integrity must record a VERIFIED, UNVERIFIED, MISSING, or INVALID status")
+        evidence = {}
+    else:
+        items = evidence.get("items")
+        counts = evidence.get("counts")
+        if not isinstance(items, list) or not items or not all(isinstance(item, Mapping) for item in items):
+            errors.append("evidence_integrity items must be a non empty array")
+            items = []
+        if not isinstance(counts, Mapping) or set(counts) != {"VERIFIED", "UNVERIFIED", "MISSING", "INVALID"} or any(
+            counts.get(state) != sum(item.get("status") == state for item in items)
+            for state in counts
+        ):
+            errors.append("evidence_integrity counts must match items")
+        expected_status = (
+            "INVALID" if any(item.get("status") == "INVALID" for item in items)
+            else "MISSING" if any(item.get("status") == "MISSING" for item in items)
+            else "UNVERIFIED" if any(item.get("status") == "UNVERIFIED" for item in items)
+            else "VERIFIED" if items else None
+        )
+        if evidence_status != expected_status:
+            errors.append("evidence_integrity status does not match items")
+        if evidence.get("independently_verified") is not (evidence_status == "VERIFIED"):
+            errors.append("evidence independently_verified must match status")
+        for item in items:
+            if item.get("status") not in ("VERIFIED", "UNVERIFIED", "MISSING", "INVALID"):
+                errors.append("evidence item status is not recognised")
+            if item.get("verification_basis") not in ("independent_recomputation", "self_reported", "none"):
+                errors.append("evidence item verification basis is not recognised")
+            if not _string_list(item.get("reason_codes"), allow_empty=False):
+                errors.append("evidence item must record machine reason codes")
+            if item.get("status") == "VERIFIED":
+                provenance = item.get("provenance")
+                if (
+                    item.get("verification_basis") != "independent_recomputation"
+                    or not _is_sha256(item.get("expected_sha256"))
+                    or item.get("observed_sha256") != item.get("expected_sha256")
+                    or item.get("missing_provenance_fields")
+                    or not isinstance(provenance, Mapping)
+                    or validate_provenance_record(provenance)
+                ):
+                    errors.append("VERIFIED evidence requires complete provenance and independently recomputed matching digest")
+
+    checkpoint = report.get("checkpoint_compatibility")
+    checkpoint_status = checkpoint.get("status") if isinstance(checkpoint, Mapping) else None
+    if not isinstance(checkpoint, Mapping) or checkpoint_status not in ("COMPATIBLE", "INCOMPATIBLE", "UNKNOWN"):
+        errors.append("checkpoint_compatibility must record COMPATIBLE, INCOMPATIBLE, or UNKNOWN")
+        checkpoint = {}
+    else:
+        checks = checkpoint.get("checks")
+        if not isinstance(checks, list) or not checks or not all(
+            isinstance(check, Mapping)
+            and check.get("outcome") in ("COMPATIBLE", "INCOMPATIBLE", "UNKNOWN")
+            and check.get("critical") is True
+            and _string_list(check.get("reason_codes"), allow_empty=False)
+            and _string_list(check.get("findings"), allow_empty=False)
+            for check in checks
+        ):
+            errors.append("checkpoint compatibility checks must be critical with outcomes, findings, and reason codes")
+            checks = []
+        expected_checkpoint = (
+            "INCOMPATIBLE" if any(check.get("outcome") == "INCOMPATIBLE" for check in checks)
+            else "UNKNOWN" if any(check.get("outcome") == "UNKNOWN" for check in checks)
+            else "COMPATIBLE" if checks else None
+        )
+        if checkpoint_status != expected_checkpoint:
+            errors.append("checkpoint compatibility status does not match checks")
+        if checkpoint.get("downloads_used") is not False or checkpoint.get("untrusted_code_executed") is not False or checkpoint.get("weights_loaded") is not False:
+            errors.append("checkpoint verification must record no downloads, untrusted code, or weights loaded")
+
+    if report.get("overall_disposition") == "PASS":
+        if any(gate.get("result") != "PASS" for gate in gates if isinstance(gate, Mapping)):
+            errors.append("PASS cannot conceal a FAIL or UNKNOWN critical gate")
+        if checkpoint_status != "COMPATIBLE":
+            errors.append("PASS cannot conceal checkpoint compatibility that is not COMPATIBLE")
+        if evidence_status in ("INVALID", "MISSING"):
+            errors.append("PASS cannot conceal INVALID or MISSING evidence")
+        if evidence_status == "UNVERIFIED":
+            errors.append("PASS cannot conceal UNVERIFIED evidence. Legacy manifests report UNKNOWN until verified evidence is supplied")
+
+    quality_fields = {
+        "schema_version", "overall_disposition", "gate_counts", "critical_gates",
+        "critical_failed_gates", "critical_unknown_gates", "evidence_status",
+        "evidence_verification_basis", "checkpoint_compatibility_status",
+        "missing_critical_information", "warnings", "reproducibility_status",
+        "corrective_actions", "reason_codes", "framework_name",
+        "framework_version", "report_schema_version", "generated_at",
+        "dataset_identities", "checkpoint_identities", "migration",
+    }
+    if not isinstance(quality, Mapping) or set(quality) != quality_fields:
+        errors.append("report_quality keys do not match version 1 contract")
+    else:
+        counts = Counter(gate["result"] for gate in gates if isinstance(gate, Mapping) and gate.get("result") in RESULTS)
+        if quality.get("schema_version") != "1.0" or quality.get("overall_disposition") != report.get("overall_disposition"):
+            errors.append("report_quality disposition must match report")
+        if quality.get("gate_counts") != {result: counts.get(result, 0) for result in RESULTS}:
+            errors.append("report_quality gate counts must match gates")
+        if quality.get("critical_gates") != list(GATE_NAMES):
+            errors.append("report_quality must list all critical gates")
+        if quality.get("critical_failed_gates") != [gate["gate"] for gate in gates if isinstance(gate, Mapping) and gate.get("result") == "FAIL"]:
+            errors.append("report_quality critical failed gates must match gates")
+        if quality.get("critical_unknown_gates") != [gate["gate"] for gate in gates if isinstance(gate, Mapping) and gate.get("result") == "UNKNOWN"]:
+            errors.append("report_quality critical unknown gates must match gates")
+        if quality.get("evidence_status") != evidence_status or quality.get("checkpoint_compatibility_status") != checkpoint_status:
+            errors.append("report_quality evidence and checkpoint status must match sections")
+        if quality.get("warnings") != warnings:
+            errors.append("report_quality warnings must match report warnings")
+        if quality.get("framework_name") != FRAMEWORK_NAME or quality.get("framework_version") != FRAMEWORK_VERSION or quality.get("report_schema_version") != SCHEMA_VERSION or quality.get("generated_at") != generated_at:
+            errors.append("report_quality framework, schema, and timestamp must match report")
+        if isinstance(reproducibility, Mapping) and quality.get("reproducibility_status") != reproducibility.get("status"):
+            errors.append("report_quality reproducibility status must match reproducibility")
+        gate_missing = {item for gate in gates if isinstance(gate, Mapping) for item in gate.get("missing_information", [])}
+        if not _string_list(quality.get("missing_critical_information")) or not gate_missing.issubset(set(quality["missing_critical_information"])):
+            errors.append("report_quality missing critical information must include gate missing information")
+        gate_actions = {action for gate in gates if isinstance(gate, Mapping) for action in gate.get("corrective_actions", [])}
+        if not _string_list(quality.get("corrective_actions")) or not gate_actions.issubset(set(quality["corrective_actions"])):
+            errors.append("report_quality corrective actions must include gate corrective actions")
+        if not isinstance(migration, Mapping) or migration.get("current_report_schema_version") != SCHEMA_VERSION or migrated_from not in (None, *LEGACY_SCHEMA_VERSIONS):
+            errors.append("report_quality migration must record current schema and migrated_from")
+    reason_codes = report.get("reason_codes")
+    if not _string_list(reason_codes, allow_empty=False) or len(reason_codes) != len(set(reason_codes)):
+        errors.append("reason_codes must be unique machine reason codes")
+    elif isinstance(quality, Mapping) and quality.get("reason_codes") != reason_codes:
+        errors.append("top level reason codes must match report_quality")
+    elif f"OVERALL_{report.get('overall_disposition')}" not in reason_codes:
+        errors.append("reason codes must include overall disposition code")
     return errors
+
+
+def migrate_report(report: Mapping[str, Any]) -> dict[str, Any]:
+    """Explicitly migrate a legacy report to schema 1.3.
+
+    Migration never invents evidence provenance, checkpoint
+    compatibility, identities, or a timestamp. Those stay UNVERIFIED,
+    UNKNOWN, null, or null. A legacy PASS is downgraded to UNKNOWN
+    because the new critical quality dimensions cannot be established
+    from the legacy report. The original run identifier is preserved
+    and labelled as migrated rather than recomputed.
+    """
+    errors = validate_report(report)
+    if errors:
+        raise ValueError("invalid report: " + "; ".join(errors))
+    if report.get("schema_version") == SCHEMA_VERSION:
+        return copy.deepcopy(dict(report))
+    migrated = copy.deepcopy(dict(report))
+    gates = migrated["gates"]
+    for gate in gates:
+        gate.setdefault("evidence_refs_by_side", {"reference": [], "candidate": []})
+        if gate.get("result") != "PASS" and not gate.get("corrective_actions"):
+            gate["corrective_actions"] = [GATE_CORRECTIVE_ACTIONS.get(
+                str(gate.get("gate")),
+                "Supply the missing evidence from source records before claiming compatibility.")]
+        gate["critical"] = True
+        gate["reason_codes"] = _gate_reason_codes(gate)
+    refs = sorted({ref for gate in gates for ref in gate.get("evidence_refs", [])})
+    evidence = assess_evidence((), refs=refs)
+    checkpoint = verify_checkpoint_compatibility({}, {})
+    identities = {
+        side: {
+            "artifact_id": migrated["inputs"][f"{side}_artifact_id"],
+            "dataset_id": None,
+            "dataset_version": None,
+            "organism": None,
+            "checkpoint_id": None,
+            "checkpoint_version": None,
+            "checkpoint_sha256": None,
+            "manifest_schema_version": None,
+        }
+        for side in ("reference", "candidate")
+    }
+    original_overall = migrated["overall_disposition"]
+    overall = "UNKNOWN" if original_overall == "PASS" else original_overall
+    disposition_codes = ["LEGACY_REPORT_MIGRATED", "LEGACY_TIMESTAMP_MISSING"]
+    if original_overall == "PASS":
+        disposition_codes.append("PASS_BLOCKED_BY_CHECKPOINT_COMPATIBILITY_NOT_COMPATIBLE")
+        if evidence["status"] in ("INVALID", "MISSING"):
+            disposition_codes.append("PASS_BLOCKED_BY_EVIDENCE_INVALID_OR_MISSING")
+        elif evidence["status"] == "UNVERIFIED":
+            disposition_codes.append("PASS_BLOCKED_BY_EVIDENCE_UNVERIFIED")
+    warnings = list(migrated["warnings"]) + [
+        "Legacy report migrated to schema 1.3 without inventing evidence provenance, checkpoint compatibility, identities, or timestamp.",
+        f"Evidence integrity is {evidence['status']} on a {evidence['verification_basis']} basis.",
+        f"Checkpoint compatibility is {checkpoint['status']}.",
+    ]
+    reproducibility_status = "UNKNOWN" if evidence["status"] in ("INVALID", "MISSING") else "PARTIALLY_REPRODUCIBLE"
+    migration = {
+        "current_report_schema_version": SCHEMA_VERSION,
+        "legacy_report_schema_versions_supported": sorted(LEGACY_SCHEMA_VERSIONS),
+        "manifest_schema_versions_supported": list(SUPPORTED_MANIFEST_SCHEMA_VERSIONS),
+        "migrated_from": report["schema_version"],
+        "original_overall_disposition": original_overall,
+        "disposition_changed": overall != original_overall,
+    }
+    quality = _report_quality(
+        overall=overall,
+        gates=gates,
+        evidence=evidence,
+        checkpoint=checkpoint,
+        identities=identities,
+        generated_at=None,
+        warnings=warnings,
+        reproducibility_status=reproducibility_status,
+        disposition_reason_codes=disposition_codes,
+        migration=migration,
+    )
+    migrated.update({
+        "schema_version": SCHEMA_VERSION,
+        "generated_at": None,
+        "framework": {"name": FRAMEWORK_NAME, "version": FRAMEWORK_VERSION},
+        "identities": identities,
+        "overall_disposition": overall,
+        "evidence_integrity": evidence,
+        "checkpoint_compatibility": checkpoint,
+        "report_quality": quality,
+        "reason_codes": quality["reason_codes"],
+        "warnings": warnings,
+        "reproducibility": {
+            "engine": FRAMEWORK_NAME,
+            "schema_version": SCHEMA_VERSION,
+            "engine_version": ENGINE_VERSION,
+            "framework_version": FRAMEWORK_VERSION,
+            "generated_at": None,
+            "status": reproducibility_status,
+            "deterministic_run_id": "Legacy run identifier preserved during explicit migration. It was not recomputed under schema 1.3.",
+            "foundation_inference_run": False,
+            "network_used": False,
+        },
+    })
+    errors = validate_report(migrated)
+    if errors:
+        raise ValueError("invalid migrated report: " + "; ".join(errors))
+    return migrated
 
 
 def _markdown_text(value: Any) -> str:
@@ -1156,14 +1986,35 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         f"Operation {report['operation']}. Overall disposition {report['overall_disposition']}.",
         f"Gates PASS {sum(g['result'] == 'PASS' for g in gates)}. FAIL {len(failed)}. UNKNOWN {len(unknown)}.",
         "No numerical trust score is produced. Individual failures and unknowns remain visible.",
+    ]
+    quality = report.get("report_quality") if isinstance(report.get("report_quality"), Mapping) else None
+    if quality is not None:
+        lines.extend([
+            f"Evidence integrity {quality['evidence_status']} on a {quality['evidence_verification_basis']} basis.",
+            f"Checkpoint compatibility {quality['checkpoint_compatibility_status']}.",
+            f"Reproducibility status {quality['reproducibility_status']}.",
+            f"Framework {_markdown_text(quality['framework_name'])} version {_markdown_text(quality['framework_version'])}. Generated at {_markdown_text(quality['generated_at'] or 'UNKNOWN legacy timestamp')}.",
+            "Reason codes " + ", ".join(quality["reason_codes"]) + ".",
+        ])
+    lines.extend([
         "",
         "## Inputs inspected",
         "",
         f"Reference artifact {_markdown_text(report['inputs']['reference_artifact_id'])}.",
         f"Candidate artifact {_markdown_text(report['inputs']['candidate_artifact_id'])}.",
-    ]
+    ])
     for path, digest in sorted(report["inputs"].get("input_hashes", {}).items()):
         lines.append(f"Input hash {_markdown_text(path)} {digest}.")
+    identities = report.get("identities") if isinstance(report.get("identities"), Mapping) else None
+    if identities is not None:
+        for side in ("reference", "candidate"):
+            identity = identities[side]
+            lines.append(
+                f"{side} dataset {_markdown_text(identity.get('dataset_id') or 'UNKNOWN')} "
+                f"version {_markdown_text(identity.get('dataset_version') or 'UNKNOWN')}. "
+                f"Checkpoint {_markdown_text(identity.get('checkpoint_id') or 'UNKNOWN')} "
+                f"version {_markdown_text(identity.get('checkpoint_version') or 'UNKNOWN')}."
+            )
     lines.extend([
         "", "## Why this is more than gene overlap", "",
         "The thirteen gates also check cell identity, input scale, checkpoint contract, truncation exposure, label meaning and rejection, donor leakage, pretraining overlap evidence, batch confounding, stability, and artifact shape. Each gate carries findings, missing proof, and corrective actions. CI exit codes are PASS 0, FAIL 10, and UNKNOWN 11.",
@@ -1184,6 +2035,8 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                 lines.append(f"- Evidence {_markdown_text(ref)}")
         for missing in gate["missing_information"]:
             lines.append(f"- Missing {_markdown_text(missing)}")
+        if gate.get("reason_codes"):
+            lines.append("- Reason codes " + ", ".join(gate["reason_codes"]))
         if "details" in gate:
             lines.append(f"- Details {_markdown_text(json.dumps(gate['details'], sort_keys=True, default=str))}")
         lines.append("")
@@ -1194,6 +2047,32 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     lines.extend(["", "## Evidence supporting findings", ""])
     refs = sorted({ref for gate in gates for ref in gate["evidence_refs"]})
     lines.extend([f"- {_markdown_text(ref)}" for ref in refs] or ["- No evidence references recorded."])
+    evidence = report.get("evidence_integrity") if isinstance(report.get("evidence_integrity"), Mapping) else None
+    if evidence is not None:
+        lines.extend(["", "## Evidence integrity", ""])
+        lines.append(f"Status {evidence['status']}. Verification basis {evidence['verification_basis']}.")
+        lines.append("SHA-256 proves integrity against the recorded digest, not truth of the contents.")
+        for item in evidence.get("items", []):
+            lines.append(
+                f"- {_markdown_text(item.get('ref') or 'UNKNOWN')} {item['status']} "
+                f"{item['verification_basis']} " + ", ".join(item["reason_codes"])
+            )
+    checkpoint = report.get("checkpoint_compatibility") if isinstance(report.get("checkpoint_compatibility"), Mapping) else None
+    if checkpoint is not None:
+        lines.extend(["", "## Checkpoint compatibility", ""])
+        lines.append(f"Status {checkpoint['status']}. Comparison basis {_markdown_text(checkpoint.get('comparison_basis') or 'UNKNOWN')}.")
+        lines.append("Metadata existing alone is UNKNOWN. No downloads, untrusted code, or weights were used.")
+        for check in checkpoint.get("checks", []):
+            lines.append(f"- {check['check']} {check['outcome']} " + ", ".join(check["reason_codes"]))
+            for finding in check["findings"]:
+                lines.append(f"  - {_markdown_text(finding)}")
+    if quality is not None:
+        lines.extend(["", "## Report quality", ""])
+        lines.append(f"Critical failed gates {', '.join(quality['critical_failed_gates']) or 'none'}.")
+        lines.append(f"Critical unknown gates {', '.join(quality['critical_unknown_gates']) or 'none'}.")
+        lines.append("Missing critical information " + (", ".join(_markdown_text(item) for item in quality["missing_critical_information"]) or "none") + ".")
+        for warning in quality["warnings"]:
+            lines.append(f"- Warning {_markdown_text(warning)}")
     lines.extend([
         "", "## Confounders and limitations", "",
         "- Recorded compatibility is not proof of biological validity.",
@@ -1202,14 +2081,16 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         "- Label names do not prove identical biological meanings.",
         "", "## Recommended corrective actions", "",
     ])
-    actions = []
-    for gate in gates:
-        actions.extend(gate["corrective_actions"])
+    actions = list(quality["corrective_actions"]) if quality is not None else []
+    if quality is None:
+        for gate in gates:
+            actions.extend(gate["corrective_actions"])
     lines.extend([f"- {_markdown_text(action)}" for action in dict.fromkeys(actions)] or ["- None recorded."])
     lines.extend([
         "", "## Reproducibility information", "",
         f"Run identifier {report['run_id']}.",
         f"Schema version {report['schema_version']}.",
+        f"Reproducibility status {_markdown_text(report['reproducibility'].get('status') or 'legacy not recorded')}.",
         "Foundation inference run false. Network used false.",
         "", "## Final disposition", "",
         f"{report['overall_disposition']}.",
