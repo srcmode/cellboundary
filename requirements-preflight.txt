@@ -1,6 +1,7 @@
 # Minimal set, pinned except tzdata lower bound for saved artifact validation.
 # The Transfer Preflight command line tool itself needs only Python 3.11+
-# standard library. Validation of saved artifacts needs numpy and pandas.
+# standard library, so a core install needs no requirements file at all.
+# Validation of saved artifacts needs numpy and pandas.
 # pandas companions are pinned to locally proven versions where known.
 numpy==1.26.4
 pandas==2.1.4

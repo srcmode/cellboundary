@@ -1,0 +1,215 @@
+"""Packaging contract tests.
+
+Core install stays standard library only. Every third-party dependency
+sits in a named optional extra with an explicit constraint, and the
+pinned requirements files agree with those extras.
+"""
+
+import contextlib
+import io
+import re
+import sys
+import tomllib
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+
+def load_pyproject():
+    with open(ROOT / "pyproject.toml", "rb") as handle:
+        return tomllib.load(handle)
+
+
+def requirement_name(spec):
+    match = re.match(r"\s*([A-Za-z0-9_.-]+)", spec)
+    assert match, spec
+    return match.group(1).lower().replace("_", "-")
+
+
+def extra_names(extras, name):
+    return {requirement_name(spec) for spec in extras[name]}
+
+
+def requirement_lines(name):
+    lines = []
+    for line in (ROOT / name).read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            lines.append(line)
+    return lines
+
+
+def pinned(name):
+    out = {}
+    for line in requirement_lines(name):
+        if line.startswith("-"):
+            continue
+        pkg, sep, version = line.partition("==")
+        if sep:
+            out[requirement_name(pkg)] = version.strip()
+    return out
+
+
+class PyprojectTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load_pyproject()
+        cls.project = cls.data["project"]
+        cls.extras = cls.project["optional-dependencies"]
+
+    def test_core_has_no_dependencies(self):
+        self.assertEqual(self.project["dependencies"], [])
+        self.assertEqual(self.project["requires-python"], ">=3.11")
+
+    def test_cli_entry_point_preserved(self):
+        self.assertEqual(
+            self.project["scripts"]["cellboundary"], "cellboundary.cli:main"
+        )
+
+    def test_build_system_explicit(self):
+        build = self.data["build-system"]
+        self.assertEqual(build["build-backend"], "setuptools.build_meta")
+        self.assertEqual(
+            {requirement_name(spec) for spec in build["requires"]},
+            {"setuptools", "wheel"},
+        )
+
+    def test_extras_split_by_tier(self):
+        self.assertEqual(extra_names(self.extras, "h5ad"), {"h5py"})
+        self.assertEqual(extra_names(self.extras, "parquet"), {"pyarrow"})
+        self.assertEqual(
+            extra_names(self.extras, "science"),
+            {"numpy", "scipy", "pandas", "scikit-learn", "matplotlib"},
+        )
+        self.assertEqual(
+            extra_names(self.extras, "foundation"),
+            {"torch", "transformers", "safetensors"},
+        )
+        self.assertEqual(
+            extra_names(self.extras, "dev"), {"build", "setuptools", "wheel"}
+        )
+
+    def test_every_extra_requirement_is_constrained(self):
+        for name, specs in self.extras.items():
+            if name == "all":
+                continue
+            for spec in specs:
+                self.assertIn(">=", spec, f"{name} extra is unconstrained: {spec}")
+
+    def test_all_extra_covers_runtime_tiers(self):
+        self.assertEqual(
+            self.extras["all"],
+            ["cellboundary[h5ad,parquet,science,foundation]"],
+        )
+
+    def test_heavy_packages_not_in_core_or_light_extras(self):
+        heavy = {"torch", "transformers", "pyarrow"}
+        for name in ("h5ad", "science"):
+            self.assertFalse(heavy & extra_names(self.extras, name))
+
+
+class RequirementsFilesTest(unittest.TestCase):
+    def test_all_tier_files_exist(self):
+        for name in (
+            "requirements.txt",
+            "requirements-preflight.txt",
+            "requirements-manifest-builder.txt",
+            "requirements-foundation.txt",
+            "requirements-parquet.txt",
+            "requirements-dev.txt",
+        ):
+            self.assertTrue((ROOT / name).is_file(), name)
+
+    def test_science_pins_complete(self):
+        self.assertEqual(
+            set(pinned("requirements.txt")),
+            {"numpy", "scipy", "pandas", "scikit-learn", "h5py", "matplotlib"},
+        )
+
+    def test_manifest_builder_pins_match_science(self):
+        science = pinned("requirements.txt")
+        builder = pinned("requirements-manifest-builder.txt")
+        self.assertEqual(set(builder), {"h5py", "numpy"})
+        for pkg, version in builder.items():
+            self.assertEqual(version, science[pkg], pkg)
+
+    def test_foundation_pins_and_cpu_index(self):
+        self.assertEqual(
+            set(pinned("requirements-foundation.txt")),
+            {"torch", "transformers", "safetensors"},
+        )
+        text = (ROOT / "requirements-foundation.txt").read_text()
+        self.assertIn("--extra-index-url https://download.pytorch.org/whl/cpu", text)
+        self.assertIn("+cpu", pinned("requirements-foundation.txt")["torch"])
+
+    def test_parquet_range_matches_extra(self):
+        self.assertEqual(requirement_lines("requirements-parquet.txt"), ["pyarrow>=14"])
+        extras = load_pyproject()["project"]["optional-dependencies"]
+        self.assertEqual(extras["parquet"], ["pyarrow>=14"])
+
+    def test_dev_requirements_cover_build_tools(self):
+        names = {
+            requirement_name(line) for line in requirement_lines("requirements-dev.txt")
+        }
+        self.assertEqual(names, {"build", "setuptools", "wheel"})
+
+
+class DistributionContentsTest(unittest.TestCase):
+    def test_manifest_includes_docs_and_excludes_bulk(self):
+        text = (ROOT / "MANIFEST.in").read_text()
+        for needle in (
+            "README.md",
+            "LICENSE",
+            "requirements.txt",
+            "docs/installation.md",
+            "recursive-include schemas *.json",
+            "recursive-include tests *.py",
+            "prune experiments",
+            "prune results",
+            "prune data",
+        ):
+            self.assertIn(needle, text)
+
+    def test_gitignore_covers_build_artifacts(self):
+        lines = {
+            line.strip()
+            for line in (ROOT / ".gitignore").read_text().splitlines()
+            if line.strip()
+        }
+        for needle in ("dist/", "build/", "*.egg-info/", "__pycache__/"):
+            self.assertIn(needle, lines)
+
+    def test_installation_docs_name_every_extra(self):
+        text = (ROOT / "docs" / "installation.md").read_text()
+        for extra in ("h5ad", "parquet", "science", "foundation", "dev"):
+            self.assertIn(f"`{extra}`", text)
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn('pip install ".[h5ad]"', readme)
+        self.assertIn("docs/installation.md", readme)
+
+
+class CliHelpTest(unittest.TestCase):
+    def run_help(self, argv):
+        from cellboundary.cli import main
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            with self.assertRaises(SystemExit) as caught:
+                main(argv)
+        self.assertEqual(caught.exception.code, 0)
+        return out.getvalue()
+
+    def test_top_level_help(self):
+        text = self.run_help(["--help"])
+        self.assertIn("inspect", text)
+
+    def test_inspect_help(self):
+        text = self.run_help(["inspect", "--help"])
+        self.assertIn("--checkpoint", text)
+        self.assertIn("cohort", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

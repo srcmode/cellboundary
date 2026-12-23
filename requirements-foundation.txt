@@ -1,7 +1,9 @@
-# CB-004+ foundation model inference on CPU.
+# Foundation model inference on CPU, pinned as proven on CPython 3.12.
 # Install after requirements.txt with:
 # .venv/bin/pip install -r requirements-foundation.txt
+# The extra index is required for the CPU-only torch build. The foundation
+# extra in pyproject.toml resolves torch from PyPI instead.
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.4.1+cpu
 transformers==4.44.2
-safetensors>=0.4
+safetensors==0.8.0

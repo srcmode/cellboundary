@@ -1,3 +1,6 @@
+# Pinned scientific stack plus h5ad reader, proven together on CPython 3.12.
+# This is the requirements-file form of the science and h5ad extras.
+# Core Transfer Preflight needs none of these. See docs/installation.md.
 numpy==1.26.4
 scipy==1.11.4
 pandas==2.1.4

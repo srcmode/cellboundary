@@ -1,0 +1,6 @@
+# Build tooling only. The test suite uses the standard library unittest,
+# so no test runner is required. Ranges match the dev extra.
+# setuptools and wheel pins are the locally proven build versions.
+build>=1.2,<2
+setuptools==68.1.2
+wheel==0.42.0

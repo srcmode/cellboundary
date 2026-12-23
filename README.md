@@ -7,11 +7,18 @@ It builds the manifests for you. You do not need to write JSON by hand.
 ## Quickstart
 
 ```bash
-pip install --no-deps -e .
+pip install ".[h5ad]"
 cellboundary inspect cohort.h5ad --checkpoint scgpt-blood
 ```
 
+The core install, `pip install .`, needs only Python 3.11 or newer and
+has no third party dependencies. Reading h5ad metadata needs the `h5ad`
+extra above. Parquet, scientific and foundation model work each have
+their own extra. See [docs/installation.md](docs/installation.md).
+
 That checks one local cohort against a known checkpoint and writes a report in JSON and Markdown. Want to see the shape first. Read the [sample report](samples/inspect_report.md) or the [sample JSON](samples/inspect_report.json) from a public pilot run.
+
+Inspect writes `candidate_manifest.json`, `checkpoint_contract_manifest.json`, `evidence_integrity.json`, `inspect_record.json`, `report.json` and `report.md` into the output directory.
 
 If you would rather not install the console command, this does the same work.
 
@@ -19,11 +26,31 @@ If you would rather not install the console command, this does the same work.
 PYTHONPATH=src python3 -m cellboundary inspect cohort.h5ad --checkpoint scgpt-blood
 ```
 
+## Installed commands
+
+The installed `cellboundary` command covers every flow. No repository checkout is needed.
+
+```bash
+cellboundary inspect cohort.h5ad --checkpoint scgpt-blood
+cellboundary preflight --reference reference.json --candidate candidate.json --json-out report.json --markdown-out report.md --evidence-base evidence
+cellboundary auto --reference reference.h5ad --candidate candidate.h5ad --out-dir preflight-out
+cellboundary manifest --input artifact.h5ad --out manifest.json --record-out build_record.json
+cellboundary verify-report report.json --evidence-base evidence
+cellboundary migrate-report old-report.json --out migrated-report.json
+cellboundary schemas
+cellboundary schemas --out-dir schemas-out
+cellboundary --version
+```
+
+The `verify` and `migrate` short names work as aliases for `verify-report` and `migrate-report`. The scripts in a checkout are thin wrappers over the same commands.
+
 ## What inspect checks
 
 The report covers thirteen gates. They look at manifest completeness, cell identity, gene vocabulary, input scale, checkpoint contract, truncation, label definitions, label rejection, donor leakage, pretraining overlap, batch confounding, stability and artifact shape.
 
-Each gate comes back PASS, FAIL or UNKNOWN. UNKNOWN means the proof is not there. It is not a soft pass. The report says what failed, what is missing and what to fix next. Exit code 0 means PASS. Exit code 10 means FAIL. Exit code 11 means UNKNOWN. That makes the command easy to use in CI.
+Each gate comes back PASS, FAIL or UNKNOWN. UNKNOWN means the proof is not there. It is not a soft pass. The report says what failed, what is missing and what to fix next. Exit code 0 means PASS. Exit code 10 means FAIL. Exit code 11 means UNKNOWN. Invalid input is exit code 2. That makes the command easy to use in CI.
+
+Overall PASS needs more than passing gates. Every gate must pass. Checkpoint compatibility must be COMPATIBLE. Evidence integrity must be VERIFIED. That rule covers every manifest schema version. Legacy schema 1.0 manifests still parse, but unverified evidence keeps the overall result at UNKNOWN. It never preserves a PASS.
 
 This goes well past a gene overlap check. Gene overlap is one gate. The harder problems are usually donor leakage, label drift, truncation, preprocessing mismatch and a checkpoint contract nobody wrote down.
 
@@ -31,7 +58,7 @@ This goes well past a gene overlap check. Gene overlap is one gate. The harder p
 
 Inspect runs on your machine. There is no network call and no telemetry.
 
-For an h5ad file it reads obs and var metadata, a few scalar uns values and detected genes per cell metadata such as `n_genes_by_counts`. It never reads X count values. It also leaves raw values, layer values, embedding values and obsp values alone. If you select an embedding entry, only its shape is used.
+For an h5ad file it reads obs and var metadata and detected genes per cell metadata such as `n_genes_by_counts`. From uns it reads only allowlisted scalar input scale keys. Those keys are `input_scale`, `expression_scale`, `preprocessing_input_scale` and `scale`, and only when the value is a recognised documented scale. Every other uns entry stays unread. Its value and key name are not copied into outputs. It never reads X count values. It also leaves raw values, layer values, embedding values and obsp values alone. If you select an embedding entry, only its shape is used.
 
 Donor, label, batch and partition columns are picked up from common names. You can name them yourself when your file uses different labels. Cell and donor identifiers are hashed with a key made for that run. The key is not saved. Add `--redacted` when you want gene and label strings hashed too.
 
@@ -57,7 +84,7 @@ Truncation exposure comes from detected genes per cell metadata set against the 
 Inspect is for one cohort against a checkpoint. When you have two saved artifacts, pair mode builds both manifests and runs the same gates.
 
 ```bash
-PYTHONPATH=src python3 scripts/transfer_preflight_auto.py \
+cellboundary auto \
   --reference reference.h5ad \
   --candidate candidate.h5ad \
   --donor-column donor_id \
@@ -70,7 +97,7 @@ PYTHONPATH=src python3 scripts/transfer_preflight_auto.py \
 
 Saved embeddings and probabilities in NPZ, CSV and parquet are supported too. NPZ shape comes from array headers. Matrix values are not loaded. Parquet reads schema, row count and the metadata columns you select.
 
-The core check needs only Python 3.11 or newer from the standard library. Reading h5ad metadata needs h5py from `requirements-manifest-builder.txt`. Parquet needs pyarrow. If you already have manifests, `scripts/transfer_preflight.py` still runs them. The full guide is in [docs/transfer_preflight/guide.md](docs/transfer_preflight/guide.md).
+The core check needs only Python 3.11 or newer from the standard library. Reading h5ad metadata needs h5py, from the `h5ad` extra or `requirements-manifest-builder.txt`. Parquet needs pyarrow, from the `parquet` extra. If you already have manifests, `cellboundary preflight` runs them against an evidence directory. Manifest schema 1.1 carries complete evidence provenance records. Each record names the evidence file, its SHA-256 digest, creation time, source identity, software name and version, dataset identity and checkpoint identity. The digest is recomputed from the real file under the evidence base before evidence can count as VERIFIED. A matching digest proves the bytes match the recorded digest. It does not prove the contents are true. Use `cellboundary verify-report` later to catch evidence that was modified or removed after a report was issued. The full guide is in [docs/transfer_preflight/guide.md](docs/transfer_preflight/guide.md).
 
 There is also a companion tool for saved probabilities. `scripts/performance_evidence.py` compares a candidate with a baseline under a rule recorded before the results were seen. It reports donor level intervals and calibration. A rule chosen after seeing results cannot produce a PASS.
 
@@ -124,7 +151,7 @@ Negative results stay in the repo. Flawed analyses stay too, labelled as flawed.
 
 `experiments/` holds one folder per experiment with manifests, metrics, reports, limitations and reviews. Predictions and embeddings are included where size allows. `docs/preregistrations/` holds registered protocols. `docs/literature/` and `docs/provenance/` hold the literature position and pretraining overlap evidence.
 
-Requirements are split on purpose. `requirements-preflight.txt` is the light tier. `requirements-manifest-builder.txt` adds h5py for h5ad metadata. `requirements.txt` is the core analysis stack. `requirements-foundation.txt` adds the heavy CPU torch and transformers stack. If you only want preflight, you never install that last one.
+Dependencies are split on purpose. The core package installs with no third party dependencies at all. Optional extras add h5py for h5ad, pyarrow for parquet, the scientific stack and the foundation model stack. The requirements files pin the exact versions proven together. `requirements-preflight.txt` is the light tier for validating saved artifacts. `requirements.txt` pins the scientific stack plus h5py. `requirements-foundation.txt` pins the heavy CPU torch and transformers stack. If you only want preflight, you never install that last one. The full guide is in [docs/installation.md](docs/installation.md).
 
 ## Reproduce
 
@@ -132,7 +159,8 @@ Start light.
 
 ```bash
 PYTHONPATH=src python3 -m unittest tests.test_transfer_preflight tests.test_manifest_builder tests.test_reliability
-PYTHONPATH=src python3 scripts/transfer_preflight_auto.py --help
+cellboundary --help
+cellboundary auto --help
 ```
 
 For the full research stack, set up the environment and run the suite.

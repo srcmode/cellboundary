@@ -1,0 +1,17 @@
+include README.md LICENSE CITATION.cff pyproject.toml MANIFEST.in
+include requirements.txt requirements-preflight.txt
+include requirements-manifest-builder.txt requirements-foundation.txt
+include requirements-parquet.txt requirements-dev.txt
+include docs/installation.md
+recursive-include schemas *.json
+recursive-include src/cellboundary/schemas *.json
+recursive-include samples *.md *.json
+recursive-include tests *.py
+global-exclude *.pyc
+global-exclude *.pyo
+global-exclude .DS_Store
+prune experiments
+prune results
+prune data
+prune .venv
+prune .git

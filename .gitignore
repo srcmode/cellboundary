@@ -9,3 +9,9 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
