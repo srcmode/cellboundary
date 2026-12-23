@@ -1,0 +1,121 @@
+"""Software fixture tests only. These are not biological evidence."""
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from cellboundary.checkpoint_registry import CHECKPOINTS, get_checkpoint
+from cellboundary.inspect import inspect_cohort
+
+try:
+    import h5py
+    import numpy as np
+except ImportError:
+    h5py = None
+    np = None
+
+
+def write_cohort(path, genes=("CD3D", "MS4A1", "NOTINDB"), n_genes=(100, 1500, 200, 300)):
+    with h5py.File(path, "w") as root:
+        obs = root.create_group("obs")
+        obs.attrs["_index"] = "_index"
+        obs.create_dataset("_index", data=np.array(["cell-secret-1", "cell-secret-2", "cell-secret-3", "cell-secret-4"], dtype="S"))
+        obs.create_dataset("donor_id", data=np.array(["donor-a", "donor-a", "donor-b", "donor-b"], dtype="S"))
+        labels = obs.create_group("cell_type")
+        labels.create_dataset("codes", data=np.array([0, 0, 1, 1]))
+        labels.create_dataset("categories", data=np.array(["T cell", "B cell"], dtype="S"))
+        obs.create_dataset("batch", data=np.array(["batch-1", "batch-2", "batch-1", "batch-2"], dtype="S"))
+        obs.create_dataset("split", data=np.array(["train", "train", "test", "test"], dtype="S"))
+        obs.create_dataset("n_genes_by_counts", data=np.array(n_genes))
+        obs.create_dataset("total_counts", data=np.array([1000.0, 2000.0, 1500.0, 1200.0]))
+        var = root.create_group("var")
+        var.attrs["_index"] = "_index"
+        var.create_dataset("_index", data=np.array(list(genes), dtype="S"))
+        uns = root.create_group("uns")
+        uns.create_dataset("input_scale", data=np.array("quantile_binned_log1p", dtype="S"))
+        uns.create_dataset("private_array", data=np.array(["uns-secret"], dtype="S"))
+        # Sentinel count matrix. Inspect must never open or export it.
+        root.create_dataset("X", data=np.full((4, len(genes)), 999999.0))
+        raw = root.create_group("raw")
+        raw.create_dataset("X", data=np.full((4, len(genes)), 888888.0))
+
+
+@unittest.skipIf(h5py is None, "h5py optional dependency not installed")
+class InspectTests(unittest.TestCase):
+    def test_registry_has_four_truthful_contracts(self):
+        self.assertEqual(
+            sorted(CHECKPOINTS),
+            ["geneformer-v1-10m", "geneformer-v2-104m", "scgpt-blood", "scgpt-human"],
+        )
+        self.assertEqual(get_checkpoint("scgpt-blood")["max_gene_tokens"], 1199)
+        self.assertIsNone(get_checkpoint("geneformer-v2-104m")["checkpoint_sha256"])
+        with self.assertRaises(ValueError):
+            get_checkpoint("not-a-checkpoint")
+
+    def test_inspect_unknown_overlap_and_sentinel_not_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cohort.h5ad"
+            out = Path(tmp) / "out"
+            write_cohort(path)
+            report, record, _ = inspect_cohort(path, "scgpt-blood", out)
+            self.assertEqual(len(report["gates"]), 13)
+            self.assertIn(report["overall_disposition"], ("FAIL", "UNKNOWN"))
+            self.assertEqual(record["vocabulary_overlap"]["status"], "UNKNOWN")
+            self.assertEqual(record["hgnc_alias_mapping"]["status"], "UNKNOWN")
+            self.assertEqual(record["truncation"]["truncated_cells"], 1)
+            self.assertEqual(record["expression_scale"]["status"], "quantile_binned_log1p")
+            self.assertFalse(record["x_values_read"])
+            combined = "".join(
+                (out / name).read_text()
+                for name in ("candidate_manifest.json", "checkpoint_contract_manifest.json", "inspect_record.json", "report.json", "report.md")
+            )
+            for secret in ("cell-secret", "donor-a", "999999", "888888", "uns-secret"):
+                self.assertNotIn(secret, combined)
+            gates = {gate["gate"]: gate["result"] for gate in report["gates"]}
+            self.assertEqual(gates["gene_vocabulary"], "UNKNOWN")
+            self.assertEqual(gates["truncation"], "FAIL")
+
+    def test_inspect_exact_overlap_with_supplied_vocab_and_mapping(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cohort.h5ad"
+            vocab = Path(tmp) / "vocab.json"
+            mapping = Path(tmp) / "hgnc.csv"
+            out = Path(tmp) / "out"
+            write_cohort(path, n_genes=(100, 200, 200, 300))
+            vocab.write_text(json.dumps({"<pad>": 0, "<cls>": 1, "CD3D": 2, "MS4A1": 3, "LYZ": 4}))
+            mapping.write_text("source_id,target_id\nCD3D,CD3D\nMS4A1,MS4A1\nNOTINDB,OLD1\nNOTINDB,OLD2\n")
+            report, record, _ = inspect_cohort(
+                path, "scgpt-blood", out, checkpoint_vocab=vocab, gene_mapping=mapping
+            )
+            overlap = record["vocabulary_overlap"]
+            self.assertEqual(overlap["status"], "exact_from_supplied_vocabulary")
+            self.assertEqual(overlap["matched_candidate_genes"], 2)
+            self.assertEqual(overlap["unmatched_candidate_genes"], 1)
+            self.assertEqual(record["hgnc_alias_mapping"]["ambiguous"], 1)
+            gates = {gate["gate"]: gate["result"] for gate in report["gates"]}
+            self.assertEqual(gates["gene_vocabulary"], "FAIL")
+
+    def test_cli_and_script_exit_codes(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cohort.h5ad"
+            write_cohort(path)
+            for command in (
+                [sys.executable, "-m", "cellboundary", "inspect", str(path), "--checkpoint", "scgpt-blood", "--out-dir", str(Path(tmp) / "a")],
+                [sys.executable, "scripts/cellboundary_inspect.py", str(path), "--checkpoint", "geneformer-v1-10m", "--out-dir", str(Path(tmp) / "b")],
+            ):
+                result = subprocess.run(
+                    command, cwd=root,
+                    env={"PYTHONPATH": "src", "PATH": "/usr/bin:/bin"},
+                    text=True, capture_output=True, check=False,
+                )
+                self.assertIn(result.returncode, (10, 11), result.stderr)
+                self.assertIn("X count values were not read", result.stdout)
+                self.assertIn("Overall", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

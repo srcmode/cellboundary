@@ -1,0 +1,8 @@
+# Optional metadata readers for automatic manifest building.
+# Core Transfer Preflight needs only the Python standard library.
+# h5py is used for h5ad obs and var metadata only. X values are not read.
+h5py>=3.8
+# numpy is used only to read selected NPZ metadata arrays.
+numpy>=1.26
+# Parquet support is optional and separate because pyarrow is large.
+# Install pyarrow>=14 only where parquet artifacts must be inspected.
