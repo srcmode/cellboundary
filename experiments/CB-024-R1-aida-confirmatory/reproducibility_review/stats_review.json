@@ -1,0 +1,1939 @@
+{
+  "review": "CB024-R1 independent statistics review",
+  "plan": "stats_plan.md written before any new cut in this review; reviewer had read reported primary values first",
+  "inputs": {
+    "probabilities_full.npz_sha256": "1e596c8b82667699465161f4ede8e59a01af753dccf339e3ecd0794f2ca84332",
+    "sampling_manifest.csv.gz_sha256": "2ce688a1427d2527696818b2f80d63a89e8887c29bbd99902fe253e8529f293a",
+    "metrics.json_sha256": "17a89da3d35ec2cb1b2fb928f9fa8d86836e7bbfcc882d93442bee1cf7ac61c3"
+  },
+  "integrity": {
+    "probability_rows": 4395,
+    "manifest_rows": 4395,
+    "selected_row_index_matches_manifest": true,
+    "source_row_matches_manifest": true,
+    "y_idx_matches_broad_label": true,
+    "classes": [
+      "B cells",
+      "CD4 T cells",
+      "CD8 T cells",
+      "NK cells",
+      "CD14 monocytes",
+      "FCGR3A monocytes",
+      "dendritic cells",
+      "platelet or megakaryocyte lineage"
+    ],
+    "fingerprint": "b457de4c97f92398304a2691c1b22f09b34bdb94e5e4fcf36cc54f93ac87c923",
+    "duplicate_barcodes": 0,
+    "donors": 47,
+    "allocation": {
+      "JP": 10,
+      "KR": 11,
+      "SG": 22,
+      "TH": 4
+    },
+    "singapore_donor_share": 0.46808510638297873,
+    "cells_per_donor_min": 86,
+    "cells_per_donor_max": 96,
+    "max_cells_per_donor_class": 12,
+    "donors_with_multiple_countries": 0,
+    "probability_checks": {
+      "scgpt": {
+        "shape": [
+          4395,
+          8
+        ],
+        "all_finite": true,
+        "min": 3.153115850124921e-23,
+        "max": 1.0,
+        "row_sum_min": 0.9999998423665275,
+        "row_sum_max": 1.0000001653508637,
+        "max_abs_row_sum_minus_1": 1.65350863667868e-07
+      },
+      "geneformer": {
+        "shape": [
+          4395,
+          8
+        ],
+        "all_finite": true,
+        "min": 5.924358019984282e-23,
+        "max": 1.0,
+        "row_sum_min": 0.9999998402767575,
+        "row_sum_max": 1.000000177124654,
+        "max_abs_row_sum_minus_1": 1.7712465405494981e-07
+      },
+      "logistic": {
+        "shape": [
+          4395,
+          8
+        ],
+        "all_finite": true,
+        "min": 1.529093923807224e-77,
+        "max": 1.0,
+        "row_sum_min": 0.9999999999999997,
+        "row_sum_max": 1.0000000000000004,
+        "max_abs_row_sum_minus_1": 4.440892098500626e-16
+      }
+    }
+  },
+  "primary_recomputed": {
+    "scgpt": {
+      "donor_differences": {
+        "JP_RIK_H002": -0.07777777777777772,
+        "JP_RIK_H026": -0.032608695652173836,
+        "JP_RIK_H039": -0.06315789473684208,
+        "JP_RIK_H056": -0.022222222222222254,
+        "JP_RIK_H065": -0.03191489361702127,
+        "JP_RIK_H090": -0.04166666666666674,
+        "JP_RIK_H103": -0.01041666666666663,
+        "JP_RIK_H117": -0.052631578947368474,
+        "JP_RIK_H127": -0.04166666666666674,
+        "JP_RIK_H143": 0.010638297872340496,
+        "KR_SGI_H015": 0.02083333333333337,
+        "KR_SGI_H027": -0.02083333333333337,
+        "KR_SGI_H045": -0.02083333333333337,
+        "KR_SGI_H049": -0.033333333333333326,
+        "KR_SGI_H071": 0.02083333333333337,
+        "KR_SGI_H080": -0.02083333333333326,
+        "KR_SGI_H096": -0.05494505494505497,
+        "KR_SGI_H120": -0.010526315789473717,
+        "KR_SGI_H133": -0.06451612903225812,
+        "KR_SGI_H144": -0.03125,
+        "KR_SGI_H160": -0.02083333333333337,
+        "SG_HEL_H002": 0.01041666666666674,
+        "SG_HEL_H011": 0.0,
+        "SG_HEL_H048": -0.03296703296703296,
+        "SG_HEL_H053": -0.02083333333333337,
+        "SG_HEL_H060": -0.01041666666666663,
+        "SG_HEL_H069": -0.010989010989011061,
+        "SG_HEL_H127": -0.011111111111111072,
+        "SG_HEL_H15a": -0.05208333333333337,
+        "SG_HEL_H164": -0.02083333333333337,
+        "SG_HEL_H188": -0.021739130434782594,
+        "SG_HEL_H193": -0.032258064516129004,
+        "SG_HEL_H198": -0.0219780219780219,
+        "SG_HEL_H269": -0.0337078651685393,
+        "SG_HEL_H270": -0.02197802197802201,
+        "SG_HEL_H275": -0.05494505494505486,
+        "SG_HEL_H291": -0.05208333333333326,
+        "SG_HEL_H336": 0.01041666666666663,
+        "SG_HEL_H342": 0.01041666666666663,
+        "SG_HEL_H371": -0.04210526315789476,
+        "SG_HEL_H379": -0.02083333333333326,
+        "SG_HEL_H427": -0.01041666666666663,
+        "SG_HEL_H464": 0.011627906976744096,
+        "TH_MAH_H003": -0.022471910112359494,
+        "TH_MAH_H028": -0.0561797752808989,
+        "TH_MAH_H031": 0.0,
+        "TH_MAH_H054": -0.02197802197802201
+      },
+      "point_estimate_unweighted_donor_mean": -0.024014737074212505,
+      "donor_bootstrap_95ci": [
+        -0.030642208324784974,
+        -0.017367302735937225
+      ],
+      "bootstrap_resamples": 20000,
+      "bootstrap_seed": 20261222,
+      "bootstrap_se": 0.0033677297047105684,
+      "sign_flip_permutations": 100000,
+      "sign_flip_seed": 20261222,
+      "sign_flip_exceedances": 0,
+      "raw_p": 9.99990000099999e-06,
+      "mcnemar_first_only_correct": 46,
+      "mcnemar_logistic_only_correct": 151,
+      "country_descriptive": {
+        "JP": {
+          "donors": 10,
+          "donor_mean_paired_difference_descriptive": -0.03634247650810653
+        },
+        "KR": {
+          "donors": 11,
+          "donor_mean_paired_difference_descriptive": -0.02147613634243516
+        },
+        "SG": {
+          "donors": 22,
+          "donor_mean_paired_difference_descriptive": -0.01947275773949342
+        },
+        "TH": {
+          "donors": 4,
+          "donor_mean_paired_difference_descriptive": -0.025157426842820102
+        }
+      },
+      "equal_country_weighted_difference_descriptive": -0.0256121993582138,
+      "secondary_donor_bootstrap_paired_difference_ci": [
+        -0.030642208324784974,
+        -0.017367302735937225
+      ],
+      "holm_adjusted_p": 1.999980000199998e-05,
+      "decision": "material_disadvantage"
+    },
+    "geneformer": {
+      "donor_differences": {
+        "JP_RIK_H002": -0.0888888888888889,
+        "JP_RIK_H026": -0.04347826086956519,
+        "JP_RIK_H039": -0.052631578947368474,
+        "JP_RIK_H056": -0.05555555555555558,
+        "JP_RIK_H065": -0.042553191489361764,
+        "JP_RIK_H090": -0.04166666666666674,
+        "JP_RIK_H103": -0.01041666666666663,
+        "JP_RIK_H117": -0.13684210526315788,
+        "JP_RIK_H127": -0.03125,
+        "JP_RIK_H143": -0.02127659574468077,
+        "KR_SGI_H015": -0.02083333333333326,
+        "KR_SGI_H027": 0.0,
+        "KR_SGI_H045": -0.07291666666666674,
+        "KR_SGI_H049": -0.022222222222222143,
+        "KR_SGI_H071": 0.0,
+        "KR_SGI_H080": -0.03125,
+        "KR_SGI_H096": -0.04395604395604402,
+        "KR_SGI_H120": -0.03157894736842104,
+        "KR_SGI_H133": -0.07526881720430112,
+        "KR_SGI_H144": -0.0625,
+        "KR_SGI_H160": -0.04166666666666663,
+        "SG_HEL_H002": -0.02083333333333326,
+        "SG_HEL_H011": -0.05494505494505497,
+        "SG_HEL_H048": -0.03296703296703296,
+        "SG_HEL_H053": -0.05208333333333337,
+        "SG_HEL_H060": -0.02083333333333337,
+        "SG_HEL_H069": -0.05494505494505497,
+        "SG_HEL_H127": -0.05555555555555547,
+        "SG_HEL_H15a": -0.03125,
+        "SG_HEL_H164": -0.03125,
+        "SG_HEL_H188": -0.05434782608695654,
+        "SG_HEL_H193": -0.043010752688172005,
+        "SG_HEL_H198": -0.0219780219780219,
+        "SG_HEL_H269": -0.0786516853932584,
+        "SG_HEL_H270": -0.04395604395604402,
+        "SG_HEL_H275": -0.04395604395604391,
+        "SG_HEL_H291": -0.03125,
+        "SG_HEL_H336": -0.04166666666666663,
+        "SG_HEL_H342": 0.01041666666666663,
+        "SG_HEL_H371": -0.0842105263157894,
+        "SG_HEL_H379": -0.08333333333333326,
+        "SG_HEL_H427": -0.0625,
+        "SG_HEL_H464": -0.04651162790697683,
+        "TH_MAH_H003": -0.0449438202247191,
+        "TH_MAH_H028": -0.1123595505617977,
+        "TH_MAH_H031": -0.03125,
+        "TH_MAH_H054": -0.010989010989011061
+      },
+      "point_estimate_unweighted_donor_mean": -0.04480666275132743,
+      "donor_bootstrap_95ci": [
+        -0.05308679815480486,
+        -0.03711455868130396
+      ],
+      "bootstrap_resamples": 20000,
+      "bootstrap_seed": 20261222,
+      "bootstrap_se": 0.004073595265362239,
+      "sign_flip_permutations": 100000,
+      "sign_flip_seed": 20261222,
+      "sign_flip_exceedances": 0,
+      "raw_p": 9.99990000099999e-06,
+      "mcnemar_first_only_correct": 36,
+      "mcnemar_logistic_only_correct": 232,
+      "country_descriptive": {
+        "JP": {
+          "donors": 10,
+          "donor_mean_paired_difference_descriptive": -0.05245595100919119
+        },
+        "KR": {
+          "donors": 11,
+          "donor_mean_paired_difference_descriptive": -0.036562972492514084
+        },
+        "SG": {
+          "donors": 22,
+          "donor_mean_paired_difference_descriptive": -0.04452811636487703
+        },
+        "TH": {
+          "donors": 4,
+          "donor_mean_paired_difference_descriptive": -0.049885595443881964
+        }
+      },
+      "equal_country_weighted_difference_descriptive": -0.04585815882761607,
+      "secondary_donor_bootstrap_paired_difference_ci": [
+        -0.05308679815480486,
+        -0.03711455868130396
+      ],
+      "holm_adjusted_p": 1.999980000199998e-05,
+      "decision": "material_disadvantage"
+    }
+  },
+  "methods_recomputed": {
+    "scgpt": {
+      "accuracy": 0.9554038680318544,
+      "balanced_accuracy": 0.9563146889406073,
+      "macro_f1": 0.9563784344561437,
+      "log_loss": 0.14096168613048615,
+      "brier": 0.008856966930511363,
+      "ece": 0.015235658201883882,
+      "calibration_bins": [
+        {
+          "bin": 0,
+          "n": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "signed_gap_accuracy_minus_confidence": null
+        },
+        {
+          "bin": 1,
+          "n": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "signed_gap_accuracy_minus_confidence": null
+        },
+        {
+          "bin": 2,
+          "n": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "signed_gap_accuracy_minus_confidence": null
+        },
+        {
+          "bin": 3,
+          "n": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "signed_gap_accuracy_minus_confidence": null
+        },
+        {
+          "bin": 4,
+          "n": 4,
+          "mean_confidence": 0.49777956306934357,
+          "accuracy": 0.75,
+          "signed_gap_accuracy_minus_confidence": 0.25222043693065643
+        },
+        {
+          "bin": 5,
+          "n": 69,
+          "mean_confidence": 0.5537240522495215,
+          "accuracy": 0.5942028985507246,
+          "signed_gap_accuracy_minus_confidence": 0.04047884630120313
+        },
+        {
+          "bin": 6,
+          "n": 71,
+          "mean_confidence": 0.6527951703944677,
+          "accuracy": 0.6056338028169014,
+          "signed_gap_accuracy_minus_confidence": -0.04716136757756628
+        },
+        {
+          "bin": 7,
+          "n": 111,
+          "mean_confidence": 0.7501705621813869,
+          "accuracy": 0.6846846846846847,
+          "signed_gap_accuracy_minus_confidence": -0.0654858774967022
+        },
+        {
+          "bin": 8,
+          "n": 173,
+          "mean_confidence": 0.8572700881544565,
+          "accuracy": 0.815028901734104,
+          "signed_gap_accuracy_minus_confidence": -0.04224118642035246
+        },
+        {
+          "bin": 9,
+          "n": 3967,
+          "mean_confidence": 0.9932527554585107,
+          "accuracy": 0.98185026468364,
+          "signed_gap_accuracy_minus_confidence": -0.011402490774870655
+        }
+      ],
+      "error_detection_auroc": 0.9163163241004904,
+      "error_detection_auprc": 0.31638591954741646,
+      "selective_accuracy": {
+        "0.8": 0.9906143344709898,
+        "0.9": 0.9823053589484327
+      },
+      "confidence_saturation_exact_1_share": 0.12741751990898748,
+      "confidence_saturation_exact_1_n": 560,
+      "confidence_saturation_exact_1_errors": 0,
+      "confusion_matrix_rows_true_cols_pred": [
+        [
+          564,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          514,
+          49,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          52,
+          494,
+          18,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          18,
+          545,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          540,
+          7,
+          16,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          549,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          21,
+          1,
+          527,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          466
+        ]
+      ],
+      "mean_confidence": 0.9689094137684341,
+      "mean_confidence_minus_accuracy": 0.013505545736579694,
+      "errors": 196,
+      "per_donor_accuracy_descriptive": {
+        "JP_RIK_H002": 0.9222222222222223,
+        "JP_RIK_H026": 0.9565217391304348,
+        "JP_RIK_H039": 0.9368421052631579,
+        "JP_RIK_H056": 0.9666666666666667,
+        "JP_RIK_H065": 0.9574468085106383,
+        "JP_RIK_H090": 0.9479166666666666,
+        "JP_RIK_H103": 0.9583333333333334,
+        "JP_RIK_H117": 0.9157894736842105,
+        "JP_RIK_H127": 0.9479166666666666,
+        "JP_RIK_H143": 0.9893617021276596,
+        "KR_SGI_H015": 0.96875,
+        "KR_SGI_H027": 0.96875,
+        "KR_SGI_H045": 0.96875,
+        "KR_SGI_H049": 0.9111111111111111,
+        "KR_SGI_H071": 0.9895833333333334,
+        "KR_SGI_H080": 0.9583333333333334,
+        "KR_SGI_H096": 0.9340659340659341,
+        "KR_SGI_H120": 0.9894736842105263,
+        "KR_SGI_H133": 0.9247311827956989,
+        "KR_SGI_H144": 0.9583333333333334,
+        "KR_SGI_H160": 0.9479166666666666,
+        "SG_HEL_H002": 0.9895833333333334,
+        "SG_HEL_H011": 0.9560439560439561,
+        "SG_HEL_H048": 0.945054945054945,
+        "SG_HEL_H053": 0.96875,
+        "SG_HEL_H060": 0.9270833333333334,
+        "SG_HEL_H069": 0.978021978021978,
+        "SG_HEL_H127": 0.9666666666666667,
+        "SG_HEL_H15a": 0.9479166666666666,
+        "SG_HEL_H164": 0.96875,
+        "SG_HEL_H188": 0.9239130434782609,
+        "SG_HEL_H193": 0.967741935483871,
+        "SG_HEL_H198": 0.9560439560439561,
+        "SG_HEL_H269": 0.9662921348314607,
+        "SG_HEL_H270": 0.967032967032967,
+        "SG_HEL_H275": 0.9230769230769231,
+        "SG_HEL_H291": 0.9270833333333334,
+        "SG_HEL_H336": 0.9791666666666666,
+        "SG_HEL_H342": 0.9479166666666666,
+        "SG_HEL_H371": 0.9473684210526315,
+        "SG_HEL_H379": 0.9583333333333334,
+        "SG_HEL_H427": 0.9583333333333334,
+        "SG_HEL_H464": 0.9767441860465116,
+        "TH_MAH_H003": 0.9662921348314607,
+        "TH_MAH_H028": 0.9325842696629213,
+        "TH_MAH_H031": 1.0,
+        "TH_MAH_H054": 0.9340659340659341
+      },
+      "per_country_accuracy_descriptive": {
+        "JP": {
+          "cells": 938,
+          "accuracy": 0.9498933901918977
+        },
+        "KR": {
+          "cells": 1041,
+          "accuracy": 0.9567723342939481
+        },
+        "SG": {
+          "cells": 2051,
+          "accuracy": 0.9566065333983422
+        },
+        "TH": {
+          "cells": 365,
+          "accuracy": 0.958904109589041
+        }
+      },
+      "per_label_recall": {
+        "B cells": {
+          "n": 564,
+          "recall": 1.0
+        },
+        "CD4 T cells": {
+          "n": 564,
+          "recall": 0.9113475177304965
+        },
+        "CD8 T cells": {
+          "n": 564,
+          "recall": 0.875886524822695
+        },
+        "NK cells": {
+          "n": 564,
+          "recall": 0.9663120567375887
+        },
+        "CD14 monocytes": {
+          "n": 564,
+          "recall": 0.9574468085106383
+        },
+        "FCGR3A monocytes": {
+          "n": 558,
+          "recall": 0.9838709677419355
+        },
+        "dendritic cells": {
+          "n": 549,
+          "recall": 0.9599271402550091
+        },
+        "platelet or megakaryocyte lineage": {
+          "n": 468,
+          "recall": 0.9957264957264957
+        }
+      }
+    },
+    "geneformer": {
+      "accuracy": 0.9346985210466439,
+      "balanced_accuracy": 0.9361638056590069,
+      "macro_f1": 0.9362335629467989,
+      "log_loss": 0.184787188151673,
+      "brier": 0.012461952646629347,
+      "ece": 0.02330950249719673,
+      "calibration_bins": [
+        {
+          "bin": 0,
+          "n": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "signed_gap_accuracy_minus_confidence": null
+        },
+        {
+          "bin": 1,
+          "n": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "signed_gap_accuracy_minus_confidence": null
+        },
+        {
+          "bin": 2,
+          "n": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "signed_gap_accuracy_minus_confidence": null
+        },
+        {
+          "bin": 3,
+          "n": 2,
+          "mean_confidence": 0.37347763776779175,
+          "accuracy": 0.5,
+          "signed_gap_accuracy_minus_confidence": 0.12652236223220825
+        },
+        {
+          "bin": 4,
+          "n": 7,
+          "mean_confidence": 0.4656524785927364,
+          "accuracy": 0.5714285714285714,
+          "signed_gap_accuracy_minus_confidence": 0.105776092835835
+        },
+        {
+          "bin": 5,
+          "n": 112,
+          "mean_confidence": 0.5522125645407608,
+          "accuracy": 0.5535714285714286,
+          "signed_gap_accuracy_minus_confidence": 0.0013588640306677613
+        },
+        {
+          "bin": 6,
+          "n": 104,
+          "mean_confidence": 0.652256452693389,
+          "accuracy": 0.5384615384615384,
+          "signed_gap_accuracy_minus_confidence": -0.11379491423185062
+        },
+        {
+          "bin": 7,
+          "n": 145,
+          "mean_confidence": 0.7488083670879232,
+          "accuracy": 0.7034482758620689,
+          "signed_gap_accuracy_minus_confidence": -0.04536009122585427
+        },
+        {
+          "bin": 8,
+          "n": 204,
+          "mean_confidence": 0.853361692498712,
+          "accuracy": 0.7647058823529411,
+          "signed_gap_accuracy_minus_confidence": -0.08865581014577084
+        },
+        {
+          "bin": 9,
+          "n": 3821,
+          "mean_confidence": 0.9923585249285085,
+          "accuracy": 0.975399110180581,
+          "signed_gap_accuracy_minus_confidence": -0.016959414747927504
+        }
+      ],
+      "error_detection_auroc": 0.9156286365687415,
+      "error_detection_auprc": 0.37210642275522454,
+      "selective_accuracy": {
+        "0.8": 0.9857792946530148,
+        "0.9": 0.968149646107179
+      },
+      "confidence_saturation_exact_1_share": 0.04550625711035267,
+      "confidence_saturation_exact_1_n": 200,
+      "confidence_saturation_exact_1_errors": 0,
+      "confusion_matrix_rows_true_cols_pred": [
+        [
+          564,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          485,
+          78,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          79,
+          460,
+          25,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          25,
+          538,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          537,
+          12,
+          15,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          17,
+          536,
+          4,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          24,
+          5,
+          520,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          468
+        ]
+      ],
+      "mean_confidence": 0.9574866719416791,
+      "mean_confidence_minus_accuracy": 0.022788150895035275,
+      "errors": 287,
+      "per_donor_accuracy_descriptive": {
+        "JP_RIK_H002": 0.9111111111111111,
+        "JP_RIK_H026": 0.9456521739130435,
+        "JP_RIK_H039": 0.9473684210526315,
+        "JP_RIK_H056": 0.9333333333333333,
+        "JP_RIK_H065": 0.9468085106382979,
+        "JP_RIK_H090": 0.9479166666666666,
+        "JP_RIK_H103": 0.9583333333333334,
+        "JP_RIK_H117": 0.8315789473684211,
+        "JP_RIK_H127": 0.9583333333333334,
+        "JP_RIK_H143": 0.9574468085106383,
+        "KR_SGI_H015": 0.9270833333333334,
+        "KR_SGI_H027": 0.9895833333333334,
+        "KR_SGI_H045": 0.9166666666666666,
+        "KR_SGI_H049": 0.9222222222222223,
+        "KR_SGI_H071": 0.96875,
+        "KR_SGI_H080": 0.9479166666666666,
+        "KR_SGI_H096": 0.945054945054945,
+        "KR_SGI_H120": 0.968421052631579,
+        "KR_SGI_H133": 0.9139784946236559,
+        "KR_SGI_H144": 0.9270833333333334,
+        "KR_SGI_H160": 0.9270833333333334,
+        "SG_HEL_H002": 0.9583333333333334,
+        "SG_HEL_H011": 0.9010989010989011,
+        "SG_HEL_H048": 0.945054945054945,
+        "SG_HEL_H053": 0.9375,
+        "SG_HEL_H060": 0.9166666666666666,
+        "SG_HEL_H069": 0.9340659340659341,
+        "SG_HEL_H127": 0.9222222222222223,
+        "SG_HEL_H15a": 0.96875,
+        "SG_HEL_H164": 0.9583333333333334,
+        "SG_HEL_H188": 0.8913043478260869,
+        "SG_HEL_H193": 0.956989247311828,
+        "SG_HEL_H198": 0.9560439560439561,
+        "SG_HEL_H269": 0.9213483146067416,
+        "SG_HEL_H270": 0.945054945054945,
+        "SG_HEL_H275": 0.9340659340659341,
+        "SG_HEL_H291": 0.9479166666666666,
+        "SG_HEL_H336": 0.9270833333333334,
+        "SG_HEL_H342": 0.9479166666666666,
+        "SG_HEL_H371": 0.9052631578947369,
+        "SG_HEL_H379": 0.8958333333333334,
+        "SG_HEL_H427": 0.90625,
+        "SG_HEL_H464": 0.9186046511627907,
+        "TH_MAH_H003": 0.9438202247191011,
+        "TH_MAH_H028": 0.8764044943820225,
+        "TH_MAH_H031": 0.96875,
+        "TH_MAH_H054": 0.945054945054945
+      },
+      "per_country_accuracy_descriptive": {
+        "JP": {
+          "cells": 938,
+          "accuracy": 0.9339019189765458
+        },
+        "KR": {
+          "cells": 1041,
+          "accuracy": 0.9414024975984631
+        },
+        "SG": {
+          "cells": 2051,
+          "accuracy": 0.931740614334471
+        },
+        "TH": {
+          "cells": 365,
+          "accuracy": 0.9342465753424658
+        }
+      },
+      "per_label_recall": {
+        "B cells": {
+          "n": 564,
+          "recall": 1.0
+        },
+        "CD4 T cells": {
+          "n": 564,
+          "recall": 0.8599290780141844
+        },
+        "CD8 T cells": {
+          "n": 564,
+          "recall": 0.8156028368794326
+        },
+        "NK cells": {
+          "n": 564,
+          "recall": 0.9539007092198581
+        },
+        "CD14 monocytes": {
+          "n": 564,
+          "recall": 0.9521276595744681
+        },
+        "FCGR3A monocytes": {
+          "n": 558,
+          "recall": 0.9605734767025089
+        },
+        "dendritic cells": {
+          "n": 549,
+          "recall": 0.9471766848816029
+        },
+        "platelet or megakaryocyte lineage": {
+          "n": 468,
+          "recall": 1.0
+        }
+      }
+    },
+    "logistic": {
+      "accuracy": 0.9792946530147896,
+      "balanced_accuracy": 0.9797233547054226,
+      "macro_f1": 0.9797294373944183,
+      "log_loss": 0.069129001019345,
+      "brier": 0.004088255212850029,
+      "ece": 0.007069747477814104,
+      "calibration_bins": [
+        {
+          "bin": 0,
+          "n": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "signed_gap_accuracy_minus_confidence": null
+        },
+        {
+          "bin": 1,
+          "n": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "signed_gap_accuracy_minus_confidence": null
+        },
+        {
+          "bin": 2,
+          "n": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "signed_gap_accuracy_minus_confidence": null
+        },
+        {
+          "bin": 3,
+          "n": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "signed_gap_accuracy_minus_confidence": null
+        },
+        {
+          "bin": 4,
+          "n": 1,
+          "mean_confidence": 0.409830200151506,
+          "accuracy": 0.0,
+          "signed_gap_accuracy_minus_confidence": -0.409830200151506
+        },
+        {
+          "bin": 5,
+          "n": 38,
+          "mean_confidence": 0.5428795026739272,
+          "accuracy": 0.5789473684210527,
+          "signed_gap_accuracy_minus_confidence": 0.036067865747125505
+        },
+        {
+          "bin": 6,
+          "n": 34,
+          "mean_confidence": 0.6572298646652237,
+          "accuracy": 0.6176470588235294,
+          "signed_gap_accuracy_minus_confidence": -0.03958280584169427
+        },
+        {
+          "bin": 7,
+          "n": 39,
+          "mean_confidence": 0.7487790118587283,
+          "accuracy": 0.6666666666666666,
+          "signed_gap_accuracy_minus_confidence": -0.08211234519206168
+        },
+        {
+          "bin": 8,
+          "n": 75,
+          "mean_confidence": 0.855278804578089,
+          "accuracy": 0.8133333333333334,
+          "signed_gap_accuracy_minus_confidence": -0.04194547124475567
+        },
+        {
+          "bin": 9,
+          "n": 4208,
+          "mean_confidence": 0.9970525246820309,
+          "accuracy": 0.9919201520912547,
+          "signed_gap_accuracy_minus_confidence": -0.005132372590776146
+        }
+      ],
+      "error_detection_auroc": 0.9577648188242984,
+      "error_detection_auprc": 0.35100140617511516,
+      "selective_accuracy": {
+        "0.8": 0.9988623435722411,
+        "0.9": 0.9959555106167847
+      },
+      "confidence_saturation_exact_1_share": 0.10534698521046644,
+      "confidence_saturation_exact_1_n": 463,
+      "confidence_saturation_exact_1_errors": 0,
+      "confusion_matrix_rows_true_cols_pred": [
+        [
+          564,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          552,
+          12,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          16,
+          533,
+          15,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          17,
+          545,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          550,
+          5,
+          9,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          4,
+          552,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          541,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          467
+        ]
+      ],
+      "mean_confidence": 0.9857407013352015,
+      "mean_confidence_minus_accuracy": 0.006446048320411957,
+      "errors": 91,
+      "per_donor_accuracy_descriptive": {
+        "JP_RIK_H002": 1.0,
+        "JP_RIK_H026": 0.9891304347826086,
+        "JP_RIK_H039": 1.0,
+        "JP_RIK_H056": 0.9888888888888889,
+        "JP_RIK_H065": 0.9893617021276596,
+        "JP_RIK_H090": 0.9895833333333334,
+        "JP_RIK_H103": 0.96875,
+        "JP_RIK_H117": 0.968421052631579,
+        "JP_RIK_H127": 0.9895833333333334,
+        "JP_RIK_H143": 0.9787234042553191,
+        "KR_SGI_H015": 0.9479166666666666,
+        "KR_SGI_H027": 0.9895833333333334,
+        "KR_SGI_H045": 0.9895833333333334,
+        "KR_SGI_H049": 0.9444444444444444,
+        "KR_SGI_H071": 0.96875,
+        "KR_SGI_H080": 0.9791666666666666,
+        "KR_SGI_H096": 0.989010989010989,
+        "KR_SGI_H120": 1.0,
+        "KR_SGI_H133": 0.989247311827957,
+        "KR_SGI_H144": 0.9895833333333334,
+        "KR_SGI_H160": 0.96875,
+        "SG_HEL_H002": 0.9791666666666666,
+        "SG_HEL_H011": 0.9560439560439561,
+        "SG_HEL_H048": 0.978021978021978,
+        "SG_HEL_H053": 0.9895833333333334,
+        "SG_HEL_H060": 0.9375,
+        "SG_HEL_H069": 0.989010989010989,
+        "SG_HEL_H127": 0.9777777777777777,
+        "SG_HEL_H15a": 1.0,
+        "SG_HEL_H164": 0.9895833333333334,
+        "SG_HEL_H188": 0.9456521739130435,
+        "SG_HEL_H193": 1.0,
+        "SG_HEL_H198": 0.978021978021978,
+        "SG_HEL_H269": 1.0,
+        "SG_HEL_H270": 0.989010989010989,
+        "SG_HEL_H275": 0.978021978021978,
+        "SG_HEL_H291": 0.9791666666666666,
+        "SG_HEL_H336": 0.96875,
+        "SG_HEL_H342": 0.9375,
+        "SG_HEL_H371": 0.9894736842105263,
+        "SG_HEL_H379": 0.9791666666666666,
+        "SG_HEL_H427": 0.96875,
+        "SG_HEL_H464": 0.9651162790697675,
+        "TH_MAH_H003": 0.9887640449438202,
+        "TH_MAH_H028": 0.9887640449438202,
+        "TH_MAH_H031": 1.0,
+        "TH_MAH_H054": 0.9560439560439561
+      },
+      "per_country_accuracy_descriptive": {
+        "JP": {
+          "cells": 938,
+          "accuracy": 0.9861407249466951
+        },
+        "KR": {
+          "cells": 1041,
+          "accuracy": 0.9779058597502401
+        },
+        "SG": {
+          "cells": 2051,
+          "accuracy": 0.9761092150170648
+        },
+        "TH": {
+          "cells": 365,
+          "accuracy": 0.9835616438356164
+        }
+      },
+      "per_label_recall": {
+        "B cells": {
+          "n": 564,
+          "recall": 1.0
+        },
+        "CD4 T cells": {
+          "n": 564,
+          "recall": 0.9787234042553191
+        },
+        "CD8 T cells": {
+          "n": 564,
+          "recall": 0.9450354609929078
+        },
+        "NK cells": {
+          "n": 564,
+          "recall": 0.9663120567375887
+        },
+        "CD14 monocytes": {
+          "n": 564,
+          "recall": 0.975177304964539
+        },
+        "FCGR3A monocytes": {
+          "n": 558,
+          "recall": 0.989247311827957
+        },
+        "dendritic cells": {
+          "n": 549,
+          "recall": 0.9854280510018215
+        },
+        "platelet or megakaryocyte lineage": {
+          "n": 468,
+          "recall": 0.9978632478632479
+        }
+      }
+    }
+  },
+  "secondary_donor_bootstrap_95ci_recomputed": {
+    "scgpt": {
+      "balanced_accuracy": [
+        0.9503780920076997,
+        0.9621984261157436
+      ],
+      "macro_f1": [
+        0.9505060972658043,
+        0.962192037244592
+      ],
+      "log_loss": [
+        0.12008672778245436,
+        0.16257226596576266
+      ],
+      "brier": [
+        0.0077536048530297995,
+        0.009983847572064275
+      ],
+      "ece": [
+        0.01111098492127832,
+        0.02103937687674331
+      ]
+    },
+    "geneformer": {
+      "balanced_accuracy": [
+        0.9279207969864576,
+        0.9435373656135116
+      ],
+      "macro_f1": [
+        0.9280508915290006,
+        0.943546670842745
+      ],
+      "log_loss": [
+        0.16427395860074567,
+        0.20512957632058113
+      ],
+      "brier": [
+        0.011158967919545588,
+        0.013805614437488425
+      ],
+      "ece": [
+        0.019338522927943344,
+        0.030233409292220573
+      ]
+    },
+    "logistic": {
+      "balanced_accuracy": [
+        0.9747279451137313,
+        0.9843826318810058
+      ],
+      "macro_f1": [
+        0.9748017866547746,
+        0.9843736573675635
+      ],
+      "log_loss": [
+        0.052703835292469324,
+        0.08721291998893412
+      ],
+      "brier": [
+        0.003240428884106995,
+        0.0050154031011009625
+      ],
+      "ece": [
+        0.004369489332246215,
+        0.01172887290023716
+      ]
+    }
+  },
+  "prediction_agreement_recomputed": {
+    "scgpt_vs_geneformer": 0.9342434584755404,
+    "scgpt_vs_logistic": 0.9544937428896473,
+    "geneformer_vs_logistic": 0.9381114903299204
+  },
+  "comparison": {
+    "tolerance_abs": 1e-12,
+    "fields_compared": 752,
+    "discrepancies": [],
+    "not_recomputed": [
+      "truncation rates need detected_genes.npz and are outside the probabilities plus manifest scope of this review",
+      "fold training details and leakage controls cannot be checked from saved probabilities alone"
+    ],
+    "audit_verdict_reported": "PASS_WITH_LIMITATIONS"
+  },
+  "sensitivity_post_hoc": {
+    "label": "post hoc descriptive, cannot replace the frozen primary decision",
+    "donor_influence": {
+      "scgpt": {
+        "leave_one_donor_out": {
+          "JP_RIK_H002": -0.02284597531978717,
+          "JP_RIK_H026": -0.023827911887735084,
+          "JP_RIK_H039": -0.023163798864155337,
+          "JP_RIK_H056": -0.0240537047883862,
+          "JP_RIK_H065": -0.023842994540673183,
+          "JP_RIK_H090": -0.023630999474376538,
+          "JP_RIK_H103": -0.024310347300463494,
+          "JP_RIK_H117": -0.023392631816100417,
+          "JP_RIK_H127": -0.023630999474376538,
+          "JP_RIK_H143": -0.024768063920876694,
+          "KR_SGI_H015": -0.02498969512655045,
+          "KR_SGI_H027": -0.02408389802510118,
+          "KR_SGI_H045": -0.02408389802510118,
+          "KR_SGI_H049": -0.023812158894666393,
+          "KR_SGI_H071": -0.02498969512655045,
+          "KR_SGI_H080": -0.02408389802510118,
+          "KR_SGI_H096": -0.02334233885962897,
+          "KR_SGI_H120": -0.02430796362388073,
+          "KR_SGI_H133": -0.023134272031646298,
+          "KR_SGI_H144": -0.023857448749738865,
+          "KR_SGI_H160": -0.02408389802510118,
+          "SG_HEL_H002": -0.024763245851188137,
+          "SG_HEL_H011": -0.02453679657582581,
+          "SG_HEL_H048": -0.023820121946107706,
+          "SG_HEL_H053": -0.02408389802510118,
+          "SG_HEL_H060": -0.024310347300463494,
+          "SG_HEL_H069": -0.024297905032586442,
+          "SG_HEL_H127": -0.024295250682106004,
+          "SG_HEL_H15a": -0.02340455019901422,
+          "SG_HEL_H164": -0.02408389802510118,
+          "SG_HEL_H188": -0.024064206783765328,
+          "SG_HEL_H193": -0.02383553430373606,
+          "SG_HEL_H198": -0.024059013489347074,
+          "SG_HEL_H269": -0.023804016898248872,
+          "SG_HEL_H270": -0.024059013489347074,
+          "SG_HEL_H275": -0.023342338859628976,
+          "SG_HEL_H291": -0.02340455019901422,
+          "SG_HEL_H336": -0.024763245851188137,
+          "SG_HEL_H342": -0.024763245851188137,
+          "SG_HEL_H371": -0.023621464768045497,
+          "SG_HEL_H379": -0.02408389802510118,
+          "SG_HEL_H427": -0.024310347300463504,
+          "SG_HEL_H464": -0.024789577162276782,
+          "TH_MAH_H003": -0.024048276790774526,
+          "TH_MAH_H028": -0.023315497113197584,
+          "TH_MAH_H031": -0.02453679657582582,
+          "TH_MAH_H054": -0.024059013489347084
+        },
+        "leave_one_donor_out_min": -0.02498969512655045,
+        "leave_one_donor_out_max": -0.02284597531978717,
+        "most_influential_toward_zero": {
+          "donor": "JP_RIK_H002",
+          "loo_point": -0.02284597531978717,
+          "shift": 0.0011687617544253355,
+          "donor_difference": -0.07777777777777772
+        },
+        "most_influential_away_from_zero": {
+          "donor": "KR_SGI_H015",
+          "loo_point": -0.02498969512655045,
+          "shift": -0.0009749580523379445,
+          "donor_difference": 0.02083333333333337
+        },
+        "max_abs_shift": 0.0011687617544253355,
+        "all_loo_points_at_or_below_minus_0.01": true,
+        "jackknife_se": 0.003417073113170188,
+        "donor_difference_sd_ddof1": 0.023426273008211953,
+        "donor_difference_median": -0.0219780219780219,
+        "donor_difference_q1": -0.03768726591760302,
+        "donor_difference_q3": -0.010471491228070173,
+        "donor_difference_min": -0.07777777777777772,
+        "donor_difference_max": 0.02083333333333337,
+        "n_negative": 38,
+        "n_zero": 2,
+        "n_positive": 7,
+        "leave_one_country_out": {
+          "JP": {
+            "donors_remaining": 37,
+            "point_estimate": -0.0206829156055925
+          },
+          "KR": {
+            "donors_remaining": 36,
+            "point_estimate": -0.02479042063114447
+          },
+          "SG": {
+            "donors_remaining": 25,
+            "point_estimate": -0.028011678888765296
+          },
+          "TH": {
+            "donors_remaining": 43,
+            "point_estimate": -0.023908440351551336
+          }
+        }
+      },
+      "geneformer": {
+        "leave_one_donor_out": {
+          "JP_RIK_H002": -0.0438483534874674,
+          "JP_RIK_H026": -0.04483554105310487,
+          "JP_RIK_H039": -0.04463655587750045,
+          "JP_RIK_H056": -0.04457299116862681,
+          "JP_RIK_H065": -0.04485565125702233,
+          "JP_RIK_H090": -0.04487492353577657,
+          "JP_RIK_H103": -0.04555427136186354,
+          "JP_RIK_H117": -0.042805892261939815,
+          "JP_RIK_H127": -0.0451013728111389,
+          "JP_RIK_H143": -0.04531818594712409,
+          "KR_SGI_H015": -0.04532782208650121,
+          "KR_SGI_H027": -0.04578072063722585,
+          "KR_SGI_H045": -0.04419557570968961,
+          "KR_SGI_H049": -0.04529762884978624,
+          "KR_SGI_H071": -0.04578072063722585,
+          "KR_SGI_H080": -0.0451013728111389,
+          "KR_SGI_H096": -0.04482515446426837,
+          "KR_SGI_H120": -0.04509422178139061,
+          "KR_SGI_H133": -0.044144442002349744,
+          "KR_SGI_H144": -0.04442202498505194,
+          "KR_SGI_H160": -0.04487492353577658,
+          "SG_HEL_H002": -0.04532782208650121,
+          "SG_HEL_H011": -0.044586262921029005,
+          "SG_HEL_H048": -0.04506404600750775,
+          "SG_HEL_H053": -0.04464847426041425,
+          "SG_HEL_H060": -0.04532782208650121,
+          "SG_HEL_H069": -0.044586262921029005,
+          "SG_HEL_H127": -0.04457299116862683,
+          "SG_HEL_H15a": -0.0451013728111389,
+          "SG_HEL_H164": -0.0451013728111389,
+          "SG_HEL_H188": -0.044599246157074626,
+          "SG_HEL_H193": -0.044845704274439506,
+          "SG_HEL_H198": -0.045302937550747116,
+          "SG_HEL_H269": -0.04407090138954632,
+          "SG_HEL_H270": -0.04482515446426837,
+          "SG_HEL_H275": -0.04482515446426838,
+          "SG_HEL_H291": -0.0451013728111389,
+          "SG_HEL_H336": -0.04487492353577658,
+          "SG_HEL_H342": -0.04600716991258817,
+          "SG_HEL_H371": -0.04395005702166522,
+          "SG_HEL_H379": -0.0439691264343273,
+          "SG_HEL_H427": -0.04442202498505194,
+          "SG_HEL_H464": -0.04476959829142201,
+          "TH_MAH_H003": -0.04480368106712326,
+          "TH_MAH_H028": -0.043338121711969387,
+          "TH_MAH_H031": -0.0451013728111389,
+          "TH_MAH_H054": -0.045541829093986484
+        },
+        "leave_one_donor_out_min": -0.04600716991258817,
+        "leave_one_donor_out_max": -0.042805892261939815,
+        "most_influential_toward_zero": {
+          "donor": "JP_RIK_H117",
+          "loo_point": -0.042805892261939815,
+          "shift": 0.0020007704893876127,
+          "donor_difference": -0.13684210526315788
+        },
+        "most_influential_away_from_zero": {
+          "donor": "SG_HEL_H342",
+          "loo_point": -0.04600716991258817,
+          "shift": -0.0012005071612607443,
+          "donor_difference": 0.01041666666666663
+        },
+        "max_abs_shift": 0.0020007704893876127,
+        "all_loo_points_at_or_below_minus_0.01": true,
+        "jackknife_se": 0.004098042018594161,
+        "donor_difference_sd_ddof1": 0.02809476061741185,
+        "donor_difference_median": -0.043010752688172005,
+        "donor_difference_q1": -0.05525030525030522,
+        "donor_difference_q3": -0.03125,
+        "donor_difference_min": -0.13684210526315788,
+        "donor_difference_max": 0.01041666666666663,
+        "n_negative": 44,
+        "n_zero": 2,
+        "n_positive": 1,
+        "leave_one_country_out": {
+          "JP": {
+            "donors_remaining": 37,
+            "point_estimate": -0.04273928754649939
+          },
+          "KR": {
+            "donors_remaining": 36,
+            "point_estimate": -0.04732556810818706
+          },
+          "SG": {
+            "donors_remaining": 25,
+            "point_estimate": -0.04505178357140378
+          },
+          "TH": {
+            "donors_remaining": 43,
+            "point_estimate": -0.044334203896206084
+          }
+        }
+      }
+    },
+    "donor_weighting": {
+      "scgpt": {
+        "donor_equal_mean_primary": -0.024014737074212505,
+        "pooled_cell_weighted_difference": -0.023890784982935176,
+        "donor_mean_accuracy_method": 0.9552909804506959,
+        "donor_mean_accuracy_logistic": 0.9793057175249084,
+        "median_donor_difference": -0.0219780219780219,
+        "trimmed_mean_10pct_donor_difference": -0.02387163941476826,
+        "donor_t_95ci": [
+          -0.030892948492512354,
+          -0.017136525655912657
+        ],
+        "exact_sign_test": {
+          "negative": 38,
+          "nonzero": 45,
+          "two_sided_p": 3.1213096463034162e-06
+        },
+        "wilcoxon_signed_rank": {
+          "statistic": 65.0,
+          "two_sided_p": 3.207409459723401e-07
+        }
+      },
+      "geneformer": {
+        "donor_equal_mean_primary": -0.04480666275132743,
+        "pooled_cell_weighted_difference": -0.044596131968145714,
+        "donor_mean_accuracy_method": 0.934499054773581,
+        "donor_mean_accuracy_logistic": 0.9793057175249084,
+        "median_donor_difference": -0.043010752688172005,
+        "trimmed_mean_10pct_donor_difference": -0.043169540468788604,
+        "donor_t_95ci": [
+          -0.05305559347988776,
+          -0.036557732022767096
+        ],
+        "exact_sign_test": {
+          "negative": 44,
+          "nonzero": 45,
+          "two_sided_p": 2.6147972675971687e-12
+        },
+        "wilcoxon_signed_rank": {
+          "statistic": 1.5,
+          "two_sided_p": 5.6676775964364626e-09
+        }
+      }
+    },
+    "country_descriptive": {
+      "JP": {
+        "donors": 10,
+        "cells": 938,
+        "pooled_accuracy": {
+          "scgpt": 0.9498933901918977,
+          "geneformer": 0.9339019189765458,
+          "logistic": 0.9861407249466951
+        },
+        "scgpt": {
+          "donor_mean_difference": -0.03634247650810653,
+          "donor_sd_ddof1": 0.025539178343636774,
+          "donor_median_difference": -0.03713768115942029,
+          "donor_min_difference": -0.07777777777777772,
+          "donor_max_difference": 0.010638297872340496,
+          "n_negative": 9,
+          "n_zero": 0,
+          "n_positive": 1,
+          "pooled_cell_weighted_difference": -0.03624733475479747
+        },
+        "geneformer": {
+          "donor_mean_difference": -0.05245595100919119,
+          "donor_sd_ddof1": 0.03642684997171674,
+          "donor_median_difference": -0.043015726179463476,
+          "donor_min_difference": -0.13684210526315788,
+          "donor_max_difference": -0.01041666666666663,
+          "n_negative": 10,
+          "n_zero": 0,
+          "n_positive": 0,
+          "pooled_cell_weighted_difference": -0.052238805970149294
+        }
+      },
+      "KR": {
+        "donors": 11,
+        "cells": 1041,
+        "pooled_accuracy": {
+          "scgpt": 0.9567723342939481,
+          "geneformer": 0.9414024975984631,
+          "logistic": 0.9779058597502401
+        },
+        "scgpt": {
+          "donor_mean_difference": -0.02147613634243516,
+          "donor_sd_ddof1": 0.026287762962854195,
+          "donor_median_difference": -0.02083333333333337,
+          "donor_min_difference": -0.06451612903225812,
+          "donor_max_difference": 0.02083333333333337,
+          "n_negative": 9,
+          "n_zero": 0,
+          "n_positive": 2,
+          "pooled_cell_weighted_difference": -0.02113352545629199
+        },
+        "geneformer": {
+          "donor_mean_difference": -0.036562972492514084,
+          "donor_sd_ddof1": 0.025986567405654814,
+          "donor_median_difference": -0.03157894736842104,
+          "donor_min_difference": -0.07526881720430112,
+          "donor_max_difference": 0.0,
+          "n_negative": 9,
+          "n_zero": 2,
+          "n_positive": 0,
+          "pooled_cell_weighted_difference": -0.036503362151777075
+        }
+      },
+      "SG": {
+        "donors": 22,
+        "cells": 2051,
+        "pooled_accuracy": {
+          "scgpt": 0.9566065333983422,
+          "geneformer": 0.931740614334471,
+          "logistic": 0.9761092150170648
+        },
+        "scgpt": {
+          "donor_mean_difference": -0.01947275773949342,
+          "donor_sd_ddof1": 0.020472214953788117,
+          "donor_median_difference": -0.02083333333333337,
+          "donor_min_difference": -0.05494505494505486,
+          "donor_max_difference": 0.011627906976744096,
+          "n_negative": 17,
+          "n_zero": 1,
+          "n_positive": 4,
+          "pooled_cell_weighted_difference": -0.019502681618722595
+        },
+        "geneformer": {
+          "donor_mean_difference": -0.04452811636487703,
+          "donor_sd_ddof1": 0.02224117487910592,
+          "donor_median_difference": -0.043956043956043966,
+          "donor_min_difference": -0.0842105263157894,
+          "donor_max_difference": 0.01041666666666663,
+          "n_negative": 21,
+          "n_zero": 0,
+          "n_positive": 1,
+          "pooled_cell_weighted_difference": -0.04436860068259385
+        }
+      },
+      "TH": {
+        "donors": 4,
+        "cells": 365,
+        "pooled_accuracy": {
+          "scgpt": 0.958904109589041,
+          "geneformer": 0.9342465753424658,
+          "logistic": 0.9835616438356164
+        },
+        "scgpt": {
+          "donor_mean_difference": -0.025157426842820102,
+          "donor_sd_ddof1": 0.02318478555266579,
+          "donor_median_difference": -0.022224966045190753,
+          "donor_min_difference": -0.0561797752808989,
+          "donor_max_difference": 0.0,
+          "n_negative": 3,
+          "n_zero": 1,
+          "n_positive": 0,
+          "pooled_cell_weighted_difference": -0.024657534246575352
+        },
+        "geneformer": {
+          "donor_mean_difference": -0.049885595443881964,
+          "donor_sd_ddof1": 0.04392283350830568,
+          "donor_median_difference": -0.03809691011235955,
+          "donor_min_difference": -0.1123595505617977,
+          "donor_max_difference": -0.010989010989011061,
+          "n_negative": 4,
+          "n_zero": 0,
+          "n_positive": 0,
+          "pooled_cell_weighted_difference": -0.04931506849315059
+        }
+      }
+    },
+    "equal_country": {
+      "scgpt": {
+        "point_estimate": -0.0256121993582138,
+        "post_hoc_stratified_bootstrap_95ci": [
+          -0.033179753571056576,
+          -0.018191292432069028
+        ],
+        "post_hoc_stratified_bootstrap_se": 0.003860273731075392,
+        "post_hoc_stratified_bootstrap_seed": 20261223,
+        "post_hoc_stratified_bootstrap_resamples": 20000
+      },
+      "geneformer": {
+        "point_estimate": -0.04585815882761607,
+        "post_hoc_stratified_bootstrap_95ci": [
+          -0.05816078127783397,
+          -0.03512994306578667
+        ],
+        "post_hoc_stratified_bootstrap_se": 0.005957063943510132,
+        "post_hoc_stratified_bootstrap_seed": 20261223,
+        "post_hoc_stratified_bootstrap_resamples": 20000
+      },
+      "effective_donor_count": 32.89719626168225
+    },
+    "class_specific": {
+      "B cells": {
+        "cells": 564,
+        "recall": {
+          "scgpt": 1.0,
+          "geneformer": 1.0,
+          "logistic": 1.0
+        },
+        "errors": {
+          "scgpt": 0,
+          "geneformer": 0,
+          "logistic": 0
+        },
+        "scgpt": {
+          "pooled_recall_difference": 0.0,
+          "donor_mean_recall_difference": 0.0,
+          "donors_with_class_cells": 47
+        },
+        "geneformer": {
+          "pooled_recall_difference": 0.0,
+          "donor_mean_recall_difference": 0.0,
+          "donors_with_class_cells": 47
+        },
+        "error_destinations": {
+          "scgpt": {},
+          "geneformer": {},
+          "logistic": {}
+        }
+      },
+      "CD4 T cells": {
+        "cells": 564,
+        "recall": {
+          "scgpt": 0.9113475177304965,
+          "geneformer": 0.8599290780141844,
+          "logistic": 0.9787234042553191
+        },
+        "errors": {
+          "scgpt": 50,
+          "geneformer": 79,
+          "logistic": 12
+        },
+        "scgpt": {
+          "pooled_recall_difference": -0.06737588652482263,
+          "donor_mean_recall_difference": -0.06737588652482271,
+          "donors_with_class_cells": 47
+        },
+        "geneformer": {
+          "pooled_recall_difference": -0.11879432624113473,
+          "donor_mean_recall_difference": -0.11879432624113474,
+          "donors_with_class_cells": 47
+        },
+        "error_destinations": {
+          "scgpt": {
+            "CD8 T cells": 49,
+            "NK cells": 1
+          },
+          "geneformer": {
+            "CD8 T cells": 78,
+            "NK cells": 1
+          },
+          "logistic": {
+            "CD8 T cells": 12
+          }
+        }
+      },
+      "CD8 T cells": {
+        "cells": 564,
+        "recall": {
+          "scgpt": 0.875886524822695,
+          "geneformer": 0.8156028368794326,
+          "logistic": 0.9450354609929078
+        },
+        "errors": {
+          "scgpt": 70,
+          "geneformer": 104,
+          "logistic": 31
+        },
+        "scgpt": {
+          "pooled_recall_difference": -0.06914893617021278,
+          "donor_mean_recall_difference": -0.06914893617021277,
+          "donors_with_class_cells": 47
+        },
+        "geneformer": {
+          "pooled_recall_difference": -0.12943262411347523,
+          "donor_mean_recall_difference": -0.1294326241134752,
+          "donors_with_class_cells": 47
+        },
+        "error_destinations": {
+          "scgpt": {
+            "CD4 T cells": 52,
+            "NK cells": 18
+          },
+          "geneformer": {
+            "CD4 T cells": 79,
+            "NK cells": 25
+          },
+          "logistic": {
+            "CD4 T cells": 16,
+            "NK cells": 15
+          }
+        }
+      },
+      "NK cells": {
+        "cells": 564,
+        "recall": {
+          "scgpt": 0.9663120567375887,
+          "geneformer": 0.9539007092198581,
+          "logistic": 0.9663120567375887
+        },
+        "errors": {
+          "scgpt": 19,
+          "geneformer": 26,
+          "logistic": 19
+        },
+        "scgpt": {
+          "pooled_recall_difference": 0.0,
+          "donor_mean_recall_difference": 4.724353296277262e-18,
+          "donors_with_class_cells": 47
+        },
+        "geneformer": {
+          "pooled_recall_difference": -0.012411347517730542,
+          "donor_mean_recall_difference": -0.012411347517730502,
+          "donors_with_class_cells": 47
+        },
+        "error_destinations": {
+          "scgpt": {
+            "CD8 T cells": 18,
+            "CD4 T cells": 1
+          },
+          "geneformer": {
+            "CD8 T cells": 25,
+            "CD4 T cells": 1
+          },
+          "logistic": {
+            "CD8 T cells": 17,
+            "dendritic cells": 1,
+            "CD4 T cells": 1
+          }
+        }
+      },
+      "CD14 monocytes": {
+        "cells": 564,
+        "recall": {
+          "scgpt": 0.9574468085106383,
+          "geneformer": 0.9521276595744681,
+          "logistic": 0.975177304964539
+        },
+        "errors": {
+          "scgpt": 24,
+          "geneformer": 27,
+          "logistic": 14
+        },
+        "scgpt": {
+          "pooled_recall_difference": -0.01773049645390068,
+          "donor_mean_recall_difference": -0.01773049645390071,
+          "donors_with_class_cells": 47
+        },
+        "geneformer": {
+          "pooled_recall_difference": -0.023049645390070927,
+          "donor_mean_recall_difference": -0.023049645390070924,
+          "donors_with_class_cells": 47
+        },
+        "error_destinations": {
+          "scgpt": {
+            "dendritic cells": 16,
+            "FCGR3A monocytes": 7,
+            "CD4 T cells": 1
+          },
+          "geneformer": {
+            "dendritic cells": 15,
+            "FCGR3A monocytes": 12
+          },
+          "logistic": {
+            "dendritic cells": 9,
+            "FCGR3A monocytes": 5
+          }
+        }
+      },
+      "FCGR3A monocytes": {
+        "cells": 558,
+        "recall": {
+          "scgpt": 0.9838709677419355,
+          "geneformer": 0.9605734767025089,
+          "logistic": 0.989247311827957
+        },
+        "errors": {
+          "scgpt": 9,
+          "geneformer": 22,
+          "logistic": 6
+        },
+        "scgpt": {
+          "pooled_recall_difference": -0.005376344086021501,
+          "donor_mean_recall_difference": -0.005910165484633572,
+          "donors_with_class_cells": 47
+        },
+        "geneformer": {
+          "pooled_recall_difference": -0.028673835125448077,
+          "donor_mean_recall_difference": -0.028368794326241127,
+          "donors_with_class_cells": 47
+        },
+        "error_destinations": {
+          "scgpt": {
+            "CD14 monocytes": 6,
+            "dendritic cells": 3
+          },
+          "geneformer": {
+            "CD14 monocytes": 17,
+            "dendritic cells": 4,
+            "CD4 T cells": 1
+          },
+          "logistic": {
+            "CD14 monocytes": 4,
+            "dendritic cells": 2
+          }
+        }
+      },
+      "dendritic cells": {
+        "cells": 549,
+        "recall": {
+          "scgpt": 0.9599271402550091,
+          "geneformer": 0.9471766848816029,
+          "logistic": 0.9854280510018215
+        },
+        "errors": {
+          "scgpt": 22,
+          "geneformer": 29,
+          "logistic": 8
+        },
+        "scgpt": {
+          "pooled_recall_difference": -0.025500910746812377,
+          "donor_mean_recall_difference": -0.025499677627337198,
+          "donors_with_class_cells": 47
+        },
+        "geneformer": {
+          "pooled_recall_difference": -0.03825136612021862,
+          "donor_mean_recall_difference": -0.045620337109698816,
+          "donors_with_class_cells": 47
+        },
+        "error_destinations": {
+          "scgpt": {
+            "CD14 monocytes": 21,
+            "FCGR3A monocytes": 1
+          },
+          "geneformer": {
+            "CD14 monocytes": 24,
+            "FCGR3A monocytes": 5
+          },
+          "logistic": {
+            "CD14 monocytes": 8
+          }
+        }
+      },
+      "platelet or megakaryocyte lineage": {
+        "cells": 468,
+        "recall": {
+          "scgpt": 0.9957264957264957,
+          "geneformer": 1.0,
+          "logistic": 0.9978632478632479
+        },
+        "errors": {
+          "scgpt": 2,
+          "geneformer": 0,
+          "logistic": 1
+        },
+        "scgpt": {
+          "pooled_recall_difference": -0.002136752136752129,
+          "donor_mean_recall_difference": -0.00430597771023303,
+          "donors_with_class_cells": 47
+        },
+        "geneformer": {
+          "pooled_recall_difference": 0.002136752136752129,
+          "donor_mean_recall_difference": 0.0017730496453900717,
+          "donors_with_class_cells": 47
+        },
+        "error_destinations": {
+          "scgpt": {
+            "NK cells": 2
+          },
+          "geneformer": {},
+          "logistic": {
+            "CD4 T cells": 1
+          }
+        }
+      }
+    },
+    "calibration": {
+      "scgpt": {
+        "ece_equal_width_5bins": 0.015235658201883759,
+        "max_bin_gap_5bins": 0.05833730494583045,
+        "ece_equal_width_10bins": 0.015235658201883882,
+        "max_bin_gap_10bins": 0.25222043693065643,
+        "ece_equal_width_15bins": 0.015597962844900719,
+        "max_bin_gap_15bins": 0.11037560766690402,
+        "ece_equal_width_20bins": 0.01855870261534085,
+        "max_bin_gap_20bins": 0.25222043693065643,
+        "ece_equal_count_deciles": 0.013511081984154332,
+        "classwise_ece_mean": 0.0047305498213354915,
+        "classwise_ece_per_class": [
+          2.2932341212570565e-05,
+          0.00576605811570333,
+          0.010305859918505954,
+          0.005390093884024824,
+          0.006875800899786059,
+          0.0029396422962875675,
+          0.006119615356456366,
+          0.00042439575870725766
+        ],
+        "frozen_ece_10bins": 0.015235658201883882,
+        "log_loss": 0.14096168613048615,
+        "brier": 0.008856966930511363,
+        "mean_confidence": 0.9689094137684341,
+        "accuracy": 0.9554038680318544,
+        "mean_confidence_minus_accuracy": 0.013505545736579694,
+        "donor_equal_weighted_log_loss": 0.1411590425154138,
+        "donor_equal_weighted_brier": 0.008884637820888818,
+        "donor_equal_weighted_within_donor_ece": 0.0343891698933849
+      },
+      "geneformer": {
+        "ece_equal_width_5bins": 0.023309502497196752,
+        "max_bin_gap_5bins": 0.12652236223220825,
+        "ece_equal_width_10bins": 0.02330950249719673,
+        "max_bin_gap_10bins": 0.12652236223220825,
+        "ece_equal_width_15bins": 0.024270223276064585,
+        "max_bin_gap_15bins": 0.1349004314226263,
+        "ece_equal_width_20bins": 0.02397848673512364,
+        "max_bin_gap_20bins": 0.6520993411540985,
+        "ece_equal_count_deciles": 0.022813394892880274,
+        "classwise_ece_mean": 0.006977391696718503,
+        "classwise_ece_per_class": [
+          9.423863113015815e-05,
+          0.011976477353496846,
+          0.01802525521309291,
+          0.005956492340841008,
+          0.009042029423650223,
+          0.00480732761438172,
+          0.005700409538436724,
+          0.0002169034587184321
+        ],
+        "frozen_ece_10bins": 0.02330950249719673,
+        "log_loss": 0.184787188151673,
+        "brier": 0.012461952646629347,
+        "mean_confidence": 0.9574866719416791,
+        "accuracy": 0.9346985210466439,
+        "mean_confidence_minus_accuracy": 0.022788150895035275,
+        "donor_equal_weighted_log_loss": 0.18500321787975452,
+        "donor_equal_weighted_brier": 0.012492119565585985,
+        "donor_equal_weighted_within_donor_ece": 0.04623737177212524
+      },
+      "logistic": {
+        "ece_equal_width_5bins": 0.0068832490932159455,
+        "max_bin_gap_5bins": 0.06230406659052046,
+        "ece_equal_width_10bins": 0.007069747477813258,
+        "max_bin_gap_10bins": 0.409830200151506,
+        "ece_equal_width_15bins": 0.008262676730709084,
+        "max_bin_gap_15bins": 0.409830200151506,
+        "ece_equal_width_20bins": 0.008628108794375214,
+        "max_bin_gap_20bins": 0.409830200151506,
+        "ece_equal_count_deciles": 0.006449461783002902,
+        "classwise_ece_mean": 0.002685718217490139,
+        "classwise_ece_per_class": [
+          6.575582136373044e-05,
+          0.003950045191267641,
+          0.005857568144476426,
+          0.0037483684156470365,
+          0.0028352920328981812,
+          0.001816452310039139,
+          0.0029598811966469792,
+          0.0002523826275819786
+        ],
+        "frozen_ece_10bins": 0.007069747477814104,
+        "log_loss": 0.069129001019345,
+        "brier": 0.004088255212850029,
+        "mean_confidence": 0.9857407013352015,
+        "accuracy": 0.9792946530147896,
+        "mean_confidence_minus_accuracy": 0.006446048320411957,
+        "donor_equal_weighted_log_loss": 0.0689401653159369,
+        "donor_equal_weighted_brier": 0.004081792107147239,
+        "donor_equal_weighted_within_donor_ece": 0.01943876358914193
+      }
+    }
+  },
+  "caps": "local statistics only, no model extraction, no spend, no push, no publication"
+}

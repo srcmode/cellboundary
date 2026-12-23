@@ -1,0 +1,280 @@
+{
+  "experiment_id": "CB-024-R1",
+  "audit": "independent protocol second_review",
+  "verdict": "REQUIRES_REVISION",
+  "sampling_approval_recommended_now": false,
+  "donor_selection_performed": false,
+  "sampling_performed": false,
+  "embeddings_extracted": false,
+  "models_run": false,
+  "performance_inspected": false,
+  "protocol_or_power_artifacts_edited": false,
+  "sources_checked": [
+    "docs/preregistrations/cb024_r1_aida_confirmatory.md",
+    "experiments/CB-024-R1-aida-confirmatory/power_feasibility.json",
+    "experiments/CB-024-R1-aida-confirmatory/power_feasibility_report.md",
+    "scripts/power_cb024_r1.py",
+    "experiments/CB-024-R1-aida-confirmatory/review_protocol.md",
+    "experiments/CB-024-R1-aida-confirmatory/review_protocol.json",
+    "experiments/CB-024-R1-aida-confirmatory/experiment_metadata.json",
+    "experiments/CB-024-R1-aida-confirmatory/resource_use.json",
+    "docs/preregistrations/cb024_aida_confirmatory.md",
+    "experiments/CB-024-aida-confirmatory/infeasible.json",
+    "experiments/CB-024-aida-confirmatory/label_gate.json",
+    "experiments/CB-024-aida-confirmatory/audit_infeasible.md",
+    "experiments/CB-024-aida-confirmatory/audit_infeasible.json",
+    "experiments/CB-018-cb015-corrected-b-sensitivity/predictions_full_probabilities.csv.gz",
+    "experiments/CB-018-cb015-corrected-b-sensitivity/metrics.json",
+    "experiments/CB-018-cb015-corrected-b-sensitivity/model_manifest.json",
+    "experiments/CB-018-cb015-corrected-b-sensitivity/feasibility.json",
+    "configs/compute_limits.json",
+    "configs/compute_limits.json"
+  ],
+  "blocker_status": [
+    {
+      "blocker": 1,
+      "topic": "estimator formula",
+      "status": "fixed"
+    },
+    {
+      "blocker": 2,
+      "topic": "endpoint success and joint power",
+      "status": "mostly_fixed_text_values_stale"
+    },
+    {
+      "blocker": 3,
+      "topic": "selection and replacement",
+      "status": "mostly_fixed_exactness_gaps_remain"
+    },
+    {
+      "blocker": 4,
+      "topic": "donor loss after sampling",
+      "status": "partly_fixed_reduced_allocation_estimand_missing"
+    },
+    {
+      "blocker": 5,
+      "topic": "label gate artifact",
+      "status": "partly_fixed_artifact_pending_and_contents_gap"
+    },
+    {
+      "blocker": 6,
+      "topic": "sign flip test and intervals",
+      "status": "fixed_in_substance"
+    },
+    {
+      "blocker": 7,
+      "topic": "hashes and methods and secondary endpoints",
+      "status": "partly_fixed"
+    },
+    {
+      "blocker": 8,
+      "topic": "library and batch claim",
+      "status": "fixed"
+    },
+    {
+      "blocker": 9,
+      "topic": "runtime and cap accounting",
+      "status": "mostly_fixed_ledger_practice_pending"
+    }
+  ],
+  "planning_inputs_recomputed": {
+    "source": "CB018 saved predictions",
+    "donors": 20,
+    "cells_per_donor_mean": 146.45,
+    "scgpt": {
+      "mean": -0.03325527381303299,
+      "sd": 0.022837590573870078,
+      "within_var_at_observed_n": 0.0003584169540592628,
+      "between_var": 0.00016313858916045665,
+      "projected_sd_n72": 0.029829636870769935,
+      "projected_sd_n96": 0.026610901415991386
+    },
+    "geneformer": {
+      "mean": -0.047175669254159676,
+      "sd": 0.01697921930607901,
+      "within_var_at_observed_n": 0.0004165385222856726,
+      "between_var": 0,
+      "projected_sd_n72": 0.02904603524502541,
+      "projected_sd_n96": 0.025154604401410166
+    },
+    "correlation_observed": 0.57513869664438,
+    "total_covariance": 0.0002230183454255472,
+    "within_covariance_at_observed_n": 0.00011568617374232899,
+    "between_covariance": 0.00010733217168321821,
+    "mean_cell_level_covariance": 0.017163511251718593,
+    "projected_covariance_n72": 0.000345714272401532,
+    "projected_correlation_n72": 0.39900880798669225,
+    "projected_correlation_n96": 0.42743416940659795,
+    "artifact_projected_correlation_n72": 0.39900880798669225,
+    "match": true
+  },
+  "power_replication": {
+    "draws": 200000,
+    "second_review_seed": 987654321,
+    "method": "bivariate normal donor differences with projected sd at 72 cells and projected correlation and t interval and Holm adjusted t p values as approximation",
+    "planning_means_n47": {
+      "artifact_material_disadvantage": [
+        1.0,
+        1.0
+      ],
+      "second_review_material_disadvantage": [
+        1.0,
+        1.0
+      ],
+      "artifact_joint": 1.0,
+      "second_review_joint": 1.0
+    },
+    "delta_minus_0_02_n47": {
+      "artifact_material_disadvantage": [
+        0.988845,
+        0.99024
+      ],
+      "second_review_material_disadvantage": [
+        0.98888,
+        0.9905
+      ],
+      "artifact_joint": 0.980325,
+      "second_review_joint": 0.98074,
+      "preregistration_joint_stale": 0.981
+    },
+    "delta_minus_0_015_n47": {
+      "artifact_material_disadvantage": [
+        0.867695,
+        0.875975
+      ],
+      "second_review_material_disadvantage": [
+        0.86994,
+        0.878725
+      ],
+      "artifact_joint": 0.78792,
+      "second_review_joint": 0.79153
+    },
+    "delta_minus_0_01_n47": {
+      "artifact_material_disadvantage": [
+        0.48048,
+        0.4846
+      ],
+      "second_review_material_disadvantage": [
+        0.480965,
+        0.48796
+      ],
+      "artifact_joint": 0.311965,
+      "second_review_joint": 0.312855,
+      "artifact_nonzero_disadvantage": [
+        0.55619,
+        0.574655
+      ],
+      "second_review_nonzero_disadvantage": [
+        0.55764,
+        0.57756
+      ],
+      "preregistration_nonzero_stale": [
+        0.554,
+        0.572
+      ]
+    },
+    "null_projected_sd_n47_second_review": {
+      "false_material_disadvantage": [
+        0.008785,
+        0.00817
+      ],
+      "joint_false_material_disadvantage": 0.000745,
+      "any_false_material_disadvantage": 0.01621,
+      "false_material_advantage": [
+        0.008785,
+        0.007895
+      ]
+    },
+    "artifact_null_uses_base_sd_only": true,
+    "delta_minus_0_015_n44_second_review": {
+      "material_disadvantage": [
+        0.85584,
+        0.86512
+      ],
+      "joint": 0.774265
+    },
+    "planning_means_n44_second_review": {
+      "material_disadvantage": [
+        1.0,
+        1.0
+      ],
+      "joint": 1.0
+    }
+  },
+  "feasibility_recomputed": {
+    "eligible_donors": {
+      "JP": 88,
+      "KR": 155,
+      "SG": 121,
+      "TH": 45,
+      "total": 409
+    },
+    "occupied_library_sets": {
+      "JP": 10,
+      "KR": 11,
+      "SG": 22,
+      "TH": 4,
+      "total": 47
+    },
+    "singapore_share": 0.46808510638297873,
+    "equal_country_weight_effective_sample_size": 32.89719626168224,
+    "max_sampled_cells": 4512,
+    "prior_donors_excluded": 20,
+    "label_sets": {
+      "mapped": 26,
+      "excluded": 9,
+      "observed": 35,
+      "overlap": 0,
+      "unlisted": 0,
+      "listed_absent": 0
+    },
+    "r1_label_gate_artifact_exists": false
+  },
+  "hashes_verified": {
+    "preregistration_sha256": "19b6fafd45ccb2c9ce9049fc27cb559d13f45d72aa90f5384a9d983180993b56",
+    "power_artifact_sha256": "a0fa72c6c091886991f5426ae6cda0bf40cff307e1ca29c46ad1b1a212c9a49f",
+    "power_script_sha256": "7b56ab28924af3885e1b00946406bcb036544ee33e0f03d1145e28759bceb6f7",
+    "metadata_hashes_match": true,
+    "scgpt_checkpoint_sha256": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+    "scgpt_vocab_sha256": "9b8df99caf1da1d58f0b7c7f871c64b75f2c5fba256d1f18fe14b29c4529e64c",
+    "scgpt_args_sha256": "1e7f50dd1229e9901a330e6ca1b6d1810748bfe37bca396a30407f742f50942c",
+    "geneformer_weights_sha256": "a5e33a757431643b3697de7ef6127950cdc49e06e58d4266b3a3ab191b683f14",
+    "geneformer_config_sha256": "9cf69ca3bdb0215c4188b54c451b6f02adfe68b8f66011a57d0f32845133fd4b",
+    "protocol_checkpoint_hashes_match_disk": true,
+    "geneformer_dictionary_hashes_on_disk_not_in_protocol": {
+      "token": "ab9dc40973fa5224d77b793e2fd114cacf3d08423ed9c4c49caf0ba9c7f218f1",
+      "median": "b3b589bb5ec75040d05fc44dd6bf0184cf87f3c362cf158d196a6ed3b7fe5f39",
+      "ensembl_mapping": "eac0fb0b3007267871b6305ac0003ceba19d4f28d85686cb9067ecf142787869"
+    }
+  },
+  "resource_check": {
+    "limits_match_machine_readable_config": true,
+    "daily_compute_hours": 8,
+    "daily_model_hours": 4,
+    "disk_free_floor_bytes": 107374182400,
+    "planning_compute_seconds": 27.086557865142822,
+    "model_seconds": 0,
+        "free_disk_gib_after_planning": 105.15979766845703,
+    "free_disk_bytes_after_planning_approx": 112914472960,
+    "margin_above_floor_gib": 5.159797668457031,
+    "projected_scgpt_inference_hours_4512_cells": 2.7773866666666667,
+    "projected_geneformer_inference_hours_4512_cells": 0.7469866666666667,
+    "projected_combined_inference_hours": 3.5243733333333336
+  },
+  "remaining_blockers_before_sampling": [
+    "correct stale preregistration power values and state projected correlation derivation",
+    "freeze exact selection hash input and reserve pool and library set definition and partial overlap stop and replacement trial order",
+    "freeze reduced allocation estimand and country floors for 44 to 46 donors or require a protocol decision after any post sampling loss and define sampling and embedding and cell level loss",
+    "complete and hash R1 label gate artifact before donor selection with class donor counts and defined excluded fraction scope and named donor selection gate record",
+    "freeze preprocessing parameters and Geneformer dictionary hashes and logistic baseline input and gene selection and tolerance and resolve baseline change from CB018",
+    "lock remaining secondary endpoint choices and Monte Carlo stream choices before sampling",
+    "require execution day resource record opening balance and stage projections and precise runtime gate rule before sampling"
+  ],
+  "state": {
+    "original_cb024_record_preserved": true,
+    "cb020_status": "FAIL_UNCHANGED",
+    "publication": "blocked",
+    "push": "blocked",
+    "full_cohort_extraction": "NO_GO"
+  }
+}

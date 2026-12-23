@@ -1,0 +1,439 @@
+{
+  "biological_evidence": false,
+  "country_equal_weight_effective_sample_size": 32.89719626168224,
+  "detectable_delta_n47": {
+    "geneformer_base": {
+      "power_80_holm_worst_alpha": 0.0076356442986017835,
+      "power_90_holm_worst_alpha": 0.008725208172707466
+    },
+    "geneformer_cap12_n72": {
+      "power_80_holm_worst_alpha": 0.013062154944677568,
+      "power_90_holm_worst_alpha": 0.014926051636185015
+    },
+    "scgpt_base": {
+      "power_80_holm_worst_alpha": 0.01027018469552015,
+      "power_90_holm_worst_alpha": 0.011735682797190613
+    },
+    "scgpt_cap12_n72": {
+      "power_80_holm_worst_alpha": 0.013414544720563736,
+      "power_90_holm_worst_alpha": 0.01532872546858231
+    }
+  },
+  "experiment_id": "CB-024-R1",
+  "feasibility": {
+    "by_country": {
+      "JP": {
+        "eligible_by_population_group": {
+          "Japanese": 88
+        },
+        "eligible_by_sex": {
+          "female": 42,
+          "male": 46
+        },
+        "eligible_donors": 88,
+        "eligible_per_occupied_set_max": 12,
+        "eligible_per_occupied_set_median": 10.0,
+        "eligible_per_occupied_set_min": 1,
+        "library_sets_total": 10,
+        "library_sets_with_eligible_donor": 10,
+        "max_library_disjoint_donors": 10,
+        "min_class_cells_quantiles": {
+          "0": 5.0,
+          "0.25": 8.0,
+          "0.5": 11.0,
+          "0.75": 15.0,
+          "1": 49.0
+        }
+      },
+      "KR": {
+        "eligible_by_population_group": {
+          "Korean": 155
+        },
+        "eligible_by_sex": {
+          "female": 96,
+          "male": 59
+        },
+        "eligible_donors": 155,
+        "eligible_per_occupied_set_max": 15,
+        "eligible_per_occupied_set_median": 14.0,
+        "eligible_per_occupied_set_min": 12,
+        "library_sets_total": 11,
+        "library_sets_with_eligible_donor": 11,
+        "max_library_disjoint_donors": 11,
+        "min_class_cells_quantiles": {
+          "0": 5.0,
+          "0.25": 18.5,
+          "0.5": 31.0,
+          "0.75": 42.0,
+          "1": 98.0
+        }
+      },
+      "SG": {
+        "eligible_by_population_group": {
+          "Singaporean Chinese": 45,
+          "Singaporean Indian": 42,
+          "Singaporean Malay": 34
+        },
+        "eligible_by_sex": {
+          "female": 75,
+          "male": 46
+        },
+        "eligible_donors": 121,
+        "eligible_per_occupied_set_max": 10,
+        "eligible_per_occupied_set_median": 5.5,
+        "eligible_per_occupied_set_min": 2,
+        "library_sets_total": 22,
+        "library_sets_with_eligible_donor": 22,
+        "max_library_disjoint_donors": 22,
+        "min_class_cells_quantiles": {
+          "0": 5.0,
+          "0.25": 8.0,
+          "0.5": 11.0,
+          "0.75": 17.0,
+          "1": 38.0
+        }
+      },
+      "TH": {
+        "eligible_by_population_group": {
+          "Thai": 45
+        },
+        "eligible_by_sex": {
+          "female": 25,
+          "male": 20
+        },
+        "eligible_donors": 45,
+        "eligible_per_occupied_set_max": 14,
+        "eligible_per_occupied_set_median": 11.5,
+        "eligible_per_occupied_set_min": 8,
+        "library_sets_total": 4,
+        "library_sets_with_eligible_donor": 4,
+        "max_library_disjoint_donors": 4,
+        "min_class_cells_quantiles": {
+          "0": 5.0,
+          "0.25": 10.0,
+          "0.5": 17.0,
+          "0.75": 28.0,
+          "1": 54.0
+        }
+      }
+    },
+    "donor_selection_performed": false,
+    "listed_absent": [],
+    "observed_author_labels": [
+      "B_unknown",
+      "CD14+_Monocyte",
+      "CD16+_Monocyte",
+      "CD16+_NK",
+      "CD34_HSPC",
+      "CD4+_T_cm",
+      "CD4+_T_cyt",
+      "CD4+_T_em",
+      "CD4+_T_naive",
+      "CD4+_T_unknown",
+      "CD56+_NK",
+      "CD8+_T_GZMBhi",
+      "CD8+_T_GZMKhi",
+      "CD8+_T_naive",
+      "CD8+_T_unknown",
+      "DC_SIGLEC6hi",
+      "ILC",
+      "MAIT",
+      "Myeloid_unknown",
+      "NK_unknown",
+      "Plasma_Cell",
+      "Platelet",
+      "T_unknown",
+      "Treg",
+      "atypical_B",
+      "cDC1",
+      "cDC2",
+      "dnT",
+      "gdT_GZMBhi",
+      "gdT_GZMKhi",
+      "memory_B_IGHMhi",
+      "memory_B_IGHMlo",
+      "memory_B_unknown",
+      "naive_B",
+      "pDC"
+    ],
+    "performance_inspected": false,
+    "prior_donors_excluded_count": 20,
+    "sampling_performed": false,
+    "total_max_library_disjoint_donors": 47,
+    "unlisted": []
+  },
+  "performance_inspected": false,
+  "planning_inputs_cb015_exploratory_sensitivity": {
+    "cells_per_donor_mean": 145.0,
+    "correlation": 0.5910744355697872,
+    "donors": 20,
+    "geneformer": {
+      "between_var": 0,
+      "mean": -0.048796648442626926,
+      "projected_sd_n72": 0.029365999789181838,
+      "projected_sd_n96": 0.02543170182495994,
+      "sd": 0.020322227442907827,
+      "within_var_at_observed_n": 0.00042969964625085976
+    },
+    "projected_correlation_n72": 0.45121138209955725,
+    "projected_correlation_n96": 0.49733210330860217,
+    "scgpt": {
+      "between_var": 0.00014117530415683037,
+      "mean": -0.0341150783729354,
+      "projected_sd_n72": 0.02965260431882766,
+      "projected_sd_n96": 0.026358139790317626,
+      "sd": 0.022557146038845295,
+      "within_var_at_observed_n": 0.00036764953326096355
+    }
+  },
+  "planning_inputs_cb018_exploratory": {
+    "cells_per_donor_mean": 146.45,
+    "correlation": 0.57513869664438,
+    "donors": 20,
+    "geneformer": {
+      "between_var": 0,
+      "mean": -0.047175669254159676,
+      "projected_sd_n72": 0.02904603524502541,
+      "projected_sd_n96": 0.025154604401410166,
+      "sd": 0.01697921930607901,
+      "within_var_at_observed_n": 0.0004165385222856726
+    },
+    "projected_correlation_n72": 0.39900880798669225,
+    "projected_correlation_n96": 0.42743416940659795,
+    "scgpt": {
+      "between_var": 0.00016313858916045665,
+      "mean": -0.03325527381303299,
+      "projected_sd_n72": 0.029829636870769935,
+      "projected_sd_n96": 0.026610901415991383,
+      "sd": 0.022837590573870078,
+      "within_var_at_observed_n": 0.0003584169540592628
+    }
+  },
+  "planning_simulation_only": true,
+  "purpose": "protocol feasibility and planning power only",
+  "runtime_seconds": 30.13623881340027,
+  "sampling_performed": false,
+  "scenarios": {
+    "n46_observed_planning_means_cap12_projected_sd_n72": {
+      "any_material_disadvantage": 1.0,
+      "joint_both_material_advantage": 0.0,
+      "joint_both_material_disadvantage": 1.0,
+      "joint_both_nonzero_disadvantage_ci_and_holm": 1.0,
+      "per_endpoint_ci_entirely_below_minus_0_01": [
+        0.99936,
+        1.0
+      ],
+      "per_endpoint_material_advantage": [
+        0.0,
+        0.0
+      ],
+      "per_endpoint_material_disadvantage": [
+        1.0,
+        1.0
+      ],
+      "per_endpoint_nonzero_disadvantage_ci_and_holm": [
+        1.0,
+        1.0
+      ]
+    },
+    "n47_delta_minus_0.015_cap12_projected_sd_n72": {
+      "any_material_disadvantage": 0.95575,
+      "joint_both_material_advantage": 0.0,
+      "joint_both_material_disadvantage": 0.78792,
+      "joint_both_nonzero_disadvantage_ci_and_holm": 0.865755,
+      "per_endpoint_ci_entirely_below_minus_0_01": [
+        0.2018,
+        0.20951
+      ],
+      "per_endpoint_material_advantage": [
+        0.0,
+        0.0
+      ],
+      "per_endpoint_material_disadvantage": [
+        0.867695,
+        0.875975
+      ],
+      "per_endpoint_nonzero_disadvantage_ci_and_holm": [
+        0.90922,
+        0.92037
+      ]
+    },
+    "n47_delta_minus_0.01_base_sd": {
+      "any_material_disadvantage": 0.650655,
+      "joint_both_material_advantage": 0.0,
+      "joint_both_material_disadvantage": 0.34726,
+      "joint_both_nonzero_disadvantage_ci_and_holm": 0.824475,
+      "per_endpoint_ci_entirely_below_minus_0_01": [
+        0.025295,
+        0.02466
+      ],
+      "per_endpoint_material_advantage": [
+        0.0,
+        0.0
+      ],
+      "per_endpoint_material_disadvantage": [
+        0.499155,
+        0.49876
+      ],
+      "per_endpoint_nonzero_disadvantage_ci_and_holm": [
+        0.829775,
+        0.961265
+      ]
+    },
+    "n47_delta_minus_0.01_cap12_projected_sd_n72": {
+      "any_material_disadvantage": 0.653115,
+      "joint_both_material_advantage": 0.0,
+      "joint_both_material_disadvantage": 0.311965,
+      "joint_both_nonzero_disadvantage_ci_and_holm": 0.434865,
+      "per_endpoint_ci_entirely_below_minus_0_01": [
+        0.02474,
+        0.024765
+      ],
+      "per_endpoint_material_advantage": [
+        0.0,
+        0.0
+      ],
+      "per_endpoint_material_disadvantage": [
+        0.48048,
+        0.4846
+      ],
+      "per_endpoint_nonzero_disadvantage_ci_and_holm": [
+        0.55619,
+        0.574655
+      ]
+    },
+    "n47_delta_minus_0.02_cap12_projected_sd_n72": {
+      "any_material_disadvantage": 0.99876,
+      "joint_both_material_advantage": 0.0,
+      "joint_both_material_disadvantage": 0.980325,
+      "joint_both_nonzero_disadvantage_ci_and_holm": 0.990335,
+      "per_endpoint_ci_entirely_below_minus_0_01": [
+        0.614855,
+        0.63533
+      ],
+      "per_endpoint_material_advantage": [
+        0.0,
+        0.0
+      ],
+      "per_endpoint_material_disadvantage": [
+        0.988845,
+        0.99024
+      ],
+      "per_endpoint_nonzero_disadvantage_ci_and_holm": [
+        0.99397,
+        0.99538
+      ]
+    },
+    "n47_null_base_sd": {
+      "any_material_disadvantage": 0.001295,
+      "joint_both_material_advantage": 5e-06,
+      "joint_both_material_disadvantage": 2e-05,
+      "joint_both_nonzero_disadvantage_ci_and_holm": 0.004825,
+      "per_endpoint_ci_entirely_below_minus_0_01": [
+        0.0,
+        0.0
+      ],
+      "per_endpoint_material_advantage": [
+        0.001395,
+        3e-05
+      ],
+      "per_endpoint_material_disadvantage": [
+        0.001265,
+        5e-05
+      ],
+      "per_endpoint_nonzero_disadvantage_ci_and_holm": [
+        0.014155,
+        0.013515
+      ]
+    },
+    "n47_null_cap12_projected_sd_n72": {
+      "any_material_disadvantage": 0.015935,
+      "joint_both_material_advantage": 0.00087,
+      "joint_both_material_disadvantage": 0.00079,
+      "joint_both_nonzero_disadvantage_ci_and_holm": 0.002725,
+      "per_endpoint_ci_entirely_below_minus_0_01": [
+        2e-05,
+        0.0
+      ],
+      "per_endpoint_material_advantage": [
+        0.008905,
+        0.008275
+      ],
+      "per_endpoint_material_disadvantage": [
+        0.00879,
+        0.007935
+      ],
+      "per_endpoint_nonzero_disadvantage_ci_and_holm": [
+        0.013365,
+        0.013155
+      ]
+    },
+    "n47_observed_planning_means_base_sd": {
+      "any_material_disadvantage": 1.0,
+      "joint_both_material_advantage": 0.0,
+      "joint_both_material_disadvantage": 1.0,
+      "joint_both_nonzero_disadvantage_ci_and_holm": 1.0,
+      "per_endpoint_ci_entirely_below_minus_0_01": [
+        1.0,
+        1.0
+      ],
+      "per_endpoint_material_advantage": [
+        0.0,
+        0.0
+      ],
+      "per_endpoint_material_disadvantage": [
+        1.0,
+        1.0
+      ],
+      "per_endpoint_nonzero_disadvantage_ci_and_holm": [
+        1.0,
+        1.0
+      ]
+    },
+    "n47_observed_planning_means_cap12_projected_sd_n72": {
+      "any_material_disadvantage": 1.0,
+      "joint_both_material_advantage": 0.0,
+      "joint_both_material_disadvantage": 1.0,
+      "joint_both_nonzero_disadvantage_ci_and_holm": 1.0,
+      "per_endpoint_ci_entirely_below_minus_0_01": [
+        0.99948,
+        1.0
+      ],
+      "per_endpoint_material_advantage": [
+        0.0,
+        0.0
+      ],
+      "per_endpoint_material_disadvantage": [
+        1.0,
+        1.0
+      ],
+      "per_endpoint_nonzero_disadvantage_ci_and_holm": [
+        1.0,
+        1.0
+      ]
+    },
+    "n60_delta_minus_0.01_cap12_projected_sd_n72_reference": {
+      "any_material_disadvantage": 0.681735,
+      "joint_both_material_advantage": 0.0,
+      "joint_both_material_disadvantage": 0.314935,
+      "joint_both_nonzero_disadvantage_ci_and_holm": 0.572395,
+      "per_endpoint_ci_entirely_below_minus_0_01": [
+        0.025595,
+        0.0244
+      ],
+      "per_endpoint_material_advantage": [
+        0.0,
+        0.0
+      ],
+      "per_endpoint_material_disadvantage": [
+        0.49937,
+        0.4973
+      ],
+      "per_endpoint_nonzero_disadvantage_ci_and_holm": [
+        0.679605,
+        0.698685
+      ]
+    }
+  },
+  "singapore_share_of_47": 0.46808510638297873
+}

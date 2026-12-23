@@ -1,0 +1,189 @@
+{
+  "experiment_id": "CB-025",
+  "audit_target": "CB-024-R1 cohort",
+  "overall_verdict": "PASS_WITH_LIMITATIONS",
+  "checks": {
+    "disk_floor": "PASS",
+    "asset_hash": "PASS",
+    "preregistration_hash": "PASS",
+    "label_gate_hash": "PASS",
+    "complete_35_label_gate": "PASS",
+    "47_donor_slots": "PASS",
+    "allocation": "PASS",
+    "donor_uniqueness": "PASS",
+    "eligibility": "PASS",
+    "selection_recomputation": "PASS",
+    "prior_donor_disjointness": "PASS",
+    "library_disjointness": "PASS",
+    "sample_disjointness": "PASS",
+    "sampling_cap": "PASS",
+    "barcode_identity": "PASS",
+    "source_metadata_identity": "PASS",
+    "raw_integer_counts": "PASS",
+    "provenance_traceability": "PASS",
+    "leakage_controls": "PASS_WITH_LIMITATIONS",
+    "cb020_fail_preserved": "PASS"
+  },
+  "evidence": {
+    "free_disk_bytes": 117161394176,
+    "free_disk_floor_bytes": 107374182400,
+    "frozen_hashes": {
+      "asset": "9f60a7217408bab362e86ccbdcfa20e6e700ba318fe8ccab940b18a4fcb5380e",
+      "preregistration": "c184c106e1f57bfd780aede6ce8667cab5299c3c91b18cf494257756903abf68",
+      "label_gate": "c75cd1f0dbafd32ace70eef4e7fd1bf29e78187ff961c86f383f4779be4c837b"
+    },
+    "label_gate": {
+      "observed_author_labels": 35,
+      "mapped_author_labels": 26,
+      "excluded_author_labels": 9,
+      "unlisted_author_labels": 0,
+      "class_gate": {
+        "B cells": {
+          "cells": 73651,
+          "donors_at_least_5": 584,
+          "pass": true
+        },
+        "CD4 T cells": {
+          "cells": 335851,
+          "donors_at_least_5": 589,
+          "pass": true
+        },
+        "CD8 T cells": {
+          "cells": 204453,
+          "donors_at_least_5": 588,
+          "pass": true
+        },
+        "NK cells": {
+          "cells": 165638,
+          "donors_at_least_5": 586,
+          "pass": true
+        },
+        "CD14 monocytes": {
+          "cells": 183568,
+          "donors_at_least_5": 589,
+          "pass": true
+        },
+        "FCGR3A monocytes": {
+          "cells": 42726,
+          "donors_at_least_5": 587,
+          "pass": true
+        },
+        "dendritic cells": {
+          "cells": 17242,
+          "donors_at_least_5": 559,
+          "pass": true
+        },
+        "platelet or megakaryocyte lineage": {
+          "cells": 13796,
+          "donors_at_least_5": 439,
+          "pass": true
+        }
+      },
+      "excluded_by_country": {
+        "JP": {
+          "cells": 286878,
+          "excluded_cells": 23858,
+          "excluded_fraction": 0.08316427192046794
+        },
+        "KR": {
+          "cells": 367265,
+          "excluded_cells": 36081,
+          "excluded_fraction": 0.09824241351612596
+        },
+        "SG": {
+          "cells": 355046,
+          "excluded_cells": 24175,
+          "excluded_fraction": 0.0680897686496961
+        },
+        "TH": {
+          "cells": 125908,
+          "excluded_cells": 14058,
+          "excluded_fraction": 0.11165295294977284
+        }
+      }
+    },
+    "cells": 4395,
+    "donors": 47,
+    "allocation": {
+      "JP": 10,
+      "KR": 11,
+      "SG": 22,
+      "TH": 4
+    },
+    "cells_per_country": {
+      "JP": 938,
+      "KR": 1041,
+      "SG": 2051,
+      "TH": 365
+    },
+    "cells_per_label": {
+      "B cells": 564,
+      "CD14 monocytes": 564,
+      "CD4 T cells": 564,
+      "CD8 T cells": 564,
+      "FCGR3A monocytes": 558,
+      "NK cells": 564,
+      "dendritic cells": 549,
+      "platelet or megakaryocyte lineage": 468
+    },
+    "cells_per_donor_min": 86,
+    "cells_per_donor_max": 96,
+    "cells_per_donor_class_min": 5,
+    "cells_per_donor_class_max": 12,
+    "scope_donors": 589,
+    "eligible_donors": 409,
+    "eligible_pool_by_country": {
+      "JP": 88,
+      "KR": 155,
+      "SG": 121,
+      "TH": 45
+    },
+    "reserve_donors": 362,
+    "exclusions": {
+      "ineligible_donors": 180,
+      "ineligible_by_country": {
+        "JP": 61,
+        "KR": 10,
+        "SG": 95,
+        "TH": 14
+      },
+      "prior_cb015_cb018_donors": 20,
+      "donors_below_five_cells_in_a_class": 167,
+      "metadata_inconsistent_donors": 0,
+      "metadata_missing_donors": 0,
+      "note": "Exclusion reasons overlap. Counts are not additive."
+    },
+    "selected_full_library_ids": 89,
+    "selected_sample_ids": 47,
+    "prior_library_overlap_sampled": {
+      "CB015": 37,
+      "CB018": 37
+    },
+    "prior_sample_overlap": {
+      "CB015": 0,
+      "CB018": 0
+    },
+    "prior_barcode_sample_overlap": {
+      "CB015": 0,
+      "CB018": 0
+    },
+    "selected_counts_shape": [
+      4395,
+      35477
+    ],
+    "selected_counts_nonzero": 9573417,
+    "limitations": [
+      "Singapore contributes 22 of 47 donors. Country results remain descriptive only.",
+      "New donors do not guarantee new library sets or batches relative to CB015 and CB018.",
+      "Private pretraining exposure cannot be excluded.",
+      "No embeddings or models were run and no performance was inspected."
+    ],
+    "runtime_seconds": 306.69381618499756,
+    "peak_rss_gib": 1.2280235290527344,
+    "free_disk_bytes_after": 117161422848
+  },
+  "model_execution_authorized": false,
+  "next_authorization_required": "Model execution gate after cohort PASS or PASS_WITH_LIMITATIONS",
+  "cb020_status": "FAIL_UNCHANGED",
+  "performance_inspected": false
+}

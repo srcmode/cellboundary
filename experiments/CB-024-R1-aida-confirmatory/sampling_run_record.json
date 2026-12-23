@@ -1,0 +1,52 @@
+{
+  "actual_compute_seconds_this_stage": 634.388,
+  "actual_stage_detail": {
+    "review_elapsed_seconds": 308.434,
+    "review_runtime_seconds": 306.694,
+    "prepare_sampling_elapsed_seconds": 325.954,
+    "prepare_sampling_runtime_seconds": 323.07,
+    "selection_logic_tests_seconds": 4.438
+  },
+  "caps": {
+    "daily_compute_hours": 8,
+    "daily_model_hours": 4,
+    "disk_free_floor_gb": 100,
+    "disk_total_gb": 500,
+    "new_data_gb_per_month": 100
+  },
+  "daily_compute_cap_hours": 8,
+  "daily_model_cap_hours": 4,
+  "date_africa_nairobi": "2026-12-22",
+  "disk_floor_met_after": true,
+  "experiment_id": "CB-025",
+  "free_disk_bytes_after": 117161422848,
+  "free_disk_bytes_before": 117196525568,
+  "free_disk_floor_bytes": 107374182400,
+  "model_seconds": 0,
+  "known_same_day_minimum_after_stage_hours": 0.7846725000000001,
+  "known_same_day_minimum_after_stage_seconds": 2824.8210000000004,
+  "known_same_day_minimum_before_stage_seconds": 2185.995,
+  "known_same_day_sources_before_stage": [
+    "CB024 gate 283.403 seconds",
+    "CB024 R1 planning 30.136 seconds",
+    "CB025 blocked sampling gate and audit 541.456 seconds",
+    "controlled cleanup verification about 1331 seconds"
+  ],
+  "models_run": false,
+  "opening_balance_complete": false,
+  "opening_balance_note": "Other CellBoundary work on this calendar day has no unified resource record. Known minimum is not presented as complete cumulative use.",
+  "opening_known_minimum_compute_seconds": 313.539,
+  "opening_known_sources": [
+    "CB024 gate 283.403 seconds",
+    "CB024 R1 planning 30.136 seconds"
+  ],
+  "performance_inspected": false,
+  "sampling_performed": true,
+  "stage": "CB024_R1_sampling",
+  "stage_projections_seconds": {
+    "review": 900,
+    "metadata_and_selection": 900,
+    "model_execution": 0,
+    "sampling_and_counts": 900
+  }
+}

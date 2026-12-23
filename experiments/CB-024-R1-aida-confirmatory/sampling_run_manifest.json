@@ -1,0 +1,39 @@
+{
+  "experiment_id": "CB-025",
+  "target_experiment": "CB-024-R1",
+  "stage": "sampling_only",
+  "model_execution_authorized": false,
+  "preregistration_sha256": "c184c106e1f57bfd780aede6ce8667cab5299c3c91b18cf494257756903abf68",
+  "label_gate_sha256": "c75cd1f0dbafd32ace70eef4e7fd1bf29e78187ff961c86f383f4779be4c837b",
+  "frozen_hashes": {
+    "data/raw/cb015/f89a12c2-7a3b-415b-ab87-bbc550fe17f4.h5ad": "9f60a7217408bab362e86ccbdcfa20e6e700ba318fe8ccab940b18a4fcb5380e",
+    "docs/preregistrations/cb024_r1_aida_confirmatory.md": "c184c106e1f57bfd780aede6ce8667cab5299c3c91b18cf494257756903abf68",
+    "experiments/CB-024-R1-aida-confirmatory/label_gate.json": "c75cd1f0dbafd32ace70eef4e7fd1bf29e78187ff961c86f383f4779be4c837b",
+    "data/raw/cb010/best_model.pt": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+    "data/raw/cb010/vocab.json": "9b8df99caf1da1d58f0b7c7f871c64b75f2c5fba256d1f18fe14b29c4529e64c",
+    "data/raw/cb010/args.json": "1e7f50dd1229e9901a330e6ca1b6d1810748bfe37bca396a30407f742f50942c",
+    "data/raw/cb004/Geneformer-V1-10M_model.safetensors": "a5e33a757431643b3697de7ef6127950cdc49e06e58d4266b3a3ab191b683f14",
+    "data/raw/cb004/Geneformer-V1-10M_config.json": "9cf69ca3bdb0215c4188b54c451b6f02adfe68b8f66011a57d0f32845133fd4b",
+    "data/raw/cb004/geneformer_gene_dictionaries_30m_token_dictionary_gc30M.pkl": "ab9dc40973fa5224d77b793e2fd114cacf3d08423ed9c4c49caf0ba9c7f218f1",
+    "data/raw/cb004/geneformer_gene_dictionaries_30m_gene_median_dictionary_gc30M.pkl": "b3b589bb5ec75040d05fc44dd6bf0184cf87f3c362cf158d196a6ed3b7fe5f39",
+    "data/raw/cb004/geneformer_gene_dictionaries_30m_ensembl_mapping_dict_gc30M.pkl": "eac0fb0b3007267871b6305ac0003ceba19d4f28d85686cb9067ecf142787869"
+  },
+  "hash_mismatches": {},
+  "code_hashes": {
+    "scripts/prepare_cb024_r1.py": "9d841e77c08cbd95b391a3c6f9e54d9f083ad975eea2d8088366592db361b77e",
+    "src/cellboundary/aida.py": "10fda1432906563cc7aadac6f2427c8f3fd8ff85b253a474d93f04cd11f11fec"
+  },
+  "monte_carlo_stream_mapping": {
+    "bootstrap": "NumPy PCG64 seed 20261222 donor indices generated once for both endpoints",
+    "sign_flip": "separate NumPy PCG64 seed 20261222 sign assignments shared by both endpoints",
+    "sampling": "sample_cells donor sorted then broad label sorted one NumPy generator seed 20261222"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
+    "numpy": "1.26.4",
+    "pandas": "2.1.4"
+  },
+  "free_disk_bytes_before": 117196525568,
+  "performance_inspected": false
+}

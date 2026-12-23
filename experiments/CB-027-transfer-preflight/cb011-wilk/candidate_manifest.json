@@ -1,0 +1,108 @@
+{
+  "artifact": {
+    "kind": "probabilities",
+    "shape": [
+      2100,
+      8
+    ]
+  },
+  "artifact_id": "CB011-wilk-random-truncation-replicates",
+  "dataset": {
+    "id": "CB011 wilk pilot",
+    "organism": "human",
+    "provenance": "experiments/CB-011-truncation-sensitivity/dataset_manifest.json",
+    "version": "CB-010 pilot cells"
+  },
+  "evidence_refs": [
+    "experiments/CB-011-truncation-sensitivity/probabilities_full.npz",
+    "experiments/CB-011-truncation-sensitivity/dataset_manifest.json",
+    "experiments/CB-011-truncation-sensitivity/model_manifest.json"
+  ],
+  "gate_evidence": {
+    "artifact_compatibility": [
+      "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+    ],
+    "batch_confounders": [
+      "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+    ],
+    "cell_identity": [
+      "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+    ],
+    "checkpoint": [
+      "experiments/CB-011-truncation-sensitivity/model_manifest.json"
+    ],
+    "donor_leakage": [
+      "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+    ],
+    "gene_vocabulary": [
+      "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+    ],
+    "input_scale": [
+      "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+    ],
+    "label_compatibility": [
+      "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+    ],
+    "label_rejection": [
+      "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+    ],
+    "manifest_completeness": [
+      "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+    ],
+    "pretraining_overlap": [
+      "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+    ],
+    "stability": [
+      "experiments/CB-011-truncation-sensitivity/probabilities_full.npz"
+    ],
+    "truncation": [
+      "experiments/CB-011-truncation-sensitivity/dataset_manifest.json",
+      "experiments/CB-011-truncation-sensitivity/probabilities_full.npz"
+    ]
+  },
+  "labels": {
+    "vocabulary": [
+      "B cells",
+      "CD14+ Monocytes",
+      "CD4 T cells",
+      "CD8 T cells",
+      "Dendritic cells",
+      "FCGR3A+ Monocytes",
+      "NK cells",
+      "Platelet"
+    ]
+  },
+  "model": {
+    "architecture": "scGPT transformer CLS",
+    "checkpoint_sha256": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+    "id": "scGPT blood",
+    "input_dimension": 1200,
+    "training_vocabulary": "scGPT blood gene symbol vocabulary",
+    "version": "f750d986"
+  },
+  "preprocessing": {
+    "input_scale": "quantile_binned_log1p",
+    "steps": [
+      "CB010 scGPT preprocessing",
+      "fixed linear head"
+    ]
+  },
+  "provenance": {
+    "source_refs": [
+      "experiments/CB-011-truncation-sensitivity/probabilities_full.npz"
+    ]
+  },
+  "schema_version": "1.0",
+  "stability": {
+    "any_replicate_flip_rate": 0.011428571428571429,
+    "label_flip_cells": 24,
+    "replicates": 5
+  },
+  "truncation": {
+    "label_flip_cells": 24,
+    "rule": "random gene sampling replicates",
+    "sequence_limit": 1200,
+    "total_cells": 2100,
+    "truncated_cells": 612
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "kang": {
+    "logistic": {
+      "reproduced_accuracy": 0.8901441371250487,
+      "frozen_accuracy": 0.8901,
+      "delta": 4.413712504869327e-05,
+      "within_0_0005": true,
+      "reproduced_ece": 0.05968215301255908
+    },
+    "scgpt": {
+      "reproduced_accuracy": 0.8617062719127386,
+      "frozen_accuracy": 0.8617,
+      "delta": 6.271912738609053e-06,
+      "within_0_0005": true,
+      "reproduced_ece": 0.07466457567653356
+    },
+    "geneformer": {
+      "reproduced_accuracy": 0.8336579664978574,
+      "frozen_accuracy": 0.8337,
+      "delta": -4.203350214260215e-05,
+      "within_0_0005": true,
+      "reproduced_ece": 0.10141893278591166
+    }
+  },
+  "wilk": {
+    "logistic": {
+      "reproduced_accuracy": 0.8961904761904762,
+      "frozen_accuracy": 0.8962,
+      "delta": -9.523809523792615e-06,
+      "within_0_0005": true,
+      "reproduced_ece": 0.06608532267749245
+    },
+    "scgpt": {
+      "reproduced_accuracy": 0.9242857142857143,
+      "frozen_accuracy": 0.9243,
+      "delta": -1.4285714285744433e-05,
+      "within_0_0005": true,
+      "reproduced_ece": 0.04022685794603259
+    },
+    "geneformer": {
+      "reproduced_accuracy": 0.8752380952380953,
+      "frozen_accuracy": 0.8752,
+      "delta": 3.809523809528148e-05,
+      "within_0_0005": true,
+      "reproduced_ece": 0.07490196974504558
+    }
+  },
+  "aida": {
+    "logistic": {
+      "reproduced_accuracy": 0.9792946530147896,
+      "frozen_accuracy": 0.9793,
+      "delta": -5.3469852103749105e-06,
+      "within_0_0005": true,
+      "reproduced_ece": 0.007069747477814104
+    },
+    "scgpt": {
+      "reproduced_accuracy": 0.9554038680318544,
+      "frozen_accuracy": 0.9554,
+      "delta": 3.868031854370457e-06,
+      "within_0_0005": true,
+      "reproduced_ece": 0.015235658201883882
+    },
+    "geneformer": {
+      "reproduced_accuracy": 0.9346985210466439,
+      "frozen_accuracy": 0.9347,
+      "delta": -1.4789533561154755e-06,
+      "within_0_0005": true,
+      "reproduced_ece": 0.02330950249719673
+    }
+  }
+}

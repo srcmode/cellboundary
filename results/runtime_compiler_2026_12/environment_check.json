@@ -1,0 +1,687 @@
+{
+  "caps": {
+    "daily_compute_h": 8,
+    "daily_model_h": 4,
+    "disk_gb": 500,
+    "free_floor_gb": 100
+  },
+  "checkpoints": {
+    "geneformer": {
+      "max_len": 2048,
+      "repo": "ctheodoris/Geneformer",
+      "revision": "1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5",
+      "status": "present",
+      "subfolder": "Geneformer-V1-10M",
+      "token_dict_size": 25426
+    },
+    "scgpt": {
+      "args": {
+        "DAB": false,
+        "MVC": false,
+        "batch_size": 32,
+        "cell_embeddings_style": "cls",
+        "d_hid": 512,
+        "data_source": "<external-checkpoint-data-source>",
+        "domain_spec_batchnorm": false,
+        "dropout": 0.2,
+        "ecs_threshold": 0.3,
+        "embsize": 512,
+        "epochs": 12,
+        "eval_batch_size": 64,
+        "explicit_zero_prob": false,
+        "fast_transformer": true,
+        "fp16": true,
+        "input_embeddings_style": "continuous",
+        "input_style": "binned",
+        "load_model": null,
+        "local_rank": 0,
+        "log_interval": 6000,
+        "lr": 0.0001,
+        "mask_ratio": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "mask_value": -1,
+        "max_seq_len": 1200,
+        "mvc_decoder_style": "inner product",
+        "n_bins": 51,
+        "n_cls": 1,
+        "n_hvg": null,
+        "n_layers_cls": 3,
+        "nheads": 8,
+        "nlayers": 12,
+        "no_cce": true,
+        "no_cls": true,
+        "ntoken": 36574,
+        "pad_token": "<pad>",
+        "pad_value": -2,
+        "pert_pad_id": 2,
+        "pre_norm": false,
+        "save_dir": "./save/cellxgene-Apr22-19-03-2023",
+        "save_interval": 18000,
+        "scheduler_factor": 0.99,
+        "scheduler_interval": 100,
+        "training_tasks": "both",
+        "trunc_by_sample": true,
+        "use_batch_labels": false,
+        "valid_size_or_ratio": 0.03,
+        "warmup_ratio_or_step": 10000.0
+      },
+      "max_len": 1200,
+      "repo": "perturblab/scgpt-blood",
+      "revision": "f750d986",
+      "status": "present",
+      "vocab_size": 36574
+    }
+  },
+  "cohorts": {
+    "aida": {
+      "barcodes_sha256": "c07755d92caa205da7efa2f132362dc8180989ccec324a94b22779e31b797f30",
+      "cells": 4395,
+      "cells_match": true,
+      "classes": [
+        "B cells",
+        "CD4 T cells",
+        "CD8 T cells",
+        "NK cells",
+        "CD14 monocytes",
+        "FCGR3A monocytes",
+        "dendritic cells",
+        "platelet or megakaryocyte lineage"
+      ],
+      "donor_ids": [
+        "JP_RIK_H002",
+        "JP_RIK_H026",
+        "JP_RIK_H039",
+        "JP_RIK_H056",
+        "JP_RIK_H065",
+        "JP_RIK_H090",
+        "JP_RIK_H103",
+        "JP_RIK_H117",
+        "JP_RIK_H127",
+        "JP_RIK_H143",
+        "KR_SGI_H015",
+        "KR_SGI_H027",
+        "KR_SGI_H045",
+        "KR_SGI_H049",
+        "KR_SGI_H071",
+        "KR_SGI_H080",
+        "KR_SGI_H096",
+        "KR_SGI_H120",
+        "KR_SGI_H133",
+        "KR_SGI_H144",
+        "KR_SGI_H160",
+        "SG_HEL_H002",
+        "SG_HEL_H011",
+        "SG_HEL_H048",
+        "SG_HEL_H053",
+        "SG_HEL_H060",
+        "SG_HEL_H069",
+        "SG_HEL_H127",
+        "SG_HEL_H15a",
+        "SG_HEL_H164",
+        "SG_HEL_H188",
+        "SG_HEL_H193",
+        "SG_HEL_H198",
+        "SG_HEL_H269",
+        "SG_HEL_H270",
+        "SG_HEL_H275",
+        "SG_HEL_H291",
+        "SG_HEL_H336",
+        "SG_HEL_H342",
+        "SG_HEL_H371",
+        "SG_HEL_H379",
+        "SG_HEL_H427",
+        "SG_HEL_H464",
+        "TH_MAH_H003",
+        "TH_MAH_H028",
+        "TH_MAH_H031",
+        "TH_MAH_H054"
+      ],
+      "donor_split_hash": "516bd151461b99efa3c06bf93695a8a887ec9e584bfeff9c13af0914afcdefe2",
+      "donors": 47,
+      "donors_sha256": "e50613f8e056fa70bd441d6ce30c5e6efde0a67d37f12314feeeeef46f4d15f6",
+      "expected_cells": 4395,
+      "folds": {
+        "JP_RIK_H002": {
+          "test_cells": 90,
+          "train_donors_sha256": "fb3b62ff7f325464ed9d32e645c9287a910389ad787fa554bc468dd9371f2426"
+        },
+        "JP_RIK_H026": {
+          "test_cells": 92,
+          "train_donors_sha256": "e2525575190fbf282ae11b91d218358be3a6a21d024b1eb2fd81359ac64efb5e"
+        },
+        "JP_RIK_H039": {
+          "test_cells": 95,
+          "train_donors_sha256": "a968b22318a9f77f121a6e38786e719fb88755456aa3edf1f1a67d21d757578a"
+        },
+        "JP_RIK_H056": {
+          "test_cells": 90,
+          "train_donors_sha256": "92c2977caa37b9c4375cf4e2fce4bef559c32a5326de92d848d126acc4218496"
+        },
+        "JP_RIK_H065": {
+          "test_cells": 94,
+          "train_donors_sha256": "51464999c6e479e2c32fb918a2d49c0d2869e6954d1267606e686701d59ef4d8"
+        },
+        "JP_RIK_H090": {
+          "test_cells": 96,
+          "train_donors_sha256": "c35d13446cdeae6fca2538468055c64c7d0a690545401bd020b2690aa5f416e6"
+        },
+        "JP_RIK_H103": {
+          "test_cells": 96,
+          "train_donors_sha256": "8169792a0b023ca8f912479af52436a89884e2e29aace22ba42ff543d1596b81"
+        },
+        "JP_RIK_H117": {
+          "test_cells": 95,
+          "train_donors_sha256": "15f222c6a0a8b1318d5adfd27798e45f47b0e499a400a7f2246871fa1c79d25d"
+        },
+        "JP_RIK_H127": {
+          "test_cells": 96,
+          "train_donors_sha256": "774b24842904124c7c47bceb37ebc598a740ebe97f76df2b332608d0166d4ca5"
+        },
+        "JP_RIK_H143": {
+          "test_cells": 94,
+          "train_donors_sha256": "36ca7211bdfc91fb3d33b53510d1c69c9b4e2822975cc7fed2d31df39265a29a"
+        },
+        "KR_SGI_H015": {
+          "test_cells": 96,
+          "train_donors_sha256": "30e38140e28e6e4b29e8d52bb146b8e5e4c0941a5cf09e599f633db11f993098"
+        },
+        "KR_SGI_H027": {
+          "test_cells": 96,
+          "train_donors_sha256": "9a9ce51348376232f1eccf9d4b814db7f5930e744eef0065f41c946958255d66"
+        },
+        "KR_SGI_H045": {
+          "test_cells": 96,
+          "train_donors_sha256": "15329a34540c960acf02486a00b1911d674e3a3cc763a32903f41e2672056191"
+        },
+        "KR_SGI_H049": {
+          "test_cells": 90,
+          "train_donors_sha256": "133a6b7adfc2f48596c60505a48f9c6c517bdd6c5ff272e9f00cef37e8026cb5"
+        },
+        "KR_SGI_H071": {
+          "test_cells": 96,
+          "train_donors_sha256": "606bcb67c8dcfb42826a2f1db9552155674917b101e22bc07a5a789c2ce01f3c"
+        },
+        "KR_SGI_H080": {
+          "test_cells": 96,
+          "train_donors_sha256": "a2241d24dcc388a75bba6434ee1729585a0c738ff1a22fae6a56beb252540001"
+        },
+        "KR_SGI_H096": {
+          "test_cells": 91,
+          "train_donors_sha256": "01514f9f0588b135bbc18b1d800dfcbce10f7f89d61afb0fa014263af1564417"
+        },
+        "KR_SGI_H120": {
+          "test_cells": 95,
+          "train_donors_sha256": "7dfd85bea19aaa0936db7e86fdb55641d093f1de259c1120cf8b151fe8a5c0d8"
+        },
+        "KR_SGI_H133": {
+          "test_cells": 93,
+          "train_donors_sha256": "6258517cdb13fdd78f81ecf7aa5e9d4cd4ea2873aa45e1de992a931b6fb8f17c"
+        },
+        "KR_SGI_H144": {
+          "test_cells": 96,
+          "train_donors_sha256": "34c8148998b80debe15482d304bdac79af01aa9d369fc3302445edb8ac416825"
+        },
+        "KR_SGI_H160": {
+          "test_cells": 96,
+          "train_donors_sha256": "c547ba643dafc2f9d8a62a5b253fc8852686cd948bbaf0bba282fcca78e04434"
+        },
+        "SG_HEL_H002": {
+          "test_cells": 96,
+          "train_donors_sha256": "7d782e7f2e6e0ea2c1738088f5f1a81e9624364ff5801cb18e38d0d155ea0034"
+        },
+        "SG_HEL_H011": {
+          "test_cells": 91,
+          "train_donors_sha256": "57ee10b4c3ded6f7d1941fe520d43f83811b25fc5236e461dcdb4af1144c632c"
+        },
+        "SG_HEL_H048": {
+          "test_cells": 91,
+          "train_donors_sha256": "e51aad931f4fe21c55ea756479ca7a8608e9dd455b1a6f9c727bb3d5a947267a"
+        },
+        "SG_HEL_H053": {
+          "test_cells": 96,
+          "train_donors_sha256": "adee88695ece2c168ac5913aaad827c4ac6f5097db58cfc4535732c142f8f76e"
+        },
+        "SG_HEL_H060": {
+          "test_cells": 96,
+          "train_donors_sha256": "ab21fe7ba64dacb74f3c3fd57b845bee283527dd9c9fa5bd0f155435e4545fb8"
+        },
+        "SG_HEL_H069": {
+          "test_cells": 91,
+          "train_donors_sha256": "b2bbdb3348e07d6bc6b0c08b89f51bcf3b5d447d61fe77fa48a178eeb9265248"
+        },
+        "SG_HEL_H127": {
+          "test_cells": 90,
+          "train_donors_sha256": "a6003b0fe3951658511290295049f1441d222adfc8f5177bce7367bb468a3a4f"
+        },
+        "SG_HEL_H15a": {
+          "test_cells": 96,
+          "train_donors_sha256": "5426a3082e892b99fffabf40664bcd9d9f419ebc9cefc9efa717731b74d42304"
+        },
+        "SG_HEL_H164": {
+          "test_cells": 96,
+          "train_donors_sha256": "00547912feb58f4d7e078650b8c8e2352857e5e7ee304576da1f9f2fc79dfe12"
+        },
+        "SG_HEL_H188": {
+          "test_cells": 92,
+          "train_donors_sha256": "78706811008d12fd2fd6f99705647504b71d65562adb785027bff3bc18fb5d12"
+        },
+        "SG_HEL_H193": {
+          "test_cells": 93,
+          "train_donors_sha256": "204ac9da66e99e0d02f85f82ed1086e14422ce586ab80612d10fe013c1df16d1"
+        },
+        "SG_HEL_H198": {
+          "test_cells": 91,
+          "train_donors_sha256": "80e9b56855890b721b840ed3bac4533611100e0164d0cd42810c8b97adb546a2"
+        },
+        "SG_HEL_H269": {
+          "test_cells": 89,
+          "train_donors_sha256": "a39e08a44a3fbe4d704a06f43a756c2c107c5f3f7c715786034132de8a3aaa54"
+        },
+        "SG_HEL_H270": {
+          "test_cells": 91,
+          "train_donors_sha256": "c74ece58d86f6e9d81da4a8cf9318d534e99c4bc52d51670ef083526ab5328d4"
+        },
+        "SG_HEL_H275": {
+          "test_cells": 91,
+          "train_donors_sha256": "218bf34b6a216e1a0f69c11d34f413f7b46b60f4f386ee1c60c7c0ea23586d37"
+        },
+        "SG_HEL_H291": {
+          "test_cells": 96,
+          "train_donors_sha256": "49086e54092fceafc4756ec259e12410fcc40242d1d4afc75d69d418f7bbbf4f"
+        },
+        "SG_HEL_H336": {
+          "test_cells": 96,
+          "train_donors_sha256": "04911ada23c008a0805a81804184809ec0f17b02a5956380d7cf28f24e9f0193"
+        },
+        "SG_HEL_H342": {
+          "test_cells": 96,
+          "train_donors_sha256": "22afc24f9156c973b45127735c806f7f251564b35549ebb62ea869c67cb97412"
+        },
+        "SG_HEL_H371": {
+          "test_cells": 95,
+          "train_donors_sha256": "021cc5d3692499385c8a9c216017e1c7875474a7d6ef03ee202aaa751c388fcb"
+        },
+        "SG_HEL_H379": {
+          "test_cells": 96,
+          "train_donors_sha256": "92f783d7c01102bd17328d30984d4a2155383fa07d4e6fccebe740db1907ea25"
+        },
+        "SG_HEL_H427": {
+          "test_cells": 96,
+          "train_donors_sha256": "802fd67709442f86bfee684418854820a368e0d509e0394bd277d26db54350b8"
+        },
+        "SG_HEL_H464": {
+          "test_cells": 86,
+          "train_donors_sha256": "1b85d0ca3a8b972c588db92fdb23ae3443a9bd80833dc222c8792181b9e9117e"
+        },
+        "TH_MAH_H003": {
+          "test_cells": 89,
+          "train_donors_sha256": "f9738de29ee41fa27b8f17b5f2ada154d4706f36c75b7e1bb668692096f4d429"
+        },
+        "TH_MAH_H028": {
+          "test_cells": 89,
+          "train_donors_sha256": "a59cca67073263c18b965839a3b77338517f03f8a531af9fecbefbb3a4528660"
+        },
+        "TH_MAH_H031": {
+          "test_cells": 96,
+          "train_donors_sha256": "84d2e77d90f2a3bca3ca1bff388badaea4ed9ee1287720a2ab490cd14088af0f"
+        },
+        "TH_MAH_H054": {
+          "test_cells": 91,
+          "train_donors_sha256": "ab64f48a23185a78bd37191b26027aeb9db906b5f0b47e414ed07722ea18671b"
+        }
+      },
+      "full_shape": [
+        4395,
+        35477
+      ],
+      "geneformer": {
+        "baseline_embedding_shape": [
+          4395,
+          256
+        ],
+        "collapse_stats": {
+          "collapsed_duplicate_columns": 0,
+          "input_columns_mapped": 19512,
+          "input_genes": 35477,
+          "kept_genes": 19512
+        },
+        "detected_median": 2059.0,
+        "truncated_cells_gt2048": 2219
+      },
+      "labels_sha256": "70102759e9aafa238fff39dad974cf7f888a3d7d09fb975f97b9588662b3e76a",
+      "scgpt": {
+        "baseline_embedding_shape": [
+          4395,
+          512
+        ],
+        "detected_max": 5187,
+        "detected_median": 2090.0,
+        "folding_A1_windows_total": 9940,
+        "folding_A2_windows_total": 10770,
+        "mapping_info": {
+          "duplicate_symbol_columns_collapsed": 0,
+          "input_gene_columns": 35477,
+          "unique_input_symbols": 35468,
+          "unique_vocab_symbols_retained": 23969,
+          "vocab_gene_columns": 23969
+        },
+        "truncated_cells_gt1199": 3816,
+        "truncated_rate": 0.868259385665529,
+        "unique_input_symbols": 35468,
+        "unique_symbol_loss_rate": 0.32420773655125745,
+        "unique_symbols_lost": 11499,
+        "unique_vocab_retained": 23969
+      }
+    },
+    "kang": {
+      "barcodes_sha256": "6c4a41a1b8f5dff91da818d188fe0dd6f031b71b9425117ab9e4c44ab0bbe17c",
+      "cells": 2567,
+      "cells_match": true,
+      "classes": [
+        "B cells",
+        "CD14+ Monocytes",
+        "CD4 T cells",
+        "CD8 T cells",
+        "Dendritic cells",
+        "FCGR3A+ Monocytes",
+        "Megakaryocytes",
+        "NK cells"
+      ],
+      "donor_ids": [
+        "101",
+        "1015",
+        "1016",
+        "1039",
+        "107",
+        "1244",
+        "1256",
+        "1488"
+      ],
+      "donor_split_hash": "64b4640de446064198f8f3e0dd0360254255f184e103befbe0669bc75a8c4194",
+      "donors": 8,
+      "donors_sha256": "3c81f77dee8ee88fa75a7c4cc3970a536490dd9cb67e544764c7837435fee417",
+      "expected_cells": 2567,
+      "folds": {
+        "101": {
+          "test_cells": 332,
+          "train_donors_sha256": "29d0ceb2f1b8698df85b5398d3c002749d79d085219abfe0cac0e0fc785e7c63"
+        },
+        "1015": {
+          "test_cells": 350,
+          "train_donors_sha256": "914f951dd50daa1167c222da104147e7ad6421b0fb46d3cca1a59bd361fac940"
+        },
+        "1016": {
+          "test_cells": 327,
+          "train_donors_sha256": "da5a1b51a6efaa66d93b382a2672cf838efc52f9e20bc0aa4f2da3c8756bdce0"
+        },
+        "1039": {
+          "test_cells": 246,
+          "train_donors_sha256": "ab275c2cb6057d3ec02fb784da08258e2abdd11ed41ad78e432cf1162cb6a6a4"
+        },
+        "107": {
+          "test_cells": 250,
+          "train_donors_sha256": "a557980cdcc55048cc5b725104e36f5ce032ba7b51fa6d93dd3e3ffbcb8e763e"
+        },
+        "1244": {
+          "test_cells": 361,
+          "train_donors_sha256": "c1c167d9566120c8ee75374d73ebcfd8724fe703b8e24cc32be9859215e758d7"
+        },
+        "1256": {
+          "test_cells": 340,
+          "train_donors_sha256": "6a64ca837b8d076d661aa6859114a71e5a90b5f314e9ca1cf32b00bab540874f"
+        },
+        "1488": {
+          "test_cells": 361,
+          "train_donors_sha256": "98d7ea47528a58a7f901c4243533a3d9858aacc0b7b52ff628337271a36d01ea"
+        }
+      },
+      "full_shape": [
+        12315,
+        35635
+      ],
+      "geneformer": {
+        "baseline_embedding_shape": [
+          2567,
+          256
+        ],
+        "collapse_stats": {
+          "collapsed_duplicate_columns": 0,
+          "input_columns_mapped": 21438,
+          "input_genes": 35635,
+          "kept_genes": 21438
+        },
+        "detected_median": 520.0,
+        "truncated_cells_gt2048": 0
+      },
+      "labels_sha256": "713be47c22676af2ad78ed0394518a452fee0fa2d8bb7648ce8bc22a778bb2cf",
+      "scgpt": {
+        "baseline_embedding_shape": [
+          2567,
+          512
+        ],
+        "detected_max": 1906,
+        "detected_median": 498.0,
+        "folding_A1_windows_total": 2614,
+        "folding_A2_windows_total": 2614,
+        "mapping_info": {
+          "duplicate_symbol_columns_collapsed": 2369,
+          "input_gene_columns": 35635,
+          "unique_input_symbols": 32938,
+          "unique_vocab_symbols_retained": 26747,
+          "vocab_gene_columns": 29116
+        },
+        "truncated_cells_gt1199": 47,
+        "truncated_rate": 0.018309310479158552,
+        "unique_input_symbols": 32938,
+        "unique_symbol_loss_rate": 0.18795919606533487,
+        "unique_symbols_lost": 6191,
+        "unique_vocab_retained": 26747
+      }
+    },
+    "wilk": {
+      "barcodes_sha256": "ae8580cbd4ed0cdd84bc08af00848a3c3270012035240d7b62315d28c05e4228",
+      "cells": 2100,
+      "cells_match": true,
+      "classes": [
+        "B cells",
+        "CD14+ Monocytes",
+        "CD4 T cells",
+        "CD8 T cells",
+        "Dendritic cells",
+        "FCGR3A+ Monocytes",
+        "NK cells",
+        "Platelet"
+      ],
+      "donor_ids": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "H6"
+      ],
+      "donor_split_hash": "7b8ec7814937456c10950940ec9a2ebb623ad6319ea8e273519c80c3c9c5a605",
+      "donors": 6,
+      "donors_sha256": "d4275702934780ed65178f8e9f45f2cf3dfe34f1c847b9dc4ab54c87added1f1",
+      "expected_cells": 2100,
+      "folds": {
+        "H1": {
+          "test_cells": 356,
+          "train_donors_sha256": "821807639043dbbee37e60ee55da87c321aa375d210613504e27d6a204c5c7d9"
+        },
+        "H2": {
+          "test_cells": 377,
+          "train_donors_sha256": "865fd7e2237aca558f4249c385add126e3a817be9a0ed0fc1364ad6adb332356"
+        },
+        "H3": {
+          "test_cells": 314,
+          "train_donors_sha256": "82cd2496d081362561d2ec712d40960b60763e59c93cb460713061f042d69fbd"
+        },
+        "H4": {
+          "test_cells": 355,
+          "train_donors_sha256": "06de21ecc6098ba1e2e875ef4728921a2433e433980458e2772b7b8215d88485"
+        },
+        "H5": {
+          "test_cells": 363,
+          "train_donors_sha256": "ead4807bd10aa6e81b38881fe24bcc722240dedbcd9a943a12fb35abfafe29ed"
+        },
+        "H6": {
+          "test_cells": 335,
+          "train_donors_sha256": "71b24f7ad9676cc2f5d9937fbf617b703a111b0be6ef240553f5e84e6085197a"
+        }
+      },
+      "full_shape": [
+        14974,
+        24591
+      ],
+      "geneformer": {
+        "baseline_embedding_shape": [
+          2100,
+          256
+        ],
+        "collapse_stats": {
+          "collapsed_duplicate_columns": 0,
+          "input_columns_mapped": 17459,
+          "input_genes": 24591,
+          "kept_genes": 17459
+        },
+        "detected_median": 974.5,
+        "truncated_cells_gt2048": 0
+      },
+      "labels_sha256": "fddab902df30ff0199aff52edcfc8d7d306e027d48ce52a8243d07886b42b6cb",
+      "scgpt": {
+        "baseline_embedding_shape": [
+          2100,
+          512
+        ],
+        "detected_max": 1881,
+        "detected_median": 980.5,
+        "folding_A1_windows_total": 2712,
+        "folding_A2_windows_total": 2712,
+        "mapping_info": {
+          "duplicate_symbol_columns_collapsed": 0,
+          "input_gene_columns": 24591,
+          "unique_input_symbols": 24590,
+          "unique_vocab_symbols_retained": 19663,
+          "vocab_gene_columns": 19663
+        },
+        "truncated_cells_gt1199": 612,
+        "truncated_rate": 0.2914285714285714,
+        "unique_input_symbols": 24590,
+        "unique_symbol_loss_rate": 0.20036600244001626,
+        "unique_symbols_lost": 4927,
+        "unique_vocab_retained": 19663
+      }
+    }
+  },
+  "device": {
+    "cpu_count": 4,
+    "cuda_available": false,
+    "platform": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "torch": "2.4.1+cpu"
+  },
+  "disk": {
+    "free_gb": 117.351186432,
+    "total_gb": 161.042399232
+  },
+  "files": {
+    "aida_counts": {
+      "bytes": 20484785,
+      "exists": true,
+      "path": "data/raw/cb024_r1/selected_counts.npz",
+      "sha256": "a00536fcf1ca0bb209bb34d79c5e4fbbd97b0e5bd0553991d1f7d909dcacbeda"
+    },
+    "aida_manifest": {
+      "bytes": 126238,
+      "exists": true,
+      "path": "experiments/CB-024-R1-aida-confirmatory/sampling_manifest.csv.gz",
+      "sha256": "2ce688a1427d2527696818b2f80d63a89e8887c29bbd99902fe253e8529f293a"
+    },
+    "aida_var": {
+      "bytes": 1408802,
+      "exists": true,
+      "path": "data/raw/cb024_r1/selected_var.json",
+      "sha256": "aded2db3ee69300dc01ea128941a342a5d379dca9b1e289a8598433ecb4bd998"
+    },
+    "cb004_embeddings": {
+      "bytes": 4445359,
+      "exists": true,
+      "path": "experiments/CB-004/embeddings_pilot.npz",
+      "sha256": "09a1038b66c8896f36579a1e08ae5b733b98935ab522c9ec6c06b7788329ba38"
+    },
+    "cb010_embeddings": {
+      "bytes": 8890494,
+      "exists": true,
+      "path": "experiments/CB-010/embeddings_pilot.npz",
+      "sha256": "1f142515b3625fdb4823fbbc0e87af71f28fd99f52e9c98f4781e7e2856e9978"
+    },
+    "cb024_embeddings": {
+      "bytes": 12571517,
+      "exists": true,
+      "path": "experiments/CB-024-R1-aida-confirmatory/embeddings.npz",
+      "sha256": "5cae27625bae613d126920760bab36ea58bd756c481ec75d243fdf5944c1ef65"
+    },
+    "geneformer_config": {
+      "bytes": 565,
+      "exists": true,
+      "path": "data/raw/cb004/Geneformer-V1-10M_config.json",
+      "sha256": "9cf69ca3bdb0215c4188b54c451b6f02adfe68b8f66011a57d0f32845133fd4b"
+    },
+    "geneformer_weights": {
+      "bytes": 41183536,
+      "exists": true,
+      "path": "data/raw/cb004/Geneformer-V1-10M_model.safetensors",
+      "sha256": "a5e33a757431643b3697de7ef6127950cdc49e06e58d4266b3a3ab191b683f14"
+    },
+    "gf_mapping_dict": {
+      "bytes": 584125,
+      "exists": true,
+      "path": "data/raw/cb004/geneformer_gene_dictionaries_30m_ensembl_mapping_dict_gc30M.pkl",
+      "sha256": "eac0fb0b3007267871b6305ac0003ceba19d4f28d85686cb9067ecf142787869"
+    },
+    "gf_median_dict": {
+      "bytes": 940965,
+      "exists": true,
+      "path": "data/raw/cb004/geneformer_gene_dictionaries_30m_gene_median_dictionary_gc30M.pkl",
+      "sha256": "b3b589bb5ec75040d05fc44dd6bf0184cf87f3c362cf158d196a6ed3b7fe5f39"
+    },
+    "gf_token_dict": {
+      "bytes": 788424,
+      "exists": true,
+      "path": "data/raw/cb004/geneformer_gene_dictionaries_30m_token_dictionary_gc30M.pkl",
+      "sha256": "ab9dc40973fa5224d77b793e2fd114cacf3d08423ed9c4c49caf0ba9c7f218f1"
+    },
+    "scgpt_args": {
+      "bytes": 1194,
+      "exists": true,
+      "path": "data/raw/cb010/args.json",
+      "sha256": "1e7f50dd1229e9901a330e6ca1b6d1810748bfe37bca396a30407f742f50942c"
+    },
+    "scgpt_checkpoint": {
+      "bytes": 155981354,
+      "exists": true,
+      "path": "data/raw/cb010/best_model.pt",
+      "sha256": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41"
+    },
+    "scgpt_vocab": {
+      "bytes": 761427,
+      "exists": true,
+      "path": "data/raw/cb010/vocab.json",
+      "sha256": "9b8df99caf1da1d58f0b7c7f871c64b75f2c5fba256d1f18fe14b29c4529e64c"
+    }
+  },
+  "generated_utc": "2026-12-23T05:15:05.489880+00:00",
+  "hgnc": {
+    "bytes": 17077322,
+    "downloaded_utc": "2026-12-23T05:15:18.373581+00:00",
+    "path": "results/runtime_compiler_2026_12/artifacts/hgnc_complete_set.txt",
+    "sha256": "fc4222387a3a348f28f535ceb61155ac4924812ce980af51b7a36c9db09a2165",
+    "url": "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt"
+  },
+  "seed": 20261220,
+  "unknowns": []
+}

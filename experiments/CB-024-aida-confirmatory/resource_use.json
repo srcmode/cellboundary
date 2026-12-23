@@ -1,0 +1,23 @@
+{
+  "days": {
+    "2026-12-22": {
+      "compute_seconds": 283.403,
+      "model_seconds": 0
+    }
+  },
+  "events": [
+    {
+      "date_dubai": "2026-12-22",
+      "free_disk_gb_after": 106,
+      "kind": "compute",
+      "note": "CB024 preparation stopped at donor allocation gate",
+      "seconds": 283.403
+    }
+  ],
+  "resource_limits": {
+    "daily_compute_hours": 8,
+    "daily_model_hours": 4,
+    "disk_free_floor_gb": 100
+  },
+  "timezone": "Asia/Dubai"
+}

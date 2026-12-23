@@ -1,0 +1,391 @@
+{
+  "gates": [
+    {
+      "corrective_actions": [
+        "Supply the missing fields from source evidence before claiming compatibility."
+      ],
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+      ],
+      "findings": [
+        "Required provenance fields are missing and remain UNKNOWN."
+      ],
+      "gate": "manifest_completeness",
+      "missing_information": [
+        "candidate.cells.donor_ids",
+        "candidate.cells.ids",
+        "candidate.genes.ids",
+        "candidate.genes.namespace",
+        "candidate.genes.vocabulary_version",
+        "candidate.labels.definitions",
+        "candidate.labels.vocabulary",
+        "candidate.model.architecture",
+        "candidate.model.input_dimension",
+        "candidate.model.training_vocabulary",
+        "candidate.model.version",
+        "candidate.preprocessing.input_scale",
+        "candidate.preprocessing.steps",
+        "reference.cells.donor_ids",
+        "reference.cells.ids",
+        "reference.genes.ids",
+        "reference.genes.namespace",
+        "reference.genes.vocabulary_version",
+        "reference.labels.definitions",
+        "reference.labels.vocabulary",
+        "reference.model.architecture",
+        "reference.model.input_dimension",
+        "reference.model.training_vocabulary",
+        "reference.model.version",
+        "reference.preprocessing.input_scale",
+        "reference.preprocessing.steps"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+      ],
+      "findings": [
+        "Cell identity cannot be established."
+      ],
+      "gate": "cell_identity",
+      "missing_information": [
+        "candidate.cells.ids",
+        "reference.cells.ids"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [
+        "Record namespace, vocabulary version and explicit gene identifiers with mapping provenance."
+      ],
+      "details": {},
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+      ],
+      "findings": [
+        "Gene identity or vocabulary evidence is incomplete."
+      ],
+      "gate": "gene_vocabulary",
+      "missing_information": [
+        "candidate.genes.ids",
+        "candidate.genes.namespace",
+        "candidate.genes.vocabulary_version",
+        "reference.genes.ids",
+        "reference.genes.namespace",
+        "reference.genes.vocabulary_version"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [
+        "Record the exact input scale and preprocessing steps from source evidence."
+      ],
+      "details": {
+        "values": {
+          "candidate": null,
+          "reference": null
+        }
+      },
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+      ],
+      "findings": [
+        "Input scale is missing or not a recognised documented scale. No transformation was inferred."
+      ],
+      "gate": "input_scale",
+      "missing_information": [
+        "candidate.preprocessing.input_scale",
+        "reference.preprocessing.input_scale"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/model_manifest.json"
+      ],
+      "findings": [
+        "Checkpoint identity cannot be established from model names alone."
+      ],
+      "gate": "checkpoint",
+      "missing_information": [
+        "candidate.model.architecture",
+        "candidate.model.input_dimension",
+        "candidate.model.training_vocabulary",
+        "candidate.model.version",
+        "candidate.preprocessing.steps",
+        "reference.model.architecture",
+        "reference.model.input_dimension",
+        "reference.model.training_vocabulary",
+        "reference.model.version",
+        "reference.preprocessing.steps"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "details": {
+        "candidate": {},
+        "reference": {}
+      },
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+      ],
+      "findings": [
+        "Truncation burden cannot be established."
+      ],
+      "gate": "truncation",
+      "missing_information": [
+        "candidate.truncation.rule",
+        "candidate.truncation.sequence_limit",
+        "candidate.truncation.total_cells",
+        "candidate.truncation.truncated_cells",
+        "reference.truncation.rule",
+        "reference.truncation.sequence_limit",
+        "reference.truncation.total_cells",
+        "reference.truncation.truncated_cells"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "details": {
+        "candidate": {
+          "excluded_labels": [],
+          "unlisted_labels": [],
+          "vocabulary_size": null
+        },
+        "reference": {
+          "excluded_labels": [],
+          "unlisted_labels": [],
+          "vocabulary_size": null
+        }
+      },
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+      ],
+      "findings": [
+        "Label semantics cannot be established from names alone."
+      ],
+      "gate": "label_compatibility",
+      "missing_information": [
+        "candidate.labels.definitions",
+        "candidate.labels.mapping_version",
+        "candidate.labels.vocabulary",
+        "reference.labels.definitions",
+        "reference.labels.mapping_version",
+        "reference.labels.vocabulary"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+      ],
+      "findings": [
+        "Rejection behaviour cannot be established."
+      ],
+      "gate": "label_rejection",
+      "missing_information": [
+        "candidate.labels.rejection.supported",
+        "reference.labels.rejection.supported"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "details": {},
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+      ],
+      "findings": [
+        "Donor separation is unverified, not confirmed absent leakage."
+      ],
+      "gate": "donor_leakage",
+      "missing_information": [
+        "candidate.cells.donor_ids",
+        "candidate.cells.ids",
+        "candidate.cells.partitions.train_and_test",
+        "reference.cells.donor_ids",
+        "reference.cells.ids",
+        "reference.cells.partitions.train_and_test"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "details": {
+        "candidate": {
+          "evidence_refs": [],
+          "status": null
+        },
+        "reference": {
+          "evidence_refs": [],
+          "status": null
+        }
+      },
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+      ],
+      "findings": [
+        "Pretraining overlap is potential or UNKNOWN. Missing documentation is not evidence of absence."
+      ],
+      "gate": "pretraining_overlap",
+      "missing_information": [
+        "candidate.pretraining_overlap.status",
+        "reference.pretraining_overlap.status"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "details": {
+        "candidate": {},
+        "reference": {}
+      },
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+      ],
+      "findings": [
+        "Batch and confounder structure is not fully crossed in recorded counts."
+      ],
+      "gate": "batch_confounders",
+      "missing_information": [
+        "candidate.batch.batch_by_group",
+        "reference.batch.batch_by_group"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "details": {
+        "candidate": {
+          "exact_equal": true,
+          "maximum_absolute_difference": 0.0,
+          "median_cosine": 1.0,
+          "minimum_cosine": 0.9999999999999998,
+          "replicates": 2
+        },
+        "reference": {
+          "exact_equal": true,
+          "maximum_absolute_difference": 0.0,
+          "median_cosine": 1.0,
+          "minimum_cosine": 0.9999999999999998,
+          "replicates": 2
+        }
+      },
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/runtime_embeddings.npz"
+      ],
+      "findings": [
+        "Recorded repeat evidence is exact or within its recorded tolerance across at least two replicates. Label flips are claimed only where recorded."
+      ],
+      "gate": "stability",
+      "missing_information": [],
+      "result": "PASS"
+    },
+    {
+      "corrective_actions": [],
+      "details": {
+        "candidate": {
+          "kind": "embedding",
+          "shape": [
+            24,
+            512
+          ]
+        },
+        "reference": {
+          "kind": "embedding",
+          "shape": [
+            24,
+            512
+          ]
+        }
+      },
+      "evidence_refs": [
+        "experiments/CB-014-runtime-reproducibility/runtime_embeddings.npz"
+      ],
+      "findings": [
+        "Recorded artifact kind and shape are compatible with the named operation."
+      ],
+      "gate": "artifact_compatibility",
+      "missing_information": [],
+      "result": "PASS"
+    }
+  ],
+  "inputs": {
+    "candidate_artifact_id": "CB014-scgpt-rep2",
+    "input_hashes": {
+      "experiments/CB-014-runtime-reproducibility/dataset_manifest.json": "357e8de7a8dc3a1de8c168dc7e1fc64f0b29645a74e277b60e4f0df5a0b4596c",
+      "experiments/CB-014-runtime-reproducibility/model_manifest.json": "1769627c1ebae56c68e6024289057107c033c2e9f55f0d07d7264d7a25f6789a",
+      "experiments/CB-014-runtime-reproducibility/runtime_embeddings.npz": "6a5c5e87c0020275eebd02a956ee437b8bb23daee9b53c1032c2a72a35a0e1d4"
+    },
+    "reference_artifact_id": "CB014-scgpt-rep1"
+  },
+  "missing_information": [
+    "candidate.batch.batch_by_group",
+    "candidate.cells.donor_ids",
+    "candidate.cells.ids",
+    "candidate.cells.partitions.train_and_test",
+    "candidate.genes.ids",
+    "candidate.genes.namespace",
+    "candidate.genes.vocabulary_version",
+    "candidate.labels.definitions",
+    "candidate.labels.mapping_version",
+    "candidate.labels.rejection.supported",
+    "candidate.labels.vocabulary",
+    "candidate.model.architecture",
+    "candidate.model.input_dimension",
+    "candidate.model.training_vocabulary",
+    "candidate.model.version",
+    "candidate.preprocessing.input_scale",
+    "candidate.preprocessing.steps",
+    "candidate.pretraining_overlap.status",
+    "candidate.truncation.rule",
+    "candidate.truncation.sequence_limit",
+    "candidate.truncation.total_cells",
+    "candidate.truncation.truncated_cells",
+    "reference.batch.batch_by_group",
+    "reference.cells.donor_ids",
+    "reference.cells.ids",
+    "reference.cells.partitions.train_and_test",
+    "reference.genes.ids",
+    "reference.genes.namespace",
+    "reference.genes.vocabulary_version",
+    "reference.labels.definitions",
+    "reference.labels.mapping_version",
+    "reference.labels.rejection.supported",
+    "reference.labels.vocabulary",
+    "reference.model.architecture",
+    "reference.model.input_dimension",
+    "reference.model.training_vocabulary",
+    "reference.model.version",
+    "reference.preprocessing.input_scale",
+    "reference.preprocessing.steps",
+    "reference.pretraining_overlap.status",
+    "reference.truncation.rule",
+    "reference.truncation.sequence_limit",
+    "reference.truncation.total_cells",
+    "reference.truncation.truncated_cells"
+  ],
+  "operation": "direct_embedding_comparison",
+  "overall_disposition": "UNKNOWN",
+  "reproducibility": {
+    "deterministic_run_id": "sha256 of canonical manifests, operation, input hashes and engine version",
+    "engine": "cellboundary.transfer_preflight",
+    "engine_version": "1.0",
+    "foundation_inference_run": false,
+    "network_used": false,
+    "schema_version": "1.0"
+  },
+  "run_id": "d12239eb2d30dcc179dc45fc25b8f02c9a24f13be01b437695622b2b20d001b3",
+  "schema_version": "1.0",
+  "warnings": [
+    "Overall disposition does not conceal individual FAIL or UNKNOWN gates.",
+    "Compatibility on recorded fields is not proof of biological validity.",
+    "No numerical trust score is produced."
+  ]
+}

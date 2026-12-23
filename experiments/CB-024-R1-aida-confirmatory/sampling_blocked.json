@@ -1,0 +1,18 @@
+{
+  "experiment_id": "CB-025",
+  "status": "STOPPED_BEFORE_DONOR_SELECTION",
+  "blockers": [
+    "free disk 103118737408 bytes below frozen floor 107374182400 bytes"
+  ],
+  "free_disk_bytes": 103118737408,
+  "free_disk_gib": 96.03680801391602,
+  "free_disk_floor_bytes": 107374182400,
+  "shortfall_bytes": 4255444992,
+  "donor_selection_performed": false,
+  "sampling_performed": false,
+  "models_run": false,
+  "performance_inspected": false,
+  "hash_mismatches": {},
+  "runtime_seconds": 270.55497312545776,
+  "peak_rss_gib": 0.14161300659179688
+}

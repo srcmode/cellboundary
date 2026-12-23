@@ -1,0 +1,44 @@
+{
+  "caps": {
+    "daily_compute_hours": 8,
+    "daily_model_hours": 4,
+    "free_disk_floor_bytes": 107374182400
+  },
+  "experiment_id": "CB-024-R1",
+  "fingerprint": "b457de4c97f92398304a2691c1b22f09b34bdb94e5e4fcf36cc54f93ac87c923",
+  "fixed_stage_projection_seconds": 1800,
+  "free_disk_bytes": 117153976320,
+  "gate_cells": 256,
+  "gate_chunks": {
+    "geneformer": {
+      "artifacts": "miss",
+      "seconds": 203.20505666732788,
+      "sha256": "8638657508a3dbb77c26d0a3140bb56d443fe0b657abceeeef9cfda9227a2fa2",
+      "start": 0,
+      "stop": 256
+    },
+    "scgpt": {
+      "artifacts": "miss",
+      "seconds": 472.8912088871002,
+      "sha256": "22637c063dcfd437c0cced9bef0a18d6ab7f762dd26483d33f3566b2caa76ed4",
+      "start": 0,
+      "stop": 256
+    }
+  },
+  "gate_seconds": 676.0962655544281,
+  "input_checks": {
+    "counts": true,
+    "label_gate": true,
+    "sampling_manifest": true,
+    "var": true
+  },
+  "opening_known_same_day_compute_seconds": 2824.821,
+  "pass": true,
+  "peak_rss_gib": 1.62371826171875,
+  "performance_inspected": false,
+  "projected_model_hours_total": 3.2242220997305897,
+  "projected_model_seconds_total": 11607.199559030123,
+  "projected_same_day_compute_hours": 4.508930138735128,
+  "projected_same_day_compute_seconds": 16232.148499446459,
+  "stage": "runtime_gate"
+}

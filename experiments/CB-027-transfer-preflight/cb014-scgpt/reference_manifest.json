@@ -1,0 +1,79 @@
+{
+  "artifact": {
+    "kind": "embedding",
+    "shape": [
+      24,
+      512
+    ]
+  },
+  "artifact_id": "CB014-scgpt-rep1",
+  "dataset": {
+    "id": "CB014 Wilk pilot subset",
+    "organism": "human",
+    "provenance": "experiments/CB-014-runtime-reproducibility/dataset_manifest.json",
+    "version": "24 cells"
+  },
+  "evidence_refs": [
+    "experiments/CB-014-runtime-reproducibility/runtime_embeddings.npz",
+    "experiments/CB-014-runtime-reproducibility/model_manifest.json",
+    "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+  ],
+  "gate_evidence": {
+    "artifact_compatibility": [
+      "experiments/CB-014-runtime-reproducibility/runtime_embeddings.npz"
+    ],
+    "batch_confounders": [
+      "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+    ],
+    "cell_identity": [
+      "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+    ],
+    "checkpoint": [
+      "experiments/CB-014-runtime-reproducibility/model_manifest.json"
+    ],
+    "donor_leakage": [
+      "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+    ],
+    "gene_vocabulary": [
+      "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+    ],
+    "input_scale": [
+      "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+    ],
+    "label_compatibility": [
+      "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+    ],
+    "label_rejection": [
+      "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+    ],
+    "manifest_completeness": [
+      "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+    ],
+    "pretraining_overlap": [
+      "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+    ],
+    "stability": [
+      "experiments/CB-014-runtime-reproducibility/runtime_embeddings.npz"
+    ],
+    "truncation": [
+      "experiments/CB-014-runtime-reproducibility/dataset_manifest.json"
+    ]
+  },
+  "model": {
+    "checkpoint_sha256": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+    "id": "scgpt"
+  },
+  "provenance": {
+    "source_refs": [
+      "experiments/CB-014-runtime-reproducibility/runtime_embeddings.npz"
+    ]
+  },
+  "schema_version": "1.0",
+  "stability": {
+    "exact_equal": true,
+    "maximum_absolute_difference": 0.0,
+    "median_cosine": 1.0,
+    "minimum_cosine": 0.9999999999999998,
+    "replicates": 2
+  }
+}

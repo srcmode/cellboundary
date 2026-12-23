@@ -1,0 +1,276 @@
+{
+  "audit": "independent protocol audit",
+  "resource_limits": {
+    "daily_compute_hours": 8,
+    "daily_model_hours": 4,
+    "disk_free_floor_gb": 100,
+    "disk_total_gb": 500,
+    "free_disk_gib_after_planning": 105.1673583984375,
+    "model_seconds": 0,
+    "planning_compute_seconds": 26.722819566726685,
+    "projected_geneformer_inference_hours_4512_cells": 0.7469866666666667,
+    "projected_scgpt_inference_hours_4512_cells": 2.7773866666666667
+  },
+  "checks_passed": [
+    "allocation arithmetic and Singapore share and equal country effective sample size",
+    "complete label set union with no overlap and no unlisted labels",
+    "CB018 and CB015 planning means and standard deviations and correlations",
+    "cap 12 projected standard deviation arithmetic subject to harmonic mean note",
+    "key per endpoint power scenarios within Monte Carlo error",
+    "materiality wording does not claim proof of true effect above 0.01",
+    "country results descriptive only and equal country weighting sensitivity only",
+    "replacement same country and same library set before sampling only",
+    "leave one donor out leakage controls at protocol level",
+    "Holm correction covers two primary tests",
+    "resource limits match machine readable caps and planning spend is zero",
+    "runtime inference arithmetic for 4512 cells",
+    "preregistration and power artifact and power script hashes match metadata",
+    "no donor selection and no sampling and no embeddings and no models and no performance inspection flags",
+    "original CB024 record preserved and CB020 FAIL unchanged and publication and push blocked"
+  ],
+  "discrepancies": [
+    "joint power keeps correlation 0.575 after marginal variance inflation while variance decomposition implies correlation near 0.395 at 72 cells",
+    "null scenario uses base standard deviations rather than projected standard deviations",
+    "projection harmonic mean cell count is not stated in protocol",
+    "R1 label gate artifact lacks class totals and label counts by country and excluded fractions",
+    "eligible donor counts cannot be rebuilt from R1 artifact alone because donor level metadata and exclusion reasons are absent",
+    "runtime projection excludes preprocessing and logistic folds and bootstrap and artifact writing",
+    "free disk margin above floor is small and record unit is GiB while floor is stated in GB"
+  ],
+  "donor_selection_performed": false,
+  "embeddings_extracted": false,
+  "experiment_id": "CB-024-R1",
+  "feasibility_recomputed": {
+    "donor_level_rebuild_possible_from_r1_artifact": false,
+    "eligible_donors": {
+      "JP": 88,
+      "KR": 155,
+      "SG": 121,
+      "TH": 45,
+      "total": 409
+    },
+    "eligible_per_occupied_set": {
+      "JP": {
+        "max": 12,
+        "median": 10.0,
+        "min": 1
+      },
+      "KR": {
+        "max": 15,
+        "median": 14.0,
+        "min": 12
+      },
+      "SG": {
+        "max": 10,
+        "median": 5.5,
+        "min": 2
+      },
+      "TH": {
+        "max": 14,
+        "median": 11.5,
+        "min": 8
+      }
+    },
+    "equal_country_weight_effective_sample_size": 32.89719626168224,
+    "max_library_disjoint_donors": 47,
+    "max_sampled_cells": 4512,
+    "occupied_library_sets": {
+      "JP": 10,
+      "KR": 11,
+      "SG": 22,
+      "TH": 4,
+      "total": 47
+    },
+    "population_sums_match_eligible": true,
+    "prior_donors": {
+      "by_country": {
+        "JP": 5,
+        "KR": 5,
+        "SG": 6,
+        "TH": 4
+      },
+      "cb015": 20,
+      "cb018": 20,
+      "intersection": 20,
+      "union": 20
+    },
+    "sex_sums_match_eligible": true,
+    "singapore_share": 0.46808510638297873
+  },
+  "hashes_verified": {
+    "power_artifact_sha256": "ab233cdeb429d916e184908c156c6570c9d41f2d0efa051be476ed52042fac55",
+    "power_script_sha256": "9a1a283fb577ec6b85c6d2981bd087416ea02b203a5ba524c0ef176660eb039d",
+    "preregistration_sha256": "51848eaf429ee9c9884c1f4ebd3a7831030cedca3506e9c07605f8926a2b5c33"
+  },
+  "label_gate": {
+    "excluded_author_labels": 9,
+    "listed_absent": 0,
+    "mapped_author_labels": 26,
+    "observed_author_labels": 35,
+    "original_excluded_fraction_by_country": {
+      "JP": 0.083164,
+      "KR": 0.098242,
+      "SG": 0.06809,
+      "TH": 0.111653
+    },
+    "original_smallest_class_cells": 13796,
+    "original_smallest_class_donors_at_least_5": 439,
+    "overlap": 0,
+    "r1_artifact_has_class_totals": false,
+    "r1_artifact_has_excluded_fractions": false,
+    "r1_artifact_has_label_counts_by_country": false,
+    "union_equals_observed": true,
+    "unlisted": 0
+  },
+  "limitations": [
+    "planning inputs rest on 20 exploratory donors with different country mix and fewer training donors and cap 20 sampling",
+    "true effects near 0.01 in magnitude may end inconclusive",
+    "Thailand country result rests on four donors and remains descriptive",
+    "Singapore weighting limits transport beyond stated allocation",
+    "private pretraining exposure cannot be excluded",
+    "official preprocessing equivalence is not claimed"
+  ],
+  "models_run": false,
+  "performance_inspected": false,
+  "planning_inputs_recomputed": {
+    "cb015_sensitivity": {
+      "cells_per_donor_mean": 145.0,
+      "correlation": 0.5910744355697872,
+      "donors": 20,
+      "geneformer": {
+        "mean": -0.048796648442626926,
+        "sd": 0.020322227442907827
+      },
+      "scgpt": {
+        "mean": -0.0341150783729354,
+        "sd": 0.022557146038845295
+      }
+    },
+    "cb018": {
+      "cells_per_donor_mean": 146.45,
+      "correlation": 0.57513869664438,
+      "donors": 20,
+      "geneformer": {
+        "between_var": 0,
+        "mean": -0.047175669254159676,
+        "projected_sd_n72": 0.02904603524502541,
+        "projected_sd_n96": 0.025154604401410166,
+        "sd": 0.01697921930607901,
+        "within_var_at_observed_n": 0.0004165385222856726
+      },
+      "scgpt": {
+        "between_var": 0.00016313858916045665,
+        "mean": -0.03325527381303299,
+        "projected_sd_n72": 0.029829636870769935,
+        "projected_sd_n96": 0.026610901415991383,
+        "sd": 0.022837590573870078,
+        "within_var_at_observed_n": 0.0003584169540592628
+      }
+    },
+    "projected_correlation_from_variance_decomposition_n72": 0.395,
+    "projection_arithmetic_mean_sd_n72": {
+      "geneformer": 0.029108,
+      "scgpt": 0.029869
+    },
+    "projection_implied_harmonic_mean_cells": {
+      "geneformer": 145.831,
+      "scgpt": 145.976
+    }
+  },
+  "power_replication": {
+    "delta_minus_0_015_projected_sd": {
+      "artifact_joint": 0.800365,
+      "artifact_material_disadvantage": [
+        0.866595,
+        0.87483
+      ],
+      "audit_joint": 0.801245,
+      "audit_joint_corrected_correlation_0_395": 0.789475,
+      "audit_material_disadvantage": [
+        0.867485,
+        0.874795
+      ]
+    },
+    "delta_minus_0_01_projected_sd": {
+      "artifact_material_disadvantage": [
+        0.479705,
+        0.48435
+      ],
+      "artifact_nonzero_disadvantage": [
+        0.554095,
+        0.572045
+      ],
+      "audit_material_disadvantage": [
+        0.477645,
+        0.48477
+      ],
+      "audit_nonzero_disadvantage": [
+        0.55266,
+        0.57186
+      ]
+    },
+    "delta_minus_0_02_projected_sd": {
+      "artifact_joint": 0.981085,
+      "artifact_material_disadvantage": [
+        0.988485,
+        0.990135
+      ],
+      "audit_joint": 0.981005,
+      "audit_material_disadvantage": [
+        0.988295,
+        0.990385
+      ]
+    },
+    "detectable_delta_n47_projected_sd": {
+      "geneformer_power_80": 0.013062154944677568,
+      "geneformer_power_90": 0.014926051636185015,
+      "scgpt_power_80": 0.013414544720563736,
+      "scgpt_power_90": 0.01532872546858231
+    },
+    "draws": 200000,
+    "method": "bivariate normal donor differences with t interval and Holm adjusted t p values as approximation",
+    "null_projected_sd_audit_false_material_disadvantage": [
+      0.00883,
+      0.00797
+    ],
+    "planning_means_projected_sd": {
+      "artifact_joint": 1.0,
+      "artifact_material_disadvantage": [
+        1.0,
+        1.0
+      ],
+      "audit_joint": 1.0,
+      "audit_material_disadvantage": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "required_revisions": [
+    "freeze primary estimator as unweighted mean donor paired difference for point estimate and bootstrap and sign flip testing",
+    "state cap sampled class near balanced donor accuracy as donor outcome",
+    "freeze per endpoint claim success wording or define joint success and correct joint power correlation handling",
+    "freeze deterministic selection stratum order and cycling and library skip handling and reserve order and same set replacement filtering",
+    "freeze donor loss handling after sampling",
+    "complete and hash R1 label gate artifact before donor selection",
+    "freeze sign flip draw count and seed and plus one rule and state intervals are not simultaneous",
+    "freeze checkpoint hashes and preprocessing config and logistic settings and calibration method and secondary endpoint definitions before sampling",
+    "add claim boundary wording that new donors do not guarantee new library sets or batches relative to CB015 and CB018",
+    "add cumulative daily cap accounting and one unit disk floor check and full runtime accounting"
+  ],
+  "sampling_authorized_by_audit": false,
+  "sampling_performed": false,
+  "selected_donor_ids_recorded": false,
+  "sources_checked": [
+    "docs/preregistrations/cb024_r1_aida_confirmatory.md",
+    "experiments/CB-024-R1-aida-confirmatory/power_feasibility.json",
+    "experiments/CB-024-R1-aida-confirmatory/power_feasibility_report.md",
+    "experiments/CB-024-R1-aida-confirmatory/experiment_metadata.json",
+    "experiments/CB-024-R1-aida-confirmatory/resource_use.json",
+    "original CB024 preregistration and infeasible audit artifacts",
+    "CB015 and CB018 prediction artifacts for planning inputs only",
+    "configs/compute_limits.json",
+    "configs/compute_limits.json"
+  ],
+  "verdict": "REQUIRES_REVISION"
+}

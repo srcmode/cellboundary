@@ -1,0 +1,4561 @@
+{
+  "experiment_id": "CB-024-R1",
+  "scope": "normal disease primary blood cells JP KR SG TH after Lonza control exclusion",
+  "mapped": {
+    "naive_B": "B cells",
+    "memory_B_unknown": "B cells",
+    "atypical_B": "B cells",
+    "B_unknown": "B cells",
+    "memory_B_IGHMhi": "B cells",
+    "memory_B_IGHMlo": "B cells",
+    "CD4+_T_naive": "CD4 T cells",
+    "CD4+_T_cm": "CD4 T cells",
+    "CD4+_T_em": "CD4 T cells",
+    "Treg": "CD4 T cells",
+    "CD4+_T_cyt": "CD4 T cells",
+    "CD4+_T_unknown": "CD4 T cells",
+    "CD8+_T_naive": "CD8 T cells",
+    "CD8+_T_GZMBhi": "CD8 T cells",
+    "CD8+_T_GZMKhi": "CD8 T cells",
+    "CD8+_T_unknown": "CD8 T cells",
+    "CD16+_NK": "NK cells",
+    "CD56+_NK": "NK cells",
+    "NK_unknown": "NK cells",
+    "CD14+_Monocyte": "CD14 monocytes",
+    "CD16+_Monocyte": "FCGR3A monocytes",
+    "cDC2": "dendritic cells",
+    "cDC1": "dendritic cells",
+    "pDC": "dendritic cells",
+    "DC_SIGLEC6hi": "dendritic cells",
+    "Platelet": "platelet or megakaryocyte lineage"
+  },
+  "excluded": [
+    "T_unknown",
+    "Myeloid_unknown",
+    "MAIT",
+    "gdT_GZMKhi",
+    "gdT_GZMBhi",
+    "ILC",
+    "dnT",
+    "Plasma_Cell",
+    "CD34_HSPC"
+  ],
+  "classes": [
+    "B cells",
+    "CD4 T cells",
+    "CD8 T cells",
+    "NK cells",
+    "CD14 monocytes",
+    "FCGR3A monocytes",
+    "dendritic cells",
+    "platelet or megakaryocyte lineage"
+  ],
+  "observed_author_labels": [
+    "B_unknown",
+    "CD14+_Monocyte",
+    "CD16+_Monocyte",
+    "CD16+_NK",
+    "CD34_HSPC",
+    "CD4+_T_cm",
+    "CD4+_T_cyt",
+    "CD4+_T_em",
+    "CD4+_T_naive",
+    "CD4+_T_unknown",
+    "CD56+_NK",
+    "CD8+_T_GZMBhi",
+    "CD8+_T_GZMKhi",
+    "CD8+_T_naive",
+    "CD8+_T_unknown",
+    "DC_SIGLEC6hi",
+    "ILC",
+    "MAIT",
+    "Myeloid_unknown",
+    "NK_unknown",
+    "Plasma_Cell",
+    "Platelet",
+    "T_unknown",
+    "Treg",
+    "atypical_B",
+    "cDC1",
+    "cDC2",
+    "dnT",
+    "gdT_GZMBhi",
+    "gdT_GZMKhi",
+    "memory_B_IGHMhi",
+    "memory_B_IGHMlo",
+    "memory_B_unknown",
+    "naive_B",
+    "pDC"
+  ],
+  "unlisted": [],
+  "listed_absent_in_scope": [],
+  "author_label_counts_by_country": [
+    {
+      "country": "JP",
+      "author_label": "B_unknown",
+      "cells": 892
+    },
+    {
+      "country": "JP",
+      "author_label": "CD14+_Monocyte",
+      "cells": 53158
+    },
+    {
+      "country": "JP",
+      "author_label": "CD16+_Monocyte",
+      "cells": 9259
+    },
+    {
+      "country": "JP",
+      "author_label": "CD16+_NK",
+      "cells": 34504
+    },
+    {
+      "country": "JP",
+      "author_label": "CD34_HSPC",
+      "cells": 38
+    },
+    {
+      "country": "JP",
+      "author_label": "CD4+_T_cm",
+      "cells": 26506
+    },
+    {
+      "country": "JP",
+      "author_label": "CD4+_T_cyt",
+      "cells": 2897
+    },
+    {
+      "country": "JP",
+      "author_label": "CD4+_T_em",
+      "cells": 6305
+    },
+    {
+      "country": "JP",
+      "author_label": "CD4+_T_naive",
+      "cells": 40279
+    },
+    {
+      "country": "JP",
+      "author_label": "CD4+_T_unknown",
+      "cells": 8101
+    },
+    {
+      "country": "JP",
+      "author_label": "CD56+_NK",
+      "cells": 1467
+    },
+    {
+      "country": "JP",
+      "author_label": "CD8+_T_GZMBhi",
+      "cells": 9809
+    },
+    {
+      "country": "JP",
+      "author_label": "CD8+_T_GZMKhi",
+      "cells": 6245
+    },
+    {
+      "country": "JP",
+      "author_label": "CD8+_T_naive",
+      "cells": 21985
+    },
+    {
+      "country": "JP",
+      "author_label": "CD8+_T_unknown",
+      "cells": 11743
+    },
+    {
+      "country": "JP",
+      "author_label": "DC_SIGLEC6hi",
+      "cells": 159
+    },
+    {
+      "country": "JP",
+      "author_label": "ILC",
+      "cells": 188
+    },
+    {
+      "country": "JP",
+      "author_label": "MAIT",
+      "cells": 6945
+    },
+    {
+      "country": "JP",
+      "author_label": "Myeloid_unknown",
+      "cells": 4481
+    },
+    {
+      "country": "JP",
+      "author_label": "NK_unknown",
+      "cells": 1383
+    },
+    {
+      "country": "JP",
+      "author_label": "Plasma_Cell",
+      "cells": 472
+    },
+    {
+      "country": "JP",
+      "author_label": "Platelet",
+      "cells": 1534
+    },
+    {
+      "country": "JP",
+      "author_label": "T_unknown",
+      "cells": 3789
+    },
+    {
+      "country": "JP",
+      "author_label": "Treg",
+      "cells": 4529
+    },
+    {
+      "country": "JP",
+      "author_label": "atypical_B",
+      "cells": 863
+    },
+    {
+      "country": "JP",
+      "author_label": "cDC1",
+      "cells": 137
+    },
+    {
+      "country": "JP",
+      "author_label": "cDC2",
+      "cells": 2563
+    },
+    {
+      "country": "JP",
+      "author_label": "dnT",
+      "cells": 132
+    },
+    {
+      "country": "JP",
+      "author_label": "gdT_GZMBhi",
+      "cells": 3430
+    },
+    {
+      "country": "JP",
+      "author_label": "gdT_GZMKhi",
+      "cells": 4383
+    },
+    {
+      "country": "JP",
+      "author_label": "memory_B_IGHMhi",
+      "cells": 2490
+    },
+    {
+      "country": "JP",
+      "author_label": "memory_B_IGHMlo",
+      "cells": 4741
+    },
+    {
+      "country": "JP",
+      "author_label": "memory_B_unknown",
+      "cells": 822
+    },
+    {
+      "country": "JP",
+      "author_label": "naive_B",
+      "cells": 9949
+    },
+    {
+      "country": "JP",
+      "author_label": "pDC",
+      "cells": 700
+    },
+    {
+      "country": "KR",
+      "author_label": "B_unknown",
+      "cells": 2272
+    },
+    {
+      "country": "KR",
+      "author_label": "CD14+_Monocyte",
+      "cells": 54943
+    },
+    {
+      "country": "KR",
+      "author_label": "CD16+_Monocyte",
+      "cells": 13048
+    },
+    {
+      "country": "KR",
+      "author_label": "CD16+_NK",
+      "cells": 50929
+    },
+    {
+      "country": "KR",
+      "author_label": "CD34_HSPC",
+      "cells": 28
+    },
+    {
+      "country": "KR",
+      "author_label": "CD4+_T_cm",
+      "cells": 31662
+    },
+    {
+      "country": "KR",
+      "author_label": "CD4+_T_cyt",
+      "cells": 4603
+    },
+    {
+      "country": "KR",
+      "author_label": "CD4+_T_em",
+      "cells": 6764
+    },
+    {
+      "country": "KR",
+      "author_label": "CD4+_T_naive",
+      "cells": 46116
+    },
+    {
+      "country": "KR",
+      "author_label": "CD4+_T_unknown",
+      "cells": 12121
+    },
+    {
+      "country": "KR",
+      "author_label": "CD56+_NK",
+      "cells": 2195
+    },
+    {
+      "country": "KR",
+      "author_label": "CD8+_T_GZMBhi",
+      "cells": 13209
+    },
+    {
+      "country": "KR",
+      "author_label": "CD8+_T_GZMKhi",
+      "cells": 8507
+    },
+    {
+      "country": "KR",
+      "author_label": "CD8+_T_naive",
+      "cells": 25476
+    },
+    {
+      "country": "KR",
+      "author_label": "CD8+_T_unknown",
+      "cells": 15333
+    },
+    {
+      "country": "KR",
+      "author_label": "DC_SIGLEC6hi",
+      "cells": 298
+    },
+    {
+      "country": "KR",
+      "author_label": "ILC",
+      "cells": 154
+    },
+    {
+      "country": "KR",
+      "author_label": "MAIT",
+      "cells": 5350
+    },
+    {
+      "country": "KR",
+      "author_label": "Myeloid_unknown",
+      "cells": 8196
+    },
+    {
+      "country": "KR",
+      "author_label": "NK_unknown",
+      "cells": 6647
+    },
+    {
+      "country": "KR",
+      "author_label": "Plasma_Cell",
+      "cells": 332
+    },
+    {
+      "country": "KR",
+      "author_label": "Platelet",
+      "cells": 8383
+    },
+    {
+      "country": "KR",
+      "author_label": "T_unknown",
+      "cells": 14752
+    },
+    {
+      "country": "KR",
+      "author_label": "Treg",
+      "cells": 2987
+    },
+    {
+      "country": "KR",
+      "author_label": "atypical_B",
+      "cells": 1793
+    },
+    {
+      "country": "KR",
+      "author_label": "cDC1",
+      "cells": 179
+    },
+    {
+      "country": "KR",
+      "author_label": "cDC2",
+      "cells": 4465
+    },
+    {
+      "country": "KR",
+      "author_label": "dnT",
+      "cells": 176
+    },
+    {
+      "country": "KR",
+      "author_label": "gdT_GZMBhi",
+      "cells": 2337
+    },
+    {
+      "country": "KR",
+      "author_label": "gdT_GZMKhi",
+      "cells": 4756
+    },
+    {
+      "country": "KR",
+      "author_label": "memory_B_IGHMhi",
+      "cells": 3737
+    },
+    {
+      "country": "KR",
+      "author_label": "memory_B_IGHMlo",
+      "cells": 5926
+    },
+    {
+      "country": "KR",
+      "author_label": "memory_B_unknown",
+      "cells": 1260
+    },
+    {
+      "country": "KR",
+      "author_label": "naive_B",
+      "cells": 6547
+    },
+    {
+      "country": "KR",
+      "author_label": "pDC",
+      "cells": 1784
+    },
+    {
+      "country": "SG",
+      "author_label": "B_unknown",
+      "cells": 1295
+    },
+    {
+      "country": "SG",
+      "author_label": "CD14+_Monocyte",
+      "cells": 59171
+    },
+    {
+      "country": "SG",
+      "author_label": "CD16+_Monocyte",
+      "cells": 16107
+    },
+    {
+      "country": "SG",
+      "author_label": "CD16+_NK",
+      "cells": 42359
+    },
+    {
+      "country": "SG",
+      "author_label": "CD34_HSPC",
+      "cells": 26
+    },
+    {
+      "country": "SG",
+      "author_label": "CD4+_T_cm",
+      "cells": 34775
+    },
+    {
+      "country": "SG",
+      "author_label": "CD4+_T_cyt",
+      "cells": 4799
+    },
+    {
+      "country": "SG",
+      "author_label": "CD4+_T_em",
+      "cells": 8012
+    },
+    {
+      "country": "SG",
+      "author_label": "CD4+_T_naive",
+      "cells": 44289
+    },
+    {
+      "country": "SG",
+      "author_label": "CD4+_T_unknown",
+      "cells": 11524
+    },
+    {
+      "country": "SG",
+      "author_label": "CD56+_NK",
+      "cells": 1464
+    },
+    {
+      "country": "SG",
+      "author_label": "CD8+_T_GZMBhi",
+      "cells": 16936
+    },
+    {
+      "country": "SG",
+      "author_label": "CD8+_T_GZMKhi",
+      "cells": 9695
+    },
+    {
+      "country": "SG",
+      "author_label": "CD8+_T_naive",
+      "cells": 21538
+    },
+    {
+      "country": "SG",
+      "author_label": "CD8+_T_unknown",
+      "cells": 17849
+    },
+    {
+      "country": "SG",
+      "author_label": "DC_SIGLEC6hi",
+      "cells": 303
+    },
+    {
+      "country": "SG",
+      "author_label": "ILC",
+      "cells": 194
+    },
+    {
+      "country": "SG",
+      "author_label": "MAIT",
+      "cells": 6357
+    },
+    {
+      "country": "SG",
+      "author_label": "Myeloid_unknown",
+      "cells": 3963
+    },
+    {
+      "country": "SG",
+      "author_label": "NK_unknown",
+      "cells": 3692
+    },
+    {
+      "country": "SG",
+      "author_label": "Plasma_Cell",
+      "cells": 511
+    },
+    {
+      "country": "SG",
+      "author_label": "Platelet",
+      "cells": 2439
+    },
+    {
+      "country": "SG",
+      "author_label": "T_unknown",
+      "cells": 4512
+    },
+    {
+      "country": "SG",
+      "author_label": "Treg",
+      "cells": 5328
+    },
+    {
+      "country": "SG",
+      "author_label": "atypical_B",
+      "cells": 1489
+    },
+    {
+      "country": "SG",
+      "author_label": "cDC1",
+      "cells": 162
+    },
+    {
+      "country": "SG",
+      "author_label": "cDC2",
+      "cells": 4051
+    },
+    {
+      "country": "SG",
+      "author_label": "dnT",
+      "cells": 104
+    },
+    {
+      "country": "SG",
+      "author_label": "gdT_GZMBhi",
+      "cells": 4030
+    },
+    {
+      "country": "SG",
+      "author_label": "gdT_GZMKhi",
+      "cells": 4478
+    },
+    {
+      "country": "SG",
+      "author_label": "memory_B_IGHMhi",
+      "cells": 3157
+    },
+    {
+      "country": "SG",
+      "author_label": "memory_B_IGHMlo",
+      "cells": 5875
+    },
+    {
+      "country": "SG",
+      "author_label": "memory_B_unknown",
+      "cells": 1069
+    },
+    {
+      "country": "SG",
+      "author_label": "naive_B",
+      "cells": 12722
+    },
+    {
+      "country": "SG",
+      "author_label": "pDC",
+      "cells": 771
+    },
+    {
+      "country": "TH",
+      "author_label": "B_unknown",
+      "cells": 404
+    },
+    {
+      "country": "TH",
+      "author_label": "CD14+_Monocyte",
+      "cells": 16296
+    },
+    {
+      "country": "TH",
+      "author_label": "CD16+_Monocyte",
+      "cells": 4312
+    },
+    {
+      "country": "TH",
+      "author_label": "CD16+_NK",
+      "cells": 18816
+    },
+    {
+      "country": "TH",
+      "author_label": "CD34_HSPC",
+      "cells": 38
+    },
+    {
+      "country": "TH",
+      "author_label": "CD4+_T_cm",
+      "cells": 10744
+    },
+    {
+      "country": "TH",
+      "author_label": "CD4+_T_cyt",
+      "cells": 1183
+    },
+    {
+      "country": "TH",
+      "author_label": "CD4+_T_em",
+      "cells": 2609
+    },
+    {
+      "country": "TH",
+      "author_label": "CD4+_T_naive",
+      "cells": 14531
+    },
+    {
+      "country": "TH",
+      "author_label": "CD4+_T_unknown",
+      "cells": 3672
+    },
+    {
+      "country": "TH",
+      "author_label": "CD56+_NK",
+      "cells": 698
+    },
+    {
+      "country": "TH",
+      "author_label": "CD8+_T_GZMBhi",
+      "cells": 4887
+    },
+    {
+      "country": "TH",
+      "author_label": "CD8+_T_GZMKhi",
+      "cells": 2997
+    },
+    {
+      "country": "TH",
+      "author_label": "CD8+_T_naive",
+      "cells": 12744
+    },
+    {
+      "country": "TH",
+      "author_label": "CD8+_T_unknown",
+      "cells": 5500
+    },
+    {
+      "country": "TH",
+      "author_label": "DC_SIGLEC6hi",
+      "cells": 73
+    },
+    {
+      "country": "TH",
+      "author_label": "ILC",
+      "cells": 104
+    },
+    {
+      "country": "TH",
+      "author_label": "MAIT",
+      "cells": 2599
+    },
+    {
+      "country": "TH",
+      "author_label": "Myeloid_unknown",
+      "cells": 2762
+    },
+    {
+      "country": "TH",
+      "author_label": "NK_unknown",
+      "cells": 1484
+    },
+    {
+      "country": "TH",
+      "author_label": "Plasma_Cell",
+      "cells": 196
+    },
+    {
+      "country": "TH",
+      "author_label": "Platelet",
+      "cells": 1440
+    },
+    {
+      "country": "TH",
+      "author_label": "T_unknown",
+      "cells": 3254
+    },
+    {
+      "country": "TH",
+      "author_label": "Treg",
+      "cells": 1515
+    },
+    {
+      "country": "TH",
+      "author_label": "atypical_B",
+      "cells": 422
+    },
+    {
+      "country": "TH",
+      "author_label": "cDC1",
+      "cells": 49
+    },
+    {
+      "country": "TH",
+      "author_label": "cDC2",
+      "cells": 1146
+    },
+    {
+      "country": "TH",
+      "author_label": "dnT",
+      "cells": 48
+    },
+    {
+      "country": "TH",
+      "author_label": "gdT_GZMBhi",
+      "cells": 1834
+    },
+    {
+      "country": "TH",
+      "author_label": "gdT_GZMKhi",
+      "cells": 3223
+    },
+    {
+      "country": "TH",
+      "author_label": "memory_B_IGHMhi",
+      "cells": 985
+    },
+    {
+      "country": "TH",
+      "author_label": "memory_B_IGHMlo",
+      "cells": 1972
+    },
+    {
+      "country": "TH",
+      "author_label": "memory_B_unknown",
+      "cells": 443
+    },
+    {
+      "country": "TH",
+      "author_label": "naive_B",
+      "cells": 2526
+    },
+    {
+      "country": "TH",
+      "author_label": "pDC",
+      "cells": 402
+    }
+  ],
+  "broad_class_counts_by_country": [
+    {
+      "country": "JP",
+      "broad_label": "B cells",
+      "cells": 19757
+    },
+    {
+      "country": "JP",
+      "broad_label": "CD14 monocytes",
+      "cells": 53158
+    },
+    {
+      "country": "JP",
+      "broad_label": "CD4 T cells",
+      "cells": 88617
+    },
+    {
+      "country": "JP",
+      "broad_label": "CD8 T cells",
+      "cells": 49782
+    },
+    {
+      "country": "JP",
+      "broad_label": "FCGR3A monocytes",
+      "cells": 9259
+    },
+    {
+      "country": "JP",
+      "broad_label": "NK cells",
+      "cells": 37354
+    },
+    {
+      "country": "JP",
+      "broad_label": "dendritic cells",
+      "cells": 3559
+    },
+    {
+      "country": "JP",
+      "broad_label": "platelet or megakaryocyte lineage",
+      "cells": 1534
+    },
+    {
+      "country": "KR",
+      "broad_label": "B cells",
+      "cells": 21535
+    },
+    {
+      "country": "KR",
+      "broad_label": "CD14 monocytes",
+      "cells": 54943
+    },
+    {
+      "country": "KR",
+      "broad_label": "CD4 T cells",
+      "cells": 104253
+    },
+    {
+      "country": "KR",
+      "broad_label": "CD8 T cells",
+      "cells": 62525
+    },
+    {
+      "country": "KR",
+      "broad_label": "FCGR3A monocytes",
+      "cells": 13048
+    },
+    {
+      "country": "KR",
+      "broad_label": "NK cells",
+      "cells": 59771
+    },
+    {
+      "country": "KR",
+      "broad_label": "dendritic cells",
+      "cells": 6726
+    },
+    {
+      "country": "KR",
+      "broad_label": "platelet or megakaryocyte lineage",
+      "cells": 8383
+    },
+    {
+      "country": "SG",
+      "broad_label": "B cells",
+      "cells": 25607
+    },
+    {
+      "country": "SG",
+      "broad_label": "CD14 monocytes",
+      "cells": 59171
+    },
+    {
+      "country": "SG",
+      "broad_label": "CD4 T cells",
+      "cells": 108727
+    },
+    {
+      "country": "SG",
+      "broad_label": "CD8 T cells",
+      "cells": 66018
+    },
+    {
+      "country": "SG",
+      "broad_label": "FCGR3A monocytes",
+      "cells": 16107
+    },
+    {
+      "country": "SG",
+      "broad_label": "NK cells",
+      "cells": 47515
+    },
+    {
+      "country": "SG",
+      "broad_label": "dendritic cells",
+      "cells": 5287
+    },
+    {
+      "country": "SG",
+      "broad_label": "platelet or megakaryocyte lineage",
+      "cells": 2439
+    },
+    {
+      "country": "TH",
+      "broad_label": "B cells",
+      "cells": 6752
+    },
+    {
+      "country": "TH",
+      "broad_label": "CD14 monocytes",
+      "cells": 16296
+    },
+    {
+      "country": "TH",
+      "broad_label": "CD4 T cells",
+      "cells": 34254
+    },
+    {
+      "country": "TH",
+      "broad_label": "CD8 T cells",
+      "cells": 26128
+    },
+    {
+      "country": "TH",
+      "broad_label": "FCGR3A monocytes",
+      "cells": 4312
+    },
+    {
+      "country": "TH",
+      "broad_label": "NK cells",
+      "cells": 20998
+    },
+    {
+      "country": "TH",
+      "broad_label": "dendritic cells",
+      "cells": 1670
+    },
+    {
+      "country": "TH",
+      "broad_label": "platelet or megakaryocyte lineage",
+      "cells": 1440
+    }
+  ],
+  "class_gate": {
+    "B cells": {
+      "cells": 73651,
+      "donors_at_least_5": 584,
+      "pass": true
+    },
+    "CD4 T cells": {
+      "cells": 335851,
+      "donors_at_least_5": 589,
+      "pass": true
+    },
+    "CD8 T cells": {
+      "cells": 204453,
+      "donors_at_least_5": 588,
+      "pass": true
+    },
+    "NK cells": {
+      "cells": 165638,
+      "donors_at_least_5": 586,
+      "pass": true
+    },
+    "CD14 monocytes": {
+      "cells": 183568,
+      "donors_at_least_5": 589,
+      "pass": true
+    },
+    "FCGR3A monocytes": {
+      "cells": 42726,
+      "donors_at_least_5": 587,
+      "pass": true
+    },
+    "dendritic cells": {
+      "cells": 17242,
+      "donors_at_least_5": 559,
+      "pass": true
+    },
+    "platelet or megakaryocyte lineage": {
+      "cells": 13796,
+      "donors_at_least_5": 439,
+      "pass": true
+    }
+  },
+  "excluded_by_country": {
+    "JP": {
+      "cells": 286878,
+      "excluded_cells": 23858,
+      "excluded_fraction": 0.08316427192046794
+    },
+    "KR": {
+      "cells": 367265,
+      "excluded_cells": 36081,
+      "excluded_fraction": 0.09824241351612596
+    },
+    "SG": {
+      "cells": 355046,
+      "excluded_cells": 24175,
+      "excluded_fraction": 0.0680897686496961
+    },
+    "TH": {
+      "cells": 125908,
+      "excluded_cells": 14058,
+      "excluded_fraction": 0.11165295294977284
+    }
+  },
+  "excluded_by_donor": {
+    "JP_RIK_H001": {
+      "country": "JP",
+      "cells": 226,
+      "excluded_cells": 6,
+      "excluded_fraction": 0.02654867256637168
+    },
+    "JP_RIK_H002": {
+      "country": "JP",
+      "cells": 920,
+      "excluded_cells": 85,
+      "excluded_fraction": 0.09239130434782608
+    },
+    "JP_RIK_H003": {
+      "country": "JP",
+      "cells": 641,
+      "excluded_cells": 23,
+      "excluded_fraction": 0.0358814352574103
+    },
+    "JP_RIK_H004": {
+      "country": "JP",
+      "cells": 435,
+      "excluded_cells": 17,
+      "excluded_fraction": 0.03908045977011494
+    },
+    "JP_RIK_H005": {
+      "country": "JP",
+      "cells": 685,
+      "excluded_cells": 29,
+      "excluded_fraction": 0.042335766423357665
+    },
+    "JP_RIK_H006": {
+      "country": "JP",
+      "cells": 850,
+      "excluded_cells": 15,
+      "excluded_fraction": 0.01764705882352941
+    },
+    "JP_RIK_H007": {
+      "country": "JP",
+      "cells": 77,
+      "excluded_cells": 4,
+      "excluded_fraction": 0.05194805194805195
+    },
+    "JP_RIK_H008": {
+      "country": "JP",
+      "cells": 546,
+      "excluded_cells": 6,
+      "excluded_fraction": 0.01098901098901099
+    },
+    "JP_RIK_H009": {
+      "country": "JP",
+      "cells": 733,
+      "excluded_cells": 41,
+      "excluded_fraction": 0.05593451568894952
+    },
+    "JP_RIK_H010": {
+      "country": "JP",
+      "cells": 1289,
+      "excluded_cells": 106,
+      "excluded_fraction": 0.08223429014740109
+    },
+    "JP_RIK_H011": {
+      "country": "JP",
+      "cells": 1130,
+      "excluded_cells": 63,
+      "excluded_fraction": 0.05575221238938053
+    },
+    "JP_RIK_H012": {
+      "country": "JP",
+      "cells": 844,
+      "excluded_cells": 24,
+      "excluded_fraction": 0.02843601895734597
+    },
+    "JP_RIK_H013": {
+      "country": "JP",
+      "cells": 1265,
+      "excluded_cells": 84,
+      "excluded_fraction": 0.06640316205533597
+    },
+    "JP_RIK_H014": {
+      "country": "JP",
+      "cells": 1037,
+      "excluded_cells": 58,
+      "excluded_fraction": 0.055930568948891035
+    },
+    "JP_RIK_H015": {
+      "country": "JP",
+      "cells": 877,
+      "excluded_cells": 26,
+      "excluded_fraction": 0.029646522234891677
+    },
+    "JP_RIK_H016": {
+      "country": "JP",
+      "cells": 1693,
+      "excluded_cells": 267,
+      "excluded_fraction": 0.1577082102776137
+    },
+    "JP_RIK_H017": {
+      "country": "JP",
+      "cells": 1884,
+      "excluded_cells": 127,
+      "excluded_fraction": 0.06740976645435244
+    },
+    "JP_RIK_H018": {
+      "country": "JP",
+      "cells": 1649,
+      "excluded_cells": 75,
+      "excluded_fraction": 0.04548211036992116
+    },
+    "JP_RIK_H019": {
+      "country": "JP",
+      "cells": 1908,
+      "excluded_cells": 202,
+      "excluded_fraction": 0.10587002096436059
+    },
+    "JP_RIK_H020": {
+      "country": "JP",
+      "cells": 1763,
+      "excluded_cells": 137,
+      "excluded_fraction": 0.07770845150311968
+    },
+    "JP_RIK_H021": {
+      "country": "JP",
+      "cells": 1880,
+      "excluded_cells": 103,
+      "excluded_fraction": 0.054787234042553194
+    },
+    "JP_RIK_H022": {
+      "country": "JP",
+      "cells": 2026,
+      "excluded_cells": 175,
+      "excluded_fraction": 0.0863770977295163
+    },
+    "JP_RIK_H023": {
+      "country": "JP",
+      "cells": 346,
+      "excluded_cells": 21,
+      "excluded_fraction": 0.06069364161849711
+    },
+    "JP_RIK_H024": {
+      "country": "JP",
+      "cells": 2124,
+      "excluded_cells": 166,
+      "excluded_fraction": 0.07815442561205273
+    },
+    "JP_RIK_H025": {
+      "country": "JP",
+      "cells": 2216,
+      "excluded_cells": 197,
+      "excluded_fraction": 0.08889891696750903
+    },
+    "JP_RIK_H026": {
+      "country": "JP",
+      "cells": 1962,
+      "excluded_cells": 120,
+      "excluded_fraction": 0.06116207951070336
+    },
+    "JP_RIK_H027": {
+      "country": "JP",
+      "cells": 1817,
+      "excluded_cells": 126,
+      "excluded_fraction": 0.0693450742982939
+    },
+    "JP_RIK_H028": {
+      "country": "JP",
+      "cells": 2116,
+      "excluded_cells": 130,
+      "excluded_fraction": 0.06143667296786389
+    },
+    "JP_RIK_H029": {
+      "country": "JP",
+      "cells": 2214,
+      "excluded_cells": 183,
+      "excluded_fraction": 0.08265582655826559
+    },
+    "JP_RIK_H030": {
+      "country": "JP",
+      "cells": 1778,
+      "excluded_cells": 79,
+      "excluded_fraction": 0.04443194600674916
+    },
+    "JP_RIK_H031": {
+      "country": "JP",
+      "cells": 2520,
+      "excluded_cells": 193,
+      "excluded_fraction": 0.07658730158730159
+    },
+    "JP_RIK_H032": {
+      "country": "JP",
+      "cells": 2402,
+      "excluded_cells": 318,
+      "excluded_fraction": 0.13238967527060783
+    },
+    "JP_RIK_H033": {
+      "country": "JP",
+      "cells": 2285,
+      "excluded_cells": 88,
+      "excluded_fraction": 0.03851203501094092
+    },
+    "JP_RIK_H034": {
+      "country": "JP",
+      "cells": 2377,
+      "excluded_cells": 202,
+      "excluded_fraction": 0.08498106857383256
+    },
+    "JP_RIK_H035": {
+      "country": "JP",
+      "cells": 2026,
+      "excluded_cells": 130,
+      "excluded_fraction": 0.06416584402764067
+    },
+    "JP_RIK_H036": {
+      "country": "JP",
+      "cells": 1973,
+      "excluded_cells": 156,
+      "excluded_fraction": 0.07906741003547897
+    },
+    "JP_RIK_H037": {
+      "country": "JP",
+      "cells": 2188,
+      "excluded_cells": 107,
+      "excluded_fraction": 0.04890310786106033
+    },
+    "JP_RIK_H038": {
+      "country": "JP",
+      "cells": 2201,
+      "excluded_cells": 250,
+      "excluded_fraction": 0.11358473421172194
+    },
+    "JP_RIK_H039": {
+      "country": "JP",
+      "cells": 2354,
+      "excluded_cells": 132,
+      "excluded_fraction": 0.056074766355140186
+    },
+    "JP_RIK_H040": {
+      "country": "JP",
+      "cells": 2296,
+      "excluded_cells": 349,
+      "excluded_fraction": 0.1520034843205575
+    },
+    "JP_RIK_H041": {
+      "country": "JP",
+      "cells": 2031,
+      "excluded_cells": 115,
+      "excluded_fraction": 0.05662235352043329
+    },
+    "JP_RIK_H042": {
+      "country": "JP",
+      "cells": 2591,
+      "excluded_cells": 450,
+      "excluded_fraction": 0.17367811655731377
+    },
+    "JP_RIK_H043": {
+      "country": "JP",
+      "cells": 2187,
+      "excluded_cells": 144,
+      "excluded_fraction": 0.06584362139917696
+    },
+    "JP_RIK_H044": {
+      "country": "JP",
+      "cells": 2394,
+      "excluded_cells": 126,
+      "excluded_fraction": 0.05263157894736842
+    },
+    "JP_RIK_H045": {
+      "country": "JP",
+      "cells": 2647,
+      "excluded_cells": 168,
+      "excluded_fraction": 0.0634680770683793
+    },
+    "JP_RIK_H046": {
+      "country": "JP",
+      "cells": 2178,
+      "excluded_cells": 163,
+      "excluded_fraction": 0.07483930211202938
+    },
+    "JP_RIK_H047": {
+      "country": "JP",
+      "cells": 2333,
+      "excluded_cells": 128,
+      "excluded_fraction": 0.05486498071153022
+    },
+    "JP_RIK_H048": {
+      "country": "JP",
+      "cells": 2025,
+      "excluded_cells": 203,
+      "excluded_fraction": 0.10024691358024691
+    },
+    "JP_RIK_H049": {
+      "country": "JP",
+      "cells": 2281,
+      "excluded_cells": 148,
+      "excluded_fraction": 0.0648838228846997
+    },
+    "JP_RIK_H050": {
+      "country": "JP",
+      "cells": 2143,
+      "excluded_cells": 118,
+      "excluded_fraction": 0.055062995800279985
+    },
+    "JP_RIK_H051": {
+      "country": "JP",
+      "cells": 1760,
+      "excluded_cells": 173,
+      "excluded_fraction": 0.09829545454545455
+    },
+    "JP_RIK_H052": {
+      "country": "JP",
+      "cells": 2095,
+      "excluded_cells": 155,
+      "excluded_fraction": 0.07398568019093078
+    },
+    "JP_RIK_H053": {
+      "country": "JP",
+      "cells": 1968,
+      "excluded_cells": 186,
+      "excluded_fraction": 0.09451219512195122
+    },
+    "JP_RIK_H054": {
+      "country": "JP",
+      "cells": 2100,
+      "excluded_cells": 178,
+      "excluded_fraction": 0.08476190476190476
+    },
+    "JP_RIK_H055": {
+      "country": "JP",
+      "cells": 1822,
+      "excluded_cells": 135,
+      "excluded_fraction": 0.07409440175631174
+    },
+    "JP_RIK_H056": {
+      "country": "JP",
+      "cells": 1717,
+      "excluded_cells": 151,
+      "excluded_fraction": 0.08794408852649971
+    },
+    "JP_RIK_H057": {
+      "country": "JP",
+      "cells": 1895,
+      "excluded_cells": 260,
+      "excluded_fraction": 0.13720316622691292
+    },
+    "JP_RIK_H058": {
+      "country": "JP",
+      "cells": 1947,
+      "excluded_cells": 88,
+      "excluded_fraction": 0.04519774011299435
+    },
+    "JP_RIK_H059": {
+      "country": "JP",
+      "cells": 1858,
+      "excluded_cells": 214,
+      "excluded_fraction": 0.11517761033369214
+    },
+    "JP_RIK_H060": {
+      "country": "JP",
+      "cells": 1656,
+      "excluded_cells": 128,
+      "excluded_fraction": 0.07729468599033816
+    },
+    "JP_RIK_H061": {
+      "country": "JP",
+      "cells": 2254,
+      "excluded_cells": 100,
+      "excluded_fraction": 0.044365572315882874
+    },
+    "JP_RIK_H062": {
+      "country": "JP",
+      "cells": 2172,
+      "excluded_cells": 129,
+      "excluded_fraction": 0.05939226519337017
+    },
+    "JP_RIK_H063": {
+      "country": "JP",
+      "cells": 2480,
+      "excluded_cells": 195,
+      "excluded_fraction": 0.07862903225806452
+    },
+    "JP_RIK_H064": {
+      "country": "JP",
+      "cells": 1824,
+      "excluded_cells": 176,
+      "excluded_fraction": 0.09649122807017543
+    },
+    "JP_RIK_H065": {
+      "country": "JP",
+      "cells": 2042,
+      "excluded_cells": 109,
+      "excluded_fraction": 0.05337904015670911
+    },
+    "JP_RIK_H066": {
+      "country": "JP",
+      "cells": 2240,
+      "excluded_cells": 213,
+      "excluded_fraction": 0.09508928571428571
+    },
+    "JP_RIK_H067": {
+      "country": "JP",
+      "cells": 2231,
+      "excluded_cells": 111,
+      "excluded_fraction": 0.04975347377857463
+    },
+    "JP_RIK_H068": {
+      "country": "JP",
+      "cells": 1990,
+      "excluded_cells": 89,
+      "excluded_fraction": 0.04472361809045226
+    },
+    "JP_RIK_H069": {
+      "country": "JP",
+      "cells": 1986,
+      "excluded_cells": 218,
+      "excluded_fraction": 0.10976837865055387
+    },
+    "JP_RIK_H070": {
+      "country": "JP",
+      "cells": 2203,
+      "excluded_cells": 216,
+      "excluded_fraction": 0.09804811620517476
+    },
+    "JP_RIK_H071": {
+      "country": "JP",
+      "cells": 2043,
+      "excluded_cells": 124,
+      "excluded_fraction": 0.06069505628976995
+    },
+    "JP_RIK_H072": {
+      "country": "JP",
+      "cells": 2249,
+      "excluded_cells": 159,
+      "excluded_fraction": 0.0706980880391285
+    },
+    "JP_RIK_H073": {
+      "country": "JP",
+      "cells": 2288,
+      "excluded_cells": 152,
+      "excluded_fraction": 0.06643356643356643
+    },
+    "JP_RIK_H074": {
+      "country": "JP",
+      "cells": 2174,
+      "excluded_cells": 115,
+      "excluded_fraction": 0.052897884084636616
+    },
+    "JP_RIK_H075": {
+      "country": "JP",
+      "cells": 2190,
+      "excluded_cells": 134,
+      "excluded_fraction": 0.06118721461187215
+    },
+    "JP_RIK_H076": {
+      "country": "JP",
+      "cells": 2706,
+      "excluded_cells": 214,
+      "excluded_fraction": 0.07908351810790835
+    },
+    "JP_RIK_H077": {
+      "country": "JP",
+      "cells": 2400,
+      "excluded_cells": 191,
+      "excluded_fraction": 0.07958333333333334
+    },
+    "JP_RIK_H078": {
+      "country": "JP",
+      "cells": 2349,
+      "excluded_cells": 116,
+      "excluded_fraction": 0.04938271604938271
+    },
+    "JP_RIK_H079": {
+      "country": "JP",
+      "cells": 2092,
+      "excluded_cells": 149,
+      "excluded_fraction": 0.07122370936902486
+    },
+    "JP_RIK_H080": {
+      "country": "JP",
+      "cells": 2210,
+      "excluded_cells": 276,
+      "excluded_fraction": 0.1248868778280543
+    },
+    "JP_RIK_H081": {
+      "country": "JP",
+      "cells": 2414,
+      "excluded_cells": 177,
+      "excluded_fraction": 0.07332228666114333
+    },
+    "JP_RIK_H082": {
+      "country": "JP",
+      "cells": 2170,
+      "excluded_cells": 279,
+      "excluded_fraction": 0.12857142857142856
+    },
+    "JP_RIK_H083": {
+      "country": "JP",
+      "cells": 2446,
+      "excluded_cells": 288,
+      "excluded_fraction": 0.11774325429272281
+    },
+    "JP_RIK_H084": {
+      "country": "JP",
+      "cells": 2295,
+      "excluded_cells": 108,
+      "excluded_fraction": 0.047058823529411764
+    },
+    "JP_RIK_H085": {
+      "country": "JP",
+      "cells": 2244,
+      "excluded_cells": 167,
+      "excluded_fraction": 0.07442067736185383
+    },
+    "JP_RIK_H086": {
+      "country": "JP",
+      "cells": 2259,
+      "excluded_cells": 80,
+      "excluded_fraction": 0.035413899955732624
+    },
+    "JP_RIK_H087": {
+      "country": "JP",
+      "cells": 2247,
+      "excluded_cells": 132,
+      "excluded_fraction": 0.05874499332443257
+    },
+    "JP_RIK_H088": {
+      "country": "JP",
+      "cells": 2220,
+      "excluded_cells": 96,
+      "excluded_fraction": 0.043243243243243246
+    },
+    "JP_RIK_H089": {
+      "country": "JP",
+      "cells": 2467,
+      "excluded_cells": 261,
+      "excluded_fraction": 0.10579651398459668
+    },
+    "JP_RIK_H090": {
+      "country": "JP",
+      "cells": 2003,
+      "excluded_cells": 223,
+      "excluded_fraction": 0.11133300049925113
+    },
+    "JP_RIK_H091": {
+      "country": "JP",
+      "cells": 2143,
+      "excluded_cells": 111,
+      "excluded_fraction": 0.05179654689687354
+    },
+    "JP_RIK_H092": {
+      "country": "JP",
+      "cells": 1924,
+      "excluded_cells": 204,
+      "excluded_fraction": 0.10602910602910603
+    },
+    "JP_RIK_H093": {
+      "country": "JP",
+      "cells": 2230,
+      "excluded_cells": 212,
+      "excluded_fraction": 0.09506726457399103
+    },
+    "JP_RIK_H094": {
+      "country": "JP",
+      "cells": 2003,
+      "excluded_cells": 85,
+      "excluded_fraction": 0.042436345481777334
+    },
+    "JP_RIK_H095": {
+      "country": "JP",
+      "cells": 2145,
+      "excluded_cells": 254,
+      "excluded_fraction": 0.11841491841491841
+    },
+    "JP_RIK_H096": {
+      "country": "JP",
+      "cells": 2314,
+      "excluded_cells": 116,
+      "excluded_fraction": 0.05012964563526361
+    },
+    "JP_RIK_H097": {
+      "country": "JP",
+      "cells": 1891,
+      "excluded_cells": 135,
+      "excluded_fraction": 0.07139079851930195
+    },
+    "JP_RIK_H098": {
+      "country": "JP",
+      "cells": 1935,
+      "excluded_cells": 389,
+      "excluded_fraction": 0.20103359173126614
+    },
+    "JP_RIK_H099": {
+      "country": "JP",
+      "cells": 1958,
+      "excluded_cells": 181,
+      "excluded_fraction": 0.09244126659856997
+    },
+    "JP_RIK_H100": {
+      "country": "JP",
+      "cells": 2084,
+      "excluded_cells": 102,
+      "excluded_fraction": 0.04894433781190019
+    },
+    "JP_RIK_H101": {
+      "country": "JP",
+      "cells": 2097,
+      "excluded_cells": 46,
+      "excluded_fraction": 0.021936099189318072
+    },
+    "JP_RIK_H102": {
+      "country": "JP",
+      "cells": 1718,
+      "excluded_cells": 38,
+      "excluded_fraction": 0.02211874272409779
+    },
+    "JP_RIK_H103": {
+      "country": "JP",
+      "cells": 2020,
+      "excluded_cells": 273,
+      "excluded_fraction": 0.13514851485148516
+    },
+    "JP_RIK_H104": {
+      "country": "JP",
+      "cells": 1947,
+      "excluded_cells": 111,
+      "excluded_fraction": 0.05701078582434515
+    },
+    "JP_RIK_H105": {
+      "country": "JP",
+      "cells": 2111,
+      "excluded_cells": 85,
+      "excluded_fraction": 0.04026527711984841
+    },
+    "JP_RIK_H106": {
+      "country": "JP",
+      "cells": 2497,
+      "excluded_cells": 251,
+      "excluded_fraction": 0.10052062474969964
+    },
+    "JP_RIK_H107": {
+      "country": "JP",
+      "cells": 2019,
+      "excluded_cells": 129,
+      "excluded_fraction": 0.0638930163447251
+    },
+    "JP_RIK_H108": {
+      "country": "JP",
+      "cells": 2381,
+      "excluded_cells": 139,
+      "excluded_fraction": 0.05837883242335153
+    },
+    "JP_RIK_H109": {
+      "country": "JP",
+      "cells": 2347,
+      "excluded_cells": 188,
+      "excluded_fraction": 0.08010225820195994
+    },
+    "JP_RIK_H110": {
+      "country": "JP",
+      "cells": 2246,
+      "excluded_cells": 218,
+      "excluded_fraction": 0.09706144256455922
+    },
+    "JP_RIK_H111": {
+      "country": "JP",
+      "cells": 2465,
+      "excluded_cells": 148,
+      "excluded_fraction": 0.06004056795131846
+    },
+    "JP_RIK_H112": {
+      "country": "JP",
+      "cells": 2368,
+      "excluded_cells": 254,
+      "excluded_fraction": 0.10726351351351351
+    },
+    "JP_RIK_H113": {
+      "country": "JP",
+      "cells": 2420,
+      "excluded_cells": 208,
+      "excluded_fraction": 0.0859504132231405
+    },
+    "JP_RIK_H114": {
+      "country": "JP",
+      "cells": 2274,
+      "excluded_cells": 154,
+      "excluded_fraction": 0.06772207563764292
+    },
+    "JP_RIK_H115": {
+      "country": "JP",
+      "cells": 1751,
+      "excluded_cells": 122,
+      "excluded_fraction": 0.06967447173043975
+    },
+    "JP_RIK_H116": {
+      "country": "JP",
+      "cells": 2138,
+      "excluded_cells": 213,
+      "excluded_fraction": 0.09962581852198316
+    },
+    "JP_RIK_H117": {
+      "country": "JP",
+      "cells": 2274,
+      "excluded_cells": 145,
+      "excluded_fraction": 0.06376429199648197
+    },
+    "JP_RIK_H118": {
+      "country": "JP",
+      "cells": 2069,
+      "excluded_cells": 199,
+      "excluded_fraction": 0.09618173030449492
+    },
+    "JP_RIK_H119": {
+      "country": "JP",
+      "cells": 1990,
+      "excluded_cells": 97,
+      "excluded_fraction": 0.04874371859296482
+    },
+    "JP_RIK_H120": {
+      "country": "JP",
+      "cells": 2017,
+      "excluded_cells": 299,
+      "excluded_fraction": 0.14823996033713435
+    },
+    "JP_RIK_H121": {
+      "country": "JP",
+      "cells": 1867,
+      "excluded_cells": 136,
+      "excluded_fraction": 0.07284413497589716
+    },
+    "JP_RIK_H122": {
+      "country": "JP",
+      "cells": 1601,
+      "excluded_cells": 95,
+      "excluded_fraction": 0.05933791380387258
+    },
+    "JP_RIK_H123": {
+      "country": "JP",
+      "cells": 1758,
+      "excluded_cells": 192,
+      "excluded_fraction": 0.10921501706484642
+    },
+    "JP_RIK_H124": {
+      "country": "JP",
+      "cells": 1595,
+      "excluded_cells": 192,
+      "excluded_fraction": 0.12037617554858934
+    },
+    "JP_RIK_H125": {
+      "country": "JP",
+      "cells": 1137,
+      "excluded_cells": 155,
+      "excluded_fraction": 0.1363236587510994
+    },
+    "JP_RIK_H126": {
+      "country": "JP",
+      "cells": 1466,
+      "excluded_cells": 237,
+      "excluded_fraction": 0.16166439290586632
+    },
+    "JP_RIK_H127": {
+      "country": "JP",
+      "cells": 1527,
+      "excluded_cells": 173,
+      "excluded_fraction": 0.11329404060248854
+    },
+    "JP_RIK_H128": {
+      "country": "JP",
+      "cells": 1388,
+      "excluded_cells": 141,
+      "excluded_fraction": 0.10158501440922191
+    },
+    "JP_RIK_H129": {
+      "country": "JP",
+      "cells": 1289,
+      "excluded_cells": 126,
+      "excluded_fraction": 0.09775019394879751
+    },
+    "JP_RIK_H130": {
+      "country": "JP",
+      "cells": 1682,
+      "excluded_cells": 121,
+      "excluded_fraction": 0.07193816884661118
+    },
+    "JP_RIK_H131": {
+      "country": "JP",
+      "cells": 1734,
+      "excluded_cells": 216,
+      "excluded_fraction": 0.1245674740484429
+    },
+    "JP_RIK_H132": {
+      "country": "JP",
+      "cells": 1721,
+      "excluded_cells": 235,
+      "excluded_fraction": 0.13654851830331202
+    },
+    "JP_RIK_H133": {
+      "country": "JP",
+      "cells": 597,
+      "excluded_cells": 40,
+      "excluded_fraction": 0.06700167504187604
+    },
+    "JP_RIK_H134": {
+      "country": "JP",
+      "cells": 822,
+      "excluded_cells": 30,
+      "excluded_fraction": 0.0364963503649635
+    },
+    "JP_RIK_H135": {
+      "country": "JP",
+      "cells": 1463,
+      "excluded_cells": 106,
+      "excluded_fraction": 0.07245386192754613
+    },
+    "JP_RIK_H136": {
+      "country": "JP",
+      "cells": 1335,
+      "excluded_cells": 56,
+      "excluded_fraction": 0.041947565543071164
+    },
+    "JP_RIK_H137": {
+      "country": "JP",
+      "cells": 2203,
+      "excluded_cells": 400,
+      "excluded_fraction": 0.18157058556513844
+    },
+    "JP_RIK_H138": {
+      "country": "JP",
+      "cells": 1720,
+      "excluded_cells": 115,
+      "excluded_fraction": 0.06686046511627906
+    },
+    "JP_RIK_H139": {
+      "country": "JP",
+      "cells": 2672,
+      "excluded_cells": 292,
+      "excluded_fraction": 0.1092814371257485
+    },
+    "JP_RIK_H140": {
+      "country": "JP",
+      "cells": 2629,
+      "excluded_cells": 409,
+      "excluded_fraction": 0.15557246101179156
+    },
+    "JP_RIK_H141": {
+      "country": "JP",
+      "cells": 2432,
+      "excluded_cells": 238,
+      "excluded_fraction": 0.09786184210526316
+    },
+    "JP_RIK_H142": {
+      "country": "JP",
+      "cells": 2324,
+      "excluded_cells": 237,
+      "excluded_fraction": 0.10197934595524957
+    },
+    "JP_RIK_H143": {
+      "country": "JP",
+      "cells": 2299,
+      "excluded_cells": 303,
+      "excluded_fraction": 0.13179643323183993
+    },
+    "JP_RIK_H144": {
+      "country": "JP",
+      "cells": 2016,
+      "excluded_cells": 132,
+      "excluded_fraction": 0.06547619047619048
+    },
+    "JP_RIK_H145": {
+      "country": "JP",
+      "cells": 2144,
+      "excluded_cells": 254,
+      "excluded_fraction": 0.11847014925373134
+    },
+    "JP_RIK_H146": {
+      "country": "JP",
+      "cells": 2157,
+      "excluded_cells": 229,
+      "excluded_fraction": 0.1061659712563746
+    },
+    "JP_RIK_H147": {
+      "country": "JP",
+      "cells": 2676,
+      "excluded_cells": 301,
+      "excluded_fraction": 0.1124813153961136
+    },
+    "JP_RIK_H148": {
+      "country": "JP",
+      "cells": 2015,
+      "excluded_cells": 248,
+      "excluded_fraction": 0.12307692307692308
+    },
+    "JP_RIK_H149": {
+      "country": "JP",
+      "cells": 2764,
+      "excluded_cells": 295,
+      "excluded_fraction": 0.10672937771345875
+    },
+    "KR_SGI_H001": {
+      "country": "KR",
+      "cells": 2189,
+      "excluded_cells": 206,
+      "excluded_fraction": 0.09410689812699863
+    },
+    "KR_SGI_H002": {
+      "country": "KR",
+      "cells": 1510,
+      "excluded_cells": 183,
+      "excluded_fraction": 0.12119205298013246
+    },
+    "KR_SGI_H003": {
+      "country": "KR",
+      "cells": 1910,
+      "excluded_cells": 181,
+      "excluded_fraction": 0.09476439790575916
+    },
+    "KR_SGI_H004": {
+      "country": "KR",
+      "cells": 1296,
+      "excluded_cells": 134,
+      "excluded_fraction": 0.10339506172839506
+    },
+    "KR_SGI_H005": {
+      "country": "KR",
+      "cells": 1728,
+      "excluded_cells": 232,
+      "excluded_fraction": 0.13425925925925927
+    },
+    "KR_SGI_H006": {
+      "country": "KR",
+      "cells": 1775,
+      "excluded_cells": 266,
+      "excluded_fraction": 0.14985915492957746
+    },
+    "KR_SGI_H007": {
+      "country": "KR",
+      "cells": 2312,
+      "excluded_cells": 258,
+      "excluded_fraction": 0.1115916955017301
+    },
+    "KR_SGI_H008": {
+      "country": "KR",
+      "cells": 2819,
+      "excluded_cells": 425,
+      "excluded_fraction": 0.15076268180205746
+    },
+    "KR_SGI_H009": {
+      "country": "KR",
+      "cells": 2564,
+      "excluded_cells": 359,
+      "excluded_fraction": 0.14001560062402496
+    },
+    "KR_SGI_H010": {
+      "country": "KR",
+      "cells": 2499,
+      "excluded_cells": 361,
+      "excluded_fraction": 0.1444577831132453
+    },
+    "KR_SGI_H011": {
+      "country": "KR",
+      "cells": 2435,
+      "excluded_cells": 281,
+      "excluded_fraction": 0.11540041067761807
+    },
+    "KR_SGI_H012": {
+      "country": "KR",
+      "cells": 2659,
+      "excluded_cells": 372,
+      "excluded_fraction": 0.13990221887927792
+    },
+    "KR_SGI_H013": {
+      "country": "KR",
+      "cells": 2317,
+      "excluded_cells": 194,
+      "excluded_fraction": 0.08372895986189037
+    },
+    "KR_SGI_H014": {
+      "country": "KR",
+      "cells": 2688,
+      "excluded_cells": 282,
+      "excluded_fraction": 0.10491071428571429
+    },
+    "KR_SGI_H015": {
+      "country": "KR",
+      "cells": 2803,
+      "excluded_cells": 370,
+      "excluded_fraction": 0.13200142704245452
+    },
+    "KR_SGI_H016": {
+      "country": "KR",
+      "cells": 2103,
+      "excluded_cells": 224,
+      "excluded_fraction": 0.10651450309082264
+    },
+    "KR_SGI_H017": {
+      "country": "KR",
+      "cells": 2088,
+      "excluded_cells": 208,
+      "excluded_fraction": 0.09961685823754789
+    },
+    "KR_SGI_H018": {
+      "country": "KR",
+      "cells": 2188,
+      "excluded_cells": 187,
+      "excluded_fraction": 0.08546617915904936
+    },
+    "KR_SGI_H019": {
+      "country": "KR",
+      "cells": 2179,
+      "excluded_cells": 216,
+      "excluded_fraction": 0.09912804038549794
+    },
+    "KR_SGI_H020": {
+      "country": "KR",
+      "cells": 2264,
+      "excluded_cells": 213,
+      "excluded_fraction": 0.09408127208480566
+    },
+    "KR_SGI_H021": {
+      "country": "KR",
+      "cells": 2212,
+      "excluded_cells": 362,
+      "excluded_fraction": 0.16365280289330922
+    },
+    "KR_SGI_H022": {
+      "country": "KR",
+      "cells": 1843,
+      "excluded_cells": 167,
+      "excluded_fraction": 0.09061313076505698
+    },
+    "KR_SGI_H023": {
+      "country": "KR",
+      "cells": 2058,
+      "excluded_cells": 227,
+      "excluded_fraction": 0.11030126336248786
+    },
+    "KR_SGI_H024": {
+      "country": "KR",
+      "cells": 2309,
+      "excluded_cells": 203,
+      "excluded_fraction": 0.08791684711996535
+    },
+    "KR_SGI_H025": {
+      "country": "KR",
+      "cells": 2368,
+      "excluded_cells": 338,
+      "excluded_fraction": 0.14273648648648649
+    },
+    "KR_SGI_H026": {
+      "country": "KR",
+      "cells": 2246,
+      "excluded_cells": 191,
+      "excluded_fraction": 0.085040071237756
+    },
+    "KR_SGI_H027": {
+      "country": "KR",
+      "cells": 2025,
+      "excluded_cells": 170,
+      "excluded_fraction": 0.08395061728395062
+    },
+    "KR_SGI_H028": {
+      "country": "KR",
+      "cells": 2562,
+      "excluded_cells": 210,
+      "excluded_fraction": 0.08196721311475409
+    },
+    "KR_SGI_H029": {
+      "country": "KR",
+      "cells": 2477,
+      "excluded_cells": 428,
+      "excluded_fraction": 0.1727896649172386
+    },
+    "KR_SGI_H030": {
+      "country": "KR",
+      "cells": 2396,
+      "excluded_cells": 207,
+      "excluded_fraction": 0.08639398998330551
+    },
+    "KR_SGI_H031": {
+      "country": "KR",
+      "cells": 1848,
+      "excluded_cells": 115,
+      "excluded_fraction": 0.06222943722943723
+    },
+    "KR_SGI_H032": {
+      "country": "KR",
+      "cells": 2268,
+      "excluded_cells": 221,
+      "excluded_fraction": 0.0974426807760141
+    },
+    "KR_SGI_H033": {
+      "country": "KR",
+      "cells": 2369,
+      "excluded_cells": 184,
+      "excluded_fraction": 0.07766990291262135
+    },
+    "KR_SGI_H034": {
+      "country": "KR",
+      "cells": 2405,
+      "excluded_cells": 152,
+      "excluded_fraction": 0.0632016632016632
+    },
+    "KR_SGI_H035": {
+      "country": "KR",
+      "cells": 2639,
+      "excluded_cells": 237,
+      "excluded_fraction": 0.08980674497915878
+    },
+    "KR_SGI_H036": {
+      "country": "KR",
+      "cells": 2311,
+      "excluded_cells": 231,
+      "excluded_fraction": 0.09995672868887927
+    },
+    "KR_SGI_H037": {
+      "country": "KR",
+      "cells": 2416,
+      "excluded_cells": 280,
+      "excluded_fraction": 0.11589403973509933
+    },
+    "KR_SGI_H038": {
+      "country": "KR",
+      "cells": 2294,
+      "excluded_cells": 230,
+      "excluded_fraction": 0.1002615518744551
+    },
+    "KR_SGI_H039": {
+      "country": "KR",
+      "cells": 2529,
+      "excluded_cells": 181,
+      "excluded_fraction": 0.0715697904310004
+    },
+    "KR_SGI_H040": {
+      "country": "KR",
+      "cells": 2418,
+      "excluded_cells": 218,
+      "excluded_fraction": 0.09015715467328371
+    },
+    "KR_SGI_H041": {
+      "country": "KR",
+      "cells": 2370,
+      "excluded_cells": 166,
+      "excluded_fraction": 0.070042194092827
+    },
+    "KR_SGI_H042": {
+      "country": "KR",
+      "cells": 2447,
+      "excluded_cells": 229,
+      "excluded_fraction": 0.09358398038414385
+    },
+    "KR_SGI_H043": {
+      "country": "KR",
+      "cells": 2660,
+      "excluded_cells": 205,
+      "excluded_fraction": 0.07706766917293233
+    },
+    "KR_SGI_H044": {
+      "country": "KR",
+      "cells": 2338,
+      "excluded_cells": 147,
+      "excluded_fraction": 0.06287425149700598
+    },
+    "KR_SGI_H045": {
+      "country": "KR",
+      "cells": 2383,
+      "excluded_cells": 573,
+      "excluded_fraction": 0.2404532102391943
+    },
+    "KR_SGI_H046": {
+      "country": "KR",
+      "cells": 2032,
+      "excluded_cells": 242,
+      "excluded_fraction": 0.11909448818897637
+    },
+    "KR_SGI_H047": {
+      "country": "KR",
+      "cells": 1846,
+      "excluded_cells": 181,
+      "excluded_fraction": 0.09804983748645721
+    },
+    "KR_SGI_H048": {
+      "country": "KR",
+      "cells": 2154,
+      "excluded_cells": 332,
+      "excluded_fraction": 0.1541318477251625
+    },
+    "KR_SGI_H049": {
+      "country": "KR",
+      "cells": 2057,
+      "excluded_cells": 114,
+      "excluded_fraction": 0.05542051531356344
+    },
+    "KR_SGI_H050": {
+      "country": "KR",
+      "cells": 2118,
+      "excluded_cells": 288,
+      "excluded_fraction": 0.1359773371104816
+    },
+    "KR_SGI_H051": {
+      "country": "KR",
+      "cells": 2216,
+      "excluded_cells": 159,
+      "excluded_fraction": 0.07175090252707582
+    },
+    "KR_SGI_H052": {
+      "country": "KR",
+      "cells": 2123,
+      "excluded_cells": 141,
+      "excluded_fraction": 0.06641544983513896
+    },
+    "KR_SGI_H053": {
+      "country": "KR",
+      "cells": 2576,
+      "excluded_cells": 175,
+      "excluded_fraction": 0.06793478260869565
+    },
+    "KR_SGI_H054": {
+      "country": "KR",
+      "cells": 2440,
+      "excluded_cells": 244,
+      "excluded_fraction": 0.1
+    },
+    "KR_SGI_H055": {
+      "country": "KR",
+      "cells": 2346,
+      "excluded_cells": 295,
+      "excluded_fraction": 0.1257459505541347
+    },
+    "KR_SGI_H056": {
+      "country": "KR",
+      "cells": 2435,
+      "excluded_cells": 285,
+      "excluded_fraction": 0.11704312114989733
+    },
+    "KR_SGI_H057": {
+      "country": "KR",
+      "cells": 2832,
+      "excluded_cells": 371,
+      "excluded_fraction": 0.13100282485875706
+    },
+    "KR_SGI_H058": {
+      "country": "KR",
+      "cells": 2684,
+      "excluded_cells": 263,
+      "excluded_fraction": 0.09798807749627422
+    },
+    "KR_SGI_H059": {
+      "country": "KR",
+      "cells": 2500,
+      "excluded_cells": 162,
+      "excluded_fraction": 0.0648
+    },
+    "KR_SGI_H060": {
+      "country": "KR",
+      "cells": 2843,
+      "excluded_cells": 167,
+      "excluded_fraction": 0.05874076679563841
+    },
+    "KR_SGI_H061": {
+      "country": "KR",
+      "cells": 2150,
+      "excluded_cells": 378,
+      "excluded_fraction": 0.1758139534883721
+    },
+    "KR_SGI_H062": {
+      "country": "KR",
+      "cells": 2302,
+      "excluded_cells": 215,
+      "excluded_fraction": 0.09339704604691572
+    },
+    "KR_SGI_H063": {
+      "country": "KR",
+      "cells": 2215,
+      "excluded_cells": 221,
+      "excluded_fraction": 0.0997742663656885
+    },
+    "KR_SGI_H064": {
+      "country": "KR",
+      "cells": 2183,
+      "excluded_cells": 220,
+      "excluded_fraction": 0.10077874484654145
+    },
+    "KR_SGI_H065": {
+      "country": "KR",
+      "cells": 2181,
+      "excluded_cells": 219,
+      "excluded_fraction": 0.10041265474552957
+    },
+    "KR_SGI_H066": {
+      "country": "KR",
+      "cells": 1995,
+      "excluded_cells": 200,
+      "excluded_fraction": 0.10025062656641603
+    },
+    "KR_SGI_H067": {
+      "country": "KR",
+      "cells": 2222,
+      "excluded_cells": 166,
+      "excluded_fraction": 0.0747074707470747
+    },
+    "KR_SGI_H068": {
+      "country": "KR",
+      "cells": 2353,
+      "excluded_cells": 173,
+      "excluded_fraction": 0.07352316192095197
+    },
+    "KR_SGI_H069": {
+      "country": "KR",
+      "cells": 2455,
+      "excluded_cells": 240,
+      "excluded_fraction": 0.09775967413441955
+    },
+    "KR_SGI_H070": {
+      "country": "KR",
+      "cells": 2463,
+      "excluded_cells": 268,
+      "excluded_fraction": 0.10881039382866423
+    },
+    "KR_SGI_H071": {
+      "country": "KR",
+      "cells": 2253,
+      "excluded_cells": 198,
+      "excluded_fraction": 0.08788282290279627
+    },
+    "KR_SGI_H072": {
+      "country": "KR",
+      "cells": 2440,
+      "excluded_cells": 233,
+      "excluded_fraction": 0.09549180327868853
+    },
+    "KR_SGI_H073": {
+      "country": "KR",
+      "cells": 2317,
+      "excluded_cells": 291,
+      "excluded_fraction": 0.12559343979283558
+    },
+    "KR_SGI_H074": {
+      "country": "KR",
+      "cells": 2574,
+      "excluded_cells": 190,
+      "excluded_fraction": 0.07381507381507381
+    },
+    "KR_SGI_H075": {
+      "country": "KR",
+      "cells": 2511,
+      "excluded_cells": 258,
+      "excluded_fraction": 0.1027479091995221
+    },
+    "KR_SGI_H076": {
+      "country": "KR",
+      "cells": 2074,
+      "excluded_cells": 249,
+      "excluded_fraction": 0.12005785920925748
+    },
+    "KR_SGI_H077": {
+      "country": "KR",
+      "cells": 2418,
+      "excluded_cells": 206,
+      "excluded_fraction": 0.08519437551695616
+    },
+    "KR_SGI_H078": {
+      "country": "KR",
+      "cells": 2405,
+      "excluded_cells": 208,
+      "excluded_fraction": 0.08648648648648649
+    },
+    "KR_SGI_H079": {
+      "country": "KR",
+      "cells": 2346,
+      "excluded_cells": 169,
+      "excluded_fraction": 0.07203751065643649
+    },
+    "KR_SGI_H080": {
+      "country": "KR",
+      "cells": 2412,
+      "excluded_cells": 348,
+      "excluded_fraction": 0.14427860696517414
+    },
+    "KR_SGI_H081": {
+      "country": "KR",
+      "cells": 2326,
+      "excluded_cells": 325,
+      "excluded_fraction": 0.13972484952708514
+    },
+    "KR_SGI_H082": {
+      "country": "KR",
+      "cells": 2504,
+      "excluded_cells": 273,
+      "excluded_fraction": 0.10902555910543131
+    },
+    "KR_SGI_H083": {
+      "country": "KR",
+      "cells": 2357,
+      "excluded_cells": 210,
+      "excluded_fraction": 0.08909630886720407
+    },
+    "KR_SGI_H084": {
+      "country": "KR",
+      "cells": 2526,
+      "excluded_cells": 258,
+      "excluded_fraction": 0.1021377672209026
+    },
+    "KR_SGI_H085": {
+      "country": "KR",
+      "cells": 2464,
+      "excluded_cells": 262,
+      "excluded_fraction": 0.10633116883116883
+    },
+    "KR_SGI_H086": {
+      "country": "KR",
+      "cells": 2439,
+      "excluded_cells": 243,
+      "excluded_fraction": 0.0996309963099631
+    },
+    "KR_SGI_H087": {
+      "country": "KR",
+      "cells": 2550,
+      "excluded_cells": 216,
+      "excluded_fraction": 0.08470588235294117
+    },
+    "KR_SGI_H088": {
+      "country": "KR",
+      "cells": 2131,
+      "excluded_cells": 214,
+      "excluded_fraction": 0.1004223369310183
+    },
+    "KR_SGI_H089": {
+      "country": "KR",
+      "cells": 2611,
+      "excluded_cells": 276,
+      "excluded_fraction": 0.10570662581386442
+    },
+    "KR_SGI_H090": {
+      "country": "KR",
+      "cells": 2509,
+      "excluded_cells": 202,
+      "excluded_fraction": 0.08051016341171782
+    },
+    "KR_SGI_H091": {
+      "country": "KR",
+      "cells": 2012,
+      "excluded_cells": 177,
+      "excluded_fraction": 0.08797216699801193
+    },
+    "KR_SGI_H092": {
+      "country": "KR",
+      "cells": 2222,
+      "excluded_cells": 224,
+      "excluded_fraction": 0.10081008100810081
+    },
+    "KR_SGI_H093": {
+      "country": "KR",
+      "cells": 2047,
+      "excluded_cells": 129,
+      "excluded_fraction": 0.063019052271617
+    },
+    "KR_SGI_H094": {
+      "country": "KR",
+      "cells": 2126,
+      "excluded_cells": 172,
+      "excluded_fraction": 0.08090310442144873
+    },
+    "KR_SGI_H095": {
+      "country": "KR",
+      "cells": 2294,
+      "excluded_cells": 177,
+      "excluded_fraction": 0.07715780296425458
+    },
+    "KR_SGI_H096": {
+      "country": "KR",
+      "cells": 2307,
+      "excluded_cells": 154,
+      "excluded_fraction": 0.06675335934113567
+    },
+    "KR_SGI_H097": {
+      "country": "KR",
+      "cells": 2087,
+      "excluded_cells": 177,
+      "excluded_fraction": 0.08481073310972688
+    },
+    "KR_SGI_H098": {
+      "country": "KR",
+      "cells": 1991,
+      "excluded_cells": 190,
+      "excluded_fraction": 0.09542943244600703
+    },
+    "KR_SGI_H099": {
+      "country": "KR",
+      "cells": 2309,
+      "excluded_cells": 211,
+      "excluded_fraction": 0.09138155045474232
+    },
+    "KR_SGI_H100": {
+      "country": "KR",
+      "cells": 2327,
+      "excluded_cells": 158,
+      "excluded_fraction": 0.06789858186506231
+    },
+    "KR_SGI_H101": {
+      "country": "KR",
+      "cells": 2479,
+      "excluded_cells": 169,
+      "excluded_fraction": 0.0681726502622025
+    },
+    "KR_SGI_H102": {
+      "country": "KR",
+      "cells": 2586,
+      "excluded_cells": 107,
+      "excluded_fraction": 0.04137664346481052
+    },
+    "KR_SGI_H103": {
+      "country": "KR",
+      "cells": 2836,
+      "excluded_cells": 161,
+      "excluded_fraction": 0.05677009873060649
+    },
+    "KR_SGI_H104": {
+      "country": "KR",
+      "cells": 2361,
+      "excluded_cells": 179,
+      "excluded_fraction": 0.07581533248623465
+    },
+    "KR_SGI_H105": {
+      "country": "KR",
+      "cells": 2542,
+      "excluded_cells": 224,
+      "excluded_fraction": 0.08811959087332809
+    },
+    "KR_SGI_H106": {
+      "country": "KR",
+      "cells": 1910,
+      "excluded_cells": 189,
+      "excluded_fraction": 0.09895287958115183
+    },
+    "KR_SGI_H107": {
+      "country": "KR",
+      "cells": 2150,
+      "excluded_cells": 239,
+      "excluded_fraction": 0.11116279069767442
+    },
+    "KR_SGI_H108": {
+      "country": "KR",
+      "cells": 2166,
+      "excluded_cells": 259,
+      "excluded_fraction": 0.11957525392428439
+    },
+    "KR_SGI_H109": {
+      "country": "KR",
+      "cells": 2183,
+      "excluded_cells": 295,
+      "excluded_fraction": 0.13513513513513514
+    },
+    "KR_SGI_H110": {
+      "country": "KR",
+      "cells": 1569,
+      "excluded_cells": 134,
+      "excluded_fraction": 0.08540471637985979
+    },
+    "KR_SGI_H111": {
+      "country": "KR",
+      "cells": 2678,
+      "excluded_cells": 229,
+      "excluded_fraction": 0.08551157580283794
+    },
+    "KR_SGI_H112": {
+      "country": "KR",
+      "cells": 1836,
+      "excluded_cells": 120,
+      "excluded_fraction": 0.06535947712418301
+    },
+    "KR_SGI_H113": {
+      "country": "KR",
+      "cells": 1735,
+      "excluded_cells": 136,
+      "excluded_fraction": 0.07838616714697406
+    },
+    "KR_SGI_H114": {
+      "country": "KR",
+      "cells": 2389,
+      "excluded_cells": 185,
+      "excluded_fraction": 0.07743825868564252
+    },
+    "KR_SGI_H115": {
+      "country": "KR",
+      "cells": 2191,
+      "excluded_cells": 232,
+      "excluded_fraction": 0.10588772250114104
+    },
+    "KR_SGI_H116": {
+      "country": "KR",
+      "cells": 2014,
+      "excluded_cells": 161,
+      "excluded_fraction": 0.07994041708043693
+    },
+    "KR_SGI_H117": {
+      "country": "KR",
+      "cells": 2219,
+      "excluded_cells": 279,
+      "excluded_fraction": 0.12573231185218567
+    },
+    "KR_SGI_H118": {
+      "country": "KR",
+      "cells": 2356,
+      "excluded_cells": 339,
+      "excluded_fraction": 0.14388794567062818
+    },
+    "KR_SGI_H119": {
+      "country": "KR",
+      "cells": 2070,
+      "excluded_cells": 174,
+      "excluded_fraction": 0.08405797101449275
+    },
+    "KR_SGI_H120": {
+      "country": "KR",
+      "cells": 2203,
+      "excluded_cells": 237,
+      "excluded_fraction": 0.10758057194734454
+    },
+    "KR_SGI_H121": {
+      "country": "KR",
+      "cells": 2046,
+      "excluded_cells": 156,
+      "excluded_fraction": 0.07624633431085044
+    },
+    "KR_SGI_H122": {
+      "country": "KR",
+      "cells": 2145,
+      "excluded_cells": 163,
+      "excluded_fraction": 0.075990675990676
+    },
+    "KR_SGI_H123": {
+      "country": "KR",
+      "cells": 2170,
+      "excluded_cells": 199,
+      "excluded_fraction": 0.09170506912442396
+    },
+    "KR_SGI_H124": {
+      "country": "KR",
+      "cells": 2188,
+      "excluded_cells": 144,
+      "excluded_fraction": 0.06581352833638025
+    },
+    "KR_SGI_H125": {
+      "country": "KR",
+      "cells": 2340,
+      "excluded_cells": 306,
+      "excluded_fraction": 0.13076923076923078
+    },
+    "KR_SGI_H126": {
+      "country": "KR",
+      "cells": 2614,
+      "excluded_cells": 177,
+      "excluded_fraction": 0.0677123182861515
+    },
+    "KR_SGI_H127": {
+      "country": "KR",
+      "cells": 2634,
+      "excluded_cells": 170,
+      "excluded_fraction": 0.06454062262718299
+    },
+    "KR_SGI_H128": {
+      "country": "KR",
+      "cells": 2218,
+      "excluded_cells": 225,
+      "excluded_fraction": 0.10144274120829576
+    },
+    "KR_SGI_H129": {
+      "country": "KR",
+      "cells": 2168,
+      "excluded_cells": 111,
+      "excluded_fraction": 0.05119926199261993
+    },
+    "KR_SGI_H130": {
+      "country": "KR",
+      "cells": 2469,
+      "excluded_cells": 321,
+      "excluded_fraction": 0.13001215066828675
+    },
+    "KR_SGI_H131": {
+      "country": "KR",
+      "cells": 2020,
+      "excluded_cells": 141,
+      "excluded_fraction": 0.06980198019801981
+    },
+    "KR_SGI_H132": {
+      "country": "KR",
+      "cells": 2592,
+      "excluded_cells": 189,
+      "excluded_fraction": 0.07291666666666667
+    },
+    "KR_SGI_H133": {
+      "country": "KR",
+      "cells": 2135,
+      "excluded_cells": 230,
+      "excluded_fraction": 0.10772833723653395
+    },
+    "KR_SGI_H134": {
+      "country": "KR",
+      "cells": 2525,
+      "excluded_cells": 167,
+      "excluded_fraction": 0.06613861386138614
+    },
+    "KR_SGI_H135": {
+      "country": "KR",
+      "cells": 1753,
+      "excluded_cells": 118,
+      "excluded_fraction": 0.06731317741015402
+    },
+    "KR_SGI_H136": {
+      "country": "KR",
+      "cells": 2147,
+      "excluded_cells": 187,
+      "excluded_fraction": 0.08709827666511412
+    },
+    "KR_SGI_H137": {
+      "country": "KR",
+      "cells": 2309,
+      "excluded_cells": 260,
+      "excluded_fraction": 0.11260285838025119
+    },
+    "KR_SGI_H138": {
+      "country": "KR",
+      "cells": 2283,
+      "excluded_cells": 334,
+      "excluded_fraction": 0.1462987297415681
+    },
+    "KR_SGI_H139": {
+      "country": "KR",
+      "cells": 2120,
+      "excluded_cells": 247,
+      "excluded_fraction": 0.11650943396226415
+    },
+    "KR_SGI_H140": {
+      "country": "KR",
+      "cells": 1279,
+      "excluded_cells": 155,
+      "excluded_fraction": 0.12118842845973417
+    },
+    "KR_SGI_H141": {
+      "country": "KR",
+      "cells": 1581,
+      "excluded_cells": 109,
+      "excluded_fraction": 0.068943706514864
+    },
+    "KR_SGI_H142": {
+      "country": "KR",
+      "cells": 1954,
+      "excluded_cells": 303,
+      "excluded_fraction": 0.15506653019447286
+    },
+    "KR_SGI_H143": {
+      "country": "KR",
+      "cells": 2390,
+      "excluded_cells": 257,
+      "excluded_fraction": 0.10753138075313808
+    },
+    "KR_SGI_H144": {
+      "country": "KR",
+      "cells": 1982,
+      "excluded_cells": 166,
+      "excluded_fraction": 0.08375378405650857
+    },
+    "KR_SGI_H145": {
+      "country": "KR",
+      "cells": 2449,
+      "excluded_cells": 262,
+      "excluded_fraction": 0.10698244181298489
+    },
+    "KR_SGI_H146": {
+      "country": "KR",
+      "cells": 2734,
+      "excluded_cells": 274,
+      "excluded_fraction": 0.10021945866861741
+    },
+    "KR_SGI_H147": {
+      "country": "KR",
+      "cells": 2459,
+      "excluded_cells": 326,
+      "excluded_fraction": 0.13257421716144774
+    },
+    "KR_SGI_H148": {
+      "country": "KR",
+      "cells": 1725,
+      "excluded_cells": 228,
+      "excluded_fraction": 0.13217391304347825
+    },
+    "KR_SGI_H149": {
+      "country": "KR",
+      "cells": 1761,
+      "excluded_cells": 126,
+      "excluded_fraction": 0.07155025553662692
+    },
+    "KR_SGI_H150": {
+      "country": "KR",
+      "cells": 1513,
+      "excluded_cells": 161,
+      "excluded_fraction": 0.10641110376734964
+    },
+    "KR_SGI_H151": {
+      "country": "KR",
+      "cells": 1599,
+      "excluded_cells": 143,
+      "excluded_fraction": 0.08943089430894309
+    },
+    "KR_SGI_H152": {
+      "country": "KR",
+      "cells": 1478,
+      "excluded_cells": 140,
+      "excluded_fraction": 0.09472259810554803
+    },
+    "KR_SGI_H153": {
+      "country": "KR",
+      "cells": 1840,
+      "excluded_cells": 140,
+      "excluded_fraction": 0.07608695652173914
+    },
+    "KR_SGI_H154": {
+      "country": "KR",
+      "cells": 2021,
+      "excluded_cells": 149,
+      "excluded_fraction": 0.07372587827808016
+    },
+    "KR_SGI_H155": {
+      "country": "KR",
+      "cells": 2623,
+      "excluded_cells": 305,
+      "excluded_fraction": 0.11627906976744186
+    },
+    "KR_SGI_H156": {
+      "country": "KR",
+      "cells": 2639,
+      "excluded_cells": 186,
+      "excluded_fraction": 0.070481242895036
+    },
+    "KR_SGI_H157": {
+      "country": "KR",
+      "cells": 331,
+      "excluded_cells": 24,
+      "excluded_fraction": 0.07250755287009064
+    },
+    "KR_SGI_H158": {
+      "country": "KR",
+      "cells": 1375,
+      "excluded_cells": 76,
+      "excluded_fraction": 0.05527272727272727
+    },
+    "KR_SGI_H159": {
+      "country": "KR",
+      "cells": 274,
+      "excluded_cells": 28,
+      "excluded_fraction": 0.10218978102189781
+    },
+    "KR_SGI_H160": {
+      "country": "KR",
+      "cells": 1903,
+      "excluded_cells": 149,
+      "excluded_fraction": 0.07829742511823437
+    },
+    "KR_SGI_H161": {
+      "country": "KR",
+      "cells": 2405,
+      "excluded_cells": 181,
+      "excluded_fraction": 0.07525987525987526
+    },
+    "KR_SGI_H162": {
+      "country": "KR",
+      "cells": 2446,
+      "excluded_cells": 311,
+      "excluded_fraction": 0.12714636140637775
+    },
+    "KR_SGI_H163": {
+      "country": "KR",
+      "cells": 2379,
+      "excluded_cells": 232,
+      "excluded_fraction": 0.0975199663724254
+    },
+    "KR_SGI_H164": {
+      "country": "KR",
+      "cells": 2497,
+      "excluded_cells": 185,
+      "excluded_fraction": 0.07408890668802563
+    },
+    "KR_SGI_H165": {
+      "country": "KR",
+      "cells": 2152,
+      "excluded_cells": 231,
+      "excluded_fraction": 0.10734200743494424
+    },
+    "SG_HEL_H001": {
+      "country": "SG",
+      "cells": 169,
+      "excluded_cells": 14,
+      "excluded_fraction": 0.08284023668639054
+    },
+    "SG_HEL_H002": {
+      "country": "SG",
+      "cells": 2534,
+      "excluded_cells": 105,
+      "excluded_fraction": 0.04143646408839779
+    },
+    "SG_HEL_H003": {
+      "country": "SG",
+      "cells": 2614,
+      "excluded_cells": 101,
+      "excluded_fraction": 0.0386381025248661
+    },
+    "SG_HEL_H008": {
+      "country": "SG",
+      "cells": 1867,
+      "excluded_cells": 101,
+      "excluded_fraction": 0.05409748259239421
+    },
+    "SG_HEL_H011": {
+      "country": "SG",
+      "cells": 2396,
+      "excluded_cells": 111,
+      "excluded_fraction": 0.04632721202003339
+    },
+    "SG_HEL_H012": {
+      "country": "SG",
+      "cells": 2097,
+      "excluded_cells": 212,
+      "excluded_fraction": 0.10109680495946591
+    },
+    "SG_HEL_H013": {
+      "country": "SG",
+      "cells": 1841,
+      "excluded_cells": 142,
+      "excluded_fraction": 0.07713199348180337
+    },
+    "SG_HEL_H017": {
+      "country": "SG",
+      "cells": 2439,
+      "excluded_cells": 127,
+      "excluded_fraction": 0.052070520705207055
+    },
+    "SG_HEL_H018": {
+      "country": "SG",
+      "cells": 2244,
+      "excluded_cells": 98,
+      "excluded_fraction": 0.04367201426024955
+    },
+    "SG_HEL_H019": {
+      "country": "SG",
+      "cells": 1860,
+      "excluded_cells": 110,
+      "excluded_fraction": 0.05913978494623656
+    },
+    "SG_HEL_H024": {
+      "country": "SG",
+      "cells": 1443,
+      "excluded_cells": 171,
+      "excluded_fraction": 0.11850311850311851
+    },
+    "SG_HEL_H026": {
+      "country": "SG",
+      "cells": 1720,
+      "excluded_cells": 50,
+      "excluded_fraction": 0.029069767441860465
+    },
+    "SG_HEL_H027": {
+      "country": "SG",
+      "cells": 2279,
+      "excluded_cells": 158,
+      "excluded_fraction": 0.06932865291794647
+    },
+    "SG_HEL_H02a": {
+      "country": "SG",
+      "cells": 1475,
+      "excluded_cells": 151,
+      "excluded_fraction": 0.1023728813559322
+    },
+    "SG_HEL_H030": {
+      "country": "SG",
+      "cells": 2003,
+      "excluded_cells": 86,
+      "excluded_fraction": 0.042935596605092365
+    },
+    "SG_HEL_H031": {
+      "country": "SG",
+      "cells": 1773,
+      "excluded_cells": 127,
+      "excluded_fraction": 0.07163000564015792
+    },
+    "SG_HEL_H032": {
+      "country": "SG",
+      "cells": 1521,
+      "excluded_cells": 84,
+      "excluded_fraction": 0.055226824457593686
+    },
+    "SG_HEL_H037": {
+      "country": "SG",
+      "cells": 1525,
+      "excluded_cells": 84,
+      "excluded_fraction": 0.05508196721311476
+    },
+    "SG_HEL_H039": {
+      "country": "SG",
+      "cells": 1675,
+      "excluded_cells": 99,
+      "excluded_fraction": 0.0591044776119403
+    },
+    "SG_HEL_H03a": {
+      "country": "SG",
+      "cells": 1692,
+      "excluded_cells": 155,
+      "excluded_fraction": 0.09160756501182032
+    },
+    "SG_HEL_H042": {
+      "country": "SG",
+      "cells": 1075,
+      "excluded_cells": 38,
+      "excluded_fraction": 0.035348837209302326
+    },
+    "SG_HEL_H044": {
+      "country": "SG",
+      "cells": 1909,
+      "excluded_cells": 240,
+      "excluded_fraction": 0.12572027239392353
+    },
+    "SG_HEL_H045": {
+      "country": "SG",
+      "cells": 1666,
+      "excluded_cells": 108,
+      "excluded_fraction": 0.06482593037214886
+    },
+    "SG_HEL_H046": {
+      "country": "SG",
+      "cells": 1647,
+      "excluded_cells": 219,
+      "excluded_fraction": 0.13296903460837886
+    },
+    "SG_HEL_H048": {
+      "country": "SG",
+      "cells": 1728,
+      "excluded_cells": 90,
+      "excluded_fraction": 0.052083333333333336
+    },
+    "SG_HEL_H04a": {
+      "country": "SG",
+      "cells": 1627,
+      "excluded_cells": 104,
+      "excluded_fraction": 0.06392132759680394
+    },
+    "SG_HEL_H051": {
+      "country": "SG",
+      "cells": 2309,
+      "excluded_cells": 171,
+      "excluded_fraction": 0.07405803378085751
+    },
+    "SG_HEL_H052": {
+      "country": "SG",
+      "cells": 2097,
+      "excluded_cells": 114,
+      "excluded_fraction": 0.05436337625178827
+    },
+    "SG_HEL_H053": {
+      "country": "SG",
+      "cells": 2894,
+      "excluded_cells": 96,
+      "excluded_fraction": 0.0331720801658604
+    },
+    "SG_HEL_H054": {
+      "country": "SG",
+      "cells": 1794,
+      "excluded_cells": 174,
+      "excluded_fraction": 0.09698996655518395
+    },
+    "SG_HEL_H055": {
+      "country": "SG",
+      "cells": 1280,
+      "excluded_cells": 173,
+      "excluded_fraction": 0.13515625
+    },
+    "SG_HEL_H056": {
+      "country": "SG",
+      "cells": 2448,
+      "excluded_cells": 122,
+      "excluded_fraction": 0.049836601307189546
+    },
+    "SG_HEL_H059": {
+      "country": "SG",
+      "cells": 145,
+      "excluded_cells": 11,
+      "excluded_fraction": 0.07586206896551724
+    },
+    "SG_HEL_H05a": {
+      "country": "SG",
+      "cells": 1473,
+      "excluded_cells": 81,
+      "excluded_fraction": 0.054989816700611
+    },
+    "SG_HEL_H060": {
+      "country": "SG",
+      "cells": 1816,
+      "excluded_cells": 75,
+      "excluded_fraction": 0.04129955947136564
+    },
+    "SG_HEL_H062": {
+      "country": "SG",
+      "cells": 1911,
+      "excluded_cells": 124,
+      "excluded_fraction": 0.06488749345892203
+    },
+    "SG_HEL_H065": {
+      "country": "SG",
+      "cells": 1650,
+      "excluded_cells": 110,
+      "excluded_fraction": 0.06666666666666667
+    },
+    "SG_HEL_H066": {
+      "country": "SG",
+      "cells": 1616,
+      "excluded_cells": 92,
+      "excluded_fraction": 0.05693069306930693
+    },
+    "SG_HEL_H067": {
+      "country": "SG",
+      "cells": 2031,
+      "excluded_cells": 109,
+      "excluded_fraction": 0.05366814377154111
+    },
+    "SG_HEL_H069": {
+      "country": "SG",
+      "cells": 1890,
+      "excluded_cells": 94,
+      "excluded_fraction": 0.04973544973544974
+    },
+    "SG_HEL_H06a": {
+      "country": "SG",
+      "cells": 1345,
+      "excluded_cells": 94,
+      "excluded_fraction": 0.06988847583643122
+    },
+    "SG_HEL_H072": {
+      "country": "SG",
+      "cells": 1150,
+      "excluded_cells": 54,
+      "excluded_fraction": 0.04695652173913043
+    },
+    "SG_HEL_H073": {
+      "country": "SG",
+      "cells": 2248,
+      "excluded_cells": 84,
+      "excluded_fraction": 0.037366548042704624
+    },
+    "SG_HEL_H074": {
+      "country": "SG",
+      "cells": 1421,
+      "excluded_cells": 60,
+      "excluded_fraction": 0.0422237860661506
+    },
+    "SG_HEL_H077": {
+      "country": "SG",
+      "cells": 2571,
+      "excluded_cells": 125,
+      "excluded_fraction": 0.048619214313496695
+    },
+    "SG_HEL_H07a": {
+      "country": "SG",
+      "cells": 1888,
+      "excluded_cells": 172,
+      "excluded_fraction": 0.09110169491525423
+    },
+    "SG_HEL_H082": {
+      "country": "SG",
+      "cells": 2301,
+      "excluded_cells": 145,
+      "excluded_fraction": 0.06301607996523251
+    },
+    "SG_HEL_H083": {
+      "country": "SG",
+      "cells": 2197,
+      "excluded_cells": 146,
+      "excluded_fraction": 0.06645425580336822
+    },
+    "SG_HEL_H084": {
+      "country": "SG",
+      "cells": 2117,
+      "excluded_cells": 158,
+      "excluded_fraction": 0.07463391591875296
+    },
+    "SG_HEL_H08a": {
+      "country": "SG",
+      "cells": 1933,
+      "excluded_cells": 286,
+      "excluded_fraction": 0.1479565442317641
+    },
+    "SG_HEL_H093": {
+      "country": "SG",
+      "cells": 1043,
+      "excluded_cells": 85,
+      "excluded_fraction": 0.08149568552253116
+    },
+    "SG_HEL_H094": {
+      "country": "SG",
+      "cells": 1448,
+      "excluded_cells": 62,
+      "excluded_fraction": 0.04281767955801105
+    },
+    "SG_HEL_H096": {
+      "country": "SG",
+      "cells": 2558,
+      "excluded_cells": 155,
+      "excluded_fraction": 0.060594214229867084
+    },
+    "SG_HEL_H099": {
+      "country": "SG",
+      "cells": 1791,
+      "excluded_cells": 313,
+      "excluded_fraction": 0.17476270240089337
+    },
+    "SG_HEL_H09a": {
+      "country": "SG",
+      "cells": 1178,
+      "excluded_cells": 50,
+      "excluded_fraction": 0.042444821731748725
+    },
+    "SG_HEL_H101": {
+      "country": "SG",
+      "cells": 2023,
+      "excluded_cells": 153,
+      "excluded_fraction": 0.07563025210084033
+    },
+    "SG_HEL_H103": {
+      "country": "SG",
+      "cells": 1523,
+      "excluded_cells": 69,
+      "excluded_fraction": 0.04530531845042679
+    },
+    "SG_HEL_H105": {
+      "country": "SG",
+      "cells": 1852,
+      "excluded_cells": 139,
+      "excluded_fraction": 0.07505399568034557
+    },
+    "SG_HEL_H106": {
+      "country": "SG",
+      "cells": 1496,
+      "excluded_cells": 88,
+      "excluded_fraction": 0.058823529411764705
+    },
+    "SG_HEL_H108": {
+      "country": "SG",
+      "cells": 1348,
+      "excluded_cells": 90,
+      "excluded_fraction": 0.06676557863501484
+    },
+    "SG_HEL_H109": {
+      "country": "SG",
+      "cells": 1921,
+      "excluded_cells": 191,
+      "excluded_fraction": 0.09942738157209786
+    },
+    "SG_HEL_H10a": {
+      "country": "SG",
+      "cells": 2305,
+      "excluded_cells": 103,
+      "excluded_fraction": 0.04468546637744035
+    },
+    "SG_HEL_H110": {
+      "country": "SG",
+      "cells": 1509,
+      "excluded_cells": 127,
+      "excluded_fraction": 0.08416169648774023
+    },
+    "SG_HEL_H111": {
+      "country": "SG",
+      "cells": 2281,
+      "excluded_cells": 149,
+      "excluded_fraction": 0.06532222709338009
+    },
+    "SG_HEL_H113": {
+      "country": "SG",
+      "cells": 2035,
+      "excluded_cells": 130,
+      "excluded_fraction": 0.06388206388206388
+    },
+    "SG_HEL_H117": {
+      "country": "SG",
+      "cells": 2456,
+      "excluded_cells": 117,
+      "excluded_fraction": 0.04763843648208469
+    },
+    "SG_HEL_H118": {
+      "country": "SG",
+      "cells": 1536,
+      "excluded_cells": 82,
+      "excluded_fraction": 0.053385416666666664
+    },
+    "SG_HEL_H119": {
+      "country": "SG",
+      "cells": 2018,
+      "excluded_cells": 171,
+      "excluded_fraction": 0.08473736372646185
+    },
+    "SG_HEL_H11a": {
+      "country": "SG",
+      "cells": 1761,
+      "excluded_cells": 61,
+      "excluded_fraction": 0.034639409426462237
+    },
+    "SG_HEL_H121": {
+      "country": "SG",
+      "cells": 914,
+      "excluded_cells": 65,
+      "excluded_fraction": 0.0711159737417943
+    },
+    "SG_HEL_H123": {
+      "country": "SG",
+      "cells": 1504,
+      "excluded_cells": 115,
+      "excluded_fraction": 0.0764627659574468
+    },
+    "SG_HEL_H124": {
+      "country": "SG",
+      "cells": 1768,
+      "excluded_cells": 354,
+      "excluded_fraction": 0.2002262443438914
+    },
+    "SG_HEL_H125": {
+      "country": "SG",
+      "cells": 1412,
+      "excluded_cells": 106,
+      "excluded_fraction": 0.07507082152974505
+    },
+    "SG_HEL_H126": {
+      "country": "SG",
+      "cells": 2108,
+      "excluded_cells": 74,
+      "excluded_fraction": 0.03510436432637571
+    },
+    "SG_HEL_H127": {
+      "country": "SG",
+      "cells": 1947,
+      "excluded_cells": 89,
+      "excluded_fraction": 0.04571135079609656
+    },
+    "SG_HEL_H12a": {
+      "country": "SG",
+      "cells": 1631,
+      "excluded_cells": 49,
+      "excluded_fraction": 0.030042918454935622
+    },
+    "SG_HEL_H130": {
+      "country": "SG",
+      "cells": 1686,
+      "excluded_cells": 199,
+      "excluded_fraction": 0.11803084223013048
+    },
+    "SG_HEL_H134": {
+      "country": "SG",
+      "cells": 1570,
+      "excluded_cells": 34,
+      "excluded_fraction": 0.02165605095541401
+    },
+    "SG_HEL_H135": {
+      "country": "SG",
+      "cells": 1006,
+      "excluded_cells": 47,
+      "excluded_fraction": 0.04671968190854871
+    },
+    "SG_HEL_H136": {
+      "country": "SG",
+      "cells": 634,
+      "excluded_cells": 143,
+      "excluded_fraction": 0.22555205047318613
+    },
+    "SG_HEL_H138": {
+      "country": "SG",
+      "cells": 1884,
+      "excluded_cells": 143,
+      "excluded_fraction": 0.07590233545647558
+    },
+    "SG_HEL_H139": {
+      "country": "SG",
+      "cells": 1908,
+      "excluded_cells": 99,
+      "excluded_fraction": 0.05188679245283019
+    },
+    "SG_HEL_H13a": {
+      "country": "SG",
+      "cells": 1612,
+      "excluded_cells": 126,
+      "excluded_fraction": 0.07816377171215881
+    },
+    "SG_HEL_H140": {
+      "country": "SG",
+      "cells": 2079,
+      "excluded_cells": 122,
+      "excluded_fraction": 0.05868205868205868
+    },
+    "SG_HEL_H143": {
+      "country": "SG",
+      "cells": 1092,
+      "excluded_cells": 50,
+      "excluded_fraction": 0.045787545787545784
+    },
+    "SG_HEL_H144": {
+      "country": "SG",
+      "cells": 1634,
+      "excluded_cells": 401,
+      "excluded_fraction": 0.24541003671970624
+    },
+    "SG_HEL_H145": {
+      "country": "SG",
+      "cells": 1792,
+      "excluded_cells": 211,
+      "excluded_fraction": 0.11774553571428571
+    },
+    "SG_HEL_H146": {
+      "country": "SG",
+      "cells": 2306,
+      "excluded_cells": 138,
+      "excluded_fraction": 0.0598438855160451
+    },
+    "SG_HEL_H148": {
+      "country": "SG",
+      "cells": 1111,
+      "excluded_cells": 142,
+      "excluded_fraction": 0.1278127812781278
+    },
+    "SG_HEL_H14a": {
+      "country": "SG",
+      "cells": 1113,
+      "excluded_cells": 82,
+      "excluded_fraction": 0.07367475292003593
+    },
+    "SG_HEL_H152": {
+      "country": "SG",
+      "cells": 1497,
+      "excluded_cells": 111,
+      "excluded_fraction": 0.07414829659318638
+    },
+    "SG_HEL_H153": {
+      "country": "SG",
+      "cells": 1535,
+      "excluded_cells": 61,
+      "excluded_fraction": 0.03973941368078176
+    },
+    "SG_HEL_H156": {
+      "country": "SG",
+      "cells": 1450,
+      "excluded_cells": 122,
+      "excluded_fraction": 0.08413793103448276
+    },
+    "SG_HEL_H158": {
+      "country": "SG",
+      "cells": 2325,
+      "excluded_cells": 120,
+      "excluded_fraction": 0.05161290322580645
+    },
+    "SG_HEL_H15a": {
+      "country": "SG",
+      "cells": 2150,
+      "excluded_cells": 306,
+      "excluded_fraction": 0.14232558139534884
+    },
+    "SG_HEL_H164": {
+      "country": "SG",
+      "cells": 2105,
+      "excluded_cells": 94,
+      "excluded_fraction": 0.04465558194774347
+    },
+    "SG_HEL_H166": {
+      "country": "SG",
+      "cells": 1962,
+      "excluded_cells": 247,
+      "excluded_fraction": 0.12589194699286443
+    },
+    "SG_HEL_H16a": {
+      "country": "SG",
+      "cells": 1524,
+      "excluded_cells": 55,
+      "excluded_fraction": 0.03608923884514436
+    },
+    "SG_HEL_H171": {
+      "country": "SG",
+      "cells": 1659,
+      "excluded_cells": 53,
+      "excluded_fraction": 0.031946955997588906
+    },
+    "SG_HEL_H172": {
+      "country": "SG",
+      "cells": 1571,
+      "excluded_cells": 295,
+      "excluded_fraction": 0.18777848504137493
+    },
+    "SG_HEL_H174": {
+      "country": "SG",
+      "cells": 1115,
+      "excluded_cells": 69,
+      "excluded_fraction": 0.06188340807174888
+    },
+    "SG_HEL_H176": {
+      "country": "SG",
+      "cells": 1814,
+      "excluded_cells": 63,
+      "excluded_fraction": 0.034729878721058434
+    },
+    "SG_HEL_H178": {
+      "country": "SG",
+      "cells": 1895,
+      "excluded_cells": 62,
+      "excluded_fraction": 0.03271767810026385
+    },
+    "SG_HEL_H180": {
+      "country": "SG",
+      "cells": 2565,
+      "excluded_cells": 117,
+      "excluded_fraction": 0.0456140350877193
+    },
+    "SG_HEL_H181": {
+      "country": "SG",
+      "cells": 2231,
+      "excluded_cells": 152,
+      "excluded_fraction": 0.0681308830121022
+    },
+    "SG_HEL_H182": {
+      "country": "SG",
+      "cells": 1162,
+      "excluded_cells": 49,
+      "excluded_fraction": 0.04216867469879518
+    },
+    "SG_HEL_H188": {
+      "country": "SG",
+      "cells": 1929,
+      "excluded_cells": 62,
+      "excluded_fraction": 0.0321410057024365
+    },
+    "SG_HEL_H189": {
+      "country": "SG",
+      "cells": 1777,
+      "excluded_cells": 125,
+      "excluded_fraction": 0.07034327518289252
+    },
+    "SG_HEL_H191": {
+      "country": "SG",
+      "cells": 2315,
+      "excluded_cells": 151,
+      "excluded_fraction": 0.0652267818574514
+    },
+    "SG_HEL_H193": {
+      "country": "SG",
+      "cells": 1245,
+      "excluded_cells": 77,
+      "excluded_fraction": 0.061847389558232935
+    },
+    "SG_HEL_H194": {
+      "country": "SG",
+      "cells": 1215,
+      "excluded_cells": 49,
+      "excluded_fraction": 0.040329218106995884
+    },
+    "SG_HEL_H195": {
+      "country": "SG",
+      "cells": 1894,
+      "excluded_cells": 70,
+      "excluded_fraction": 0.03695881731784583
+    },
+    "SG_HEL_H198": {
+      "country": "SG",
+      "cells": 1762,
+      "excluded_cells": 68,
+      "excluded_fraction": 0.03859250851305335
+    },
+    "SG_HEL_H199": {
+      "country": "SG",
+      "cells": 2403,
+      "excluded_cells": 201,
+      "excluded_fraction": 0.08364544319600499
+    },
+    "SG_HEL_H209": {
+      "country": "SG",
+      "cells": 2235,
+      "excluded_cells": 76,
+      "excluded_fraction": 0.03400447427293065
+    },
+    "SG_HEL_H213": {
+      "country": "SG",
+      "cells": 1918,
+      "excluded_cells": 90,
+      "excluded_fraction": 0.04692387904066736
+    },
+    "SG_HEL_H214": {
+      "country": "SG",
+      "cells": 2037,
+      "excluded_cells": 331,
+      "excluded_fraction": 0.16249386352479137
+    },
+    "SG_HEL_H217": {
+      "country": "SG",
+      "cells": 2144,
+      "excluded_cells": 109,
+      "excluded_fraction": 0.05083955223880597
+    },
+    "SG_HEL_H220": {
+      "country": "SG",
+      "cells": 2088,
+      "excluded_cells": 79,
+      "excluded_fraction": 0.037835249042145594
+    },
+    "SG_HEL_H222": {
+      "country": "SG",
+      "cells": 2020,
+      "excluded_cells": 137,
+      "excluded_fraction": 0.06782178217821783
+    },
+    "SG_HEL_H226": {
+      "country": "SG",
+      "cells": 2182,
+      "excluded_cells": 93,
+      "excluded_fraction": 0.042621448212648946
+    },
+    "SG_HEL_H227": {
+      "country": "SG",
+      "cells": 1826,
+      "excluded_cells": 42,
+      "excluded_fraction": 0.023001095290251915
+    },
+    "SG_HEL_H229": {
+      "country": "SG",
+      "cells": 1586,
+      "excluded_cells": 114,
+      "excluded_fraction": 0.07187894073139975
+    },
+    "SG_HEL_H230": {
+      "country": "SG",
+      "cells": 1807,
+      "excluded_cells": 97,
+      "excluded_fraction": 0.05368013281682346
+    },
+    "SG_HEL_H231": {
+      "country": "SG",
+      "cells": 1410,
+      "excluded_cells": 43,
+      "excluded_fraction": 0.03049645390070922
+    },
+    "SG_HEL_H234": {
+      "country": "SG",
+      "cells": 2048,
+      "excluded_cells": 123,
+      "excluded_fraction": 0.06005859375
+    },
+    "SG_HEL_H237": {
+      "country": "SG",
+      "cells": 1801,
+      "excluded_cells": 82,
+      "excluded_fraction": 0.04553026096612993
+    },
+    "SG_HEL_H241": {
+      "country": "SG",
+      "cells": 1696,
+      "excluded_cells": 182,
+      "excluded_fraction": 0.10731132075471699
+    },
+    "SG_HEL_H242": {
+      "country": "SG",
+      "cells": 2514,
+      "excluded_cells": 668,
+      "excluded_fraction": 0.2657120127287192
+    },
+    "SG_HEL_H245": {
+      "country": "SG",
+      "cells": 588,
+      "excluded_cells": 26,
+      "excluded_fraction": 0.04421768707482993
+    },
+    "SG_HEL_H248": {
+      "country": "SG",
+      "cells": 914,
+      "excluded_cells": 29,
+      "excluded_fraction": 0.03172866520787746
+    },
+    "SG_HEL_H249": {
+      "country": "SG",
+      "cells": 1466,
+      "excluded_cells": 115,
+      "excluded_fraction": 0.07844474761255116
+    },
+    "SG_HEL_H253": {
+      "country": "SG",
+      "cells": 1810,
+      "excluded_cells": 64,
+      "excluded_fraction": 0.03535911602209945
+    },
+    "SG_HEL_H254": {
+      "country": "SG",
+      "cells": 1870,
+      "excluded_cells": 83,
+      "excluded_fraction": 0.04438502673796792
+    },
+    "SG_HEL_H257": {
+      "country": "SG",
+      "cells": 1672,
+      "excluded_cells": 134,
+      "excluded_fraction": 0.08014354066985646
+    },
+    "SG_HEL_H258": {
+      "country": "SG",
+      "cells": 1557,
+      "excluded_cells": 157,
+      "excluded_fraction": 0.10083493898522801
+    },
+    "SG_HEL_H261": {
+      "country": "SG",
+      "cells": 1924,
+      "excluded_cells": 63,
+      "excluded_fraction": 0.032744282744282746
+    },
+    "SG_HEL_H262": {
+      "country": "SG",
+      "cells": 1641,
+      "excluded_cells": 55,
+      "excluded_fraction": 0.03351614868982328
+    },
+    "SG_HEL_H266": {
+      "country": "SG",
+      "cells": 746,
+      "excluded_cells": 103,
+      "excluded_fraction": 0.1380697050938338
+    },
+    "SG_HEL_H269": {
+      "country": "SG",
+      "cells": 1964,
+      "excluded_cells": 72,
+      "excluded_fraction": 0.03665987780040733
+    },
+    "SG_HEL_H270": {
+      "country": "SG",
+      "cells": 1760,
+      "excluded_cells": 68,
+      "excluded_fraction": 0.038636363636363635
+    },
+    "SG_HEL_H271": {
+      "country": "SG",
+      "cells": 1486,
+      "excluded_cells": 183,
+      "excluded_fraction": 0.12314939434724091
+    },
+    "SG_HEL_H273": {
+      "country": "SG",
+      "cells": 2184,
+      "excluded_cells": 77,
+      "excluded_fraction": 0.035256410256410256
+    },
+    "SG_HEL_H274": {
+      "country": "SG",
+      "cells": 1959,
+      "excluded_cells": 58,
+      "excluded_fraction": 0.029606942317508933
+    },
+    "SG_HEL_H275": {
+      "country": "SG",
+      "cells": 808,
+      "excluded_cells": 31,
+      "excluded_fraction": 0.038366336633663366
+    },
+    "SG_HEL_H276": {
+      "country": "SG",
+      "cells": 754,
+      "excluded_cells": 85,
+      "excluded_fraction": 0.11273209549071618
+    },
+    "SG_HEL_H277": {
+      "country": "SG",
+      "cells": 1495,
+      "excluded_cells": 77,
+      "excluded_fraction": 0.05150501672240803
+    },
+    "SG_HEL_H281": {
+      "country": "SG",
+      "cells": 1431,
+      "excluded_cells": 51,
+      "excluded_fraction": 0.03563941299790356
+    },
+    "SG_HEL_H283": {
+      "country": "SG",
+      "cells": 2230,
+      "excluded_cells": 156,
+      "excluded_fraction": 0.06995515695067264
+    },
+    "SG_HEL_H285": {
+      "country": "SG",
+      "cells": 1668,
+      "excluded_cells": 59,
+      "excluded_fraction": 0.03537170263788969
+    },
+    "SG_HEL_H288": {
+      "country": "SG",
+      "cells": 2350,
+      "excluded_cells": 259,
+      "excluded_fraction": 0.1102127659574468
+    },
+    "SG_HEL_H289": {
+      "country": "SG",
+      "cells": 1897,
+      "excluded_cells": 139,
+      "excluded_fraction": 0.07327358987875593
+    },
+    "SG_HEL_H290": {
+      "country": "SG",
+      "cells": 1798,
+      "excluded_cells": 120,
+      "excluded_fraction": 0.06674082313681869
+    },
+    "SG_HEL_H291": {
+      "country": "SG",
+      "cells": 2461,
+      "excluded_cells": 178,
+      "excluded_fraction": 0.07232832182039821
+    },
+    "SG_HEL_H292": {
+      "country": "SG",
+      "cells": 2007,
+      "excluded_cells": 74,
+      "excluded_fraction": 0.03687095166915795
+    },
+    "SG_HEL_H294": {
+      "country": "SG",
+      "cells": 2062,
+      "excluded_cells": 77,
+      "excluded_fraction": 0.03734238603297769
+    },
+    "SG_HEL_H295": {
+      "country": "SG",
+      "cells": 2096,
+      "excluded_cells": 62,
+      "excluded_fraction": 0.029580152671755726
+    },
+    "SG_HEL_H298": {
+      "country": "SG",
+      "cells": 1085,
+      "excluded_cells": 53,
+      "excluded_fraction": 0.04884792626728111
+    },
+    "SG_HEL_H299": {
+      "country": "SG",
+      "cells": 2350,
+      "excluded_cells": 153,
+      "excluded_fraction": 0.0651063829787234
+    },
+    "SG_HEL_H301": {
+      "country": "SG",
+      "cells": 1974,
+      "excluded_cells": 90,
+      "excluded_fraction": 0.04559270516717325
+    },
+    "SG_HEL_H303": {
+      "country": "SG",
+      "cells": 1716,
+      "excluded_cells": 74,
+      "excluded_fraction": 0.04312354312354312
+    },
+    "SG_HEL_H304": {
+      "country": "SG",
+      "cells": 673,
+      "excluded_cells": 35,
+      "excluded_fraction": 0.05200594353640416
+    },
+    "SG_HEL_H308": {
+      "country": "SG",
+      "cells": 2002,
+      "excluded_cells": 297,
+      "excluded_fraction": 0.14835164835164835
+    },
+    "SG_HEL_H313": {
+      "country": "SG",
+      "cells": 727,
+      "excluded_cells": 75,
+      "excluded_fraction": 0.1031636863823934
+    },
+    "SG_HEL_H314": {
+      "country": "SG",
+      "cells": 824,
+      "excluded_cells": 28,
+      "excluded_fraction": 0.03398058252427184
+    },
+    "SG_HEL_H315": {
+      "country": "SG",
+      "cells": 987,
+      "excluded_cells": 109,
+      "excluded_fraction": 0.11043566362715299
+    },
+    "SG_HEL_H316": {
+      "country": "SG",
+      "cells": 1659,
+      "excluded_cells": 174,
+      "excluded_fraction": 0.10488245931283906
+    },
+    "SG_HEL_H318": {
+      "country": "SG",
+      "cells": 714,
+      "excluded_cells": 22,
+      "excluded_fraction": 0.03081232492997199
+    },
+    "SG_HEL_H319": {
+      "country": "SG",
+      "cells": 1828,
+      "excluded_cells": 125,
+      "excluded_fraction": 0.06838074398249452
+    },
+    "SG_HEL_H320": {
+      "country": "SG",
+      "cells": 1907,
+      "excluded_cells": 322,
+      "excluded_fraction": 0.16885159937073937
+    },
+    "SG_HEL_H323": {
+      "country": "SG",
+      "cells": 1939,
+      "excluded_cells": 82,
+      "excluded_fraction": 0.042289840123775145
+    },
+    "SG_HEL_H325": {
+      "country": "SG",
+      "cells": 1200,
+      "excluded_cells": 87,
+      "excluded_fraction": 0.0725
+    },
+    "SG_HEL_H331": {
+      "country": "SG",
+      "cells": 2166,
+      "excluded_cells": 88,
+      "excluded_fraction": 0.040627885503231764
+    },
+    "SG_HEL_H336": {
+      "country": "SG",
+      "cells": 1663,
+      "excluded_cells": 64,
+      "excluded_fraction": 0.03848466626578473
+    },
+    "SG_HEL_H338": {
+      "country": "SG",
+      "cells": 1779,
+      "excluded_cells": 172,
+      "excluded_fraction": 0.09668353007307476
+    },
+    "SG_HEL_H339": {
+      "country": "SG",
+      "cells": 1603,
+      "excluded_cells": 63,
+      "excluded_fraction": 0.039301310043668124
+    },
+    "SG_HEL_H342": {
+      "country": "SG",
+      "cells": 1978,
+      "excluded_cells": 131,
+      "excluded_fraction": 0.06622851365015167
+    },
+    "SG_HEL_H345": {
+      "country": "SG",
+      "cells": 1939,
+      "excluded_cells": 151,
+      "excluded_fraction": 0.0778751933986591
+    },
+    "SG_HEL_H351": {
+      "country": "SG",
+      "cells": 2197,
+      "excluded_cells": 183,
+      "excluded_fraction": 0.08329540282203005
+    },
+    "SG_HEL_H353": {
+      "country": "SG",
+      "cells": 1957,
+      "excluded_cells": 102,
+      "excluded_fraction": 0.052120592743995914
+    },
+    "SG_HEL_H361": {
+      "country": "SG",
+      "cells": 2465,
+      "excluded_cells": 131,
+      "excluded_fraction": 0.05314401622718053
+    },
+    "SG_HEL_H363": {
+      "country": "SG",
+      "cells": 973,
+      "excluded_cells": 34,
+      "excluded_fraction": 0.03494347379239465
+    },
+    "SG_HEL_H365": {
+      "country": "SG",
+      "cells": 722,
+      "excluded_cells": 64,
+      "excluded_fraction": 0.0886426592797784
+    },
+    "SG_HEL_H366": {
+      "country": "SG",
+      "cells": 1736,
+      "excluded_cells": 53,
+      "excluded_fraction": 0.03052995391705069
+    },
+    "SG_HEL_H371": {
+      "country": "SG",
+      "cells": 1813,
+      "excluded_cells": 134,
+      "excluded_fraction": 0.07391064533921676
+    },
+    "SG_HEL_H377": {
+      "country": "SG",
+      "cells": 1898,
+      "excluded_cells": 64,
+      "excluded_fraction": 0.03371970495258166
+    },
+    "SG_HEL_H378": {
+      "country": "SG",
+      "cells": 1880,
+      "excluded_cells": 57,
+      "excluded_fraction": 0.03031914893617021
+    },
+    "SG_HEL_H379": {
+      "country": "SG",
+      "cells": 2038,
+      "excluded_cells": 138,
+      "excluded_fraction": 0.06771344455348381
+    },
+    "SG_HEL_H380": {
+      "country": "SG",
+      "cells": 1849,
+      "excluded_cells": 148,
+      "excluded_fraction": 0.08004326663061113
+    },
+    "SG_HEL_H385": {
+      "country": "SG",
+      "cells": 941,
+      "excluded_cells": 165,
+      "excluded_fraction": 0.17534537725823593
+    },
+    "SG_HEL_H387": {
+      "country": "SG",
+      "cells": 748,
+      "excluded_cells": 48,
+      "excluded_fraction": 0.06417112299465241
+    },
+    "SG_HEL_H391": {
+      "country": "SG",
+      "cells": 792,
+      "excluded_cells": 52,
+      "excluded_fraction": 0.06565656565656566
+    },
+    "SG_HEL_H393": {
+      "country": "SG",
+      "cells": 1052,
+      "excluded_cells": 83,
+      "excluded_fraction": 0.07889733840304182
+    },
+    "SG_HEL_H394": {
+      "country": "SG",
+      "cells": 764,
+      "excluded_cells": 38,
+      "excluded_fraction": 0.049738219895287955
+    },
+    "SG_HEL_H400": {
+      "country": "SG",
+      "cells": 1688,
+      "excluded_cells": 157,
+      "excluded_fraction": 0.09300947867298578
+    },
+    "SG_HEL_H419": {
+      "country": "SG",
+      "cells": 682,
+      "excluded_cells": 33,
+      "excluded_fraction": 0.04838709677419355
+    },
+    "SG_HEL_H425": {
+      "country": "SG",
+      "cells": 836,
+      "excluded_cells": 45,
+      "excluded_fraction": 0.05382775119617225
+    },
+    "SG_HEL_H427": {
+      "country": "SG",
+      "cells": 976,
+      "excluded_cells": 39,
+      "excluded_fraction": 0.039959016393442626
+    },
+    "SG_HEL_H431": {
+      "country": "SG",
+      "cells": 894,
+      "excluded_cells": 69,
+      "excluded_fraction": 0.07718120805369127
+    },
+    "SG_HEL_H433": {
+      "country": "SG",
+      "cells": 630,
+      "excluded_cells": 87,
+      "excluded_fraction": 0.1380952380952381
+    },
+    "SG_HEL_H434": {
+      "country": "SG",
+      "cells": 887,
+      "excluded_cells": 69,
+      "excluded_fraction": 0.0777903043968433
+    },
+    "SG_HEL_H435": {
+      "country": "SG",
+      "cells": 905,
+      "excluded_cells": 44,
+      "excluded_fraction": 0.04861878453038674
+    },
+    "SG_HEL_H439": {
+      "country": "SG",
+      "cells": 1038,
+      "excluded_cells": 88,
+      "excluded_fraction": 0.08477842003853564
+    },
+    "SG_HEL_H443": {
+      "country": "SG",
+      "cells": 1045,
+      "excluded_cells": 61,
+      "excluded_fraction": 0.05837320574162679
+    },
+    "SG_HEL_H448": {
+      "country": "SG",
+      "cells": 922,
+      "excluded_cells": 63,
+      "excluded_fraction": 0.06832971800433839
+    },
+    "SG_HEL_H450": {
+      "country": "SG",
+      "cells": 949,
+      "excluded_cells": 75,
+      "excluded_fraction": 0.07903055848261328
+    },
+    "SG_HEL_H455": {
+      "country": "SG",
+      "cells": 639,
+      "excluded_cells": 43,
+      "excluded_fraction": 0.06729264475743349
+    },
+    "SG_HEL_H464": {
+      "country": "SG",
+      "cells": 1107,
+      "excluded_cells": 69,
+      "excluded_fraction": 0.06233062330623306
+    },
+    "SG_HEL_H469": {
+      "country": "SG",
+      "cells": 1222,
+      "excluded_cells": 106,
+      "excluded_fraction": 0.0867430441898527
+    },
+    "SG_HEL_H483": {
+      "country": "SG",
+      "cells": 837,
+      "excluded_cells": 56,
+      "excluded_fraction": 0.06690561529271206
+    },
+    "SG_HEL_H486": {
+      "country": "SG",
+      "cells": 1161,
+      "excluded_cells": 52,
+      "excluded_fraction": 0.04478897502153316
+    },
+    "SG_HEL_H489": {
+      "country": "SG",
+      "cells": 954,
+      "excluded_cells": 64,
+      "excluded_fraction": 0.06708595387840671
+    },
+    "SG_HEL_H491": {
+      "country": "SG",
+      "cells": 822,
+      "excluded_cells": 64,
+      "excluded_fraction": 0.07785888077858881
+    },
+    "SG_HEL_H500": {
+      "country": "SG",
+      "cells": 939,
+      "excluded_cells": 43,
+      "excluded_fraction": 0.04579339723109691
+    },
+    "SG_HEL_H501": {
+      "country": "SG",
+      "cells": 1081,
+      "excluded_cells": 136,
+      "excluded_fraction": 0.12580943570767808
+    },
+    "SG_HEL_H504": {
+      "country": "SG",
+      "cells": 1147,
+      "excluded_cells": 44,
+      "excluded_fraction": 0.03836094158674804
+    },
+    "TH_MAH_H001": {
+      "country": "TH",
+      "cells": 2374,
+      "excluded_cells": 225,
+      "excluded_fraction": 0.09477674810446504
+    },
+    "TH_MAH_H002": {
+      "country": "TH",
+      "cells": 1711,
+      "excluded_cells": 353,
+      "excluded_fraction": 0.20631209818819404
+    },
+    "TH_MAH_H003": {
+      "country": "TH",
+      "cells": 2604,
+      "excluded_cells": 264,
+      "excluded_fraction": 0.10138248847926268
+    },
+    "TH_MAH_H004": {
+      "country": "TH",
+      "cells": 3309,
+      "excluded_cells": 313,
+      "excluded_fraction": 0.09459051072831672
+    },
+    "TH_MAH_H005": {
+      "country": "TH",
+      "cells": 2228,
+      "excluded_cells": 340,
+      "excluded_fraction": 0.1526032315978456
+    },
+    "TH_MAH_H006": {
+      "country": "TH",
+      "cells": 3091,
+      "excluded_cells": 331,
+      "excluded_fraction": 0.10708508573277256
+    },
+    "TH_MAH_H007": {
+      "country": "TH",
+      "cells": 3376,
+      "excluded_cells": 169,
+      "excluded_fraction": 0.05005924170616114
+    },
+    "TH_MAH_H008": {
+      "country": "TH",
+      "cells": 2143,
+      "excluded_cells": 209,
+      "excluded_fraction": 0.0975268315445637
+    },
+    "TH_MAH_H009": {
+      "country": "TH",
+      "cells": 2150,
+      "excluded_cells": 238,
+      "excluded_fraction": 0.11069767441860465
+    },
+    "TH_MAH_H010": {
+      "country": "TH",
+      "cells": 2004,
+      "excluded_cells": 238,
+      "excluded_fraction": 0.1187624750499002
+    },
+    "TH_MAH_H011": {
+      "country": "TH",
+      "cells": 2730,
+      "excluded_cells": 130,
+      "excluded_fraction": 0.047619047619047616
+    },
+    "TH_MAH_H012": {
+      "country": "TH",
+      "cells": 2764,
+      "excluded_cells": 405,
+      "excluded_fraction": 0.14652677279305354
+    },
+    "TH_MAH_H013": {
+      "country": "TH",
+      "cells": 2209,
+      "excluded_cells": 294,
+      "excluded_fraction": 0.13309189678587596
+    },
+    "TH_MAH_H014": {
+      "country": "TH",
+      "cells": 2635,
+      "excluded_cells": 302,
+      "excluded_fraction": 0.11461100569259962
+    },
+    "TH_MAH_H015": {
+      "country": "TH",
+      "cells": 1357,
+      "excluded_cells": 112,
+      "excluded_fraction": 0.08253500368459837
+    },
+    "TH_MAH_H016": {
+      "country": "TH",
+      "cells": 1757,
+      "excluded_cells": 83,
+      "excluded_fraction": 0.04723961297666477
+    },
+    "TH_MAH_H017": {
+      "country": "TH",
+      "cells": 1982,
+      "excluded_cells": 112,
+      "excluded_fraction": 0.056508577194752774
+    },
+    "TH_MAH_H018": {
+      "country": "TH",
+      "cells": 1845,
+      "excluded_cells": 89,
+      "excluded_fraction": 0.048238482384823846
+    },
+    "TH_MAH_H019": {
+      "country": "TH",
+      "cells": 2097,
+      "excluded_cells": 345,
+      "excluded_fraction": 0.16452074391988555
+    },
+    "TH_MAH_H020": {
+      "country": "TH",
+      "cells": 1758,
+      "excluded_cells": 129,
+      "excluded_fraction": 0.07337883959044368
+    },
+    "TH_MAH_H021": {
+      "country": "TH",
+      "cells": 1967,
+      "excluded_cells": 169,
+      "excluded_fraction": 0.08591764107778342
+    },
+    "TH_MAH_H022": {
+      "country": "TH",
+      "cells": 2454,
+      "excluded_cells": 213,
+      "excluded_fraction": 0.08679706601466992
+    },
+    "TH_MAH_H023": {
+      "country": "TH",
+      "cells": 1844,
+      "excluded_cells": 176,
+      "excluded_fraction": 0.09544468546637744
+    },
+    "TH_MAH_H024": {
+      "country": "TH",
+      "cells": 2036,
+      "excluded_cells": 133,
+      "excluded_fraction": 0.06532416502946954
+    },
+    "TH_MAH_H025": {
+      "country": "TH",
+      "cells": 2139,
+      "excluded_cells": 234,
+      "excluded_fraction": 0.1093969144460028
+    },
+    "TH_MAH_H026": {
+      "country": "TH",
+      "cells": 1918,
+      "excluded_cells": 168,
+      "excluded_fraction": 0.08759124087591241
+    },
+    "TH_MAH_H027": {
+      "country": "TH",
+      "cells": 2219,
+      "excluded_cells": 344,
+      "excluded_fraction": 0.15502478593961244
+    },
+    "TH_MAH_H028": {
+      "country": "TH",
+      "cells": 1961,
+      "excluded_cells": 158,
+      "excluded_fraction": 0.08057113717491075
+    },
+    "TH_MAH_H029": {
+      "country": "TH",
+      "cells": 2286,
+      "excluded_cells": 170,
+      "excluded_fraction": 0.07436570428696412
+    },
+    "TH_MAH_H030": {
+      "country": "TH",
+      "cells": 1893,
+      "excluded_cells": 195,
+      "excluded_fraction": 0.10301109350237718
+    },
+    "TH_MAH_H031": {
+      "country": "TH",
+      "cells": 2027,
+      "excluded_cells": 259,
+      "excluded_fraction": 0.12777503700049334
+    },
+    "TH_MAH_H032": {
+      "country": "TH",
+      "cells": 1649,
+      "excluded_cells": 219,
+      "excluded_fraction": 0.1328077622801698
+    },
+    "TH_MAH_H033": {
+      "country": "TH",
+      "cells": 2021,
+      "excluded_cells": 234,
+      "excluded_fraction": 0.11578426521523998
+    },
+    "TH_MAH_H034": {
+      "country": "TH",
+      "cells": 1943,
+      "excluded_cells": 190,
+      "excluded_fraction": 0.09778692743180649
+    },
+    "TH_MAH_H035": {
+      "country": "TH",
+      "cells": 1895,
+      "excluded_cells": 308,
+      "excluded_fraction": 0.162532981530343
+    },
+    "TH_MAH_H036": {
+      "country": "TH",
+      "cells": 2386,
+      "excluded_cells": 199,
+      "excluded_fraction": 0.08340318524727577
+    },
+    "TH_MAH_H037": {
+      "country": "TH",
+      "cells": 2418,
+      "excluded_cells": 205,
+      "excluded_fraction": 0.0847808105872622
+    },
+    "TH_MAH_H038": {
+      "country": "TH",
+      "cells": 2004,
+      "excluded_cells": 163,
+      "excluded_fraction": 0.0813373253493014
+    },
+    "TH_MAH_H039": {
+      "country": "TH",
+      "cells": 1905,
+      "excluded_cells": 182,
+      "excluded_fraction": 0.09553805774278215
+    },
+    "TH_MAH_H040": {
+      "country": "TH",
+      "cells": 1970,
+      "excluded_cells": 159,
+      "excluded_fraction": 0.08071065989847716
+    },
+    "TH_MAH_H041": {
+      "country": "TH",
+      "cells": 2561,
+      "excluded_cells": 610,
+      "excluded_fraction": 0.23818820773135493
+    },
+    "TH_MAH_H042": {
+      "country": "TH",
+      "cells": 1703,
+      "excluded_cells": 182,
+      "excluded_fraction": 0.10687022900763359
+    },
+    "TH_MAH_H043": {
+      "country": "TH",
+      "cells": 2168,
+      "excluded_cells": 384,
+      "excluded_fraction": 0.17712177121771217
+    },
+    "TH_MAH_H044": {
+      "country": "TH",
+      "cells": 1671,
+      "excluded_cells": 203,
+      "excluded_fraction": 0.12148414123279473
+    },
+    "TH_MAH_H045": {
+      "country": "TH",
+      "cells": 2162,
+      "excluded_cells": 223,
+      "excluded_fraction": 0.10314523589269195
+    },
+    "TH_MAH_H046": {
+      "country": "TH",
+      "cells": 1801,
+      "excluded_cells": 122,
+      "excluded_fraction": 0.06774014436424208
+    },
+    "TH_MAH_H047": {
+      "country": "TH",
+      "cells": 1896,
+      "excluded_cells": 422,
+      "excluded_fraction": 0.22257383966244726
+    },
+    "TH_MAH_H048": {
+      "country": "TH",
+      "cells": 2227,
+      "excluded_cells": 388,
+      "excluded_fraction": 0.1742254153569825
+    },
+    "TH_MAH_H049": {
+      "country": "TH",
+      "cells": 2222,
+      "excluded_cells": 311,
+      "excluded_fraction": 0.13996399639963997
+    },
+    "TH_MAH_H050": {
+      "country": "TH",
+      "cells": 2248,
+      "excluded_cells": 214,
+      "excluded_fraction": 0.09519572953736655
+    },
+    "TH_MAH_H051": {
+      "country": "TH",
+      "cells": 1995,
+      "excluded_cells": 167,
+      "excluded_fraction": 0.0837092731829574
+    },
+    "TH_MAH_H052": {
+      "country": "TH",
+      "cells": 1772,
+      "excluded_cells": 265,
+      "excluded_fraction": 0.14954853273137697
+    },
+    "TH_MAH_H053": {
+      "country": "TH",
+      "cells": 2208,
+      "excluded_cells": 234,
+      "excluded_fraction": 0.10597826086956522
+    },
+    "TH_MAH_H054": {
+      "country": "TH",
+      "cells": 1940,
+      "excluded_cells": 209,
+      "excluded_fraction": 0.1077319587628866
+    },
+    "TH_MAH_H055": {
+      "country": "TH",
+      "cells": 1858,
+      "excluded_cells": 155,
+      "excluded_fraction": 0.08342303552206674
+    },
+    "TH_MAH_H056": {
+      "country": "TH",
+      "cells": 2241,
+      "excluded_cells": 247,
+      "excluded_fraction": 0.11021865238732709
+    },
+    "TH_MAH_H057": {
+      "country": "TH",
+      "cells": 1681,
+      "excluded_cells": 298,
+      "excluded_fraction": 0.17727543129089826
+    },
+    "TH_MAH_H058": {
+      "country": "TH",
+      "cells": 2498,
+      "excluded_cells": 412,
+      "excluded_fraction": 0.16493194555644516
+    },
+    "TH_MAH_H059": {
+      "country": "TH",
+      "cells": 1997,
+      "excluded_cells": 253,
+      "excluded_fraction": 0.12669003505257886
+    }
+  },
+  "asset_sha256": "9f60a7217408bab362e86ccbdcfa20e6e700ba318fe8ccab940b18a4fcb5380e",
+  "preregistration_sha256": "c184c106e1f57bfd780aede6ce8667cab5299c3c91b18cf494257756903abf68",
+  "donor_selection_performed": false,
+  "sampling_performed": false,
+  "performance_inspected": false
+}

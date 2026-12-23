@@ -1,0 +1,32 @@
+{
+  "audit_bug_fix": "First audit script read verdict instead of overall_verdict and returned FAIL on that check only. Key fixed and audit rerun PASS_WITH_LIMITATIONS. All metric recomputations passed in both runs.",
+  "audit_wall_seconds_approx": 6,
+  "calendar_day": "2026-12-22 Africa/Nairobi",
+  "caps": {
+    "daily_compute_hours": 8,
+    "daily_model_hours": 4,
+    "disk_free_floor_bytes": 107374182400
+  },
+  "embed_attempt_wall_seconds": [
+    1629.774,
+    8228.699,
+    861.646
+  ],
+  "embed_interruptions": "Two embed attempts ended by SIGTERM and resumed from 256 cell checkpoints. No checkpoint was recomputed after a hit.",
+  "evaluate_bug_fix": "A numpy unique call failed before probabilities or performance inspection. Runner was fixed. Stored embedding fingerprint preserved and frozen input hashes and source identity reverified.",
+  "evaluate_wall_seconds": 3498.465,
+  "experiment_id": "CB-024-R1",
+  "free_disk_bytes_after": 117718736896,
+  "model_chunk_seconds": 11147.2,
+  "model_hours": 3.0964444444444448,
+  "model_seconds_by_model": {
+    "geneformer": 3479.6,
+    "scgpt": 7667.6
+  },
+  "known_same_day_compute_hours_total": 4.927488333333333,
+  "known_same_day_compute_seconds_total": 17738.958,
+  "opening_known_same_day_compute_seconds": 2824.821,
+  "publication": "none",
+  "push": "none",
+  "runtime_gate_wall_seconds": 689.553
+}

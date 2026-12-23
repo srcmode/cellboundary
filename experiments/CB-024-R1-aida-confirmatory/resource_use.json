@@ -1,0 +1,10 @@
+{
+  "compute_seconds_planning_script": 30.13623881340027,
+  "free_disk_gib_after": 104.74707412719727,
+  "model_seconds": 0,
+  "resource_limits": {
+    "daily_compute_hours": 8,
+    "daily_model_hours": 4,
+    "disk_free_floor_gb": 100
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cellboundary/transfer_preflight_report_v1",
+  "title": "CellBoundary Transfer Preflight report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "operation",
+    "inputs",
+    "gates",
+    "overall_disposition",
+    "warnings",
+    "missing_information",
+    "reproducibility"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "operation": {
+      "enum": [
+        "direct_embedding_comparison",
+        "saved_probability_reuse",
+        "bounded_pipeline_comparison"
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "required": [
+        "reference_artifact_id",
+        "candidate_artifact_id",
+        "input_hashes"
+      ],
+      "properties": {
+        "reference_artifact_id": {
+          "type": "string"
+        },
+        "candidate_artifact_id": {
+          "type": "string"
+        },
+        "input_hashes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "gates": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "items": {
+        "type": "object",
+        "required": [
+          "gate",
+          "result",
+          "findings",
+          "evidence_refs",
+          "missing_information",
+          "corrective_actions"
+        ],
+        "properties": {
+          "gate": {
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN"
+            ]
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missing_information": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "corrective_actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "details": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "overall_disposition": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "missing_information": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reproducibility": {
+      "type": "object",
+      "required": [
+        "engine",
+        "schema_version",
+        "engine_version",
+        "deterministic_run_id",
+        "foundation_inference_run",
+        "network_used"
+      ],
+      "properties": {
+        "engine": {
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "engine_version": {
+          "type": "string"
+        },
+        "deterministic_run_id": {
+          "type": "string"
+        },
+        "foundation_inference_run": {
+          "const": false
+        },
+        "network_used": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

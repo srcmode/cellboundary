@@ -1,0 +1,351 @@
+{
+  "gates": [
+    {
+      "corrective_actions": [
+        "Supply the missing fields from source evidence before claiming compatibility."
+      ],
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+      ],
+      "findings": [
+        "Required provenance fields are missing and remain UNKNOWN."
+      ],
+      "gate": "manifest_completeness",
+      "missing_information": [
+        "candidate.cells.donor_ids",
+        "candidate.cells.ids",
+        "candidate.genes.ids",
+        "candidate.genes.namespace",
+        "candidate.genes.vocabulary_version",
+        "candidate.labels.definitions",
+        "reference.cells.donor_ids",
+        "reference.cells.ids",
+        "reference.genes.ids",
+        "reference.genes.namespace",
+        "reference.genes.vocabulary_version",
+        "reference.labels.definitions"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+      ],
+      "findings": [
+        "Cell identity cannot be established."
+      ],
+      "gate": "cell_identity",
+      "missing_information": [
+        "candidate.cells.ids",
+        "reference.cells.ids"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [
+        "Record namespace, vocabulary version and explicit gene identifiers with mapping provenance."
+      ],
+      "details": {},
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+      ],
+      "findings": [
+        "Gene identity or vocabulary evidence is incomplete."
+      ],
+      "gate": "gene_vocabulary",
+      "missing_information": [
+        "candidate.genes.ids",
+        "candidate.genes.namespace",
+        "candidate.genes.vocabulary_version",
+        "reference.genes.ids",
+        "reference.genes.namespace",
+        "reference.genes.vocabulary_version"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "details": {
+        "values": {
+          "candidate": "quantile_binned_log1p",
+          "reference": "quantile_binned_log1p"
+        }
+      },
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+      ],
+      "findings": [
+        "Documented input scales match."
+      ],
+      "gate": "input_scale",
+      "missing_information": [],
+      "result": "PASS"
+    },
+    {
+      "corrective_actions": [],
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/model_manifest.json"
+      ],
+      "findings": [
+        "Recorded checkpoint and preprocessing contract fields match."
+      ],
+      "gate": "checkpoint",
+      "missing_information": [],
+      "result": "PASS"
+    },
+    {
+      "corrective_actions": [
+        "Report truncation burden and stability, use a validated longer context route, or restrict conclusions."
+      ],
+      "details": {
+        "candidate": {
+          "label_flip_cells": 7,
+          "rule": "random gene sampling replicates",
+          "sequence_limit": 1200,
+          "total_cells": 2567,
+          "truncated_cells": 47
+        },
+        "reference": {
+          "label_flip_cells": 7,
+          "rule": "random gene sampling replicates",
+          "sequence_limit": 1200,
+          "total_cells": 2567,
+          "truncated_cells": 47
+        }
+      },
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/dataset_manifest.json",
+        "experiments/CB-011-truncation-sensitivity/probabilities_full.npz"
+      ],
+      "findings": [
+        "reference records 47 truncated cells.",
+        "reference records 7 cells with truncation related label flips.",
+        "candidate records 47 truncated cells.",
+        "candidate records 7 cells with truncation related label flips.",
+        "Truncation information loss is present and must bound reuse."
+      ],
+      "gate": "truncation",
+      "missing_information": [],
+      "result": "FAIL"
+    },
+    {
+      "corrective_actions": [],
+      "details": {
+        "candidate": {
+          "excluded_labels": [],
+          "unlisted_labels": [],
+          "vocabulary_size": 8
+        },
+        "reference": {
+          "excluded_labels": [],
+          "unlisted_labels": [],
+          "vocabulary_size": 8
+        }
+      },
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+      ],
+      "findings": [
+        "Label semantics cannot be established from names alone."
+      ],
+      "gate": "label_compatibility",
+      "missing_information": [
+        "candidate.labels.definitions",
+        "candidate.labels.mapping_version",
+        "reference.labels.definitions",
+        "reference.labels.mapping_version"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+      ],
+      "findings": [
+        "Rejection behaviour cannot be established."
+      ],
+      "gate": "label_rejection",
+      "missing_information": [
+        "candidate.labels.rejection.supported",
+        "reference.labels.rejection.supported"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "details": {},
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+      ],
+      "findings": [
+        "Donor separation is unverified, not confirmed absent leakage."
+      ],
+      "gate": "donor_leakage",
+      "missing_information": [
+        "candidate.cells.donor_ids",
+        "candidate.cells.ids",
+        "candidate.cells.partitions.train_and_test",
+        "reference.cells.donor_ids",
+        "reference.cells.ids",
+        "reference.cells.partitions.train_and_test"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "details": {
+        "candidate": {
+          "evidence_refs": [],
+          "status": null
+        },
+        "reference": {
+          "evidence_refs": [],
+          "status": null
+        }
+      },
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+      ],
+      "findings": [
+        "Pretraining overlap is potential or UNKNOWN. Missing documentation is not evidence of absence."
+      ],
+      "gate": "pretraining_overlap",
+      "missing_information": [
+        "candidate.pretraining_overlap.status",
+        "reference.pretraining_overlap.status"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [],
+      "details": {
+        "candidate": {},
+        "reference": {}
+      },
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+      ],
+      "findings": [
+        "Batch and confounder structure is not fully crossed in recorded counts."
+      ],
+      "gate": "batch_confounders",
+      "missing_information": [
+        "candidate.batch.batch_by_group",
+        "reference.batch.batch_by_group"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [
+        "Report instability and test whether donor level conclusions change."
+      ],
+      "details": {
+        "candidate": {
+          "any_replicate_flip_rate": 0.0027269185820023374,
+          "label_flip_cells": 7,
+          "replicates": 5
+        },
+        "reference": {
+          "any_replicate_flip_rate": 0.0027269185820023374,
+          "label_flip_cells": 7,
+          "replicates": 5
+        }
+      },
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/probabilities_full.npz"
+      ],
+      "findings": [
+        "reference records 7 label flip cells across saved replicates.",
+        "candidate records 7 label flip cells across saved replicates."
+      ],
+      "gate": "stability",
+      "missing_information": [
+        "candidate.stability.exact_equal_or_recorded_tolerance",
+        "reference.stability.exact_equal_or_recorded_tolerance"
+      ],
+      "result": "FAIL"
+    },
+    {
+      "corrective_actions": [],
+      "details": {
+        "candidate": {
+          "kind": "probabilities",
+          "shape": [
+            2567,
+            8
+          ]
+        },
+        "reference": {
+          "kind": "probabilities",
+          "shape": [
+            2567,
+            8
+          ]
+        }
+      },
+      "evidence_refs": [
+        "experiments/CB-011-truncation-sensitivity/dataset_manifest.json"
+      ],
+      "findings": [
+        "Recorded artifact kind and shape are compatible with the named operation."
+      ],
+      "gate": "artifact_compatibility",
+      "missing_information": [],
+      "result": "PASS"
+    }
+  ],
+  "inputs": {
+    "candidate_artifact_id": "CB011-kang-random-truncation-replicates",
+    "input_hashes": {
+      "experiments/CB-011-truncation-sensitivity/dataset_manifest.json": "fabaecc36da0d7a7464be4d78c6e1e28c9e26d953ee215fcbb0269d64b4c0c37",
+      "experiments/CB-011-truncation-sensitivity/model_manifest.json": "6867dd9a00ead537f1be56d7aa825f64f0e646458bb6a2b91ba9b6f20812444d",
+      "experiments/CB-011-truncation-sensitivity/probabilities_full.npz": "5cae4a98265650b9796180c0132ee4b551d3778817db19bba1cf8f502c9e7569"
+    },
+    "reference_artifact_id": "CB011-kang-reference-probabilities"
+  },
+  "missing_information": [
+    "candidate.batch.batch_by_group",
+    "candidate.cells.donor_ids",
+    "candidate.cells.ids",
+    "candidate.cells.partitions.train_and_test",
+    "candidate.genes.ids",
+    "candidate.genes.namespace",
+    "candidate.genes.vocabulary_version",
+    "candidate.labels.definitions",
+    "candidate.labels.mapping_version",
+    "candidate.labels.rejection.supported",
+    "candidate.pretraining_overlap.status",
+    "candidate.stability.exact_equal_or_recorded_tolerance",
+    "reference.batch.batch_by_group",
+    "reference.cells.donor_ids",
+    "reference.cells.ids",
+    "reference.cells.partitions.train_and_test",
+    "reference.genes.ids",
+    "reference.genes.namespace",
+    "reference.genes.vocabulary_version",
+    "reference.labels.definitions",
+    "reference.labels.mapping_version",
+    "reference.labels.rejection.supported",
+    "reference.pretraining_overlap.status",
+    "reference.stability.exact_equal_or_recorded_tolerance"
+  ],
+  "operation": "saved_probability_reuse",
+  "overall_disposition": "FAIL",
+  "reproducibility": {
+    "deterministic_run_id": "sha256 of canonical manifests, operation, input hashes and engine version",
+    "engine": "cellboundary.transfer_preflight",
+    "engine_version": "1.0",
+    "foundation_inference_run": false,
+    "network_used": false,
+    "schema_version": "1.0"
+  },
+  "run_id": "cbdc5be116758f17c468818357f4812c8ee3c8ef61f22b7e870a36cafc568632",
+  "schema_version": "1.0",
+  "warnings": [
+    "Overall disposition does not conceal individual FAIL or UNKNOWN gates.",
+    "Compatibility on recorded fields is not proof of biological validity.",
+    "No numerical trust score is produced."
+  ]
+}

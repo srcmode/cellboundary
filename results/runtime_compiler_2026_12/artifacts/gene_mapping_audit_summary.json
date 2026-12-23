@@ -1,0 +1,149 @@
+{
+  "kang": {
+    "unmapped_unique_symbols": 6191,
+    "counts": {
+      "ensembl_mismatch_resolvable": 3560,
+      "alias_resolvable": 126,
+      "true_oov": 2185,
+      "ambiguous_alias": 3,
+      "approved_but_not_in_vocab": 317
+    },
+    "b1_mapping_symbols": 3686,
+    "b1_mapped_columns": 3895,
+    "b1_cells_affected": 2560,
+    "cells": 2567,
+    "examples": {
+      "ensembl_mismatch_resolvable": [
+        "5S_rRNA",
+        "7SK",
+        "AAED1",
+        "AARS",
+        "AATK-AS1",
+        "AC000099.1",
+        "AC000111.3",
+        "AC002076.10",
+        "AC002115.5",
+        "AC002115.9",
+        "AC002331.1",
+        "AC002365.1",
+        "AC002429.5",
+        "AC002454.1",
+        "AC002472.13"
+      ],
+      "alias_resolvable": [
+        "AC104135.4",
+        "AGAP8",
+        "AL132709.8",
+        "AL591806.1",
+        "AL645608.1",
+        "AL928768.3",
+        "ANKRD20A3",
+        "ANXA8L2",
+        "AREGB",
+        "ARL17",
+        "ARL5B-AS1",
+        "ASAH2C",
+        "C10orf113",
+        "C10orf115",
+        "C10orf12"
+      ],
+      "true_oov": [
+        "ABBA01057584.1",
+        "AC000003.2",
+        "AC002310.13",
+        "AC002321.1",
+        "AC002321.2",
+        "AC002398.5",
+        "AC002398.9",
+        "AC002451.1",
+        "AC002465.2",
+        "AC002472.1",
+        "AC002480.2",
+        "AC002553.1",
+        "AC002985.3",
+        "AC003002.4",
+        "AC003002.6"
+      ],
+      "ambiguous_alias": [
+        "ATP6C",
+        "CEA",
+        "MEGT1"
+      ],
+      "approved_but_not_in_vocab": [
+        "ABHD14A-ACY1",
+        "ADAM20P1",
+        "ADAM6",
+        "AKAP17A",
+        "AKAP2",
+        "ANKHD1-EIF4EBP3",
+        "APOC4-APOC2",
+        "ARHGAP11B",
+        "ARHGAP19-SLIT1",
+        "ARPC4-TTLL3",
+        "ASMT",
+        "ASMTL",
+        "ASMTL-AS1",
+        "ATP6AP1L",
+        "ATP6V1G2-DDX39B"
+      ]
+    }
+  },
+  "wilk": {
+    "unmapped_unique_symbols": 4927,
+    "counts": {
+      "ensembl_mismatch_resolvable": 2,
+      "alias_resolvable": 1,
+      "true_oov": 3282,
+      "ambiguous_alias": 0,
+      "approved_but_not_in_vocab": 1642
+    },
+    "b1_mapping_symbols": 3,
+    "b1_mapped_columns": 3,
+    "b1_cells_affected": 22,
+    "cells": 2100,
+    "examples": {
+      "ensembl_mismatch_resolvable": [
+        "CLECL1P",
+        "FAM200C"
+      ],
+      "alias_resolvable": [
+        "LRP2BP-AS1"
+      ],
+      "true_oov": [
+        "7SK",
+        "ENSG00000093100",
+        "ENSG00000100101",
+        "ENSG00000124593",
+        "ENSG00000124835",
+        "ENSG00000145063",
+        "ENSG00000145075",
+        "ENSG00000149656",
+        "ENSG00000151303",
+        "ENSG00000159239",
+        "ENSG00000167046",
+        "ENSG00000173862",
+        "ENSG00000173867",
+        "ENSG00000174171",
+        "ENSG00000175604"
+      ],
+      "ambiguous_alias": [],
+      "approved_but_not_in_vocab": [
+        "ABCA15P",
+        "ABTB3",
+        "ACTG1P25",
+        "ACTMAP",
+        "ACTN1-DT",
+        "ACTR3-AS1",
+        "ADAM20P1",
+        "ADAM7-AS1",
+        "ADGRB3-DT",
+        "ADGRF2P",
+        "ADISSP",
+        "ADM-DT",
+        "AFG2A",
+        "AFG2B",
+        "AFTPH-DT"
+      ]
+    }
+  }
+}

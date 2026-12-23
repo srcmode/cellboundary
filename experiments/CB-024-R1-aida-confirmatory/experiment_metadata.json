@@ -1,0 +1,22 @@
+{
+  "experiment_id": "CB-024-R1",
+  "title": "Confirmatory AIDA donor held out foundation model comparison",
+  "status": "complete",
+  "donors": 47,
+  "cells": 4395,
+  "allocation": {
+    "JP": 10,
+    "KR": 11,
+    "SG": 22,
+    "TH": 4
+  },
+  "primary_decisions": {
+    "scgpt": "material_disadvantage",
+    "geneformer": "material_disadvantage"
+  },
+  "audit_verdict": "PASS_WITH_LIMITATIONS",
+  "full_cohort_extraction": "NO_GO",
+  "publication": "blocked",
+  "push": "none",
+  "cb020": "FAIL unchanged"
+}

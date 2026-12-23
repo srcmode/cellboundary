@@ -1,0 +1,1289 @@
+{
+  "experiment_id": "CB-024-R1",
+  "review_type": "post hoc leakage and preprocessing sensitivity",
+  "headline_status": "frozen headline unchanged and not replaced",
+  "inputs": "saved embeddings, saved probabilities, saved detected genes, manifests and metrics only",
+  "new_extraction": false,
+  "model_inference": false,
+  "identity": {
+    "cells": 4395,
+    "donors": 47,
+    "embedding_shapes": {
+      "scgpt": [
+        4395,
+        512
+      ],
+      "geneformer": [
+        4395,
+        256
+      ]
+    },
+    "probability_shapes": {
+      "scgpt": [
+        4395,
+        8
+      ],
+      "geneformer": [
+        4395,
+        8
+      ],
+      "logistic": [
+        4395,
+        8
+      ]
+    },
+    "saved_classes_match_frozen_order": true,
+    "manifest_labels_match_y_idx": true,
+    "embedding_source_rows_match_manifest": true,
+    "probability_source_rows_match_manifest": true,
+    "selected_row_index_is_0_to_n_minus_1": true,
+    "fingerprints_match": true,
+    "probability_row_sum_max_abs_error": {
+      "scgpt": 1.65350863667868e-07,
+      "geneformer": 1.7712465405494981e-07,
+      "logistic": 4.440892098500626e-16
+    },
+    "embeddings_finite": {
+      "scgpt": true,
+      "geneformer": true
+    },
+    "embedding_norm_median": {
+      "scgpt": 1.0,
+      "geneformer": 10.309106826782227
+    },
+    "duplicate_source_rows": 0,
+    "duplicate_barcode_sample_pairs": 0,
+    "duplicate_barcodes_alone": 0
+  },
+  "fold_separation": {
+    "folds": 47,
+    "any_test_donor_in_train": false,
+    "any_test_library_in_train": false,
+    "any_test_sample_in_train": false,
+    "train_donors_per_fold_unique": [
+      46
+    ],
+    "libraries_inside_r1": 89,
+    "samples_inside_r1": 47,
+    "libraries_per_donor_counts": {
+      "1": 5,
+      "2": 42
+    },
+    "donors_per_library_counts": {
+      "1": 89
+    },
+    "assay_by_country_cells": {
+      "JP|10x 5' v2": 938,
+      "KR|10x 5' v2": 1041,
+      "SG|10x 5' v2": 2051,
+      "TH|10x 5' v2": 365
+    }
+  },
+  "prior_overlap": {
+    "CB015": {
+      "prior_cells": 2900,
+      "prior_donors": 20,
+      "donor_overlap": 0,
+      "sample_overlap": 0,
+      "source_row_overlap": 0,
+      "barcode_overlap": 0,
+      "barcode_sample_pair_overlap": 0,
+      "library_overlap": 37,
+      "prior_libraries": 37,
+      "r1_libraries": 89,
+      "share_of_prior_libraries_reappearing": 1.0,
+      "share_of_r1_libraries_overlapping_prior": 0.4157303370786517,
+      "r1_cells_in_overlapping_libraries": 1855,
+      "share_of_r1_cells_in_overlapping_libraries": 0.42207053469852107,
+      "r1_donors_touching_overlapping_libraries": 20,
+      "by_country_cells_in_overlapping_libraries": {
+        "JP": 471,
+        "KR": 474,
+        "SG": 545,
+        "TH": 365
+      }
+    },
+    "CB018": {
+      "prior_cells": 2929,
+      "prior_donors": 20,
+      "donor_overlap": 0,
+      "sample_overlap": 0,
+      "source_row_overlap": 0,
+      "barcode_overlap": 0,
+      "barcode_sample_pair_overlap": 0,
+      "library_overlap": 37,
+      "prior_libraries": 37,
+      "r1_libraries": 89,
+      "share_of_prior_libraries_reappearing": 1.0,
+      "share_of_r1_libraries_overlapping_prior": 0.4157303370786517,
+      "r1_cells_in_overlapping_libraries": 1855,
+      "share_of_r1_cells_in_overlapping_libraries": 0.42207053469852107,
+      "r1_donors_touching_overlapping_libraries": 20,
+      "by_country_cells_in_overlapping_libraries": {
+        "JP": 471,
+        "KR": 474,
+        "SG": 545,
+        "TH": 365
+      }
+    }
+  },
+  "gene_mapping_from_saved_chunk_info": {
+    "scgpt": {
+      "chunks_read": 18,
+      "unique_mapping_stats": [
+        {
+          "duplicate_symbol_columns_collapsed": 0,
+          "input_gene_columns": 35477,
+          "unique_input_symbols": 35468,
+          "unique_vocab_symbols_retained": 23969,
+          "vocab_gene_columns": 23969
+        }
+      ]
+    },
+    "geneformer": {
+      "chunks_read": 18,
+      "unique_mapping_stats": [
+        {
+          "collapsed_duplicate_columns": 0,
+          "input_columns_mapped": 19512,
+          "input_genes": 35477,
+          "kept_genes": 19512
+        }
+      ]
+    }
+  },
+  "truncation": {
+    "scgpt": {
+      "threshold_detected_vocab_genes": 1199,
+      "detected_min": 290,
+      "detected_median": 2090.0,
+      "detected_mean": 2129.621843003413,
+      "detected_max": 5187,
+      "truncated_cells": 3816,
+      "truncated_share": 0.868259385665529,
+      "mean_retained_share_of_detected_vocab_genes": 0.6105192185249688,
+      "median_retained_share_of_detected_vocab_genes": 0.5736842105263158,
+      "mean_genes_dropped_among_truncated": 1162.736635220126,
+      "accuracy_by_truncation": {
+        "False": {
+          "cells": 579,
+          "scgpt": 0.9896373056994818,
+          "geneformer": 0.9879101899827288,
+          "logistic": 0.9948186528497409,
+          "scgpt_minus_logistic_pooled": -0.005181347150259086,
+          "geneformer_minus_logistic_pooled": -0.006908462867012077
+        },
+        "True": {
+          "cells": 3816,
+          "scgpt": 0.95020964360587,
+          "geneformer": 0.9266247379454927,
+          "logistic": 0.9769392033542977,
+          "scgpt_minus_logistic_pooled": -0.026729559748427723,
+          "geneformer_minus_logistic_pooled": -0.05031446540880502
+        }
+      },
+      "truncated_share_by_country": {
+        "JP": 0.849680170575693,
+        "KR": 0.861671469740634,
+        "SG": 0.8776206728425159,
+        "TH": 0.8821917808219178
+      },
+      "truncated_share_by_broad_label": {
+        "B cells": 0.9716312056737588,
+        "CD14 monocytes": 0.900709219858156,
+        "CD4 T cells": 0.9804964539007093,
+        "CD8 T cells": 0.9911347517730497,
+        "FCGR3A monocytes": 0.985663082437276,
+        "NK cells": 0.9787234042553191,
+        "dendritic cells": 0.994535519125683,
+        "platelet or megakaryocyte lineage": 0.0
+      },
+      "detected_median_by_broad_label": {
+        "B cells": 1982.0,
+        "CD14 monocytes": 2007.5,
+        "CD4 T cells": 1978.5,
+        "CD8 T cells": 2026.0,
+        "FCGR3A monocytes": 2952.0,
+        "NK cells": 2027.0,
+        "dendritic cells": 3441.0,
+        "platelet or megakaryocyte lineage": 435.0
+      },
+      "accuracy_by_detected_quartile": {
+        "Q1": {
+          "cells": 1101,
+          "scgpt": 0.9682107175295186,
+          "geneformer": 0.9445958219800181,
+          "logistic": 0.9809264305177112,
+          "scgpt_minus_logistic_pooled": -0.012715712988192629,
+          "geneformer_minus_logistic_pooled": -0.0363306085376931
+        },
+        "Q2": {
+          "cells": 1097,
+          "scgpt": 0.9453053783044667,
+          "geneformer": 0.9288969917958068,
+          "logistic": 0.9826800364630811,
+          "scgpt_minus_logistic_pooled": -0.037374658158614404,
+          "geneformer_minus_logistic_pooled": -0.05378304466727435
+        },
+        "Q3": {
+          "cells": 1098,
+          "scgpt": 0.9480874316939891,
+          "geneformer": 0.9134790528233151,
+          "logistic": 0.9735883424408015,
+          "scgpt_minus_logistic_pooled": -0.025500910746812377,
+          "geneformer_minus_logistic_pooled": -0.060109289617486406
+        },
+        "Q4": {
+          "cells": 1099,
+          "scgpt": 0.9599636032757052,
+          "geneformer": 0.9517743403093721,
+          "logistic": 0.9799818016378526,
+          "scgpt_minus_logistic_pooled": -0.020018198362147466,
+          "geneformer_minus_logistic_pooled": -0.02820746132848051
+        }
+      },
+      "detected_quartile_edges": [
+        290.0,
+        1675.0,
+        2090.0,
+        2594.0,
+        5187.0
+      ]
+    },
+    "geneformer": {
+      "threshold_detected_vocab_genes": 2048,
+      "detected_min": 281,
+      "detected_median": 2059.0,
+      "detected_mean": 2100.4844141069398,
+      "detected_max": 5122,
+      "truncated_cells": 2219,
+      "truncated_share": 0.5048919226393629,
+      "mean_retained_share_of_detected_vocab_genes": 0.886368578292675,
+      "median_retained_share_of_detected_vocab_genes": 0.9946576007770762,
+      "mean_genes_dropped_among_truncated": 713.9666516448851,
+      "accuracy_by_truncation": {
+        "False": {
+          "cells": 2176,
+          "scgpt": 0.9568014705882353,
+          "geneformer": 0.9370404411764706,
+          "logistic": 0.9820772058823529,
+          "scgpt_minus_logistic_pooled": -0.02527573529411764,
+          "geneformer_minus_logistic_pooled": -0.04503676470588236
+        },
+        "True": {
+          "cells": 2219,
+          "scgpt": 0.9540333483551149,
+          "geneformer": 0.932401982875169,
+          "logistic": 0.9765660207300586,
+          "scgpt_minus_logistic_pooled": -0.02253267237494372,
+          "geneformer_minus_logistic_pooled": -0.04416403785488965
+        }
+      },
+      "truncated_share_by_country": {
+        "JP": 0.43923240938166314,
+        "KR": 0.4457252641690682,
+        "SG": 0.5704534373476353,
+        "TH": 0.473972602739726
+      },
+      "truncated_share_by_broad_label": {
+        "B cells": 0.4024822695035461,
+        "CD14 monocytes": 0.46099290780141844,
+        "CD4 T cells": 0.37943262411347517,
+        "CD8 T cells": 0.44148936170212766,
+        "FCGR3A monocytes": 0.8906810035842294,
+        "NK cells": 0.4432624113475177,
+        "dendritic cells": 0.9508196721311475,
+        "platelet or megakaryocyte lineage": 0.0
+      },
+      "detected_median_by_broad_label": {
+        "B cells": 1945.0,
+        "CD14 monocytes": 1982.5,
+        "CD4 T cells": 1941.0,
+        "CD8 T cells": 1993.5,
+        "FCGR3A monocytes": 2918.5,
+        "NK cells": 2002.5,
+        "dendritic cells": 3400.0,
+        "platelet or megakaryocyte lineage": 427.5
+      },
+      "accuracy_by_detected_quartile": {
+        "Q1": {
+          "cells": 1099,
+          "scgpt": 0.9690627843494085,
+          "geneformer": 0.9454049135577798,
+          "logistic": 0.9808917197452229,
+          "scgpt_minus_logistic_pooled": -0.011828935395814422,
+          "geneformer_minus_logistic_pooled": -0.035486806187443154
+        },
+        "Q2": {
+          "cells": 1099,
+          "scgpt": 0.9444949954504095,
+          "geneformer": 0.9281164695177434,
+          "logistic": 0.9827115559599636,
+          "scgpt_minus_logistic_pooled": -0.03821656050955413,
+          "geneformer_minus_logistic_pooled": -0.05459508644222022
+        },
+        "Q3": {
+          "cells": 1098,
+          "scgpt": 0.9480874316939891,
+          "geneformer": 0.9116575591985429,
+          "logistic": 0.9744990892531876,
+          "scgpt_minus_logistic_pooled": -0.026411657559198498,
+          "geneformer_minus_logistic_pooled": -0.06284153005464477
+        },
+        "Q4": {
+          "cells": 1099,
+          "scgpt": 0.9599636032757052,
+          "geneformer": 0.9535941765241128,
+          "logistic": 0.9790718835304822,
+          "scgpt_minus_logistic_pooled": -0.019108280254777066,
+          "geneformer_minus_logistic_pooled": -0.02547770700636942
+        }
+      },
+      "detected_quartile_edges": [
+        281.0,
+        1649.0,
+        2059.0,
+        2553.5,
+        5122.0
+      ]
+    }
+  },
+  "class_balance_and_labels": {
+    "cells_by_broad_label": {
+      "B cells": 564,
+      "CD4 T cells": 564,
+      "CD8 T cells": 564,
+      "NK cells": 564,
+      "CD14 monocytes": 564,
+      "FCGR3A monocytes": 558,
+      "dendritic cells": 549,
+      "platelet or megakaryocyte lineage": 468
+    },
+    "share_by_broad_label": {
+      "B cells": 0.12832764505119454,
+      "CD4 T cells": 0.12832764505119454,
+      "CD8 T cells": 0.12832764505119454,
+      "NK cells": 0.12832764505119454,
+      "CD14 monocytes": 0.12832764505119454,
+      "FCGR3A monocytes": 0.12696245733788397,
+      "dendritic cells": 0.12491467576791809,
+      "platelet or megakaryocyte lineage": 0.10648464163822526
+    },
+    "cells_by_author_label": {
+      "B_unknown": 37,
+      "CD14+_Monocyte": 564,
+      "CD16+_Monocyte": 558,
+      "CD16+_NK": 515,
+      "CD4+_T_cm": 180,
+      "CD4+_T_cyt": 19,
+      "CD4+_T_em": 40,
+      "CD4+_T_naive": 243,
+      "CD4+_T_unknown": 62,
+      "CD56+_NK": 16,
+      "CD8+_T_GZMBhi": 115,
+      "CD8+_T_GZMKhi": 72,
+      "CD8+_T_naive": 224,
+      "CD8+_T_unknown": 153,
+      "DC_SIGLEC6hi": 30,
+      "NK_unknown": 33,
+      "Platelet": 468,
+      "Treg": 20,
+      "atypical_B": 36,
+      "cDC1": 18,
+      "cDC2": 414,
+      "memory_B_IGHMhi": 74,
+      "memory_B_IGHMlo": 161,
+      "memory_B_unknown": 23,
+      "naive_B": 233,
+      "pDC": 87
+    },
+    "per_donor_class_count_min": 5,
+    "per_donor_class_count_max": 12,
+    "donor_class_cells_at_cap_12_share": 0.9228723404255319,
+    "cells_per_donor_min": 86,
+    "cells_per_donor_max": 96,
+    "excluded_fraction_by_country_in_scope": {
+      "JP": {
+        "cells": 286878,
+        "excluded_cells": 23858,
+        "excluded_fraction": 0.08316427192046794
+      },
+      "KR": {
+        "cells": 367265,
+        "excluded_cells": 36081,
+        "excluded_fraction": 0.09824241351612596
+      },
+      "SG": {
+        "cells": 355046,
+        "excluded_cells": 24175,
+        "excluded_fraction": 0.0680897686496961
+      },
+      "TH": {
+        "cells": 125908,
+        "excluded_cells": 14058,
+        "excluded_fraction": 0.11165295294977284
+      }
+    },
+    "mapped_author_labels": 26,
+    "excluded_author_labels": 9,
+    "observed_author_labels": 35,
+    "unlisted_author_labels": 0,
+    "accuracy_by_broad_label": {
+      "B cells": {
+        "cells": 564,
+        "scgpt": 1.0,
+        "geneformer": 1.0,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": 0.0
+      },
+      "CD14 monocytes": {
+        "cells": 564,
+        "scgpt": 0.9574468085106383,
+        "geneformer": 0.9521276595744681,
+        "logistic": 0.975177304964539,
+        "scgpt_minus_logistic_pooled": -0.01773049645390068,
+        "geneformer_minus_logistic_pooled": -0.023049645390070927
+      },
+      "CD4 T cells": {
+        "cells": 564,
+        "scgpt": 0.9113475177304965,
+        "geneformer": 0.8599290780141844,
+        "logistic": 0.9787234042553191,
+        "scgpt_minus_logistic_pooled": -0.06737588652482263,
+        "geneformer_minus_logistic_pooled": -0.11879432624113473
+      },
+      "CD8 T cells": {
+        "cells": 564,
+        "scgpt": 0.875886524822695,
+        "geneformer": 0.8156028368794326,
+        "logistic": 0.9450354609929078,
+        "scgpt_minus_logistic_pooled": -0.06914893617021278,
+        "geneformer_minus_logistic_pooled": -0.12943262411347523
+      },
+      "FCGR3A monocytes": {
+        "cells": 558,
+        "scgpt": 0.9838709677419355,
+        "geneformer": 0.9605734767025089,
+        "logistic": 0.989247311827957,
+        "scgpt_minus_logistic_pooled": -0.005376344086021501,
+        "geneformer_minus_logistic_pooled": -0.028673835125448077
+      },
+      "NK cells": {
+        "cells": 564,
+        "scgpt": 0.9663120567375887,
+        "geneformer": 0.9539007092198581,
+        "logistic": 0.9663120567375887,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": -0.012411347517730542
+      },
+      "dendritic cells": {
+        "cells": 549,
+        "scgpt": 0.9599271402550091,
+        "geneformer": 0.9471766848816029,
+        "logistic": 0.9854280510018215,
+        "scgpt_minus_logistic_pooled": -0.025500910746812377,
+        "geneformer_minus_logistic_pooled": -0.03825136612021862
+      },
+      "platelet or megakaryocyte lineage": {
+        "cells": 468,
+        "scgpt": 0.9957264957264957,
+        "geneformer": 1.0,
+        "logistic": 0.9978632478632479,
+        "scgpt_minus_logistic_pooled": -0.002136752136752129,
+        "geneformer_minus_logistic_pooled": 0.002136752136752129
+      }
+    },
+    "accuracy_by_author_label": {
+      "B_unknown": {
+        "cells": 37,
+        "scgpt": 1.0,
+        "geneformer": 1.0,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": 0.0
+      },
+      "CD14+_Monocyte": {
+        "cells": 564,
+        "scgpt": 0.9574468085106383,
+        "geneformer": 0.9521276595744681,
+        "logistic": 0.975177304964539,
+        "scgpt_minus_logistic_pooled": -0.01773049645390068,
+        "geneformer_minus_logistic_pooled": -0.023049645390070927
+      },
+      "CD16+_Monocyte": {
+        "cells": 558,
+        "scgpt": 0.9838709677419355,
+        "geneformer": 0.9605734767025089,
+        "logistic": 0.989247311827957,
+        "scgpt_minus_logistic_pooled": -0.005376344086021501,
+        "geneformer_minus_logistic_pooled": -0.028673835125448077
+      },
+      "CD16+_NK": {
+        "cells": 515,
+        "scgpt": 0.9689320388349515,
+        "geneformer": 0.9631067961165048,
+        "logistic": 0.9805825242718447,
+        "scgpt_minus_logistic_pooled": -0.011650485436893177,
+        "geneformer_minus_logistic_pooled": -0.01747572815533982
+      },
+      "CD4+_T_cm": {
+        "cells": 180,
+        "scgpt": 0.9944444444444445,
+        "geneformer": 0.95,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": -0.005555555555555536,
+        "geneformer_minus_logistic_pooled": -0.050000000000000044
+      },
+      "CD4+_T_cyt": {
+        "cells": 19,
+        "scgpt": 0.21052631578947367,
+        "geneformer": 0.2631578947368421,
+        "logistic": 0.47368421052631576,
+        "scgpt_minus_logistic_pooled": -0.2631578947368421,
+        "geneformer_minus_logistic_pooled": -0.21052631578947367
+      },
+      "CD4+_T_em": {
+        "cells": 40,
+        "scgpt": 0.75,
+        "geneformer": 0.7,
+        "logistic": 0.975,
+        "scgpt_minus_logistic_pooled": -0.22499999999999998,
+        "geneformer_minus_logistic_pooled": -0.275
+      },
+      "CD4+_T_naive": {
+        "cells": 243,
+        "scgpt": 0.9176954732510288,
+        "geneformer": 0.8395061728395061,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": -0.08230452674897115,
+        "geneformer_minus_logistic_pooled": -0.16049382716049387
+      },
+      "CD4+_T_unknown": {
+        "cells": 62,
+        "scgpt": 0.9354838709677419,
+        "geneformer": 0.9354838709677419,
+        "logistic": 0.9838709677419355,
+        "scgpt_minus_logistic_pooled": -0.048387096774193616,
+        "geneformer_minus_logistic_pooled": -0.048387096774193616
+      },
+      "CD56+_NK": {
+        "cells": 16,
+        "scgpt": 1.0,
+        "geneformer": 1.0,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": 0.0
+      },
+      "CD8+_T_GZMBhi": {
+        "cells": 115,
+        "scgpt": 0.9391304347826087,
+        "geneformer": 0.8956521739130435,
+        "logistic": 0.9304347826086956,
+        "scgpt_minus_logistic_pooled": 0.008695652173913104,
+        "geneformer_minus_logistic_pooled": -0.034782608695652084
+      },
+      "CD8+_T_GZMKhi": {
+        "cells": 72,
+        "scgpt": 0.9305555555555556,
+        "geneformer": 0.9583333333333334,
+        "logistic": 0.9444444444444444,
+        "scgpt_minus_logistic_pooled": -0.01388888888888884,
+        "geneformer_minus_logistic_pooled": 0.01388888888888895
+      },
+      "CD8+_T_naive": {
+        "cells": 224,
+        "scgpt": 0.875,
+        "geneformer": 0.8214285714285714,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": -0.125,
+        "geneformer_minus_logistic_pooled": -0.1785714285714286
+      },
+      "CD8+_T_unknown": {
+        "cells": 153,
+        "scgpt": 0.803921568627451,
+        "geneformer": 0.6797385620915033,
+        "logistic": 0.8758169934640523,
+        "scgpt_minus_logistic_pooled": -0.07189542483660127,
+        "geneformer_minus_logistic_pooled": -0.196078431372549
+      },
+      "DC_SIGLEC6hi": {
+        "cells": 30,
+        "scgpt": 1.0,
+        "geneformer": 0.9666666666666667,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": -0.033333333333333326
+      },
+      "NK_unknown": {
+        "cells": 33,
+        "scgpt": 0.9090909090909091,
+        "geneformer": 0.7878787878787878,
+        "logistic": 0.7272727272727273,
+        "scgpt_minus_logistic_pooled": 0.18181818181818177,
+        "geneformer_minus_logistic_pooled": 0.06060606060606055
+      },
+      "Platelet": {
+        "cells": 468,
+        "scgpt": 0.9957264957264957,
+        "geneformer": 1.0,
+        "logistic": 0.9978632478632479,
+        "scgpt_minus_logistic_pooled": -0.002136752136752129,
+        "geneformer_minus_logistic_pooled": 0.002136752136752129
+      },
+      "Treg": {
+        "cells": 20,
+        "scgpt": 1.0,
+        "geneformer": 0.95,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": -0.050000000000000044
+      },
+      "atypical_B": {
+        "cells": 36,
+        "scgpt": 1.0,
+        "geneformer": 1.0,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": 0.0
+      },
+      "cDC1": {
+        "cells": 18,
+        "scgpt": 1.0,
+        "geneformer": 1.0,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": 0.0
+      },
+      "cDC2": {
+        "cells": 414,
+        "scgpt": 0.9468599033816425,
+        "geneformer": 0.9323671497584541,
+        "logistic": 0.9806763285024155,
+        "scgpt_minus_logistic_pooled": -0.033816425120772986,
+        "geneformer_minus_logistic_pooled": -0.048309178743961345
+      },
+      "memory_B_IGHMhi": {
+        "cells": 74,
+        "scgpt": 1.0,
+        "geneformer": 1.0,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": 0.0
+      },
+      "memory_B_IGHMlo": {
+        "cells": 161,
+        "scgpt": 1.0,
+        "geneformer": 1.0,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": 0.0
+      },
+      "memory_B_unknown": {
+        "cells": 23,
+        "scgpt": 1.0,
+        "geneformer": 1.0,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": 0.0
+      },
+      "naive_B": {
+        "cells": 233,
+        "scgpt": 1.0,
+        "geneformer": 1.0,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": 0.0
+      },
+      "pDC": {
+        "cells": 87,
+        "scgpt": 1.0,
+        "geneformer": 1.0,
+        "logistic": 1.0,
+        "scgpt_minus_logistic_pooled": 0.0,
+        "geneformer_minus_logistic_pooled": 0.0
+      }
+    },
+    "accuracy_by_country": {
+      "JP": {
+        "cells": 938,
+        "scgpt": 0.9498933901918977,
+        "geneformer": 0.9339019189765458,
+        "logistic": 0.9861407249466951,
+        "scgpt_minus_logistic_pooled": -0.03624733475479747,
+        "geneformer_minus_logistic_pooled": -0.052238805970149294
+      },
+      "KR": {
+        "cells": 1041,
+        "scgpt": 0.9567723342939481,
+        "geneformer": 0.9414024975984631,
+        "logistic": 0.9779058597502401,
+        "scgpt_minus_logistic_pooled": -0.02113352545629199,
+        "geneformer_minus_logistic_pooled": -0.036503362151777075
+      },
+      "SG": {
+        "cells": 2051,
+        "scgpt": 0.9566065333983422,
+        "geneformer": 0.931740614334471,
+        "logistic": 0.9761092150170648,
+        "scgpt_minus_logistic_pooled": -0.019502681618722595,
+        "geneformer_minus_logistic_pooled": -0.04436860068259385
+      },
+      "TH": {
+        "cells": 365,
+        "scgpt": 0.958904109589041,
+        "geneformer": 0.9342465753424658,
+        "logistic": 0.9835616438356164,
+        "scgpt_minus_logistic_pooled": -0.024657534246575352,
+        "geneformer_minus_logistic_pooled": -0.04931506849315059
+      }
+    },
+    "detected_genes_manifest_median_by_broad_label": {
+      "B cells": 2020.5,
+      "CD14 monocytes": 2064.0,
+      "CD4 T cells": 2014.5,
+      "CD8 T cells": 2068.0,
+      "FCGR3A monocytes": 3012.5,
+      "NK cells": 2070.5,
+      "dendritic cells": 3526.0,
+      "platelet or megakaryocyte lineage": 445.0
+    },
+    "total_counts_median_by_broad_label": {
+      "B cells": 5894.5,
+      "CD14 monocytes": 5576.0,
+      "CD4 T cells": 5989.0,
+      "CD8 T cells": 5886.0,
+      "FCGR3A monocytes": 10363.0,
+      "NK cells": 4794.5,
+      "dendritic cells": 13304.0,
+      "platelet or megakaryocyte lineage": 979.0
+    }
+  },
+  "frozen_saved_probability_summary": {
+    "scgpt": {
+      "pooled_accuracy": 0.9554038680318544,
+      "balanced_accuracy": 0.9563146889406073,
+      "donor_mean_accuracy": 0.9552909804506959,
+      "donor_mean_difference_vs_frozen_logistic": -0.024014737074212505,
+      "donor_difference_min": -0.07777777777777772,
+      "donor_difference_max": 0.02083333333333337,
+      "donors_better_than_logistic": 7,
+      "donors_equal_to_logistic": 2,
+      "donors_worse_than_logistic": 38,
+      "per_class_recall": {
+        "B cells": 1.0,
+        "CD4 T cells": 0.9113475177304965,
+        "CD8 T cells": 0.875886524822695,
+        "NK cells": 0.9663120567375887,
+        "CD14 monocytes": 0.9574468085106383,
+        "FCGR3A monocytes": 0.9838709677419355,
+        "dendritic cells": 0.9599271402550091,
+        "platelet or megakaryocyte lineage": 0.9957264957264957
+      },
+      "metrics_point_estimate": -0.024014737074212505,
+      "country_donor_mean_difference": {
+        "JP": -0.03634247650810653,
+        "KR": -0.02147613634243516,
+        "SG": -0.01947275773949342,
+        "TH": -0.025157426842820102
+      },
+      "equal_country_weighted_difference": -0.0256121993582138,
+      "leave_one_country_out_donor_mean_difference": {
+        "without_JP": {
+          "donors": 37,
+          "difference": -0.0206829156055925
+        },
+        "without_KR": {
+          "donors": 36,
+          "difference": -0.02479042063114447
+        },
+        "without_SG": {
+          "donors": 25,
+          "difference": -0.028011678888765296
+        },
+        "without_TH": {
+          "donors": 43,
+          "difference": -0.023908440351551336
+        }
+      }
+    },
+    "geneformer": {
+      "pooled_accuracy": 0.9346985210466439,
+      "balanced_accuracy": 0.9361638056590069,
+      "donor_mean_accuracy": 0.934499054773581,
+      "donor_mean_difference_vs_frozen_logistic": -0.04480666275132743,
+      "donor_difference_min": -0.13684210526315788,
+      "donor_difference_max": 0.01041666666666663,
+      "donors_better_than_logistic": 1,
+      "donors_equal_to_logistic": 2,
+      "donors_worse_than_logistic": 44,
+      "per_class_recall": {
+        "B cells": 1.0,
+        "CD4 T cells": 0.8599290780141844,
+        "CD8 T cells": 0.8156028368794326,
+        "NK cells": 0.9539007092198581,
+        "CD14 monocytes": 0.9521276595744681,
+        "FCGR3A monocytes": 0.9605734767025089,
+        "dendritic cells": 0.9471766848816029,
+        "platelet or megakaryocyte lineage": 1.0
+      },
+      "metrics_point_estimate": -0.04480666275132743,
+      "country_donor_mean_difference": {
+        "JP": -0.05245595100919119,
+        "KR": -0.036562972492514084,
+        "SG": -0.04452811636487703,
+        "TH": -0.049885595443881964
+      },
+      "equal_country_weighted_difference": -0.04585815882761607,
+      "leave_one_country_out_donor_mean_difference": {
+        "without_JP": {
+          "donors": 37,
+          "difference": -0.04273928754649939
+        },
+        "without_KR": {
+          "donors": 36,
+          "difference": -0.04732556810818706
+        },
+        "without_SG": {
+          "donors": 25,
+          "difference": -0.04505178357140378
+        },
+        "without_TH": {
+          "donors": 43,
+          "difference": -0.044334203896206084
+        }
+      }
+    },
+    "logistic": {
+      "pooled_accuracy": 0.9792946530147896,
+      "balanced_accuracy": 0.9797233547054226,
+      "donor_mean_accuracy": 0.9793057175249084,
+      "donor_mean_difference_vs_frozen_logistic": 0.0,
+      "donor_difference_min": 0.0,
+      "donor_difference_max": 0.0,
+      "donors_better_than_logistic": 0,
+      "donors_equal_to_logistic": 47,
+      "donors_worse_than_logistic": 0,
+      "per_class_recall": {
+        "B cells": 1.0,
+        "CD4 T cells": 0.9787234042553191,
+        "CD8 T cells": 0.9450354609929078,
+        "NK cells": 0.9663120567375887,
+        "CD14 monocytes": 0.975177304964539,
+        "FCGR3A monocytes": 0.989247311827957,
+        "dendritic cells": 0.9854280510018215,
+        "platelet or megakaryocyte lineage": 0.9978632478632479
+      }
+    }
+  },
+  "alternative_heads_post_hoc": {
+    "scgpt": {
+      "logistic_scaler_C0.01": {
+        "pooled_accuracy": 0.949032992036405,
+        "balanced_accuracy": 0.9501702613541869,
+        "donor_mean_accuracy": 0.9487250705104122,
+        "donor_mean_difference_vs_frozen_logistic": -0.030580647014496292,
+        "donor_difference_min": -0.07291666666666674,
+        "donor_difference_max": 0.01041666666666674,
+        "donors_better_than_logistic": 1,
+        "donors_equal_to_logistic": 5,
+        "donors_worse_than_logistic": 41,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.8953900709219859,
+          "CD8 T cells": 0.8386524822695035,
+          "NK cells": 0.9574468085106383,
+          "CD14 monocytes": 0.9645390070921985,
+          "FCGR3A monocytes": 0.982078853046595,
+          "dendritic cells": 0.9653916211293261,
+          "platelet or megakaryocyte lineage": 0.9978632478632479
+        }
+      },
+      "logistic_scaler_C0.1": {
+        "pooled_accuracy": 0.9554038680318544,
+        "balanced_accuracy": 0.9563722627468731,
+        "donor_mean_accuracy": 0.9551532734766212,
+        "donor_mean_difference_vs_frozen_logistic": -0.024152444048287255,
+        "donor_difference_min": -0.06666666666666665,
+        "donor_difference_max": 0.02083333333333337,
+        "donors_better_than_logistic": 6,
+        "donors_equal_to_logistic": 3,
+        "donors_worse_than_logistic": 38,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.898936170212766,
+          "CD8 T cells": 0.8723404255319149,
+          "NK cells": 0.9698581560283688,
+          "CD14 monocytes": 0.9645390070921985,
+          "FCGR3A monocytes": 0.9838709677419355,
+          "dendritic cells": 0.9635701275045537,
+          "platelet or megakaryocyte lineage": 0.9978632478632479
+        }
+      },
+      "logistic_scaler_C1": {
+        "pooled_accuracy": 0.9554038680318544,
+        "balanced_accuracy": 0.9563086334431845,
+        "donor_mean_accuracy": 0.9552981298444273,
+        "donor_mean_difference_vs_frozen_logistic": -0.024007587680481092,
+        "donor_difference_min": -0.07777777777777772,
+        "donor_difference_max": 0.02083333333333337,
+        "donors_better_than_logistic": 7,
+        "donors_equal_to_logistic": 2,
+        "donors_worse_than_logistic": 38,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.9113475177304965,
+          "CD8 T cells": 0.8776595744680851,
+          "NK cells": 0.9663120567375887,
+          "CD14 monocytes": 0.9574468085106383,
+          "FCGR3A monocytes": 0.9838709677419355,
+          "dendritic cells": 0.9581056466302368,
+          "platelet or megakaryocyte lineage": 0.9957264957264957
+        },
+        "frozen_head_reproduction": {
+          "max_abs_probability_difference_vs_saved": 0.051607076766924664,
+          "mean_abs_probability_difference_vs_saved": 0.00023176245772845764,
+          "prediction_agreement_with_saved": 0.999089874857793
+        }
+      },
+      "logistic_scaler_C10": {
+        "pooled_accuracy": 0.9508532423208191,
+        "balanced_accuracy": 0.9518820648271322,
+        "donor_mean_accuracy": 0.9506862115667835,
+        "donor_mean_difference_vs_frozen_logistic": -0.028619505958124906,
+        "donor_difference_min": -0.07692307692307698,
+        "donor_difference_max": 0.02083333333333337,
+        "donors_better_than_logistic": 5,
+        "donors_equal_to_logistic": 4,
+        "donors_worse_than_logistic": 38,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.8971631205673759,
+          "CD8 T cells": 0.8652482269503546,
+          "NK cells": 0.9609929078014184,
+          "CD14 monocytes": 0.9521276595744681,
+          "FCGR3A monocytes": 0.9838709677419355,
+          "dendritic cells": 0.9599271402550091,
+          "platelet or megakaryocyte lineage": 0.9957264957264957
+        }
+      },
+      "logistic_scaler_C100": {
+        "pooled_accuracy": 0.9472127417519909,
+        "balanced_accuracy": 0.9483450953632355,
+        "donor_mean_accuracy": 0.9470034840199095,
+        "donor_mean_difference_vs_frozen_logistic": -0.03230223350499864,
+        "donor_difference_min": -0.0786516853932584,
+        "donor_difference_max": 0.02083333333333337,
+        "donors_better_than_logistic": 3,
+        "donors_equal_to_logistic": 6,
+        "donors_worse_than_logistic": 38,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.8829787234042553,
+          "CD8 T cells": 0.8617021276595744,
+          "NK cells": 0.9645390070921985,
+          "CD14 monocytes": 0.9468085106382979,
+          "FCGR3A monocytes": 0.9838709677419355,
+          "dendritic cells": 0.9489981785063752,
+          "platelet or megakaryocyte lineage": 0.9978632478632479
+        }
+      },
+      "logistic_no_scaler_C1": {
+        "pooled_accuracy": 0.9130830489192264,
+        "balanced_accuracy": 0.9151246244810243,
+        "donor_mean_accuracy": 0.9128955629203518,
+        "donor_mean_difference_vs_frozen_logistic": -0.06641015460455649,
+        "donor_difference_min": -0.11827956989247312,
+        "donor_difference_max": -0.01041666666666674,
+        "donors_better_than_logistic": 0,
+        "donors_equal_to_logistic": 0,
+        "donors_worse_than_logistic": 47,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.9397163120567376,
+          "CD8 T cells": 0.5390070921985816,
+          "NK cells": 0.9627659574468085,
+          "CD14 monocytes": 0.9680851063829787,
+          "FCGR3A monocytes": 0.9587813620071685,
+          "dendritic cells": 0.9526411657559198,
+          "platelet or megakaryocyte lineage": 1.0
+        }
+      },
+      "logistic_scaler_C1_class_weight_balanced": {
+        "pooled_accuracy": 0.9554038680318544,
+        "balanced_accuracy": 0.9563086334431845,
+        "donor_mean_accuracy": 0.9552981298444273,
+        "donor_mean_difference_vs_frozen_logistic": -0.024007587680481092,
+        "donor_difference_min": -0.07777777777777772,
+        "donor_difference_max": 0.02083333333333337,
+        "donors_better_than_logistic": 7,
+        "donors_equal_to_logistic": 2,
+        "donors_worse_than_logistic": 38,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.9131205673758865,
+          "CD8 T cells": 0.875886524822695,
+          "NK cells": 0.9663120567375887,
+          "CD14 monocytes": 0.9574468085106383,
+          "FCGR3A monocytes": 0.9838709677419355,
+          "dendritic cells": 0.9581056466302368,
+          "platelet or megakaryocyte lineage": 0.9957264957264957
+        }
+      },
+      "lda_shrinkage_auto_scaler": {
+        "pooled_accuracy": 0.9558589306029579,
+        "balanced_accuracy": 0.956865949570755,
+        "donor_mean_accuracy": 0.9556539257653268,
+        "donor_mean_difference_vs_frozen_logistic": -0.023651791759581372,
+        "donor_difference_min": -0.07526881720430112,
+        "donor_difference_max": 0.010638297872340496,
+        "donors_better_than_logistic": 3,
+        "donors_equal_to_logistic": 4,
+        "donors_worse_than_logistic": 40,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.9095744680851063,
+          "CD8 T cells": 0.8670212765957447,
+          "NK cells": 0.9539007092198581,
+          "CD14 monocytes": 0.9787234042553191,
+          "FCGR3A monocytes": 0.978494623655914,
+          "dendritic cells": 0.9672131147540983,
+          "platelet or megakaryocyte lineage": 1.0
+        }
+      },
+      "nearest_centroid_euclidean_scaler": {
+        "pooled_accuracy": 0.8844141069397042,
+        "balanced_accuracy": 0.8871380297114739,
+        "donor_mean_accuracy": 0.8842207529563553,
+        "donor_mean_difference_vs_frozen_logistic": -0.09508496456855302,
+        "donor_difference_min": -0.17391304347826086,
+        "donor_difference_max": -0.03125,
+        "donors_better_than_logistic": 0,
+        "donors_equal_to_logistic": 0,
+        "donors_worse_than_logistic": 47,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.9148936170212766,
+          "CD8 T cells": 0.3599290780141844,
+          "NK cells": 0.9875886524822695,
+          "CD14 monocytes": 0.9609929078014184,
+          "FCGR3A monocytes": 0.9265232974910395,
+          "dendritic cells": 0.9471766848816029,
+          "platelet or megakaryocyte lineage": 1.0
+        }
+      }
+    },
+    "geneformer": {
+      "logistic_scaler_C0.01": {
+        "pooled_accuracy": 0.9321956769055745,
+        "balanced_accuracy": 0.9336243103524712,
+        "donor_mean_accuracy": 0.931927609029975,
+        "donor_mean_difference_vs_frozen_logistic": -0.04737810849493339,
+        "donor_difference_min": -0.09473684210526312,
+        "donor_difference_max": -0.01041666666666663,
+        "donors_better_than_logistic": 0,
+        "donors_equal_to_logistic": 0,
+        "donors_worse_than_logistic": 47,
+        "per_class_recall": {
+          "B cells": 0.99822695035461,
+          "CD4 T cells": 0.9042553191489362,
+          "CD8 T cells": 0.7677304964539007,
+          "NK cells": 0.9592198581560284,
+          "CD14 monocytes": 0.9468085106382979,
+          "FCGR3A monocytes": 0.9480286738351255,
+          "dendritic cells": 0.9489981785063752,
+          "platelet or megakaryocyte lineage": 0.9957264957264957
+        }
+      },
+      "logistic_scaler_C0.1": {
+        "pooled_accuracy": 0.9387940841865756,
+        "balanced_accuracy": 0.9400719696018958,
+        "donor_mean_accuracy": 0.9384490468013021,
+        "donor_mean_difference_vs_frozen_logistic": -0.040856670723606076,
+        "donor_difference_min": -0.12631578947368427,
+        "donor_difference_max": 0.01041666666666663,
+        "donors_better_than_logistic": 1,
+        "donors_equal_to_logistic": 2,
+        "donors_worse_than_logistic": 44,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.8829787234042553,
+          "CD8 T cells": 0.8209219858156028,
+          "NK cells": 0.9627659574468085,
+          "CD14 monocytes": 0.9485815602836879,
+          "FCGR3A monocytes": 0.9587813620071685,
+          "dendritic cells": 0.9508196721311475,
+          "platelet or megakaryocyte lineage": 0.9957264957264957
+        }
+      },
+      "logistic_scaler_C1": {
+        "pooled_accuracy": 0.9349260523321957,
+        "balanced_accuracy": 0.9363854368646807,
+        "donor_mean_accuracy": 0.9347374715123632,
+        "donor_mean_difference_vs_frozen_logistic": -0.044568246012545144,
+        "donor_difference_min": -0.13684210526315788,
+        "donor_difference_max": 0.01041666666666663,
+        "donors_better_than_logistic": 1,
+        "donors_equal_to_logistic": 2,
+        "donors_worse_than_logistic": 44,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.8599290780141844,
+          "CD8 T cells": 0.8156028368794326,
+          "NK cells": 0.9556737588652482,
+          "CD14 monocytes": 0.9521276595744681,
+          "FCGR3A monocytes": 0.9605734767025089,
+          "dendritic cells": 0.9471766848816029,
+          "platelet or megakaryocyte lineage": 1.0
+        },
+        "frozen_head_reproduction": {
+          "max_abs_probability_difference_vs_saved": 0.05494594607610792,
+          "mean_abs_probability_difference_vs_saved": 0.000253264445001124,
+          "prediction_agreement_with_saved": 0.9993174061433447
+        }
+      },
+      "logistic_scaler_C10": {
+        "pooled_accuracy": 0.9262798634812287,
+        "balanced_accuracy": 0.9279489569229884,
+        "donor_mean_accuracy": 0.9261177659503361,
+        "donor_mean_difference_vs_frozen_logistic": -0.05318795157457217,
+        "donor_difference_min": -0.12222222222222223,
+        "donor_difference_max": 0.01041666666666663,
+        "donors_better_than_logistic": 1,
+        "donors_equal_to_logistic": 0,
+        "donors_worse_than_logistic": 46,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.8439716312056738,
+          "CD8 T cells": 0.7872340425531915,
+          "NK cells": 0.9468085106382979,
+          "CD14 monocytes": 0.9432624113475178,
+          "FCGR3A monocytes": 0.9587813620071685,
+          "dendritic cells": 0.9435336976320583,
+          "platelet or megakaryocyte lineage": 1.0
+        }
+      },
+      "logistic_scaler_C100": {
+        "pooled_accuracy": 0.9160409556313993,
+        "balanced_accuracy": 0.9179647309077589,
+        "donor_mean_accuracy": 0.9159272335480486,
+        "donor_mean_difference_vs_frozen_logistic": -0.06337848397685963,
+        "donor_difference_min": -0.1333333333333333,
+        "donor_difference_max": -0.01041666666666663,
+        "donors_better_than_logistic": 0,
+        "donors_equal_to_logistic": 0,
+        "donors_worse_than_logistic": 47,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.799645390070922,
+          "CD8 T cells": 0.7730496453900709,
+          "NK cells": 0.9379432624113475,
+          "CD14 monocytes": 0.9361702127659575,
+          "FCGR3A monocytes": 0.9551971326164874,
+          "dendritic cells": 0.941712204007286,
+          "platelet or megakaryocyte lineage": 1.0
+        }
+      },
+      "logistic_no_scaler_C1": {
+        "pooled_accuracy": 0.9408418657565415,
+        "balanced_accuracy": 0.9420763783165614,
+        "donor_mean_accuracy": 0.9405878710263805,
+        "donor_mean_difference_vs_frozen_logistic": -0.03871784649852796,
+        "donor_difference_min": -0.101123595505618,
+        "donor_difference_max": -0.01041666666666663,
+        "donors_better_than_logistic": 0,
+        "donors_equal_to_logistic": 0,
+        "donors_worse_than_logistic": 47,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.8882978723404256,
+          "CD8 T cells": 0.8262411347517731,
+          "NK cells": 0.9627659574468085,
+          "CD14 monocytes": 0.9521276595744681,
+          "FCGR3A monocytes": 0.956989247311828,
+          "dendritic cells": 0.9544626593806922,
+          "platelet or megakaryocyte lineage": 0.9957264957264957
+        }
+      },
+      "logistic_scaler_C1_class_weight_balanced": {
+        "pooled_accuracy": 0.9346985210466439,
+        "balanced_accuracy": 0.9361638056590069,
+        "donor_mean_accuracy": 0.9344939190653069,
+        "donor_mean_difference_vs_frozen_logistic": -0.04481179845960158,
+        "donor_difference_min": -0.13684210526315788,
+        "donor_difference_max": 0.01041666666666663,
+        "donors_better_than_logistic": 1,
+        "donors_equal_to_logistic": 2,
+        "donors_worse_than_logistic": 44,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.8599290780141844,
+          "CD8 T cells": 0.8156028368794326,
+          "NK cells": 0.9556737588652482,
+          "CD14 monocytes": 0.950354609929078,
+          "FCGR3A monocytes": 0.9605734767025089,
+          "dendritic cells": 0.9471766848816029,
+          "platelet or megakaryocyte lineage": 1.0
+        }
+      },
+      "lda_shrinkage_auto_scaler": {
+        "pooled_accuracy": 0.9321956769055745,
+        "balanced_accuracy": 0.933682782716419,
+        "donor_mean_accuracy": 0.9318366718590242,
+        "donor_mean_difference_vs_frozen_logistic": -0.04746904566588408,
+        "donor_difference_min": -0.1123595505617977,
+        "donor_difference_max": 0.0,
+        "donors_better_than_logistic": 0,
+        "donors_equal_to_logistic": 1,
+        "donors_worse_than_logistic": 46,
+        "per_class_recall": {
+          "B cells": 1.0,
+          "CD4 T cells": 0.925531914893617,
+          "CD8 T cells": 0.7074468085106383,
+          "NK cells": 0.9556737588652482,
+          "CD14 monocytes": 0.973404255319149,
+          "FCGR3A monocytes": 0.9623655913978495,
+          "dendritic cells": 0.9471766848816029,
+          "platelet or megakaryocyte lineage": 0.9978632478632479
+        }
+      },
+      "nearest_centroid_euclidean_scaler": {
+        "pooled_accuracy": 0.8304891922639362,
+        "balanced_accuracy": 0.8342117561108413,
+        "donor_mean_accuracy": 0.8301752895302161,
+        "donor_mean_difference_vs_frozen_logistic": -0.14913042799469214,
+        "donor_difference_min": -0.2325581395348838,
+        "donor_difference_max": -0.04166666666666674,
+        "donors_better_than_logistic": 0,
+        "donors_equal_to_logistic": 0,
+        "donors_worse_than_logistic": 47,
+        "per_class_recall": {
+          "B cells": 0.99822695035461,
+          "CD4 T cells": 0.8457446808510638,
+          "CD8 T cells": 0.2429078014184397,
+          "NK cells": 0.9822695035460993,
+          "CD14 monocytes": 0.8634751773049646,
+          "FCGR3A monocytes": 0.8673835125448028,
+          "dendritic cells": 0.8779599271402551,
+          "platelet or megakaryocyte lineage": 0.9957264957264957
+        }
+      }
+    }
+  },
+  "allocation": {
+    "donors_by_country": {
+      "JP": 10,
+      "KR": 11,
+      "SG": 22,
+      "TH": 4
+    },
+    "cells_by_country": {
+      "JP": 938,
+      "KR": 1041,
+      "SG": 2051,
+      "TH": 365
+    },
+    "singapore_donor_share": 0.46808510638297873,
+    "singapore_cell_share": 0.4666666666666667
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "country": "JP",
+  "target": 18,
+  "chosen": [
+    "JP_RIK_H090",
+    "JP_RIK_H065",
+    "JP_RIK_H026",
+    "JP_RIK_H103",
+    "JP_RIK_H117",
+    "JP_RIK_H143",
+    "JP_RIK_H056",
+    "JP_RIK_H127",
+    "JP_RIK_H039",
+    "JP_RIK_H002"
+  ],
+  "eligible_pool": {
+    "JP": 88
+  },
+  "class_gate": {
+    "B cells": {
+      "cells": 73651,
+      "donors_at_least_5": 584,
+      "pass": true
+    },
+    "CD4 T cells": {
+      "cells": 335851,
+      "donors_at_least_5": 589,
+      "pass": true
+    },
+    "CD8 T cells": {
+      "cells": 204453,
+      "donors_at_least_5": 588,
+      "pass": true
+    },
+    "NK cells": {
+      "cells": 165638,
+      "donors_at_least_5": 586,
+      "pass": true
+    },
+    "CD14 monocytes": {
+      "cells": 183568,
+      "donors_at_least_5": 589,
+      "pass": true
+    },
+    "FCGR3A monocytes": {
+      "cells": 42726,
+      "donors_at_least_5": 587,
+      "pass": true
+    },
+    "dendritic cells": {
+      "cells": 17242,
+      "donors_at_least_5": 559,
+      "pass": true
+    },
+    "platelet or megakaryocyte lineage": {
+      "cells": 13796,
+      "donors_at_least_5": 439,
+      "pass": true
+    }
+  },
+  "performance_inspected": false
+}

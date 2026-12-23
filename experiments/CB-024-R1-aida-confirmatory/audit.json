@@ -1,0 +1,82 @@
+{
+  "experiment_id": "CB-024-R1",
+  "verdict": "PASS_WITH_LIMITATIONS",
+  "checks": {
+    "cells_4395": true,
+    "donors_47": true,
+    "allocation_exact": true,
+    "source_identity": true,
+    "labels_match_manifest": true,
+    "label_gate_complete": true,
+    "cohort_audit_pass_limits": true,
+    "manifest_hash": true,
+    "counts_hash": true,
+    "probability_rows_valid": true,
+    "prior_donor_disjoint": true,
+    "scgpt_point_recomputed": true,
+    "scgpt_ci_recomputed": true,
+    "scgpt_p_recomputed": true,
+    "scgpt_decision_recomputed": true,
+    "scgpt_donor_diffs_recomputed": true,
+    "geneformer_point_recomputed": true,
+    "geneformer_ci_recomputed": true,
+    "geneformer_p_recomputed": true,
+    "geneformer_decision_recomputed": true,
+    "geneformer_donor_diffs_recomputed": true,
+    "scgpt_accuracy_recomputed": true,
+    "scgpt_balanced_accuracy_recomputed": true,
+    "scgpt_macro_f1_recomputed": true,
+    "scgpt_log_loss_recomputed": true,
+    "scgpt_brier_recomputed": true,
+    "scgpt_ece_recomputed": true,
+    "geneformer_accuracy_recomputed": true,
+    "geneformer_balanced_accuracy_recomputed": true,
+    "geneformer_macro_f1_recomputed": true,
+    "geneformer_log_loss_recomputed": true,
+    "geneformer_brier_recomputed": true,
+    "geneformer_ece_recomputed": true,
+    "logistic_accuracy_recomputed": true,
+    "logistic_balanced_accuracy_recomputed": true,
+    "logistic_macro_f1_recomputed": true,
+    "logistic_log_loss_recomputed": true,
+    "logistic_brier_recomputed": true,
+    "logistic_ece_recomputed": true,
+    "fold_donor_leakage_absent": true,
+    "claim_country_descriptive": true,
+    "claim_no_minimum_effect_proof": true,
+    "cb020_fail_unchanged": true,
+    "disk_floor": true
+  },
+  "failed_checks": [],
+  "recomputed_primary": {
+    "scgpt": {
+      "point": -0.024014737074212505,
+      "ci": [
+        -0.030642208324784974,
+        -0.017367302735937225
+      ],
+      "raw_p": 9.99990000099999e-06,
+      "holm_p": 1.999980000199998e-05,
+      "decision": "material_disadvantage"
+    },
+    "geneformer": {
+      "point": -0.04480666275132743,
+      "ci": [
+        -0.05308679815480486,
+        -0.03711455868130396
+      ],
+      "raw_p": 9.99990000099999e-06,
+      "holm_p": 1.999980000199998e-05,
+      "decision": "material_disadvantage"
+    }
+  },
+  "limitations": [
+    "Singapore contributes 22 of 47 donors so pooled estimand is allocation specific and country results are descriptive only.",
+    "Private pretraining exposure cannot be excluded.",
+    "Library overlap with prior AIDA work remains possible.",
+    "Material rule does not prove true effect exceeds 0.01.",
+    "Official preprocessing equivalence is not claimed."
+  ],
+  "runtime_seconds": 0.3195967674255371,
+  "free_disk_bytes": 117718749184
+}

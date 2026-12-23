@@ -1,0 +1,204 @@
+{
+  "cb011": {
+    "kang": {
+      "overall_disposition": "FAIL",
+      "stability": {
+        "any_replicate_flip_rate": 0.0027269185820023374,
+        "cells": 2567,
+        "cells_flipping_in_any_replicate": 7,
+        "classes": 8,
+        "replicates": [
+          {
+            "label_flip_rate": 0.0015582391897156214,
+            "label_flips": 4,
+            "maximum_absolute_probability_change": 0.5713304877281189,
+            "mean_absolute_confidence_change": 0.00089747410225506,
+            "replicate": 0
+          },
+          {
+            "label_flip_rate": 0.001168679392286716,
+            "label_flips": 3,
+            "maximum_absolute_probability_change": 0.3895460367202759,
+            "mean_absolute_confidence_change": 0.0007890810240183445,
+            "replicate": 1
+          },
+          {
+            "label_flip_rate": 0.002337358784573432,
+            "label_flips": 6,
+            "maximum_absolute_probability_change": 0.6200792789459229,
+            "mean_absolute_confidence_change": 0.0008078434145027996,
+            "replicate": 2
+          },
+          {
+            "label_flip_rate": 0.0015582391897156214,
+            "label_flips": 4,
+            "maximum_absolute_probability_change": 0.4743480086326599,
+            "mean_absolute_confidence_change": 0.0005813984263486606,
+            "replicate": 3
+          },
+          {
+            "label_flip_rate": 0.0015582391897156214,
+            "label_flips": 4,
+            "maximum_absolute_probability_change": 0.5591689944267273,
+            "mean_absolute_confidence_change": 0.0007760623665138307,
+            "replicate": 4
+          }
+        ],
+        "retrained_head_cells_flipping_in_any_replicate": 45,
+        "scope": "saved probability stability only"
+      },
+      "stability_gate": "FAIL",
+      "truncation_gate": "FAIL"
+    },
+    "wilk": {
+      "overall_disposition": "FAIL",
+      "stability": {
+        "any_replicate_flip_rate": 0.011428571428571429,
+        "cells": 2100,
+        "cells_flipping_in_any_replicate": 24,
+        "classes": 8,
+        "replicates": [
+          {
+            "label_flip_rate": 0.005714285714285714,
+            "label_flips": 12,
+            "maximum_absolute_probability_change": 0.659623272716999,
+            "mean_absolute_confidence_change": 0.006179516996656145,
+            "replicate": 0
+          },
+          {
+            "label_flip_rate": 0.005238095238095238,
+            "label_flips": 11,
+            "maximum_absolute_probability_change": 0.7421642690896988,
+            "mean_absolute_confidence_change": 0.004973415505318415,
+            "replicate": 1
+          },
+          {
+            "label_flip_rate": 0.0033333333333333335,
+            "label_flips": 7,
+            "maximum_absolute_probability_change": 0.8861232250928879,
+            "mean_absolute_confidence_change": 0.005740498020535423,
+            "replicate": 2
+          },
+          {
+            "label_flip_rate": 0.005238095238095238,
+            "label_flips": 11,
+            "maximum_absolute_probability_change": 0.8505154848098755,
+            "mean_absolute_confidence_change": 0.0056912606386911304,
+            "replicate": 3
+          },
+          {
+            "label_flip_rate": 0.006190476190476191,
+            "label_flips": 13,
+            "maximum_absolute_probability_change": 0.9177176803350449,
+            "mean_absolute_confidence_change": 0.005161295533180237,
+            "replicate": 4
+          }
+        ],
+        "retrained_head_cells_flipping_in_any_replicate": 83,
+        "scope": "saved probability stability only"
+      },
+      "stability_gate": "FAIL",
+      "truncation_gate": "FAIL"
+    }
+  },
+  "cb014": {
+    "geneformer": {
+      "overall_disposition": "UNKNOWN",
+      "repeatability": {
+        "dimensions": 256,
+        "exact_equal": true,
+        "maximum_absolute_difference": 0.0,
+        "median_cosine": 0.9999999999999999,
+        "minimum_cosine": 0.9999999999999999,
+        "rows": 24,
+        "scope": "paired saved embedding repeatability only"
+      },
+      "stability_gate": "PASS"
+    },
+    "scgpt": {
+      "overall_disposition": "UNKNOWN",
+      "repeatability": {
+        "dimensions": 512,
+        "exact_equal": true,
+        "maximum_absolute_difference": 0.0,
+        "median_cosine": 1.0,
+        "minimum_cosine": 0.9999999999999998,
+        "rows": 24,
+        "scope": "paired saved embedding repeatability only"
+      },
+      "stability_gate": "PASS"
+    }
+  },
+  "identity": {
+    "cell_identity_gate": {
+      "corrective_actions": [],
+      "details": {
+        "candidate_cells": 4395,
+        "candidate_donors": 47,
+        "candidate_duplicate_ids": 0,
+        "donor_mapping_mismatches": 0,
+        "reference_cells": 4395,
+        "reference_donors": 47,
+        "reference_duplicate_ids": 0,
+        "same_order": true,
+        "same_set": true
+      },
+      "evidence_refs": [
+        "experiments/CB-024-R1-aida-confirmatory/embeddings.npz",
+        "experiments/CB-024-R1-aida-confirmatory/probabilities_full.npz",
+        "experiments/CB-024-R1-aida-confirmatory/sampling_manifest.csv.gz"
+      ],
+      "findings": [
+        "Cell identifiers are unique and identical in order."
+      ],
+      "gate": "cell_identity",
+      "missing_information": [],
+      "result": "PASS"
+    },
+    "cells": 4395,
+    "donors": 47,
+    "embedding_source_row_identity": true,
+    "overall_disposition": "FAIL",
+    "probability_source_row_identity": true,
+    "selected_row_index_is_contiguous": true,
+    "unique_barcodes": 4395
+  },
+  "input_hashes": {
+    "experiments/CB-011-truncation-sensitivity/probabilities_full.npz": "5cae4a98265650b9796180c0132ee4b551d3778817db19bba1cf8f502c9e7569",
+    "experiments/CB-014-runtime-reproducibility/runtime_embeddings.npz": "6a5c5e87c0020275eebd02a956ee437b8bb23daee9b53c1032c2a72a35a0e1d4",
+    "experiments/CB-024-R1-aida-confirmatory/data_manifest.json": "697c5e52c97d02ae2468fd75c29c0df26bf2d34dcb9a593f5a7a357387be8fdd",
+    "experiments/CB-024-R1-aida-confirmatory/embeddings.npz": "5cae27625bae613d126920760bab36ea58bd756c481ec75d243fdf5944c1ef65",
+    "experiments/CB-024-R1-aida-confirmatory/label_gate.json": "c75cd1f0dbafd32ace70eef4e7fd1bf29e78187ff961c86f383f4779be4c837b",
+    "experiments/CB-024-R1-aida-confirmatory/model_manifest.json": "f25cb70dbfb93d42ae1ca3f08dd5451101b668b58b219779c2a34891f0bdfc16",
+    "experiments/CB-024-R1-aida-confirmatory/probabilities_full.npz": "1e596c8b82667699465161f4ede8e59a01af753dccf339e3ecd0794f2ca84332",
+    "experiments/CB-024-R1-aida-confirmatory/sampling_manifest.csv.gz": "2ce688a1427d2527696818b2f80d63a89e8887c29bbd99902fe253e8529f293a"
+  },
+  "limits": [
+    "Software correctness is separate from biological interpretation.",
+    "CB011 covers random truncation replicates with a fixed head only.",
+    "CB014 covers 24 Wilk pilot cells only.",
+    "Cross model FAIL applies to direct embedding comparison, not every bounded pipeline comparison.",
+    "External validation on independent user data has not been reported."
+  ],
+  "study": "CB027 Transfer Preflight validation",
+  "scgpt_vs_geneformer": {
+    "failed_gates": [
+      "gene_vocabulary",
+      "input_scale",
+      "checkpoint",
+      "truncation",
+      "label_compatibility",
+      "artifact_compatibility"
+    ],
+    "overall_disposition": "FAIL",
+    "unknown_gates": [
+      "manifest_completeness",
+      "label_rejection",
+      "donor_leakage",
+      "pretraining_overlap",
+      "batch_confounders",
+      "stability"
+    ]
+  },
+  "scope": "saved real artifacts only. No foundation inference. No sampling. No population modelling."
+}

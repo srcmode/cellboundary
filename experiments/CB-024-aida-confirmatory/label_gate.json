@@ -1,0 +1,795 @@
+{
+  "mapped": {
+    "naive_B": "B cells",
+    "memory_B_unknown": "B cells",
+    "atypical_B": "B cells",
+    "B_unknown": "B cells",
+    "memory_B_IGHMhi": "B cells",
+    "memory_B_IGHMlo": "B cells",
+    "CD4+_T_naive": "CD4 T cells",
+    "CD4+_T_cm": "CD4 T cells",
+    "CD4+_T_em": "CD4 T cells",
+    "Treg": "CD4 T cells",
+    "CD4+_T_cyt": "CD4 T cells",
+    "CD4+_T_unknown": "CD4 T cells",
+    "CD8+_T_naive": "CD8 T cells",
+    "CD8+_T_GZMBhi": "CD8 T cells",
+    "CD8+_T_GZMKhi": "CD8 T cells",
+    "CD8+_T_unknown": "CD8 T cells",
+    "CD16+_NK": "NK cells",
+    "CD56+_NK": "NK cells",
+    "NK_unknown": "NK cells",
+    "CD14+_Monocyte": "CD14 monocytes",
+    "CD16+_Monocyte": "FCGR3A monocytes",
+    "cDC2": "dendritic cells",
+    "cDC1": "dendritic cells",
+    "pDC": "dendritic cells",
+    "DC_SIGLEC6hi": "dendritic cells",
+    "Platelet": "platelet or megakaryocyte lineage"
+  },
+  "excluded": [
+    "T_unknown",
+    "Myeloid_unknown",
+    "MAIT",
+    "gdT_GZMKhi",
+    "gdT_GZMBhi",
+    "ILC",
+    "dnT",
+    "Plasma_Cell",
+    "CD34_HSPC"
+  ],
+  "classes": [
+    "B cells",
+    "CD4 T cells",
+    "CD8 T cells",
+    "NK cells",
+    "CD14 monocytes",
+    "FCGR3A monocytes",
+    "dendritic cells",
+    "platelet or megakaryocyte lineage"
+  ],
+  "observed_author_labels": [
+    "B_unknown",
+    "CD14+_Monocyte",
+    "CD16+_Monocyte",
+    "CD16+_NK",
+    "CD34_HSPC",
+    "CD4+_T_cm",
+    "CD4+_T_cyt",
+    "CD4+_T_em",
+    "CD4+_T_naive",
+    "CD4+_T_unknown",
+    "CD56+_NK",
+    "CD8+_T_GZMBhi",
+    "CD8+_T_GZMKhi",
+    "CD8+_T_naive",
+    "CD8+_T_unknown",
+    "DC_SIGLEC6hi",
+    "ILC",
+    "MAIT",
+    "Myeloid_unknown",
+    "NK_unknown",
+    "Plasma_Cell",
+    "Platelet",
+    "T_unknown",
+    "Treg",
+    "atypical_B",
+    "cDC1",
+    "cDC2",
+    "dnT",
+    "gdT_GZMBhi",
+    "gdT_GZMKhi",
+    "memory_B_IGHMhi",
+    "memory_B_IGHMlo",
+    "memory_B_unknown",
+    "naive_B",
+    "pDC"
+  ],
+  "unlisted": [],
+  "listed_absent_in_scope": [],
+  "counts_by_country": [
+    {
+      "country": "JP",
+      "author_label": "B_unknown",
+      "cells": 892
+    },
+    {
+      "country": "JP",
+      "author_label": "CD14+_Monocyte",
+      "cells": 53158
+    },
+    {
+      "country": "JP",
+      "author_label": "CD16+_Monocyte",
+      "cells": 9259
+    },
+    {
+      "country": "JP",
+      "author_label": "CD16+_NK",
+      "cells": 34504
+    },
+    {
+      "country": "JP",
+      "author_label": "CD34_HSPC",
+      "cells": 38
+    },
+    {
+      "country": "JP",
+      "author_label": "CD4+_T_cm",
+      "cells": 26506
+    },
+    {
+      "country": "JP",
+      "author_label": "CD4+_T_cyt",
+      "cells": 2897
+    },
+    {
+      "country": "JP",
+      "author_label": "CD4+_T_em",
+      "cells": 6305
+    },
+    {
+      "country": "JP",
+      "author_label": "CD4+_T_naive",
+      "cells": 40279
+    },
+    {
+      "country": "JP",
+      "author_label": "CD4+_T_unknown",
+      "cells": 8101
+    },
+    {
+      "country": "JP",
+      "author_label": "CD56+_NK",
+      "cells": 1467
+    },
+    {
+      "country": "JP",
+      "author_label": "CD8+_T_GZMBhi",
+      "cells": 9809
+    },
+    {
+      "country": "JP",
+      "author_label": "CD8+_T_GZMKhi",
+      "cells": 6245
+    },
+    {
+      "country": "JP",
+      "author_label": "CD8+_T_naive",
+      "cells": 21985
+    },
+    {
+      "country": "JP",
+      "author_label": "CD8+_T_unknown",
+      "cells": 11743
+    },
+    {
+      "country": "JP",
+      "author_label": "DC_SIGLEC6hi",
+      "cells": 159
+    },
+    {
+      "country": "JP",
+      "author_label": "ILC",
+      "cells": 188
+    },
+    {
+      "country": "JP",
+      "author_label": "MAIT",
+      "cells": 6945
+    },
+    {
+      "country": "JP",
+      "author_label": "Myeloid_unknown",
+      "cells": 4481
+    },
+    {
+      "country": "JP",
+      "author_label": "NK_unknown",
+      "cells": 1383
+    },
+    {
+      "country": "JP",
+      "author_label": "Plasma_Cell",
+      "cells": 472
+    },
+    {
+      "country": "JP",
+      "author_label": "Platelet",
+      "cells": 1534
+    },
+    {
+      "country": "JP",
+      "author_label": "T_unknown",
+      "cells": 3789
+    },
+    {
+      "country": "JP",
+      "author_label": "Treg",
+      "cells": 4529
+    },
+    {
+      "country": "JP",
+      "author_label": "atypical_B",
+      "cells": 863
+    },
+    {
+      "country": "JP",
+      "author_label": "cDC1",
+      "cells": 137
+    },
+    {
+      "country": "JP",
+      "author_label": "cDC2",
+      "cells": 2563
+    },
+    {
+      "country": "JP",
+      "author_label": "dnT",
+      "cells": 132
+    },
+    {
+      "country": "JP",
+      "author_label": "gdT_GZMBhi",
+      "cells": 3430
+    },
+    {
+      "country": "JP",
+      "author_label": "gdT_GZMKhi",
+      "cells": 4383
+    },
+    {
+      "country": "JP",
+      "author_label": "memory_B_IGHMhi",
+      "cells": 2490
+    },
+    {
+      "country": "JP",
+      "author_label": "memory_B_IGHMlo",
+      "cells": 4741
+    },
+    {
+      "country": "JP",
+      "author_label": "memory_B_unknown",
+      "cells": 822
+    },
+    {
+      "country": "JP",
+      "author_label": "naive_B",
+      "cells": 9949
+    },
+    {
+      "country": "JP",
+      "author_label": "pDC",
+      "cells": 700
+    },
+    {
+      "country": "KR",
+      "author_label": "B_unknown",
+      "cells": 2272
+    },
+    {
+      "country": "KR",
+      "author_label": "CD14+_Monocyte",
+      "cells": 54943
+    },
+    {
+      "country": "KR",
+      "author_label": "CD16+_Monocyte",
+      "cells": 13048
+    },
+    {
+      "country": "KR",
+      "author_label": "CD16+_NK",
+      "cells": 50929
+    },
+    {
+      "country": "KR",
+      "author_label": "CD34_HSPC",
+      "cells": 28
+    },
+    {
+      "country": "KR",
+      "author_label": "CD4+_T_cm",
+      "cells": 31662
+    },
+    {
+      "country": "KR",
+      "author_label": "CD4+_T_cyt",
+      "cells": 4603
+    },
+    {
+      "country": "KR",
+      "author_label": "CD4+_T_em",
+      "cells": 6764
+    },
+    {
+      "country": "KR",
+      "author_label": "CD4+_T_naive",
+      "cells": 46116
+    },
+    {
+      "country": "KR",
+      "author_label": "CD4+_T_unknown",
+      "cells": 12121
+    },
+    {
+      "country": "KR",
+      "author_label": "CD56+_NK",
+      "cells": 2195
+    },
+    {
+      "country": "KR",
+      "author_label": "CD8+_T_GZMBhi",
+      "cells": 13209
+    },
+    {
+      "country": "KR",
+      "author_label": "CD8+_T_GZMKhi",
+      "cells": 8507
+    },
+    {
+      "country": "KR",
+      "author_label": "CD8+_T_naive",
+      "cells": 25476
+    },
+    {
+      "country": "KR",
+      "author_label": "CD8+_T_unknown",
+      "cells": 15333
+    },
+    {
+      "country": "KR",
+      "author_label": "DC_SIGLEC6hi",
+      "cells": 298
+    },
+    {
+      "country": "KR",
+      "author_label": "ILC",
+      "cells": 154
+    },
+    {
+      "country": "KR",
+      "author_label": "MAIT",
+      "cells": 5350
+    },
+    {
+      "country": "KR",
+      "author_label": "Myeloid_unknown",
+      "cells": 8196
+    },
+    {
+      "country": "KR",
+      "author_label": "NK_unknown",
+      "cells": 6647
+    },
+    {
+      "country": "KR",
+      "author_label": "Plasma_Cell",
+      "cells": 332
+    },
+    {
+      "country": "KR",
+      "author_label": "Platelet",
+      "cells": 8383
+    },
+    {
+      "country": "KR",
+      "author_label": "T_unknown",
+      "cells": 14752
+    },
+    {
+      "country": "KR",
+      "author_label": "Treg",
+      "cells": 2987
+    },
+    {
+      "country": "KR",
+      "author_label": "atypical_B",
+      "cells": 1793
+    },
+    {
+      "country": "KR",
+      "author_label": "cDC1",
+      "cells": 179
+    },
+    {
+      "country": "KR",
+      "author_label": "cDC2",
+      "cells": 4465
+    },
+    {
+      "country": "KR",
+      "author_label": "dnT",
+      "cells": 176
+    },
+    {
+      "country": "KR",
+      "author_label": "gdT_GZMBhi",
+      "cells": 2337
+    },
+    {
+      "country": "KR",
+      "author_label": "gdT_GZMKhi",
+      "cells": 4756
+    },
+    {
+      "country": "KR",
+      "author_label": "memory_B_IGHMhi",
+      "cells": 3737
+    },
+    {
+      "country": "KR",
+      "author_label": "memory_B_IGHMlo",
+      "cells": 5926
+    },
+    {
+      "country": "KR",
+      "author_label": "memory_B_unknown",
+      "cells": 1260
+    },
+    {
+      "country": "KR",
+      "author_label": "naive_B",
+      "cells": 6547
+    },
+    {
+      "country": "KR",
+      "author_label": "pDC",
+      "cells": 1784
+    },
+    {
+      "country": "SG",
+      "author_label": "B_unknown",
+      "cells": 1295
+    },
+    {
+      "country": "SG",
+      "author_label": "CD14+_Monocyte",
+      "cells": 59171
+    },
+    {
+      "country": "SG",
+      "author_label": "CD16+_Monocyte",
+      "cells": 16107
+    },
+    {
+      "country": "SG",
+      "author_label": "CD16+_NK",
+      "cells": 42359
+    },
+    {
+      "country": "SG",
+      "author_label": "CD34_HSPC",
+      "cells": 26
+    },
+    {
+      "country": "SG",
+      "author_label": "CD4+_T_cm",
+      "cells": 34775
+    },
+    {
+      "country": "SG",
+      "author_label": "CD4+_T_cyt",
+      "cells": 4799
+    },
+    {
+      "country": "SG",
+      "author_label": "CD4+_T_em",
+      "cells": 8012
+    },
+    {
+      "country": "SG",
+      "author_label": "CD4+_T_naive",
+      "cells": 44289
+    },
+    {
+      "country": "SG",
+      "author_label": "CD4+_T_unknown",
+      "cells": 11524
+    },
+    {
+      "country": "SG",
+      "author_label": "CD56+_NK",
+      "cells": 1464
+    },
+    {
+      "country": "SG",
+      "author_label": "CD8+_T_GZMBhi",
+      "cells": 16936
+    },
+    {
+      "country": "SG",
+      "author_label": "CD8+_T_GZMKhi",
+      "cells": 9695
+    },
+    {
+      "country": "SG",
+      "author_label": "CD8+_T_naive",
+      "cells": 21538
+    },
+    {
+      "country": "SG",
+      "author_label": "CD8+_T_unknown",
+      "cells": 17849
+    },
+    {
+      "country": "SG",
+      "author_label": "DC_SIGLEC6hi",
+      "cells": 303
+    },
+    {
+      "country": "SG",
+      "author_label": "ILC",
+      "cells": 194
+    },
+    {
+      "country": "SG",
+      "author_label": "MAIT",
+      "cells": 6357
+    },
+    {
+      "country": "SG",
+      "author_label": "Myeloid_unknown",
+      "cells": 3963
+    },
+    {
+      "country": "SG",
+      "author_label": "NK_unknown",
+      "cells": 3692
+    },
+    {
+      "country": "SG",
+      "author_label": "Plasma_Cell",
+      "cells": 511
+    },
+    {
+      "country": "SG",
+      "author_label": "Platelet",
+      "cells": 2439
+    },
+    {
+      "country": "SG",
+      "author_label": "T_unknown",
+      "cells": 4512
+    },
+    {
+      "country": "SG",
+      "author_label": "Treg",
+      "cells": 5328
+    },
+    {
+      "country": "SG",
+      "author_label": "atypical_B",
+      "cells": 1489
+    },
+    {
+      "country": "SG",
+      "author_label": "cDC1",
+      "cells": 162
+    },
+    {
+      "country": "SG",
+      "author_label": "cDC2",
+      "cells": 4051
+    },
+    {
+      "country": "SG",
+      "author_label": "dnT",
+      "cells": 104
+    },
+    {
+      "country": "SG",
+      "author_label": "gdT_GZMBhi",
+      "cells": 4030
+    },
+    {
+      "country": "SG",
+      "author_label": "gdT_GZMKhi",
+      "cells": 4478
+    },
+    {
+      "country": "SG",
+      "author_label": "memory_B_IGHMhi",
+      "cells": 3157
+    },
+    {
+      "country": "SG",
+      "author_label": "memory_B_IGHMlo",
+      "cells": 5875
+    },
+    {
+      "country": "SG",
+      "author_label": "memory_B_unknown",
+      "cells": 1069
+    },
+    {
+      "country": "SG",
+      "author_label": "naive_B",
+      "cells": 12722
+    },
+    {
+      "country": "SG",
+      "author_label": "pDC",
+      "cells": 771
+    },
+    {
+      "country": "TH",
+      "author_label": "B_unknown",
+      "cells": 404
+    },
+    {
+      "country": "TH",
+      "author_label": "CD14+_Monocyte",
+      "cells": 16296
+    },
+    {
+      "country": "TH",
+      "author_label": "CD16+_Monocyte",
+      "cells": 4312
+    },
+    {
+      "country": "TH",
+      "author_label": "CD16+_NK",
+      "cells": 18816
+    },
+    {
+      "country": "TH",
+      "author_label": "CD34_HSPC",
+      "cells": 38
+    },
+    {
+      "country": "TH",
+      "author_label": "CD4+_T_cm",
+      "cells": 10744
+    },
+    {
+      "country": "TH",
+      "author_label": "CD4+_T_cyt",
+      "cells": 1183
+    },
+    {
+      "country": "TH",
+      "author_label": "CD4+_T_em",
+      "cells": 2609
+    },
+    {
+      "country": "TH",
+      "author_label": "CD4+_T_naive",
+      "cells": 14531
+    },
+    {
+      "country": "TH",
+      "author_label": "CD4+_T_unknown",
+      "cells": 3672
+    },
+    {
+      "country": "TH",
+      "author_label": "CD56+_NK",
+      "cells": 698
+    },
+    {
+      "country": "TH",
+      "author_label": "CD8+_T_GZMBhi",
+      "cells": 4887
+    },
+    {
+      "country": "TH",
+      "author_label": "CD8+_T_GZMKhi",
+      "cells": 2997
+    },
+    {
+      "country": "TH",
+      "author_label": "CD8+_T_naive",
+      "cells": 12744
+    },
+    {
+      "country": "TH",
+      "author_label": "CD8+_T_unknown",
+      "cells": 5500
+    },
+    {
+      "country": "TH",
+      "author_label": "DC_SIGLEC6hi",
+      "cells": 73
+    },
+    {
+      "country": "TH",
+      "author_label": "ILC",
+      "cells": 104
+    },
+    {
+      "country": "TH",
+      "author_label": "MAIT",
+      "cells": 2599
+    },
+    {
+      "country": "TH",
+      "author_label": "Myeloid_unknown",
+      "cells": 2762
+    },
+    {
+      "country": "TH",
+      "author_label": "NK_unknown",
+      "cells": 1484
+    },
+    {
+      "country": "TH",
+      "author_label": "Plasma_Cell",
+      "cells": 196
+    },
+    {
+      "country": "TH",
+      "author_label": "Platelet",
+      "cells": 1440
+    },
+    {
+      "country": "TH",
+      "author_label": "T_unknown",
+      "cells": 3254
+    },
+    {
+      "country": "TH",
+      "author_label": "Treg",
+      "cells": 1515
+    },
+    {
+      "country": "TH",
+      "author_label": "atypical_B",
+      "cells": 422
+    },
+    {
+      "country": "TH",
+      "author_label": "cDC1",
+      "cells": 49
+    },
+    {
+      "country": "TH",
+      "author_label": "cDC2",
+      "cells": 1146
+    },
+    {
+      "country": "TH",
+      "author_label": "dnT",
+      "cells": 48
+    },
+    {
+      "country": "TH",
+      "author_label": "gdT_GZMBhi",
+      "cells": 1834
+    },
+    {
+      "country": "TH",
+      "author_label": "gdT_GZMKhi",
+      "cells": 3223
+    },
+    {
+      "country": "TH",
+      "author_label": "memory_B_IGHMhi",
+      "cells": 985
+    },
+    {
+      "country": "TH",
+      "author_label": "memory_B_IGHMlo",
+      "cells": 1972
+    },
+    {
+      "country": "TH",
+      "author_label": "memory_B_unknown",
+      "cells": 443
+    },
+    {
+      "country": "TH",
+      "author_label": "naive_B",
+      "cells": 2526
+    },
+    {
+      "country": "TH",
+      "author_label": "pDC",
+      "cells": 402
+    }
+  ],
+  "preregistration_sha256": "e0f80aed7cae0f7ae0a922e50b4b93997912ea9d83626890c528cfcc1f5595c0",
+  "asset_sha256": "9f60a7217408bab362e86ccbdcfa20e6e700ba318fe8ccab940b18a4fcb5380e",
+  "performance_inspected": false
+}

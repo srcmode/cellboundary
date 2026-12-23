@@ -1,0 +1,192 @@
+{
+  "audit": "final independent protocol audit of amended protocol after second_review",
+  "blockers": [
+    {
+      "blocker": 1,
+      "evidence": {
+        "exact_output_governs_from_artifact": true,
+        "joint_power_minus_0_02_artifact": 0.980325,
+        "joint_power_minus_0_02_text": 0.98,
+        "material_power_minus_0_015_artifact": [
+          0.867695,
+          0.875975
+        ],
+        "material_power_minus_0_015_text": [
+          0.867,
+          0.875
+        ],
+        "nonzero_power_minus_0_01_artifact": [
+          0.55619,
+          0.574655
+        ],
+        "nonzero_power_minus_0_01_text": [
+          0.556,
+          0.575
+        ],
+        "projected_correlation_n72_artifact": 0.39900880798669225,
+        "projected_correlation_n72_text": 0.399009,
+        "projected_null_any": 0.015935,
+        "projected_null_false_material_disadvantage": [
+          0.00879,
+          0.007935
+        ],
+        "projected_null_joint": 0.00079,
+        "projected_null_scenario_present": true,
+        "text_values_at_minus_0_015_truncated_and_conservative": true
+      },
+      "status": "fixed",
+      "topic": "power values and projected correlation"
+    },
+    {
+      "blocker": 2,
+      "evidence": {
+        "library_set": "full sorted tuple of distinct library IDs on donor mapped cells",
+        "occupied_library_sets": {
+          "JP": 10,
+          "KR": 11,
+          "SG": 22,
+          "TH": 4
+        },
+        "partial_overlap_stop": true,
+        "rank_key": "lowercase hex SHA256 of UTF-8 decimal seed 20261222 immediately followed by donor ID with no separator",
+        "replacement": "same country and same library set in recorded reserve order until one passes or reserve exhausted",
+        "reserve_pool": "every unselected eligible donor",
+        "sort": "ascending rank key then donor ID ascending"
+      },
+      "status": "fixed",
+      "topic": "selection exactness"
+    },
+    {
+      "blocker": 3,
+      "evidence": {
+        "below_floor": "exploratory and protocol decision required",
+        "cell_loss": "stops if barcode identity cannot be preserved and donor with missing embedding or incomplete probabilities excluded from every primary endpoint",
+        "confirmatory_min_total": 44,
+        "country_floors": {
+          "JP": 9,
+          "KR": 10,
+          "SG": 20,
+          "TH": 3
+        },
+        "reduced_estimand": "unweighted donor mean across actual final country counts with counts and shares beside every pooled claim"
+      },
+      "status": "fixed",
+      "topic": "donor loss floors and estimand"
+    },
+    {
+      "blocker": 4,
+      "evidence": {
+        "artifact_exists": true,
+        "author_label_count_rows": 140,
+        "broad_class_count_rows": 32,
+        "broad_counts_match_author_sums": true,
+        "class_totals_match": true,
+        "donor_rows": 589,
+        "donor_selection_gate_exists_yet": false,
+        "donor_selection_gate_named": "experiments/CB-024-R1-aida-confirmatory/donor_selection_gate.json",
+        "donor_sums_match_country": true,
+        "excluded": 9,
+        "excluded_fractions_recompute": true,
+        "listed_absent": 0,
+        "mapped": 26,
+        "observed": 35,
+        "overlap": 0,
+        "scope": "normal disease primary blood cells JP KR SG TH after Lonza control exclusion",
+        "smallest_class_cells": 13796,
+        "smallest_donors_at_least_5": 439,
+        "union_equals_observed": true,
+        "unlisted": 0
+      },
+      "status": "fixed",
+      "topic": "label gate artifact"
+    },
+    {
+      "blocker": 5,
+      "evidence": {
+        "baseline": "log normalize 10000 log1p no scaler population variance top 2000 detected under 3 set minus 1 stable descending sort LogisticRegression C 1.0 lbfgs max_iter 300 tol 0.001 no class weight",
+        "baseline_restored_cb018_exact": true,
+        "code_hashes_required_in_execution_manifest_before_sampling": true,
+        "frozen_hashes_match_disk": 8,
+        "geneformer_dictionary_hashes_in_preregistration": true,
+        "preprocessing_parameters_frozen_in_words": true
+      },
+      "status": "fixed",
+      "topic": "preprocessing and CB018 baseline"
+    },
+    {
+      "blocker": 6,
+      "evidence": {
+        "bootstrap_stream": "one NumPy PCG64 stream seed 20261222 same donor indices both endpoints linear interpolation percentile",
+        "runner_sign_generation_mapping_required_in_execution_manifest": true,
+        "secondary_choices_locked": true,
+        "sign_flip_stream": "separate NumPy PCG64 stream seed 20261222 same sign assignments both endpoints"
+      },
+      "status": "fixed",
+      "topic": "secondary endpoints and Monte Carlo streams"
+    },
+    {
+      "blocker": 7,
+      "evidence": {
+        "disk_floor_bytes": 107374182400,
+        "execution_day_opening_balance_written_yet": false,
+        "free_disk_bytes_at_audit": 112189149184,
+        "ledger_caps_match_machine_caps": true,
+        "ledger_model_seconds": 0,
+        "ledger_planning_compute_seconds": 30.13623881340027,
+        "opening_cumulative_balance_required": true,
+        "projected_inference_hours_4512_cells": {
+          "combined": 3.5243733333333336,
+          "geneformer": 0.7469866666666667,
+          "scgpt": 2.7773866666666667
+        },
+        "runtime_gate": "first 256 cells in selected row index order reuse only on barcode order and preprocessing fingerprint match projection scales gate seconds per cell plus fixed stage projections no performance inspection",
+        "stage_projections_all_stages_required": true
+      },
+      "status": "fixed_as_gate",
+      "topic": "resource limit check"
+    }
+  ],
+  "conditions_before_selection_and_sampling": [
+    "Donor selection and sampling gate",
+    "donor_selection_gate.json records label gate SHA256 before any donor is selected",
+    "eligibility gate verifies raw integer counts and required metadata and library disjointness",
+    "execution manifest records preprocessing code and runner code hashes and exact Monte Carlo stream mapping before sampling",
+    "run day resource record opening cumulative balances and stage projections for all work before sampling",
+    "hash and free disk byte recheck before each stage"
+  ],
+  "donor_selection_performed": false,
+  "embeddings_extracted": false,
+  "experiment_id": "CB-024-R1",
+  "hashes_verified": {
+    "checkpoint_and_dictionary_hashes_match_disk": true,
+    "label_gate_preregistration_hash_matches": true,
+    "label_gate_script_sha256": "26a38b33575b3131ae67e53ae917e8a882f83a41f4d9a75e06724f95dd760ad7",
+    "label_gate_sha256": "c75cd1f0dbafd32ace70eef4e7fd1bf29e78187ff961c86f383f4779be4c837b",
+    "metadata_hashes_match": true,
+    "power_artifact_sha256": "bec06332738f2dc5df1014ba048f5789594c042582126219c26d312d6891cdc4",
+    "power_script_sha256": "5defec80b02122a543286d55bbb6c21b34df7e7995edfcec5e062fec3855baa5",
+    "preregistration_sha256": "c184c106e1f57bfd780aede6ce8667cab5299c3c91b18cf494257756903abf68"
+  },
+  "limitations": [
+    "planning inputs rest on 20 exploratory CB018 donors",
+    "true effects near 0.01 may end inconclusive",
+    "Thailand four donors and country results descriptive",
+    "Singapore weighting limits transport beyond stated allocation",
+    "private pretraining exposure cannot be excluded",
+    "official preprocessing equivalence not claimed"
+  ],
+  "models_run": false,
+  "performance_inspected": false,
+  "protocol_artifacts_edited": false,
+  "sampling_approval_can_be_requested": true,
+  "sampling_approved_by_this_audit": false,
+  "sampling_performed": false,
+  "state": {
+    "cb020_status": "FAIL_UNCHANGED",
+    "full_cohort_extraction": "NO_GO",
+    "original_cb024_record_preserved": true,
+    "publication": "blocked",
+    "push": "blocked"
+  },
+  "verdict": "PASS_WITH_LIMITATIONS"
+}

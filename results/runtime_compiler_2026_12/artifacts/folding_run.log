@@ -1,0 +1,80 @@
+[    21.5s] wilk A1: 1224 windows for 2100 cells
+[    21.8s]   windows 32/1224 0s
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[  1026.2s] wilk_scgpt_A1_uniform acc=0.9043 ece=0.0547
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[  1030.2s] wilk_scgpt_A1_mass acc=0.9233 ece=0.0403
+[  1030.7s] wilk A2: 1224 windows for 2100 cells
+[  1052.8s]   windows 32/1224 22s
+[    23.3s] wilk_scgpt_A1_uniform saved artifact found, evaluating only
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[    26.2s] wilk_scgpt_A1_uniform acc=0.9043 ece=0.0547
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[    29.4s] wilk_scgpt_A1_mass acc=0.9233 ece=0.0403
+[    30.0s] wilk A2: 1224 windows for 2100 cells
+[    52.3s]   windows 32/1224 22s
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[  1011.4s] wilk_scgpt_A2_uniform acc=0.9310 ece=0.0373
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[  1015.1s] wilk_scgpt_A2_mass acc=0.9310 ece=0.0395
+[  1018.3s] aida A1: 9361 windows for 4395 cells
+[  1018.5s]   windows 32/9361 0s
+[  1193.1s]   windows 1312/9361 175s
+[  1913.2s]   windows 2592/9361 895s
+[  3317.5s]   windows 3872/9361 2299s
+[  5158.5s]   windows 5152/9361 4140s
+RELAUNCH 2026-12-23T07:42:27Z checkpointed embed
+[    23.5s] wilk_scgpt_A1_uniform saved artifact found, evaluating only
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[    26.9s] wilk_scgpt_A1_uniform acc=0.9043 ece=0.0547
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[    30.4s] wilk_scgpt_A1_mass acc=0.9233 ece=0.0403
+[    30.4s] wilk_scgpt_A2_uniform saved artifact found, evaluating only
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[    33.4s] wilk_scgpt_A2_uniform acc=0.9310 ece=0.0373
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[    36.2s] wilk_scgpt_A2_mass acc=0.9310 ece=0.0395
+[    39.6s] aida A1: 9361 windows for 4395 cells
+[    40.3s]   windows 32/9361 1s
+[   219.6s]   windows 1312/9361 180s
+[   970.9s]   windows 2592/9361 931s
+[  2382.8s]   windows 3872/9361 2343s
+[  4209.7s]   windows 5152/9361 4170s
+[  6045.4s]   windows 6432/9361 6006s
+RELAUNCH2 2026-12-23T09:45:41Z resume partial
+[    23.6s] wilk_scgpt_A1_uniform saved artifact found, evaluating only
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[    27.1s] wilk_scgpt_A1_uniform acc=0.9043 ece=0.0547
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[    29.9s] wilk_scgpt_A1_mass acc=0.9233 ece=0.0403
+[    29.9s] wilk_scgpt_A2_uniform saved artifact found, evaluating only
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[    33.0s] wilk_scgpt_A2_uniform acc=0.9310 ece=0.0373
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[    35.3s] wilk_scgpt_A2_mass acc=0.9310 ece=0.0395
+[    38.9s] aida A1: 9361 windows for 4395 cells
+[    39.2s]   resume folding_aida_A1 at 6432/9361
+[  1948.9s]   windows 7712/9361 1910s
+[  4028.2s]   windows 8992/9361 3989s
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[  4856.4s] aida_scgpt_A1_uniform acc=0.9449 ece=0.0196
+.venv/lib/python3.12/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.
+  warnings.warn(
+[  4945.5s] aida_scgpt_A1_mass acc=0.9625 ece=0.0116
+[  4949.2s] aida A2: 10191 windows for 4395 cells
+[  4977.6s]   windows 32/10191 28s
