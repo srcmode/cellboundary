@@ -11,6 +11,11 @@ This document is the protocol for closing that gap. Success criteria
 are recorded here before testers are recruited, so the result cannot
 be redefined afterwards to match whatever happens.
 
+Status on 2026-12-25. External evaluation is prepared, not done.
+No external tester has run the kit yet. Internal runs, including
+the synthetic fixtures matching ten of ten, are not external
+validation and must not be described as such.
+
 ## Who we need
 
 Three to five external testers who work with single-cell data or saved
@@ -103,3 +108,22 @@ Tester reports are quoted only with permission, with attribution or
 anonymously as the tester chooses in the feedback answers. Returned
 reports may be committed to the repository only in the redacted form
 the kit produces.
+
+
+## Tester checklist
+
+Before starting, note the time. Record your operating system,
+Python version, and whether you needed maintainer help. Help is
+allowed, it just changes what the run proves, so record it plainly.
+
+On Windows, activate the virtual environment with
+`.venv\Scripts\Activate.ps1` in PowerShell instead of the POSIX
+command above. The kit itself is plain Python and makes no network
+call.
+
+Return only `tester_report.md` with the five feedback answers
+filled in, through the external validation issue template. Do not
+attach your cohort, raw patient data, or the scenarios directory.
+If a planted scenario mismatches, return the report exactly as
+produced and say which step you were on. A mismatch is useful
+evidence, not a tester failure.

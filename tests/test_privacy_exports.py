@@ -354,6 +354,7 @@ class TablePrivacyTests(unittest.TestCase):
             "dim1": [424242.0] * 4,
             "dim2": [1.0] * 4,
             "private_note": [UNSELECTED_SECRET] * 4,
+            f"{DIAG_SECRET}_diagnosis": [UNSELECTED_SECRET] * 4,
         })
         parquet.write_table(table, path)
         manifest, record = build_manifest(path, BuilderOptions(
@@ -363,8 +364,11 @@ class TablePrivacyTests(unittest.TestCase):
             redact_genes_and_labels=True))
         text = json.dumps(manifest) + json.dumps(record)
         for secret in (CELL_SECRET, DONOR_SECRET, BATCH_SECRET, LABEL_SECRET,
-                       UNSELECTED_SECRET, "424242"):
+                       UNSELECTED_SECRET, DIAG_SECRET, "424242",
+                       "private_note"):
             self.assertNotIn(secret, text)
+        self.assertEqual(record["format"], "parquet")
+        self.assertEqual(manifest["artifact"]["shape"], [4, 4])
 
 
 @unittest.skipIf(h5py is None, "h5py optional dependency not installed")
