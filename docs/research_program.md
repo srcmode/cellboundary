@@ -5,9 +5,10 @@
 Where and why do biological AI predictions become unreliable under context
 shift, and can the structure of that failure be measured before deployment?
 
-CB-001 to CB-003 established that confidence identifies annotation errors
-under random and donor-held-out splits in three PBMC cohorts. That finding
-is not repeated. The program now tests mechanisms:
+CB-001 to CB-003 measured how confidence relates to disagreement with
+annotation labels under random and donor-held-out splits in three PBMC
+cohorts. Disagreement with an annotation is not proof the annotation is
+wrong. That finding is not repeated. The program now tests mechanisms:
 
 | Experiment | Mechanism | Design |
 |---|---|---|
@@ -35,8 +36,9 @@ is not repeated. The program now tests mechanisms:
 ## Next justified experiments
 
 1. Full-cohort Geneformer embedding extraction (runtime benchmarked in
-   CB-004) and scGPT blood checkpoint comparison under identical splits,
-   exact revision and licence recorded.
+   CB-004). The scGPT blood checkpoint comparison under identical splits
+   was run as CB-010. Its Wilk arm carries probable pretraining overlap,
+   and Tier 2 official preprocessing equivalence is not established.
 2. Temporal deterioration: a real time-course dataset (for example
    longitudinal PBMC or differentiation series from GEO/CELLxGENE) testing
    error and calibration decay with horizon.
@@ -49,7 +51,11 @@ is not repeated. The program now tests mechanisms:
 
 ## Collaboration readiness
 
-Each experiment ships config, code, tests, manifests with checksums and
-licences, metrics, predictions, execution log, environment and an analysis
-report with limitations. Raw data and model weights are not redistributed;
-download scripts and pinned revisions reproduce them.
+Later experiments ship manifests, metrics, predictions, logs, environment
+records and limitations reports, and several ship checksum files. Early
+experiments do not all ship that set. CB-005, CB-007, CB-008 and CB-009
+have no saved predictions, and a number of directories have no checksum
+file, limitations file or audit record. Packaging gaps are inventoried in
+the scientific reproducibility audit and the provenance reconciliation.
+Raw data and model weights are not redistributed. Download scripts and
+pinned revisions reproduce them.

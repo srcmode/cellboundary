@@ -124,8 +124,19 @@ def _hash_list(key: bytes, domain: str, values: Sequence[Any]) -> list[str]:
     return [_hash_value(key, domain, value) for value in values]
 
 
-def _redacted_token(value: Any) -> str:
-    return "redacted_" + hashlib.sha256(_text(value).encode()).hexdigest()[:16]
+def _redacted_token(value: Any, key: bytes | None = None) -> str:
+    """Pseudonym token for a redacted export.
+
+    Keyed HMAC with a run key that is never written out, so a reader
+    cannot dictionary attack low entropy names such as column names,
+    file names or gene symbols by hashing guesses. This is
+    pseudonymization, not anonymization. Equal values share a token
+    within one bundle, and counts, shapes and timing can still
+    identify a cohort. Without a key an ephemeral one is made, so
+    tokens are never a bare deterministic hash of the raw value.
+    """
+    token_key = key if key is not None else secrets.token_bytes(32)
+    return "redacted_" + _hash_value(token_key, "redacted-token", value)[:16]
 
 
 def _digest(values: Sequence[Any]) -> str:
@@ -158,7 +169,11 @@ def detect_gene_namespace(gene_ids: Sequence[str]) -> tuple[str, dict[str, int]]
 
 def _load_gene_mapping(path: Path) -> dict[str, set[str]]:
     mapping: dict[str, set[str]] = defaultdict(set)
-    with path.open(newline="") as handle:
+    try:
+        handle = path.open(newline="")
+    except OSError as error:
+        raise ManifestBuildError("gene mapping file could not be read") from error
+    with handle:
         reader = csv.DictReader(handle)
         if not reader.fieldnames or len(reader.fieldnames) < 2:
             raise ManifestBuildError("gene mapping CSV needs source and target columns")
@@ -485,22 +500,33 @@ def _extract_parquet(path: Path, options: BuilderOptions) -> Extracted:
 
 def _extract(path: Path, options: BuilderOptions) -> Extracted:
     suffix = path.suffix.casefold()
-    if suffix in {".h5ad", ".h5"}:
-        return _extract_h5ad(path, options)
-    if suffix == ".csv":
-        return _extract_csv(path, options)
-    if suffix == ".npz":
-        return _extract_npz(path, options)
-    if suffix in {".parquet", ".pq"}:
-        return _extract_parquet(path, options)
+    try:
+        if suffix in {".h5ad", ".h5"}:
+            return _extract_h5ad(path, options)
+        if suffix == ".csv":
+            return _extract_csv(path, options)
+        if suffix == ".npz":
+            return _extract_npz(path, options)
+        if suffix in {".parquet", ".pq"}:
+            return _extract_parquet(path, options)
+    except ManifestBuildError:
+        raise
+    except (OSError, ValueError, KeyError, IndexError) as error:
+        # Parser errors can embed file paths or cell values. Report the
+        # failure class only, never the underlying message.
+        raise ManifestBuildError(
+            "artifact metadata could not be read safely") from error
     raise ManifestBuildError(f"unsupported artifact format {suffix or 'none'}. Supported formats are h5ad csv npz parquet.")
 
 
 def _file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
+    try:
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+    except OSError as error:
+        raise ManifestBuildError("a supplied local file could not be read for hashing") from error
     return digest.hexdigest()
 
 
@@ -511,16 +537,29 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         raise ManifestBuildError("identity mode must be hashed raw or omit")
     source = Path(path)
     if not source.is_file():
-        raise ManifestBuildError(f"artifact not found {source}")
+        raise ManifestBuildError("artifact file not found")
     data = _extract(source, options)
     key = options.hash_key
+    redacted = options.redact_source_identity or options.redact_genes_and_labels
     created_at = options.evidence_created_at or utc_now_iso()
-    source_label = _redacted_token(source.name) if options.redact_source_identity else source.name
-    artifact_identity = options.artifact_id or (
-        _redacted_token(source.stem) if options.redact_source_identity else source.stem)
-    source_identity = options.evidence_source_identity or f"local file {source_label} metadata only"
-    dataset_identity = options.dataset_id or f"local-artifact:{artifact_identity}"
-    checkpoint_identity = options.model_id or options.checkpoint_sha256
+    source_label = _redacted_token(source.name, key) if options.redact_source_identity else source.name
+    artifact_identity = (
+        _redacted_token(options.artifact_id, key)
+        if options.artifact_id and options.redact_source_identity
+        else options.artifact_id or (
+            _redacted_token(source.stem, key) if options.redact_source_identity else source.stem))
+    source_identity = (
+        _redacted_token(options.evidence_source_identity, key)
+        if options.evidence_source_identity and options.redact_source_identity
+        else options.evidence_source_identity or f"local file {source_label} metadata only")
+    dataset_identity = (
+        _redacted_token(options.dataset_id, key)
+        if options.dataset_id and options.redact_source_identity
+        else options.dataset_id or f"local-artifact:{artifact_identity}")
+    checkpoint_identity = (
+        _redacted_token(options.model_id, key)
+        if options.model_id and options.redact_source_identity
+        else options.model_id or options.checkpoint_sha256)
     manifest: dict[str, Any] = {
         "schema_version": "1.1",
         "artifact_id": artifact_identity,
@@ -543,14 +582,26 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         },
         "evidence_refs": [options.evidence_ref],
         "gate_evidence": {},
-        "evidence_provenance": [dict(record) for record in options.evidence_records],
+        "evidence_provenance": [
+            {
+                name: (
+                    _redacted_token(value, key)
+                    if options.redact_source_identity
+                    and name in {"ref", "source_identity", "dataset_id"}
+                    and isinstance(value, str)
+                    else value)
+                for name, value in dict(record).items()
+            }
+            for record in options.evidence_records
+        ],
     }
     for field_name, value in (
         ("id", options.dataset_id), ("version", options.dataset_version),
         ("organism", options.organism), ("provenance", options.dataset_provenance),
     ):
         if value:
-            manifest["dataset"][field_name] = value
+            manifest["dataset"][field_name] = (
+                _redacted_token(value, key) if options.redact_source_identity else value)
     if options.identity_mode != "omit":
         transform = (lambda domain, values: _hash_list(key, domain, values)) if options.identity_mode == "hashed" else (lambda domain, values: list(values))
         manifest["cells"]["ids"] = transform("cell", data.cell_ids)
@@ -560,7 +611,19 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             partitions: dict[str, dict[str, list[str]]] = {}
             for name in sorted(set(data.partition_values)):
                 indexes = [index for index, value in enumerate(data.partition_values) if value == name]
-                partitions[name] = {
+                # Canonical partition names are the gate contract and
+                # carry no identity. Custom partition values are
+                # identifiers and are pseudonymized like donor ids.
+                partition_key = (
+                    _hash_value(key, "partition", name)
+                    if options.identity_mode == "hashed"
+                    and name not in {
+                        "train", "test", "validation", "val", "dev",
+                        "development", "holdout", "eval", "evaluation",
+                        "calibration",
+                    }
+                    else name)
+                partitions[partition_key] = {
                     "cell_ids": transform("cell", [data.cell_ids[index] for index in indexes]),
                     "donor_ids": sorted(set(transform("donor", [data.donor_ids[index] for index in indexes]))),
                 }
@@ -569,7 +632,9 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     gene_record: dict[str, Any] = {
         "namespace_counts": namespace_counts,
         "gene_count": len(data.gene_ids),
-        "gene_list_sha256": _digest(data.gene_ids),
+        "gene_list_sha256": (
+            _hash_value(key, "gene-list", json.dumps(data.gene_ids, separators=(",", ":")))
+            if redacted else _digest(data.gene_ids)),
         "source": data.gene_id_source,
         "vocabulary_inspection": inspect_vocabulary(
             data.gene_ids, namespace=namespace, organism=options.organism
@@ -579,7 +644,9 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         manifest["genes"]["namespace"] = namespace
         manifest["genes"]["ids"] = _hash_list(key, "gene", data.gene_ids) if options.redact_genes_and_labels else list(data.gene_ids)
         if options.gene_vocabulary_version:
-            manifest["genes"]["vocabulary_version"] = options.gene_vocabulary_version
+            manifest["genes"]["vocabulary_version"] = (
+                _redacted_token(options.gene_vocabulary_version, key)
+                if options.redact_source_identity else options.gene_vocabulary_version)
     if options.gene_mapping:
         mapping = _load_gene_mapping(options.gene_mapping)
         mapped = [gene for gene in data.gene_ids if len(mapping.get(gene, set())) == 1]
@@ -589,7 +656,7 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             _hash_list(key, "gene", unmapped + ambiguous) if options.redact_genes_and_labels else unmapped + ambiguous
         )
         gene_record["mapping"] = {
-            "source": _redacted_token(options.gene_mapping.name) if options.redact_source_identity else options.gene_mapping.name, "mapped": len(mapped),
+            "source": _redacted_token(options.gene_mapping.name, key) if redacted else options.gene_mapping.name, "mapped": len(mapped),
             "unmapped": len(unmapped), "ambiguous": len(ambiguous),
             "ensembl_target_mismatches": sum(
                 1 for gene in mapped if ENSEMBL_RE.match(gene) and next(iter(mapping[gene])) != gene
@@ -601,9 +668,14 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     if vocabulary:
         manifest["labels"]["vocabulary"] = _hash_list(key, "label", vocabulary) if options.redact_genes_and_labels else list(vocabulary)
     if options.label_mapping_version:
-        manifest["labels"]["mapping_version"] = options.label_mapping_version
+        manifest["labels"]["mapping_version"] = (
+            _redacted_token(options.label_mapping_version, key)
+            if options.redact_source_identity else options.label_mapping_version)
     if options.label_definitions:
-        definitions = json.loads(options.label_definitions.read_text())
+        try:
+            definitions = json.loads(options.label_definitions.read_text())
+        except (OSError, ValueError) as error:
+            raise ManifestBuildError("label definitions file could not be read as JSON") from error
         if not isinstance(definitions, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in definitions.items()):
             raise ManifestBuildError("label definitions must be a JSON object of strings")
         if options.redact_genes_and_labels:
@@ -612,12 +684,20 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     if options.input_scale:
         manifest["preprocessing"]["input_scale"] = options.input_scale
     if options.preprocessing_steps:
-        manifest["preprocessing"]["steps"] = list(options.preprocessing_steps)
+        manifest["preprocessing"]["steps"] = (
+            [_redacted_token(step, key) for step in options.preprocessing_steps]
+            if options.redact_source_identity else list(options.preprocessing_steps))
+    def _model_string(value: str | None) -> str | None:
+        return (
+            _redacted_token(value, key)
+            if value and options.redact_source_identity else value)
+
     model_values = {
-        "id": options.model_id, "version": options.model_version,
-        "architecture": options.model_architecture,
+        "id": _model_string(options.model_id),
+        "version": _model_string(options.model_version),
+        "architecture": _model_string(options.model_architecture),
         "checkpoint_sha256": options.checkpoint_sha256 or (_file_sha256(options.checkpoint_file) if options.checkpoint_file else None),
-        "training_vocabulary": options.training_vocabulary,
+        "training_vocabulary": _model_string(options.training_vocabulary),
         "input_dimension": options.model_input_dimension,
     }
     manifest["model"] = {name: value for name, value in model_values.items() if value is not None}
@@ -636,12 +716,15 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             counts[batch_key][group_key] += 1
         manifest["batch"] = {
             "batch_by_group": {name: dict(sorted(groups.items())) for name, groups in sorted(counts.items())},
-            "batch_field": options.batch_column,
-            "group_field": options.group_column or options.label_column,
+            "batch_field": (
+                _redacted_token(options.batch_column, key) if redacted else options.batch_column),
+            "group_field": (
+                _redacted_token(options.group_column or options.label_column, key)
+                if redacted else options.group_column or options.label_column),
         }
     if options.pretraining_evidence:
         manifest["pretraining_overlap"]["evidence_refs"] = [{
-            "ref": _redacted_token(str(options.pretraining_evidence)) if options.redact_source_identity else str(options.pretraining_evidence),
+            "ref": _redacted_token(str(options.pretraining_evidence), key) if options.redact_source_identity else str(options.pretraining_evidence),
             "sha256": _file_sha256(options.pretraining_evidence),
         }]
     # Provenance is recorded only for local files this builder hashed.
@@ -652,7 +735,7 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             return
         record_ref = ref or path_value.name
         if options.redact_source_identity:
-            record_ref = _redacted_token(record_ref)
+            record_ref = _redacted_token(record_ref, key)
         manifest["evidence_provenance"].append(make_provenance_record(
             record_ref,
             path=path_value,
@@ -724,7 +807,9 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         "cell_order_sha256": _digest(manifest["cells"].get("ids", [])),
         "donor_count": len(set(data.donor_ids)) if data.donor_ids is not None else None,
         "donor_partition_sha256": _digest(manifest["cells"].get("donor_ids", [])) if data.donor_ids is not None else None,
-        "label_vocabulary_sha256": _digest(vocabulary or []),
+        "label_vocabulary_sha256": (
+            _hash_value(key, "label-vocabulary", json.dumps(vocabulary or [], separators=(",", ":")))
+            if redacted else _digest(vocabulary or [])),
         "label_count": len(vocabulary or []),
         "genes": gene_record,
         "read": data.read_paths,
@@ -742,27 +827,30 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     if data.batch_values is not None and data.group_values is None:
         record["notes"].append(
             "Batch values were selected without group or label values. Batch by group counts remain UNKNOWN.")
-    if options.redact_source_identity or options.redact_genes_and_labels:
+    if redacted:
         record["available_columns"] = {
-            name: [_redacted_token(column) for column in columns]
+            name: [_redacted_token(column, key) for column in columns]
             for name, columns in data.available_columns.items()
         }
         record["metadata_keys"] = {
-            name: [_redacted_token(key_name) for key_name in keys]
+            name: [_redacted_token(key_name, key) for key_name in keys]
             for name, keys in data.metadata_keys.items()
         }
-        record["read"] = [_redacted_token(path_name) for path_name in data.read_paths]
+        record["read"] = [_redacted_token(path_name, key) for path_name in data.read_paths]
+        record["not_read"] = [_redacted_token(item, key) for item in data.not_read]
         if record["genes"].get("source"):
-            record["genes"]["source"] = _redacted_token(record["genes"]["source"])
+            record["genes"]["source"] = _redacted_token(record["genes"]["source"], key)
         # Vocabulary inspection may list duplicate or invalid gene
         # strings. Hash those lists in redacted records.
         def _scrub_gene_lists(value: Any) -> Any:
             if isinstance(value, dict):
                 return {
-                    name: ([_redacted_token(item) for item in item_value]
+                    name: ([_redacted_token(item, key) for item in item_value]
                            if name in {"duplicate_genes", "duplicate_normalized_genes",
                                        "invalid_for_namespace", "duplicate_json_keys"}
                            and isinstance(item_value, list)
+                           else _redacted_token(item_value, key)
+                           if name == "normalized_genes_sha256" and isinstance(item_value, str)
                            else _scrub_gene_lists(item_value))
                     for name, item_value in value.items()
                 }
@@ -773,27 +861,31 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     return manifest, record
 
 
-def redact_report(report: Mapping[str, Any]) -> dict[str, Any]:
+def redact_report(
+    report: Mapping[str, Any], hash_key: bytes | None = None
+) -> dict[str, Any]:
     """Return a shareable report with identifying strings hashed.
 
     Every section is scrubbed, not only gate details. Artifact and
     dataset and checkpoint identities, evidence references, gate
     findings, missing information, checkpoint check findings and
-    vocabulary lists are replaced with deterministic hash tokens.
+    vocabulary lists are replaced with keyed pseudonym tokens. This is
+    pseudonymization, not anonymization.
     Statuses, reason codes, timestamps, counts and digests are
     retained so the redacted report still validates. Corrective
     actions are generic templates and are retained after scrubbing
     any collected identifying substring.
     """
     redacted = copy.deepcopy(dict(report))
+    key = hash_key if hash_key is not None else secrets.token_bytes(32)
 
     def token(value: Any) -> str:
-        return _redacted_token(value)
+        return _redacted_token(value, key)
 
     def scrub(value: Any) -> Any:
         if isinstance(value, Mapping):
             return {
-                hashlib.sha256(str(name).encode()).hexdigest()[:16]: scrub(item)
+                _hash_value(key, "redacted-field", name)[:16]: scrub(item)
                 for name, item in value.items()
             }
         if isinstance(value, list):
@@ -989,7 +1081,11 @@ def redact_report(report: Mapping[str, Any]) -> dict[str, Any]:
                 scrub_text(action) for action in quality["corrective_actions"]]
 
     warnings = [scrub_text(warning) for warning in redacted.get("warnings", [])]
-    warning = "Redacted report. Identifying strings in every section were replaced with hashes."
+    warning = (
+        "Redacted report. Identifying strings in every section were replaced "
+        "with keyed pseudonym tokens. This is pseudonymization, not "
+        "anonymization. Equal values share a token within this report and "
+        "counts, shapes and timing can still identify a cohort.")
     if warning not in warnings:
         warnings.append(warning)
     redacted["warnings"] = warnings
@@ -1033,8 +1129,8 @@ def add_builder_arguments(parser: Any) -> None:
     parser.add_argument("--embedding-key", help="h5ad obsm key. Shape only is read. Values are never read.")
     parser.add_argument("--artifact-kind", choices=("embedding", "probabilities", "expression_matrix"))
     parser.add_argument("--identity-mode", choices=("hashed", "raw", "omit"), default="hashed", help="How cell, donor and batch identifiers are written. hashed is the default. raw writes real identifiers into outputs, so only use it where sharing them is intended. omit leaves them out.")
-    parser.add_argument("--redact-genes-and-labels", action="store_true", help="Hash gene and label strings in manifests.")
-    parser.add_argument("--redact-source-identity", action="store_true", help="Hash source file name and supplied evidence file names in manifests and records.")
+    parser.add_argument("--redact-genes-and-labels", action="store_true", help="Pseudonymize gene and label strings and column names in manifests and records with keyed tokens.")
+    parser.add_argument("--redact-source-identity", action="store_true", help="Pseudonymize source and supplied file names, dataset identity and preprocessing steps in manifests and records with keyed tokens. Pseudonymization is not anonymization.")
     parser.add_argument("--gene-mapping", type=Path, help="Optional local CSV with source and target gene identifier columns.")
     parser.add_argument("--organism")
     parser.add_argument("--input-scale", help="Documented input scale. It is never inferred from counts.")

@@ -110,8 +110,12 @@ are not chosen because they are expected to confirm the gates.
    built-in contracts `scgpt-blood`, `scgpt-human`,
    `geneformer-v1-10m`, `geneformer-v2-104m`, extended only by
    amendment). Freeze the frame list and its hash in the registry.
-2. Order candidate pairs deterministically by SHA-256 hash of
-   (frame hash, artifact identifier, cohort identifier), and take
+2. Order candidate pairs deterministically by the lowercase hex
+   SHA-256 of the UTF-8 bytes of frame hash, artifact identifier
+   and cohort identifier joined by a single newline, with no
+   trailing newline and identifiers exactly as frozen in the
+   frame. Ties, which would require a hash collision, break by
+   artifact then cohort identifier in byte order. Take
    pairs in that order within prespecified strata (checkpoint
    family; tissue: PBMC vs non-PBMC; operation). Deterministic
    hash ordering is not true random sampling from a population of
@@ -119,8 +123,8 @@ are not chosen because they are expected to confirm the gates.
    removes per-pair author discretion after the frame is frozen.
 3. PASS pairs will be rare if evidence packs are left as found,
    because missing provenance correctly yields UNKNOWN. To obtain
-   PASS pairs without altering data, a prespecified subset of pairs
-   receives a **complete evidence pack**: the analyst assembles the
+   PASS pairs without altering data, the first half of pairs in hash order within each stratum,
+   rounded up, receives a **complete evidence pack**: the analyst assembles the
    missing provenance from source records (vocabulary file, label
    definitions, partition records, checkpoint hash) before the
    verdict is computed. Completing evidence is allowed; changing
@@ -251,8 +255,8 @@ thresholds, that fragility is the result and must be reported as
 such.
 
 Pairs where the within-cohort reference itself is near chance are
-flagged (`reference_near_chance: true`, defined by amendment per
-task) and excluded from the primary analysis, because degradation
+flagged (`reference_near_chance: true` when reference donor-mean
+macro-F1 is at most 1 divided by the number of classes plus 0.05) and excluded from the primary analysis, because degradation
 is uninterpretable when there is nothing to lose. The count of such
 pairs is reported.
 

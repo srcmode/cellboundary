@@ -144,5 +144,69 @@ class EvidenceIntegrityTests(unittest.TestCase):
         )
 
 
+    def test_adversarial_duplicates_legacy_and_ref_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "evidence.txt"
+            path.write_text("fixture")
+            # A malformed duplicate cannot hide behind a complete record.
+            malformed = complete_record(path)
+            malformed["unknown_field"] = "tampered"
+            result = assess_evidence(
+                [complete_record(path), malformed], evidence_base=tmp)
+            self.assertEqual(result["status"], "INVALID")
+            # A supplied digest that does not match the file is INVALID,
+            # never trusted because the record claims completeness.
+            forged = complete_record(path)
+            forged["sha256"] = "c" * 64
+            self.assertEqual(
+                assess_evidence([forged], evidence_base=tmp)["status"],
+                "INVALID")
+            # Legacy report claiming VERIFIED without provenance stays
+            # UNVERIFIED even when the referenced file exists.
+            legacy = {
+                "schema_version": "1.0", "run_id": "a" * 64,
+                "evidence_integrity": {"items": [{
+                    "ref": "evidence.txt", "status": "VERIFIED",
+                    "provenance": None}]},
+                "gates": [],
+            }
+            self.assertEqual(
+                verify_report_evidence(legacy, tmp)["status"], "UNVERIFIED")
+            # Item ref disagreeing with provenance ref is INVALID.
+            record = complete_record(path)
+            mismatched = {
+                "schema_version": "1.3", "run_id": "a" * 64,
+                "evidence_integrity": {"items": [{
+                    "ref": "other.txt", "status": "VERIFIED",
+                    "provenance": record}]},
+                "gates": [],
+            }
+            self.assertEqual(
+                verify_report_evidence(mismatched, tmp)["status"], "INVALID")
+            # A malformed item is not silently dropped.
+            malformed_item = {
+                "schema_version": "1.3", "run_id": "a" * 64,
+                "evidence_integrity": {"items": [
+                    "tampered",
+                    {"ref": "evidence.txt", "status": "VERIFIED",
+                     "provenance": record}]},
+                "gates": [],
+            }
+            self.assertEqual(
+                verify_report_evidence(malformed_item, tmp)["status"],
+                "INVALID")
+            # Verification results do not echo local evidence paths.
+            verified = verify_report_evidence(
+                {"schema_version": "1.3", "run_id": "a" * 64,
+                 "evidence_integrity": assess_evidence(
+                     [record], evidence_base=tmp), "gates": []}, tmp)
+            self.assertNotIn(tmp, str(verified["evidence_base"]))
+            # Missing is distinguishable from invalid.
+            path.unlink()
+            self.assertEqual(
+                assess_evidence([record], evidence_base=tmp)["status"],
+                "MISSING")
+
+
 if __name__ == "__main__":
     unittest.main()

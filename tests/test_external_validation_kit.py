@@ -77,6 +77,19 @@ class ExternalValidationKitTests(unittest.TestCase):
             "--checkpoint", "scgpt-blood")
         self.assertEqual(missing_file.returncode, 2)
 
+    def test_refuses_partial_previous_run(self):
+        (self.out / "scenarios" / "clean_pair").mkdir(parents=True)
+        self.assertEqual(run_kit(self.out).returncode, 2)
+
+    def test_own_cohort_invalid_input_exits_two(self):
+        cohort = Path(self.tmp.name) / "bad.h5ad"
+        cohort.write_bytes(b"not hdf5")
+        result = run_kit(self.out, "--cohort", str(cohort),
+                         "--checkpoint", "scgpt-blood")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        report = json.loads((self.out / "tester_report.json").read_text())
+        self.assertEqual(report["own_cohort"]["status"], "invalid_input")
+
     def test_protocol_records_success_criteria_in_advance(self):
         protocol = (ROOT / "docs" / "external_validation.md").read_text()
         self.assertIn("recorded here before testers are recruited", protocol)

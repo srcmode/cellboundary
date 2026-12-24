@@ -28,8 +28,20 @@ strings from a real cohort.
 
 ## The task
 
-1. Install CellBoundary and note how long it took and where you got
-   stuck. A sparse checkout is enough. See the main README.
+1. Install CellBoundary from a checkout and note how long it took and
+   where you got stuck. Python 3.11 or later. There is no PyPI
+   package yet, so install from the checkout. The planted kit needs
+   no third party package. Own cohort inspection needs the h5ad
+   extra.
+
+   ```bash
+   git clone https://github.com/srcmode/cellboundary.git
+   cd cellboundary
+   python3 -m venv .venv
+   . .venv/bin/activate
+   python3 -m pip install ".[h5ad]"
+   cellboundary --help
+   ```
 2. Run the planted-defect kit:
 
    ```bash

@@ -63,7 +63,7 @@ def sha256_file(path: str | Path) -> str:
     """Hash a local regular file in chunks without loading it whole."""
     source = Path(path)
     if not source.is_file():
-        raise FileNotFoundError(f"evidence file not found {source}")
+        raise FileNotFoundError("evidence file not found")
     digest = hashlib.sha256()
     with source.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
@@ -242,6 +242,8 @@ def assess_evidence(
         bases = [Path(evidence_base)]
     else:
         bases = [Path(base) for base in evidence_base]
+    if now and _parse_timestamp(now) is None:
+        raise ValueError("now must be an ISO 8601 timestamp with timezone")
     reference_time = _parse_timestamp(now) if now else datetime.now(timezone.utc)
     items: list[dict[str, Any]] = []
     by_ref: dict[str, list[Mapping[str, Any]]] = {}
@@ -286,6 +288,13 @@ def assess_evidence(
         # for one ref are invalid no matter which record is shown.
         record = sorted(group, key=lambda item: len(validate_provenance_record(item)))[0]
         codes = validate_provenance_record(record)
+        # A malformed duplicate record for the same ref cannot be
+        # hidden behind a complete one. Structural defects in any
+        # record for the ref make the ref INVALID.
+        for duplicate in group:
+            codes.extend(
+                code for code in validate_provenance_record(duplicate)
+                if not code.startswith("MISSING_PROVENANCE_"))
         missing_fields = provenance_missing_fields(record)
         provenance = {field: record.get(field) for field in sorted(RECORD_FIELDS) if field in record}
         expected = str(record["sha256"]).strip().lower() if _clean_string(record.get("sha256")) else None
@@ -419,17 +428,28 @@ def verify_report_evidence(
     MISSING, never VERIFIED.
     """
     section = report.get("evidence_integrity") if isinstance(report, Mapping) else None
-    records: list[Mapping[str, Any]] = []
+    records: list[Any] = []
     refs: list[str] = []
     if isinstance(section, Mapping) and isinstance(section.get("items"), list):
         for item in section["items"]:
             if not isinstance(item, Mapping):
+                # A malformed item is INVALID evidence, never silently
+                # dropped so the remaining items can verify.
+                records.append(item)
                 continue
             provenance = item.get("provenance")
             if isinstance(provenance, Mapping) and provenance:
-                records.append(provenance)
+                if (
+                    _clean_string(item.get("ref"))
+                    and str(provenance.get("ref", "")).strip() != str(item["ref"]).strip()
+                ):
+                    records.append({**dict(provenance), "ref_mismatch": True})
+                else:
+                    records.append(provenance)
             elif _clean_string(item.get("ref")):
                 refs.append(str(item["ref"]))
+            else:
+                records.append(item)
     if not records and not refs and isinstance(report, Mapping):
         for gate in report.get("gates", []) if isinstance(report.get("gates"), list) else []:
             if isinstance(gate, Mapping) and isinstance(gate.get("evidence_refs"), list):
@@ -437,9 +457,11 @@ def verify_report_evidence(
     result = assess_evidence(records, refs=refs, evidence_base=evidence_base, now=now)
     result["report_run_id"] = report.get("run_id") if isinstance(report, Mapping) else None
     result["report_schema_version"] = report.get("schema_version") if isinstance(report, Mapping) else None
+    # Evidence base directories are local absolute paths and are not
+    # echoed into a result that may be exported or shared.
     result["evidence_base"] = (
-        str(evidence_base) if isinstance(evidence_base, (str, Path))
-        else [str(base) for base in evidence_base]
+        "evidence_base_1" if isinstance(evidence_base, (str, Path))
+        else [f"evidence_base_{index + 1}" for index, _ in enumerate(evidence_base)]
     )
     return result
 

@@ -26,7 +26,8 @@ claim. They exist so an external run is scoreable in minutes.
 
 Exit codes follow the CellBoundary contract: 0 means every planted
 scenario matched its expected outcome, 10 means at least one did not,
-2 means invalid input.
+2 means invalid input, including an own-cohort inspect
+rejected as invalid input.
 """
 
 from __future__ import annotations
@@ -375,10 +376,11 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--checkpoint is required with --cohort")
     if args.cohort is not None and not args.cohort.is_file():
         parser.error(f"cohort file not found: {args.cohort}")
-    if (args.out_dir / "tester_report.json").exists():
+    if (args.out_dir / "tester_report.json").exists() or (
+            args.out_dir / "scenarios").exists():
         parser.error(
-            f"{args.out_dir}/tester_report.json already exists; "
-            "choose a new --out-dir so a previous run is not overwritten")
+            f"{args.out_dir} already holds a previous or partial kit run; "
+            "choose a new --out-dir so it is not overwritten")
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     scenarios = run_scenarios(args.out_dir)
@@ -413,6 +415,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Wrote {args.out_dir}/tester_report.md")
     print("Please return that report with the feedback answers. "
           "Do not attach raw patient data.")
+    if own_cohort.get("status") == "invalid_input":
+        return 2
     return 0 if report["scenarios_matched"] == len(scenarios) else 10
 
 
