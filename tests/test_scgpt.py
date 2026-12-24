@@ -16,11 +16,14 @@ try:
 
     from cellboundary.scgpt import (
         FlashStyleAttention, bin_expression, collapse_to_vocab)
+    MISSING = None
 except ImportError as error:
-    raise unittest.SkipTest(
-        f"optional foundation stack not installed: {error.name}")
+    np = torch = sparse = None
+    FlashStyleAttention = bin_expression = collapse_to_vocab = None
+    MISSING = error.name
 
 
+@unittest.skipIf(MISSING, f"optional foundation stack not installed: {MISSING}")
 class ScGPTTests(unittest.TestCase):
     def test_binning_is_deterministic_with_seed(self):
         values = np.array([0.1, 0.1, 0.2, 0.5, 1.0, 2.0])
@@ -90,6 +93,7 @@ class ScGPTTests(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
+@unittest.skipIf(MISSING, f"optional foundation stack not installed: {MISSING}")
 class ScGPTCheckpointTests(unittest.TestCase):
     def test_global_row_indices_preserve_seeded_embedding(self):
         from cellboundary.scgpt import ScGPTEncoder, embed_collapsed_counts

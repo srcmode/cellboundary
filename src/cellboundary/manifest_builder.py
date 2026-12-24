@@ -1032,7 +1032,7 @@ def add_builder_arguments(parser: Any) -> None:
     parser.add_argument("--sequence-limit", type=int, help="Model sequence limit used with genes per cell metadata.")
     parser.add_argument("--embedding-key", help="h5ad obsm key. Shape only is read. Values are never read.")
     parser.add_argument("--artifact-kind", choices=("embedding", "probabilities", "expression_matrix"))
-    parser.add_argument("--identity-mode", choices=("hashed", "raw", "omit"), default="hashed")
+    parser.add_argument("--identity-mode", choices=("hashed", "raw", "omit"), default="hashed", help="How cell, donor and batch identifiers are written. hashed is the default. raw writes real identifiers into outputs, so only use it where sharing them is intended. omit leaves them out.")
     parser.add_argument("--redact-genes-and-labels", action="store_true", help="Hash gene and label strings in manifests.")
     parser.add_argument("--redact-source-identity", action="store_true", help="Hash source file name and supplied evidence file names in manifests and records.")
     parser.add_argument("--gene-mapping", type=Path, help="Optional local CSV with source and target gene identifier columns.")
