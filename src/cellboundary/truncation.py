@@ -9,9 +9,6 @@ for truncated cells.
 from __future__ import annotations
 
 import numpy as np
-import torch
-
-from .scgpt import bin_expression, collapse_to_vocab
 
 
 def _validate_limit(limit):
@@ -122,6 +119,14 @@ def embed_selected_cells(
     determine the historical binning seed exactly as CB010 did.
     Returns normalized embeddings, raw CLS norms, diagnostics.
     """
+    try:
+        import torch
+        from .scgpt import bin_expression, collapse_to_vocab
+    except ImportError as error:
+        raise ImportError(
+            "Embedding truncated cells needs the optional foundation "
+            f"stack, and {error.name} is not installed. The gene "
+            "selection helpers in this module need only NumPy.") from error
     collapsed, symbols, mapping = collapse_to_vocab(X, gene_names, vocab)
     gene_ids_all = np.array([vocab[s] for s in symbols], dtype=np.int64)
     pad_id = vocab[config["pad_token"]]

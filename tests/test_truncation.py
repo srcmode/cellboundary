@@ -1,14 +1,22 @@
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
 
-from cellboundary.truncation import (
-    select_expression_stratified,
-    select_random,
-    select_top_expression,
-)
+    from cellboundary.truncation import (
+        select_expression_stratified,
+        select_random,
+        select_top_expression,
+    )
+    MISSING = None
+except ImportError as error:
+    np = None
+    select_expression_stratified = select_random = None
+    select_top_expression = None
+    MISSING = error.name
 
 
+@unittest.skipIf(MISSING, f"NumPy not installed: {MISSING}")
 class TruncationSelectionTests(unittest.TestCase):
     def test_top_expression_uses_vocab_id_tie_break(self):
         chosen = select_top_expression(

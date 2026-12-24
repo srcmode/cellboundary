@@ -31,8 +31,13 @@ def refreeze(data: dict) -> dict:
 
 
 class GateValidityRegistryTests(unittest.TestCase):
-    def test_template_is_valid(self) -> None:
-        self.assertEqual(registry.validate_registry(load_template()), [])
+    def test_template_is_labelled_and_rejected(self) -> None:
+        data = load_template()
+        self.assertIn("SYNTHETIC TEMPLATE", data["_template_notice"])
+        errors = registry.validate_registry(data)
+        self.assertTrue(any("Do not submit" in e for e in errors), errors)
+        del data["_template_notice"]
+        self.assertEqual(registry.validate_registry(data), [])
 
     def test_cli_validate_exit_codes(self) -> None:
         ok = subprocess.run(
@@ -40,8 +45,8 @@ class GateValidityRegistryTests(unittest.TestCase):
             capture_output=True,
             text=True,
         )
-        self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
-        self.assertIn("2 pair(s)", ok.stdout)
+        self.assertEqual(ok.returncode, 10, ok.stdout + ok.stderr)
+        self.assertIn("Do not submit", ok.stdout + ok.stderr)
         missing = subprocess.run(
             [sys.executable, str(SCRIPT), "validate", str(ROOT / "nope.json")],
             capture_output=True,

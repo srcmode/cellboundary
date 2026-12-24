@@ -1,9 +1,14 @@
 # Release checklist
 
-For the repository owner. Nothing here publishes automatically:
-the PyPI workflow runs only when a GitHub Release is published, and
-it refuses to publish when the release tag does not match the
-package version.
+For the repository owner. Nothing here publishes automatically.
+The wider CI workflow is not on main yet, and neither is
+`publish.yml`. They
+still need the repository owner to add the workflow files. Until
+then CI is one Ubuntu job on Python 3.12, with no macOS matrix
+and no parquet job, and D15 stays open. Once the owner adds
+`publish.yml`, it must run only when a GitHub Release is
+published, and it must refuse to publish when the release tag
+does not match the package version.
 
 ## Before the first PyPI release (owner-only setup)
 
@@ -50,9 +55,12 @@ is safe: nothing is uploaded.
 3. Move the `Unreleased` entries in `CHANGELOG.md` under a new
    heading with the version and date, and update the compare
    links. Entries describe what shipped, not what is planned.
-4. Run the full test suite and confirm CI is green, including the
-   core matrix (Ubuntu/macOS, Python 3.11-3.13) and the parquet
-   job. If the parquet job passes, close defect D15 in
+4. Run the full test suite and confirm CI is green. Today that is
+   the single Ubuntu Python 3.12 job, with no macOS matrix and no
+   parquet job, so D15 stays open. After the owner adds the wider
+   workflow files, this step also covers the core matrix
+   (Ubuntu/macOS, Python 3.11-3.13) and the parquet job. If the
+   parquet job passes, close defect D15 in
    `docs/defect_register.md` citing that run, do not close it on a
    local skip.
 5. Build locally and inspect the artifacts before tagging:
@@ -71,12 +79,15 @@ is safe: nothing is uploaded.
    virtual environment and run `cellboundary --help` and
    `cellboundary schemas` from outside the checkout.
 6. Commit the version bump, tag it `vX.Y.Z` exactly matching the
-   package version, and push the tag. The publish workflow
-   verifies tag against `pyproject.toml` and fails on mismatch.
+   package version, and push the tag. Once the owner has added
+   `publish.yml`, it verifies the tag against `pyproject.toml`
+   and fails on mismatch. Do not tag a PyPI release before that
+   file is on main.
 7. Create a GitHub Release from that tag, with notes taken from
-   the changelog entry. Publishing the release is the action that
-   triggers PyPI publication. Approve the `pypi` environment
-   deployment if required reviewers are configured.
+   the changelog entry. Once `publish.yml` is on main, publishing
+   the release is the action that triggers PyPI publication.
+   Approve the `pypi` environment deployment if required
+   reviewers are configured.
 8. After publication, verify from a clean environment:
    `pip install cellboundary`, `cellboundary --version`, and the
    sample flow from the README. Record the PyPI version and date
@@ -112,8 +123,8 @@ requirements to satisfy before opening the listing pull request:
 
 - OSI licence (MIT: done), versioned releases (this checklist),
   installable from PyPI and/or Bioconda (above), automated tests
-  and CI (not done until the owner adds `.github/workflows/ci.yml`
-  and a run passes).
+  and CI (one Ubuntu Python 3.12 job today, no macOS matrix
+  until the owner adds the wider workflow file and a run passes).
 - API documentation a new user can follow without reading source.
 - Uses AnnData/MuData/SpatialData where appropriate, or a clear
   explanation in the listing pull request. CellBoundary reads h5ad

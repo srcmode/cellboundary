@@ -1,14 +1,19 @@
+import importlib.util
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError as error:
+    raise unittest.SkipTest(
+        f"optional scientific stack not installed: {error.name}")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from cellboundary.embedding import (
     EMBEDDING_WIDTH, embedding_cache_key, load_embeddingsedding_cache,
-    save_embeddingsedding_cache)
+    load_model, save_embeddingsedding_cache)
 
 # Synthetic arrays only for software unit tests, never biological evidence.
 
@@ -109,6 +114,20 @@ class TestEmbeddingCacheFile(unittest.TestCase):
         with self.assertRaises(ValueError):
             save_embeddingsedding_cache(self.path, bad, "key1", 2)
         self.assertFalse(self.path.exists())
+
+
+class TestOptionalFoundationStack(unittest.TestCase):
+    def test_load_model_without_transformers_says_so_plainly(self):
+        missing = [name for name in ("torch", "transformers", "safetensors")
+                   if importlib.util.find_spec(name) is None]
+        if not missing:
+            self.skipTest(
+                "foundation stack installed, checkpoint load needs "
+                "local Geneformer weights and is not run in CI")
+        with self.assertRaises(ImportError) as caught:
+            load_model()
+        self.assertIn("optional foundation", str(caught.exception))
+        self.assertIn(missing[0], str(caught.exception))
 
 
 if __name__ == "__main__":

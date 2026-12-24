@@ -38,7 +38,6 @@ The light suite needs no third-party packages:
 PYTHONPATH=src python3 -m unittest \
   tests.test_transfer_preflight \
   tests.test_manifest_builder \
-  tests.test_reliability \
   tests.test_onboarding_docs
 ```
 

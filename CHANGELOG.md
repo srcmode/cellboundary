@@ -58,5 +58,5 @@ backdated as a package release.
   regression (0.9793) beat frozen scGPT (0.9554) and Geneformer
   (0.9347) under the recorded allocation and limits.
 
-[Unreleased]: https://github.com/srcmode/cellboundary/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/srcmode/cellboundary/releases/tag/v0.1.0
+No version tag or GitHub release exists yet, so this file has no
+release links. Add them only when the tag and release are real.

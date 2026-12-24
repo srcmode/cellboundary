@@ -1,12 +1,29 @@
+"""scGPT encoder tests.
+
+These need the optional foundation stack (torch, numpy, scipy),
+which the core package and the current CI job do not install.
+Without it the whole module skips cleanly instead of failing
+collection. A skip here means the encoder path was not tested in
+this environment, nothing more.
+"""
+
 import unittest
 
-import numpy as np
-import torch
-from scipy import sparse
+try:
+    import numpy as np
+    import torch
+    from scipy import sparse
 
-from cellboundary.scgpt import FlashStyleAttention, bin_expression, collapse_to_vocab
+    from cellboundary.scgpt import (
+        FlashStyleAttention, bin_expression, collapse_to_vocab)
+    MISSING = None
+except ImportError as error:
+    np = torch = sparse = None
+    FlashStyleAttention = bin_expression = collapse_to_vocab = None
+    MISSING = error.name
 
 
+@unittest.skipIf(MISSING, f"optional foundation stack not installed: {MISSING}")
 class ScGPTTests(unittest.TestCase):
     def test_binning_is_deterministic_with_seed(self):
         values = np.array([0.1, 0.1, 0.2, 0.5, 1.0, 2.0])
@@ -76,6 +93,7 @@ class ScGPTTests(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
+@unittest.skipIf(MISSING, f"optional foundation stack not installed: {MISSING}")
 class ScGPTCheckpointTests(unittest.TestCase):
     def test_global_row_indices_preserve_seeded_embedding(self):
         from cellboundary.scgpt import ScGPTEncoder, embed_collapsed_counts
