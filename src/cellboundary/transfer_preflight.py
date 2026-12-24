@@ -2091,7 +2091,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         f"Run identifier {report['run_id']}.",
         f"Schema version {report['schema_version']}.",
         f"Reproducibility status {_markdown_text(report['reproducibility'].get('status') or 'legacy not recorded')}.",
-        "Foundation inference run false. Network used false.",
+        "No foundation model inference was run and no network was used.",
         "", "## Final disposition", "",
         f"{report['overall_disposition']}.",
         "",

@@ -1,0 +1,19 @@
+name: Feature request
+description: A check, format, or workflow CellBoundary should support
+title: "[feature] "
+labels: []
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The decision you are trying to make
+      description: Name the artifact, the new cohort, and what proof is missing today.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence the check would use
+      description: UNKNOWN means proof is missing. Say what recorded evidence would change it.
+    validations:
+      required: true

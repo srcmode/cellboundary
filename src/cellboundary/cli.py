@@ -196,7 +196,7 @@ def run_auto_pair(args: argparse.Namespace) -> int:
             json.dumps(redacted, indent=2, sort_keys=True) + "\n")
         (out / "report.redacted.md").write_text(render_markdown(redacted))
     print("\n".join(gate_summary_lines(report)))
-    print(f"Wrote manifests build record and reports to {out}. Raw counts read false. Network used false.")
+    print(f"Wrote manifests build record and reports to {out}. No raw counts were read and no network was used.")
     return EXIT_CODES[report["overall_disposition"]]
 
 
@@ -219,7 +219,7 @@ def run_build_manifest(args: argparse.Namespace) -> int:
     args.record_out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     args.record_out.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
-    print(f"Wrote {args.out} and {args.record_out}. Raw counts read false. Network used false.")
+    print(f"Wrote {args.out} and {args.record_out}. No raw counts were read and no network was used.")
     return 0
 
 
