@@ -2,7 +2,7 @@ include README.md LICENSE CITATION.cff pyproject.toml MANIFEST.in
 include requirements.txt requirements-preflight.txt
 include requirements-manifest-builder.txt requirements-foundation.txt
 include requirements-parquet.txt requirements-dev.txt
-include docs/installation.md
+include docs/installation.md docs/README.md CONTRIBUTING.md
 recursive-include schemas *.json
 recursive-include src/cellboundary/schemas *.json
 recursive-include samples *.md *.json
@@ -15,3 +15,8 @@ prune results
 prune data
 prune .venv
 prune .git
+include CHANGELOG.md docs/release_checklist.md
+include docs/tutorial_anndata.md docs/external_validation.md
+include docs/gate_validity_protocol.md docs/gate_validity_pairs_template.json
+include scripts/external_validation_kit.py scripts/tutorial_anndata.py
+include scripts/preflight_ci_summary.py scripts/gate_validity_registry.py
