@@ -98,6 +98,28 @@ class InspectTests(unittest.TestCase):
             gates = {gate["gate"]: gate["result"] for gate in report["gates"]}
             self.assertEqual(gates["gene_vocabulary"], "FAIL")
 
+    def test_supplied_preprocessing_steps_survive_into_candidate_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cohort.h5ad"
+            out = Path(tmp) / "out"
+            write_cohort(path)
+            steps = ("caller step one", "caller step two")
+            _, record, _ = inspect_cohort(
+                path, "scgpt-blood", out, preprocessing_steps=steps
+            )
+            candidate = json.loads((out / "candidate_manifest.json").read_text())
+            self.assertEqual(candidate["preprocessing"]["steps"], list(steps))
+            self.assertNotIn(
+                "preprocessing.steps", record["build_record"]["unknown_fields"]
+            )
+            reference = json.loads(
+                (out / "checkpoint_contract_manifest.json").read_text()
+            )
+            self.assertEqual(
+                reference["preprocessing"]["steps"],
+                get_checkpoint("scgpt-blood")["preprocessing_steps"],
+            )
+
     def test_cli_and_script_exit_codes(self):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as tmp:
