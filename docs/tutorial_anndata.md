@@ -1,6 +1,6 @@
 # Tutorial: inspect an AnnData cohort before reusing a checkpoint
 
-About ten minutes. No network needed after install. Your data stays
+No network needed after install. Your data stays
 local: inspect reads `obs`/`var` metadata only, never reads X count
 values, and never loads model weights.
 
@@ -25,9 +25,9 @@ AnnData itself is optional: if your cohort already exists as an
 core package has no third-party dependencies.
 
 No h5py? The tutorial script still runs. It says so clearly and
-demonstrates the manifest-pair preflight path on synthetic fixtures
+runs the manifest-pair preflight path on synthetic fixtures
 instead. Synthetic means synthetic: mechanics only, not biological
-evidence.
+evidence, and not a verdict on any real cohort.
 
 ## 2. Run the tutorial
 
@@ -142,7 +142,7 @@ is not PASS is rejected as invalid, never trusted.
 - Inspect checks recorded evidence and metadata compatibility. A
   PASS does not prove correct labels, absence of batch effects, or
   biological/clinical validity.
-- Synthetic tutorial fixtures demonstrate mechanics only. They are
+- Synthetic tutorial fixtures show mechanics only. They are
   not biological evidence and validate no scientific claim.
 - Gate thresholds rest on the project's recorded reasoning and
   adversarial fixtures. Prospective proof that gate verdicts predict

@@ -9,19 +9,18 @@ issues and preregistrations, not here.
 
 ### Added
 
-- Continuous integration matrix: standard-library-only core suites
-  on Ubuntu and macOS across Python 3.11, 3.12 and 3.13 with no
-  third-party installs, the full suite on the pinned scientific stack
-  (Python 3.12, where the pins are proven together), and a parquet
-  job that installs the `parquet` extra and runs the parquet
-  privacy test so defect D15 can close on evidence instead of
-  remaining UNKNOWN.
-- PyPI Trusted Publishing workflow, triggered only when a GitHub
-  Release is published, authenticated by OIDC with no stored token,
-  and refusing to publish when the release tag does not match the
-  package version.
+- External validation kit and protocol. The ten planted scenarios
+  are synthetic software fixtures with known expected outcomes.
+  They check installation and gate behaviour only. They are not
+  biological evidence, and no external tester has run the kit yet.
+- AnnData tutorial. Without a user cohort it uses clearly labelled
+  synthetic fixtures to show the mechanics. Synthetic output is
+  not a cohort verdict and validates no scientific claim.
 - Release checklist covering version bump, tagging, PyPI pending
   publisher setup, and Bioconda and scverse listing prerequisites.
+  The CI and PyPI workflow files are not in this change yet. They
+  still need to be added by the repository owner, so no CI matrix
+  or PyPI publishing is claimed as shipped here.
 
 ## [0.1.0] - 2026-12-20
 

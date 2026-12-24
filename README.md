@@ -12,8 +12,9 @@ came. You do not need the second to use the first.
 
 - **Use the tool.** [Quickstart](#quickstart) below, then
   [what inspect checks](#what-inspect-checks) and the
-  [Transfer Preflight guide](docs/transfer_preflight/guide.md). A sample
-  report is in [samples/inspect_report.md](samples/inspect_report.md).
+  [Transfer Preflight guide](docs/transfer_preflight/guide.md). A real PBMC3k pilot
+  report, kept only to show the output format, is in
+  [samples/inspect_report.md](samples/inspect_report.md).
 - **Review the evidence.** [Why we built it](#why-we-built-it),
   [what the experiments found](#what-the-experiments-found), and the
   [experiment index](experiments/README.md). Negative and flawed results
@@ -54,7 +55,7 @@ has no third party dependencies. Reading h5ad metadata needs the `h5ad`
 extra above. Parquet, scientific and foundation model work each have
 their own extra. See [docs/installation.md](docs/installation.md).
 
-That checks one local cohort against a known checkpoint and writes a report in JSON and Markdown. Want to see the shape first? Read the [sample report](samples/inspect_report.md) or the [sample JSON](samples/inspect_report.json) from a public pilot run. New to the tool? The [AnnData tutorial](docs/tutorial_anndata.md) walks through inspect, the 13 gates, and what evidence changes an UNKNOWN in about ten minutes.
+That checks one local cohort against a known checkpoint and writes a report in JSON and Markdown. Want to see the shape first? Read the [PBMC3k pilot report](samples/inspect_report.md) or the [pilot JSON](samples/inspect_report.json) to see the output format. That pilot is not validation of the gates. New to the tool? The [AnnData tutorial](docs/tutorial_anndata.md) walks through inspect, the 13 gates, and what evidence changes an UNKNOWN. Without your own cohort it uses labelled synthetic fixtures for mechanics only.
 
 Inspect writes `candidate_manifest.json`, `checkpoint_contract_manifest.json`, `evidence_integrity.json`, `inspect_record.json`, `report.json` and `report.md` into the output directory.
 
@@ -189,7 +190,7 @@ Negative results stay in the repo. Flawed analyses stay too, labelled as flawed.
 
 `experiments/` holds one folder per experiment with manifests, metrics, reports, limitations and reviews. Predictions and embeddings are included where size allows. Start from the [experiment index](experiments/README.md) rather than browsing folders. `docs/preregistrations/` holds registered protocols. `docs/literature/` and `docs/provenance/` hold the literature position and pretraining overlap evidence. The [docs index](docs/README.md) groups tool documentation separately from research documentation, and [CONTRIBUTING.md](CONTRIBUTING.md) explains where a change belongs.
 
-Dependencies are split on purpose. The core package installs with no third party dependencies at all. Optional extras add h5py for h5ad, pyarrow for parquet, the scientific stack and the foundation model stack. The requirements files pin the exact versions proven together. `requirements-preflight.txt` is the light tier for validating saved artifacts. `requirements.txt` pins the scientific stack plus h5py. `requirements-foundation.txt` pins the heavy CPU torch and transformers stack. If you only want preflight, you never install that last one. The full guide is in [docs/installation.md](docs/installation.md).
+Dependencies are split on purpose. The core package installs with no third party dependencies at all. Optional extras add h5py for h5ad, pyarrow for parquet, the scientific stack and the foundation model stack. The requirements files pin exact versions together. `requirements-preflight.txt` is the light tier for validating saved artifacts. `requirements.txt` pins the scientific stack plus h5py. `requirements-foundation.txt` pins the heavy CPU torch and transformers stack. If you only want preflight, you never install that last one. The full guide is in [docs/installation.md](docs/installation.md).
 
 ## Reproduce
 
@@ -230,7 +231,7 @@ Questions and bug reports are welcome in [GitHub Issues](https://github.com/srcm
 
 If the tool flags something odd in your cohort, an issue with the redacted report is the fastest way to get a useful answer. Please do not attach raw patient data.
 
-External testers are especially welcome. The [external validation protocol](docs/external_validation.md) records the success criteria in advance, and `scripts/external_validation_kit.py` runs ten planted-defect scenarios with known expected outcomes on your machine in minutes, with an optional redacted inspect of your own cohort. Your data stays local.
+External testers are especially welcome. The [external validation protocol](docs/external_validation.md) records the success criteria in advance, and `scripts/external_validation_kit.py` runs ten synthetic planted-defect fixtures with known expected outcomes on your machine, with an optional redacted inspect of your own cohort. The fixtures are software checks, not biological proof, and no external tester has run the kit yet. Your data stays local.
 
 ## Citation and licence
 

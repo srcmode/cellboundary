@@ -11,7 +11,7 @@ What happens, in order:
 
 1. If you supplied --cohort, that file is inspected. If not, and
    h5py is installed, a tiny synthetic h5ad is created so the flow
-   runs end to end. Synthetic means synthetic: it demonstrates the
+   runs end to end. Synthetic means synthetic: it shows the
    mechanics and is not biological evidence.
 2. `cellboundary inspect --redacted` runs against a known checkpoint
    contract. Inspect reads obs/var metadata only. X count values are
@@ -22,7 +22,7 @@ What happens, in order:
 3. The 13 gates are printed with corrective actions, plus what
    evidence would change each UNKNOWN.
 4. If h5py is unavailable, the script says so clearly and instead
-   demonstrates the manifest-pair preflight path on synthetic
+   shows the manifest-pair preflight path on synthetic
    fixtures: one clean pair that earns PASS with verified evidence,
    and one planted donor-leakage pair that FAILs.
 
@@ -188,7 +188,7 @@ def run_inspect(cohort: Path, checkpoint: str, out_dir: Path) -> dict | None:
 
 
 # Synthetic manifest pair fallback, for machines without h5py.
-# Fixtures are synthetic software demonstrations, not biological
+# Fixtures are synthetic software fixture checks, not biological
 # evidence. The clean pair earns PASS only because the evidence files
 # exist unchanged under the evidence base.
 
@@ -263,13 +263,13 @@ def _complete_manifest() -> dict:
     }
 
 
-def run_synthetic_pair_demo(out_dir: Path) -> list[dict]:
-    print("\nSynthetic manifest-pair demonstration (labelled synthetic, "
+def run_synthetic_pair_fixtures(out_dir: Path) -> list[dict]:
+    print("\nSynthetic manifest-pair fixture check (labelled synthetic, "
           "software mechanics only, not biological evidence).")
-    demo_dir = out_dir / "synthetic_pair"
-    demo_dir.mkdir(parents=True, exist_ok=True)
-    (demo_dir / _GATE_REF).write_text(_EVIDENCE_TEXT)
-    (demo_dir / _PRETRAINING_REF).write_text(_EVIDENCE_TEXT)
+    fixture_dir = out_dir / "synthetic_pair"
+    fixture_dir.mkdir(parents=True, exist_ok=True)
+    (fixture_dir / _GATE_REF).write_text(_EVIDENCE_TEXT)
+    (fixture_dir / _PRETRAINING_REF).write_text(_EVIDENCE_TEXT)
     reports = []
     for name, mutate in (
         ("clean pair", None),
@@ -285,7 +285,7 @@ def run_synthetic_pair_demo(out_dir: Path) -> list[dict]:
         report = run_preflight(
             reference, candidate,
             operation="direct_embedding_comparison",
-            evidence_base=demo_dir)
+            evidence_base=fixture_dir)
         print(f"\n--- Synthetic scenario: {name} ---")
         print_gates(report)
         reports.append(report)
@@ -331,7 +331,7 @@ def main(argv: list[str] | None = None) -> int:
         cohort = args.out_dir / "synthetic_cohort.h5ad"
         write_synthetic_h5ad(cohort)
         print("\nCreated a tiny synthetic cohort (4 cells, 3 genes). "
-              "Synthetic data demonstrates mechanics only, it is not "
+              "Synthetic data shows mechanics only, it is not "
               "biological evidence.")
         mode = "synthetic cohort inspect (redacted)"
         report = run_inspect(cohort, args.checkpoint, args.out_dir)
@@ -348,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Falling back to the manifest-pair preflight path, which "
               "needs only the standard library.")
         mode = "synthetic manifest-pair fallback (h5py unavailable)"
-        reports = run_synthetic_pair_demo(args.out_dir)
+        reports = run_synthetic_pair_fixtures(args.out_dir)
         report = reports[-1]
         summary_overall = (
             "synthetic clean pair PASS, synthetic planted donor "
@@ -373,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
         "file from your own copy of the model.",
         "",
         "Synthetic fixtures in this tutorial are software "
-        "demonstrations, not biological evidence. Inspect reads "
+        "fixture checks, not biological evidence. Inspect reads "
         "metadata only, X count values are never read and weights are "
         "never loaded.",
         "",

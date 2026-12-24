@@ -10,7 +10,7 @@ using CellBoundary does not require reading the research record first.
   dependencies.
 - [Transfer Preflight guide](transfer_preflight/guide.md), the full
   guide to comparing two saved artifacts.
-- [Sample inspect report](../samples/inspect_report.md), what a report
+- [PBMC3k pilot inspect report](../samples/inspect_report.md), output format only, not gate validation, what a report
   looks like before you run anything.
 - [Main README](../README.md#start-here), quickstart, the thirteen
   gates, checkpoint registry, and the sparse checkout that skips the

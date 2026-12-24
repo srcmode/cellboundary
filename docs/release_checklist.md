@@ -112,7 +112,8 @@ requirements to satisfy before opening the listing pull request:
 
 - OSI licence (MIT: done), versioned releases (this checklist),
   installable from PyPI and/or Bioconda (above), automated tests
-  and CI (done, see `.github/workflows/ci.yml`).
+  and CI (not done until the owner adds `.github/workflows/ci.yml`
+  and a run passes).
 - API documentation a new user can follow without reading source.
 - Uses AnnData/MuData/SpatialData where appropriate, or a clear
   explanation in the listing pull request. CellBoundary reads h5ad

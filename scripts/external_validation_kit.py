@@ -293,7 +293,13 @@ FEEDBACK_QUESTIONS = [
 
 def render_markdown(report: dict) -> str:
     lines = [
-        "# CellBoundary external validation report",
+        "# CellBoundary external validation kit report",
+        "",
+        "Planted scenarios below are synthetic software fixtures.",
+        "Matching them checks installation and gate behaviour only.",
+        "It is not biological evidence and not proof that gate",
+        "verdicts predict transfer failure. Own cohort results,",
+        "when present, are reported separately below.",
         "",
         f"- Kit version: {report['kit_version']}",
         f"- CellBoundary: {report['cellboundary_version']}",
@@ -302,7 +308,7 @@ def render_markdown(report: dict) -> str:
         f"- Planted scenarios matched expected: "
         f"{report['scenarios_matched']}/{len(report['scenarios'])}",
         "",
-        "## Planted-defect scenarios",
+        "## Synthetic planted-defect fixtures",
         "",
         "| Scenario | Expected | Observed | Non-PASS gates | Evidence | Match |",
         "| --- | --- | --- | --- | --- | --- |",
@@ -400,7 +406,7 @@ def main(argv: list[str] | None = None) -> int:
     (args.out_dir / "tester_report.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n")
     (args.out_dir / "tester_report.md").write_text(render_markdown(report))
-    print(f"Planted scenarios matched expected: "
+    print(f"Synthetic planted fixtures matched expected: "
           f"{report['scenarios_matched']}/{len(scenarios)}")
     print(f"Wrote {args.out_dir}/tester_report.md")
     print("Please return that report with the feedback answers. "

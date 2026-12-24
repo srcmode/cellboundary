@@ -26,7 +26,7 @@ Testers keep their data. The kit makes no network call, and the
 report it produces contains no gene, label, donor or file identity
 strings from a real cohort.
 
-## The task (about 15 minutes)
+## The task
 
 1. Install CellBoundary and note how long it took and where you got
    stuck. A sparse checkout is enough. See the main README.
@@ -37,7 +37,7 @@ strings from a real cohort.
      --out-dir external-validation-out
    ```
 
-   Ten synthetic manifest pairs carry known expected outcomes: one
+   Ten synthetic manifest fixture pairs carry known expected outcomes. Matching them is not biological proof: one
    clean PASS, seven single-gate FAILs, missing genes (UNKNOWN), and
    tampered evidence (UNKNOWN, because overall PASS requires VERIFIED
    evidence).
