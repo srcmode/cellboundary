@@ -138,6 +138,8 @@ Four checkpoint contracts are built in. They are `scgpt-blood`, `scgpt-human`, `
 
 Exact vocabulary overlap needs the checkpoint vocabulary file from your own copy of the model. No verified vocabulary list is bundled here, so overlap stays UNKNOWN without it.
 
+Checkpoint verification keeps missing metadata apart from a real mismatch. Missing comparable values stay UNKNOWN. Recorded values that contradict each other are INCOMPATIBLE. Verification reads local metadata as data. It does not download model code, execute downloaded code, or load checkpoint weights. A checkpoint file you supply is hashed as bytes. A config file you supply is parsed as JSON, and only allowlisted scalar fields are kept.
+
 ```bash
 cellboundary inspect cohort.h5ad --checkpoint scgpt-blood \
   --checkpoint-vocab vocab.json --gene-mapping hgnc_alias.csv
