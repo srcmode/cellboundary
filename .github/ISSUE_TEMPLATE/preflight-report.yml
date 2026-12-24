@@ -1,0 +1,40 @@
+name: Preflight or inspect report
+description: The tool flagged something odd, or a gate result looks wrong
+title: "[preflight] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not attach raw patient data. A redacted report
+        (`--redacted`) is enough for almost every diagnosis.
+  - type: textarea
+    id: command
+    attributes:
+      label: Command you ran
+      description: The exact `cellboundary` command, with file paths removed if they identify a cohort.
+      placeholder: cellboundary inspect cohort.h5ad --checkpoint scgpt-blood --redacted
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What the report said
+      description: Overall result, exit code, and the gate or gates in question. Paste the relevant part of the redacted report.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and why
+      description: What evidence you believe supports a different result. UNKNOWN means the proof is not there, so name the proof if you have it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Output of `cellboundary --version` and your Python version.
+      placeholder: cellboundary 0.1.0, Python 3.12
+    validations:
+      required: false

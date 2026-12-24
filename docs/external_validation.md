@@ -1,0 +1,93 @@
+# External validation
+
+CellBoundary's internal validation is extensive: adversarial gate
+fixtures, privacy export tests, and Transfer Preflight run on real
+saved artifacts from CB-011, CB-014 and CB-024-R1, none of which
+earned a truthful overall PASS. That is internal validation. It does
+not show that an external researcher can install the tool, run it on
+their own cohort, and correctly interpret the result.
+
+This document is the protocol for closing that gap. Success criteria
+are recorded here before testers are recruited, so the result cannot
+be redefined afterwards to match whatever happens.
+
+## Who we need
+
+Three to five external testers who work with single-cell data or saved
+biological model artifacts, ideally including:
+
+- at least one person with their own h5ad cohort they can inspect
+  locally,
+- at least one person who has reused a foundation-model checkpoint or
+  saved embedding across cohorts,
+- at least one person who did not already know the project.
+
+Testers keep their data. The kit makes no network call, and the
+report it produces contains no gene, label, donor or file identity
+strings from a real cohort.
+
+## The task
+
+1. Install CellBoundary and note how long it took and where you got
+   stuck. A sparse checkout is enough. See the main README.
+2. Run the planted-defect kit:
+
+   ```bash
+   python3 scripts/external_validation_kit.py \
+     --out-dir external-validation-out
+   ```
+
+   Ten synthetic manifest fixture pairs carry known expected outcomes. Matching them is not biological proof: one
+   clean PASS, seven single-gate FAILs, missing genes (UNKNOWN), and
+   tampered evidence (UNKNOWN, because overall PASS requires VERIFIED
+   evidence).
+3. If you have a cohort, run the kit again with it:
+
+   ```bash
+   python3 scripts/external_validation_kit.py \
+     --out-dir external-validation-own \
+     --cohort your-cohort.h5ad \
+     --checkpoint scgpt-blood
+   ```
+
+   This runs `cellboundary inspect --redacted` locally and records
+   only the exit code, overall disposition and per-gate results.
+4. Answer the five feedback questions in `tester_report.md` and return
+   the report through the external-validation issue template. Do not
+   attach raw patient data.
+
+## Success criteria, recorded in advance
+
+External validation will be reported as it comes out, including
+failures. The predeclared bar for claiming external usability is:
+
+- at least three testers complete the kit without maintainer help,
+- every planted scenario matches its expected outcome on every tester
+  machine, or each mismatch is filed as a defect with the tester
+  report attached,
+- at least two testers run their own cohort and can state, in their
+  own words, what each non-PASS gate means and what evidence would
+  change it,
+- no tester reads UNKNOWN as a soft pass after reading their report,
+- median install-plus-kit time is under 30 minutes.
+
+Anything short of that is reported as short of that, with the
+limiting step named. A tester finding a false PASS is a successful
+validation exercise and a defect to fix, not a failed tester.
+
+## What this does not establish
+
+The planted scenarios are synthetic software checks, not biological
+evidence. Passing them on an external machine validates installation,
+determinism and gate behaviour, not a scientific claim. Own-cohort
+runs validate usability and interpretation on data the project did
+not select. Scientific external validation also needs a
+cohort and checkpoint the project did not choose, analysed under a
+preregistered protocol. That remains separate work.
+
+## Attribution and consent
+
+Tester reports are quoted only with permission, with attribution or
+anonymously as the tester chooses in the feedback answers. Returned
+reports may be committed to the repository only in the redacted form
+the kit produces.
