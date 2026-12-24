@@ -1,4 +1,4 @@
-include README.md LICENSE CITATION.cff pyproject.toml MANIFEST.in
+include README.md LICENSE CITATION.cff pyproject.toml MANIFEST.in SECURITY.md SUPPORT.md
 include requirements.txt requirements-preflight.txt
 include requirements-manifest-builder.txt requirements-foundation.txt
 include requirements-parquet.txt requirements-dev.txt

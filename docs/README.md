@@ -10,6 +10,11 @@ using CellBoundary does not require reading the research record first.
   dependencies.
 - [Transfer Preflight guide](transfer_preflight/guide.md), the full
   guide to comparing two saved artifacts.
+- [AnnData tutorial](tutorial_anndata.md), inspect a cohort and read
+  what each UNKNOWN is asking for.
+- [External validation](external_validation.md), the tester protocol
+  and the synthetic planted defect kit. The kit checks software
+  behaviour only. It is not biological proof.
 - [PBMC3k pilot inspect report](../samples/inspect_report.md), output format only, not gate validation, what a report
   looks like before you run anything.
 - [Main README](../README.md#start-here), quickstart, the thirteen
@@ -25,6 +30,9 @@ using CellBoundary does not require reading the research record first.
 - [Runtime validation](transfer_preflight/runtime_validation.md)
 - [Review notes](transfer_preflight/review_notes.md)
 - [Acceptance test report](acceptance_test_report.md)
+- [Gate validity protocol](gate_validity_protocol.md), the prospective
+  test of whether gate verdicts predict transfer failure. No result is
+  claimed yet.
 
 ## Review the research
 

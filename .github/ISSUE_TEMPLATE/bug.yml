@@ -1,0 +1,35 @@
+name: Bug report
+description: Something broke, crashed, or wrote the wrong output
+title: "[bug] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not attach raw patient data. A redacted report is enough.
+  - type: textarea
+    id: command
+    attributes:
+      label: Command you ran
+      description: Remove file paths that identify a private cohort.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Output of cellboundary --version and your Python version.
+    validations:
+      required: false

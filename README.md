@@ -1,8 +1,26 @@
 # CellBoundary
 
+[![CI](https://github.com/srcmode/cellboundary/actions/workflows/ci.yml/badge.svg)](https://github.com/srcmode/cellboundary/actions/workflows/ci.yml)
+
 CellBoundary asks a practical question. Can you reuse a saved biological model artifact on a new cohort and trust the comparison? Transfer Preflight checks the evidence before you do.
 
 It builds the manifests for you. You do not need to write JSON by hand.
+
+## Status
+
+CellBoundary is early research software. It has no external users yet,
+no external tester has run the validation kit, and gate validity is
+still unproven. A PASS means the recorded evidence supports the named
+reuse. It does not prove the labels are biologically true, and it does
+not prove a model will perform well. UNKNOWN means proof is missing.
+
+Use it before reusing a saved embedding, checkpoint or probability
+artifact on a new cohort. Do not use it as a clinical test, a model
+benchmark on its own, or a substitute for reading the cohort metadata.
+
+A report gives one overall result and keeps every gate visible. For
+example, the PBMC3k pilot report is FAIL overall, with 0 gates passing,
+1 failing and 12 unknown. That is output format only, not validation.
 
 ## Start here
 
