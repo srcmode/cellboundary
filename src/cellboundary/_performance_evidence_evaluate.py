@@ -1,6 +1,4 @@
-"""The evaluate_performance_evidence entry point and report assembly.
-
-Split out of performance_evidence.py without behaviour change."""
+"""Build a performance evidence report from saved probabilities."""
 
 from __future__ import annotations
 
@@ -35,7 +33,7 @@ from cellboundary._performance_evidence_identifiers import (
     _clean_identifier,
     _folded_unique,
     _is_number,
-    _materialize,
+    _to_list,
     _validate_probabilities,
 )
 from cellboundary._performance_evidence_metrics import (
@@ -58,7 +56,7 @@ def evaluate_performance_evidence(
 
     Required decision rule fields are REQUIRED_RULE_FIELDS plus
     evidence_refs, unless top level evidence_refs are supplied. Every
-    present input is materialized once and validated, including rule
+    present input is read into a list once and validated, including rule
     contents and cross field shape among present inputs, before missing
     evidence produces UNKNOWN. Malformed present evidence raises.
     Equality at a tolerance passes within COMPARISON_EPSILON. Harm
@@ -88,7 +86,7 @@ def evaluate_performance_evidence(
     if cell_ids is None:
         missing.append("cell_ids")
 
-    refs_list = _materialize(evidence_refs, "evidence_refs", 10000)
+    refs_list = _to_list(evidence_refs, "evidence_refs", 10000)
     if not all(
         _clean_identifier(ref, allow_single_spaces=True) for ref in refs_list
     ):
@@ -107,7 +105,7 @@ def evaluate_performance_evidence(
     label_list: list[int] | None = None
     if labels is not None:
         label_list = []
-        for value in _materialize(labels, "labels", MAXIMUM_ROWS):
+        for value in _to_list(labels, "labels", MAXIMUM_ROWS):
             if not isinstance(value, int) or isinstance(value, bool):
                 raise ValueError("labels must be integer class indices")
             if value < 0:
@@ -120,7 +118,7 @@ def evaluate_performance_evidence(
 
     donor_list: list[str] | None = None
     if donor_ids is not None:
-        donor_list = _materialize(donor_ids, "donor_ids", MAXIMUM_ROWS)
+        donor_list = _to_list(donor_ids, "donor_ids", MAXIMUM_ROWS)
         if not donor_list or not all(
             _clean_identifier(value) for value in donor_list
         ):
@@ -132,7 +130,7 @@ def evaluate_performance_evidence(
 
     class_list: list[str] | None = None
     if classes is not None:
-        class_list = _materialize(classes, "classes", MAXIMUM_CLASSES)
+        class_list = _to_list(classes, "classes", MAXIMUM_CLASSES)
         if not class_list or not all(
             _clean_identifier(value, allow_single_spaces=True)
             for value in class_list
@@ -147,7 +145,7 @@ def evaluate_performance_evidence(
 
     cell_id_list: list[str] | None = None
     if cell_ids is not None:
-        cell_id_list = _materialize(cell_ids, "cell_ids", MAXIMUM_ROWS)
+        cell_id_list = _to_list(cell_ids, "cell_ids", MAXIMUM_ROWS)
         if not cell_id_list or not all(
             _clean_identifier(value) for value in cell_id_list
         ):

@@ -1,6 +1,4 @@
-"""Calibration, loss and donor-level metric computation.
-
-Split out of performance_evidence.py without behaviour change."""
+"""Calibration, loss and donor level metrics."""
 
 from __future__ import annotations
 

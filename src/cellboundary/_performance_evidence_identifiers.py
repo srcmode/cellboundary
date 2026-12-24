@@ -1,6 +1,4 @@
-"""Identifier cleaning, folding and probability input validation.
-
-Split out of performance_evidence.py without behaviour change."""
+"""Identifier checks and probability input validation."""
 
 from __future__ import annotations
 
@@ -26,7 +24,7 @@ def _is_number(value: Any) -> bool:
         return False
 
 
-def _materialize(value: Any, name: str, limit: int | None = None) -> list[Any]:
+def _to_list(value: Any, name: str, limit: int | None = None) -> list[Any]:
     if isinstance(value, (str, bytes, dict)):
         raise ValueError(f"{name} must be a sequence")
     try:
@@ -42,7 +40,7 @@ def _materialize(value: Any, name: str, limit: int | None = None) -> list[Any]:
 
 
 def _clean_identifier(value: Any, allow_single_spaces: bool = False, max_length: int = MAXIMUM_IDENTIFIER_LENGTH) -> bool:
-    """Identifier and context hygiene.
+    """Check an identifier or recorded context string.
 
     Rejects every Unicode format, control, line separator, paragraph
     separator and surrogate character, every space separator other than
@@ -177,13 +175,13 @@ def _validate_probabilities(
     except TypeError:
         raise ValueError(f"{name} must be a sequence") from None
     # Stream rows so row and entry caps fire before oversized
-    # input is fully materialized or converted.
+    # input is fully read into a list or converted.
     for index, row in enumerate(iterator):
         if index >= MAXIMUM_ROWS:
             raise ValueError(f"{name} exceeds the recorded size cap")
         if isinstance(row, (str, bytes, dict)):
             raise ValueError(f"{name} row {index} must be a sequence")
-        row = _materialize(row, f"{name} row {index}", MAXIMUM_CLASSES)
+        row = _to_list(row, f"{name} row {index}", MAXIMUM_CLASSES)
         entries += len(row)
         if entries > MAXIMUM_PROBABILITY_ENTRIES:
             raise ValueError("probability entry count exceeds the recorded size cap")

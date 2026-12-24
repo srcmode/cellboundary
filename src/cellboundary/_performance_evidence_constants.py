@@ -1,7 +1,4 @@
-"""Constants and recorded definitions for the performance evidence gate.
-
-Split out of performance_evidence.py without behaviour change. The
-public module re-exports every name defined here."""
+"""Constants and recorded definitions for the performance evidence gate."""
 
 from __future__ import annotations
 

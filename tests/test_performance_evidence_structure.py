@@ -1,12 +1,11 @@
-"""Structural guard for the performance evidence split.
+"""Keep the performance evidence modules in shape.
 
-performance_evidence.py is the public surface. The implementation
-lives in private sibling modules split by concern. These tests keep
-the facade complete, so existing imports keep working, and stop the
-split modules from quietly growing back into one large file. The
-validate module is the documented exception: validate_report is one
-function with shared local state, and decomposing it by report
-section is a separate change.
+performance_evidence.py is the module people import. The work sits
+in private modules next to it. These tests check that every name is
+still reachable from the public module and that no private module
+quietly grows back into one large file. The validate module is the
+exception. validate_report is one function with shared local state,
+and splitting it by report section is a separate change.
 """
 
 import unittest
@@ -28,7 +27,7 @@ PRIVATE_MODULES = (
     "_performance_evidence_validate",
 )
 
-# Every name the module defined before the split, public and private.
+# Every name reachable from the public module, public and private.
 EXPECTED_NAMES = {
     "BOOTSTRAP_RESAMPLES", "BOOTSTRAP_SEED", "COMPARISON_EPSILON",
     "DEFINITIONS", "DISTINCTNESS_FLOOR", "ENGINE_VERSION",
@@ -42,7 +41,7 @@ EXPECTED_NAMES = {
     "UNAUTHENTICATED_FIELDS", "WARNINGS",
     "_HOMOGLYPH_FOLD", "_classwise_ece_equal_width", "_clean_identifier",
     "_distribution", "_expected_gates", "_fold_identifier",
-    "_folded_unique", "_gate", "_is_number", "_materialize",
+    "_folded_unique", "_gate", "_is_number", "_to_list",
     "_method_metrics", "_paired_donor_difference", "_quantile",
     "_report", "_subgroup_loss_bounds", "_top_label_ece_equal_count",
     "_top_label_ece_equal_width", "_validate_probabilities",
@@ -52,11 +51,11 @@ EXPECTED_NAMES = {
 
 
 class PerformanceEvidenceStructureTest(unittest.TestCase):
-    def test_facade_reexports_every_pre_split_name(self):
+    def test_public_module_reexports_every_name(self):
         for name in EXPECTED_NAMES:
             self.assertTrue(hasattr(performance_evidence, name), name)
 
-    def test_facade_entry_points_are_the_implementation(self):
+    def test_public_entry_points_are_the_implementation(self):
         self.assertIs(
             performance_evidence.evaluate_performance_evidence,
             evaluate_module.evaluate_performance_evidence,
@@ -66,11 +65,11 @@ class PerformanceEvidenceStructureTest(unittest.TestCase):
             validate_module.validate_report,
         )
 
-    def test_facade_stays_a_facade(self):
+    def test_public_module_stays_small(self):
         lines = (PACKAGE / "performance_evidence.py").read_text().splitlines()
         self.assertLess(len(lines), 120)
 
-    def test_split_modules_stay_bounded(self):
+    def test_private_modules_stay_small(self):
         for name in PRIVATE_MODULES:
             lines = (PACKAGE / f"{name}.py").read_text().splitlines()
             if name.endswith("_validate"):

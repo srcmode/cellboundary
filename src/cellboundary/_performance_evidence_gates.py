@@ -1,6 +1,4 @@
-"""Decision-rule validation and expected gate recomputation.
-
-Split out of performance_evidence.py without behaviour change."""
+"""Decision rule checks and gate recomputation."""
 
 from __future__ import annotations
 

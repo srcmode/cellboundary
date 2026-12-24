@@ -1,9 +1,7 @@
-"""The validate_report entry point: strict report revalidation.
+"""Strict revalidation of a saved performance evidence report.
 
-Split out of performance_evidence.py without behaviour change. This
-remains the largest piece because validate_report is one function
-with shared local state; decomposing it by report section is a
-separate, separately reviewed change."""
+validate_report is one long function because its checks share local
+state. Splitting it by report section needs its own careful change."""
 
 from __future__ import annotations
 

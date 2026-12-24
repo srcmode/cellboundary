@@ -187,7 +187,7 @@ def run_inspect(cohort: Path, checkpoint: str, out_dir: Path) -> dict | None:
     return json.loads(report_path.read_text())
 
 
-# --- Synthetic manifest-pair fallback (no h5py needed) -----------------
+# Synthetic manifest pair fallback, for machines without h5py.
 # Fixtures are synthetic software demonstrations, not biological
 # evidence. The clean pair earns PASS only because the evidence files
 # exist unchanged under the evidence base.

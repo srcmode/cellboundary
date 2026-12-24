@@ -1,6 +1,6 @@
 """Baseline and calibration evidence gate for saved probability artifacts.
 
-This companion gate does not change the thirteen gate Transfer Preflight
+This gate does not change the thirteen gate Transfer Preflight
 report. It answers a narrower question. Do saved candidate probabilities,
 a saved baseline on identical rows, labels, donor identifiers and a decision
 rule recorded before results support reuse under that rule.
@@ -11,12 +11,10 @@ rule blocks PASS but does not hide descriptive FAIL. A materially worse donor me
 FAIL. Calibration values are reported with exact definitions because Brier
 and ECE variants are not interchangeable.
 
-The implementation lives in private sibling modules, split by concern
-without behaviour change: constants, identifiers, metrics, gates,
-evaluate and validate. This module is the public surface and
-re-exports every name it defined before the split, including the
-private helpers the test suite imports, so existing imports keep
-working unchanged.
+The work sits in private modules next to this file, grouped as
+constants, identifiers, metrics, gates, evaluate and validate.
+Imports should come through this module. It re-exports the private
+helpers the tests use, so older imports keep working.
 """
 
 from __future__ import annotations
@@ -54,7 +52,7 @@ from cellboundary._performance_evidence_identifiers import (
     _fold_identifier,
     _folded_unique,
     _is_number,
-    _materialize,
+    _to_list,
     _validate_probabilities,
 )
 from cellboundary._performance_evidence_metrics import (
