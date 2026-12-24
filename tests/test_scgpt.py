@@ -1,10 +1,24 @@
+"""scGPT encoder tests.
+
+These need the optional foundation stack (torch, numpy, scipy),
+which the core package and the current CI job do not install.
+Without it the whole module skips cleanly instead of failing
+collection. A skip here means the encoder path was not tested in
+this environment, nothing more.
+"""
+
 import unittest
 
-import numpy as np
-import torch
-from scipy import sparse
+try:
+    import numpy as np
+    import torch
+    from scipy import sparse
 
-from cellboundary.scgpt import FlashStyleAttention, bin_expression, collapse_to_vocab
+    from cellboundary.scgpt import (
+        FlashStyleAttention, bin_expression, collapse_to_vocab)
+except ImportError as error:
+    raise unittest.SkipTest(
+        f"optional foundation stack not installed: {error.name}")
 
 
 class ScGPTTests(unittest.TestCase):

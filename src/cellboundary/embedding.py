@@ -9,10 +9,29 @@ MODEL_DIR = Path(__file__).resolve().parents[2] / "data/raw/cb004"
 EMBEDDING_WIDTH = 256
 
 
+def _require_foundation_stack():
+    """Import the optional foundation stack or say plainly it is absent.
+
+    Geneformer extraction needs torch, transformers and safetensors.
+    The core package and current CI do not install them, so absence
+    is a clear optional-dependency error, not a broken install.
+    """
+    try:
+        import torch
+        from transformers import BertConfig, BertForMaskedLM
+        from safetensors.torch import load_file
+    except ImportError as error:
+        raise ImportError(
+            "Geneformer extraction needs the optional foundation "
+            f"stack, and {error.name} is not installed. Install the "
+            "foundation extra to run it. The core preflight checks "
+            "do not need it.") from error
+    return torch, BertConfig, BertForMaskedLM, load_file
+
+
 def load_model(model_dir=MODEL_DIR):
-    import torch
-    from transformers import BertConfig, BertForMaskedLM
-    from safetensors.torch import load_file
+    torch, BertConfig, BertForMaskedLM, load_file = (
+        _require_foundation_stack())
     cfg = BertConfig.from_pretrained(str(Path(model_dir) / "Geneformer-V1-10M_config.json"))
     model = BertForMaskedLM(cfg)
     sd = load_file(str(Path(model_dir) / "Geneformer-V1-10M_model.safetensors"))
@@ -31,7 +50,7 @@ def load_model(model_dir=MODEL_DIR):
 
 
 def embed_sequences(model, seqs, batch_size=16, log=print):
-    import torch
+    torch = _require_foundation_stack()[0]
     order = np.argsort([len(s) for s in seqs], kind="stable")
     emb = np.zeros((len(seqs), EMBEDDING_WIDTH), dtype=np.float32)
     t0 = time.time()
