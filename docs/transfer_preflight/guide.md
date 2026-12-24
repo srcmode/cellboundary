@@ -209,6 +209,12 @@ requires every critical check to pass on comparable values. Recorded
 contradictions are INCOMPATIBLE. Missing comparable values remain
 UNKNOWN.
 
+Verification does not download model code, execute downloaded code, or
+load arbitrary checkpoint weights. A supplied checkpoint file is hashed
+as bytes. A supplied config file is parsed as JSON data, and only
+allowlisted scalar fields are kept. A supplied vocabulary file is read
+as JSON, CSV, or text data.
+
 Candidate genes outside the checkpoint vocabulary make overlap
 UNKNOWN by default because bounded reuse may drop them but no
 dropping policy has been established. The `--allow-unmatched-genes`
