@@ -98,11 +98,11 @@ Gene identifiers must be explicit for a gene PASS. Similar names across namespac
 
 ## Install tiers
 
-The core command line tool needs only Python 3.11 or newer standard library, with `PYTHONPATH=src`. Automatic h5ad inspection needs optional h5py from `requirements-manifest-builder.txt`. NPZ metadata inspection needs numpy. Parquet inspection needs optional pyarrow. Missing optional readers produce a clear install message and do not affect core preflight. Saved artifact validation also needs the minimal set in `requirements-preflight.txt` (numpy and pandas plus pandas companions including six, pinned except the tzdata lower bound, proved on Python 3.12.3). The full `requirements.txt` and foundation stack are not needed for either tier. Offline install of the minimal set still needs those wheels present locally.
+The core command line tool needs only Python 3.11 or newer standard library, with `PYTHONPATH=src`. Automatic h5ad inspection needs optional h5py, from the `h5ad` extra or the pinned `requirements-manifest-builder.txt`. NPZ metadata inspection needs numpy. Parquet inspection needs optional pyarrow. Missing optional readers produce a clear install message and do not affect core preflight. Saved artifact validation also needs the minimal set in `requirements-preflight.txt` (numpy and pandas plus pandas companions including six, pinned except the tzdata lower bound, proved on Python 3.12.3). The full `requirements.txt` and foundation stack are not needed for either tier. Offline install of the minimal set still needs those wheels present locally.
 
 ## Command
 
-The installed command covers every flow without a checkout.
+The installed command covers inspect, preflight, auto, manifest, verify-report, migrate-report and schemas. Performance evidence, the tutorial, the external validation kit, the CI summary and the gate validity registry remain scripts in a checkout.
 
 ```bash
 cellboundary inspect cohort.h5ad --checkpoint scgpt-blood
@@ -118,7 +118,7 @@ cellboundary --version
 
 The `verify` and `migrate` short names work as aliases for `verify-report` and `migrate-report`. Checkout scripts such as `scripts/transfer_preflight.py`, `scripts/transfer_preflight_auto.py` and `scripts/build_preflight_manifest.py` are thin wrappers over the same implementation.
 
-The default operation is direct embedding comparison. Recognised operations are direct_embedding_comparison, saved_probability_reuse and bounded_pipeline_comparison. Unknown operations are rejected. Checkpoint differences produce UNKNOWN for bounded operations rather than an assumed pass. Direct embedding comparison fails when checkpoint contract, input scale or embedding shape differs. Exit code is 0 for PASS, 10 for FAIL, 11 for UNKNOWN and 2 for invalid input. Input and output paths must be distinct. Outputs must not overwrite inputs or evidence files.
+The preflight command defaults to direct embedding comparison. The auto command defaults to bounded pipeline comparison. Recognised operations are direct_embedding_comparison, saved_probability_reuse and bounded_pipeline_comparison. Unknown operations are rejected. Checkpoint differences produce UNKNOWN for bounded operations rather than an assumed pass. Direct embedding comparison fails when checkpoint contract, input scale or embedding shape differs. Exit code is 0 for PASS, 10 for FAIL, 11 for UNKNOWN and 2 for invalid input. Input and output paths must be distinct. Outputs must not overwrite inputs or evidence files.
 
 ## Outputs
 

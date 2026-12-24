@@ -99,7 +99,7 @@ checkout, not installed commands.
 ```bash
 cellboundary inspect cohort.h5ad --checkpoint scgpt-blood
 cellboundary preflight --reference reference.json --candidate candidate.json --json-out report.json --markdown-out report.md --evidence-base evidence
-cellboundary auto --reference reference.h5ad --candidate candidate.h5ad --out-dir preflight-out
+cellboundary auto --reference reference.h5ad --candidate candidate.h5ad --out-dir preflight-out  # defaults to bounded pipeline comparison
 cellboundary manifest --input artifact.h5ad --out manifest.json --record-out build_record.json
 cellboundary verify-report report.json --evidence-base evidence
 cellboundary migrate-report old-report.json --out migrated-report.json
@@ -125,6 +125,8 @@ This goes well past a gene overlap check. Gene overlap is one gate. The harder p
 Inspect runs on your machine. There is no network call and no telemetry.
 
 For an h5ad file it reads obs and var metadata and detected genes per cell metadata such as `n_genes_by_counts`. From uns it reads only allowlisted scalar input scale keys. Those keys are `input_scale`, `expression_scale`, `preprocessing_input_scale` and `scale`, and only when the value is a recognised documented scale. Every other uns entry stays unread. Its value and key name are not copied into outputs. It never reads X count values. It also leaves raw values, layer values, embedding values and obsp values alone. If you select an embedding entry, only its shape is used.
+
+Default inspect output also records the source file name as dataset identity, available obs and var column names, detected columns, and total counts metadata distribution when present. Redacted mode hashes column names and source identity.
 
 Donor, label, batch and partition columns are picked up from common names. You can name them yourself when your file uses different labels. Cell and donor identifiers are hashed with a key made for that run. The key is not saved. Add `--redacted` when you want gene and label strings hashed too.
 

@@ -35,6 +35,7 @@ import argparse
 import copy
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -238,7 +239,8 @@ def run_own_cohort(out_dir: Path, cohort: Path, checkpoint: str) -> dict:
         "--out-dir", str(inspect_dir),
     ]
     started = time.perf_counter()
-    proc = subprocess.run(command, capture_output=True, text=True,
+    env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "src")}
+    proc = subprocess.run(command, capture_output=True, text=True, env=env,
                           check=False, timeout=1800)
     result = {
         "status": "ran",

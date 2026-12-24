@@ -15,3 +15,8 @@ htmlcov/
 .nox/
 .mypy_cache/
 .ruff_cache/
+cellboundary-inspect-out/
+preflight-out/
+tutorial-out/
+external-validation-out/
+schemas-out/

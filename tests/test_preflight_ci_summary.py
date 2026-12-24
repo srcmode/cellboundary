@@ -53,9 +53,9 @@ class PreflightCiSummaryTests(unittest.TestCase):
             check=False, timeout=60)
 
     def test_pass_exits_0(self):
+        gates = ("manifest_completeness", "cell_identity", "gene_vocabulary", "input_scale", "checkpoint", "truncation", "label_compatibility", "label_rejection", "donor_leakage", "pretraining_overlap", "batch_confounders", "stability", "artifact_compatibility")
         result = self.run_summary(make_report(
-            "PASS", [("gene_vocabulary", "PASS"),
-                     ("donor_leakage", "PASS")]))
+            "PASS", [(name, "PASS") for name in gates]))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("overall: PASS", result.stdout)
         self.assertIn("gene_vocabulary: PASS", result.stdout)

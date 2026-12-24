@@ -89,7 +89,7 @@ def _probe_h5ad(path: Path) -> dict[str, Any]:
         import h5py
     except ImportError as error:
         raise ManifestBuildError(
-            "h5ad inspection needs optional h5py. Install requirements-manifest-builder.txt."
+            "h5ad inspection needs optional h5py. Install the h5ad extra, or requirements-manifest-builder.txt for the pinned version."
         ) from error
     with h5py.File(path, "r") as root:
         reader = _H5Metadata(root)

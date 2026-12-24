@@ -36,6 +36,7 @@ from pathlib import Path
 
 RESULTS = ("PASS", "FAIL", "UNKNOWN")
 EXIT_CODES = {"PASS": 0, "FAIL": 10, "UNKNOWN": 11}
+GATE_NAMES = ("manifest_completeness", "cell_identity", "gene_vocabulary", "input_scale", "checkpoint", "truncation", "label_compatibility", "label_rejection", "donor_leakage", "pretraining_overlap", "batch_confounders", "stability", "artifact_compatibility")
 
 
 class InvalidReport(ValueError):
@@ -68,10 +69,20 @@ def load_report(path: Path) -> dict:
         if gate.get("result") not in RESULTS:
             raise InvalidReport(
                 f"gate {gate.get('gate')!r} result must be one of {RESULTS}")
-    if overall == "PASS" and any(g["result"] != "PASS" for g in gates):
+    if overall == "PASS":
         # Fail closed: an internally inconsistent PASS is never trusted.
-        raise InvalidReport(
-            "overall_disposition is PASS but at least one gate is not PASS")
+        if any(g["result"] != "PASS" for g in gates):
+            raise InvalidReport(
+                "overall_disposition is PASS but at least one gate is not PASS")
+        if tuple(g["gate"] for g in gates) != GATE_NAMES:
+            raise InvalidReport("PASS report must list the thirteen gates once each")
+        evidence = report.get("evidence_integrity")
+        if isinstance(evidence, dict) and evidence.get("status") != "VERIFIED":
+            raise InvalidReport("PASS report evidence is not VERIFIED")
+        checkpoint = report.get("checkpoint_compatibility")
+        status = checkpoint.get("status") if isinstance(checkpoint, dict) else checkpoint
+        if checkpoint is not None and status != "COMPATIBLE":
+            raise InvalidReport("PASS report checkpoint is not COMPATIBLE")
     return report
 
 
