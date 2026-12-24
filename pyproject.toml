@@ -18,11 +18,13 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
 ]
 
 [project.urls]
 Repository = "https://github.com/srcmode/cellboundary"
 Issues = "https://github.com/srcmode/cellboundary/issues"
+Changelog = "https://github.com/srcmode/cellboundary/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # Reading h5ad obs/var metadata in `cellboundary inspect` and the manifest

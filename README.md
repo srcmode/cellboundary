@@ -1,8 +1,46 @@
 # CellBoundary
 
-CellBoundary asks a practical question. Can you reuse a saved biological model artifact on a new cohort and trust the comparison. Transfer Preflight checks the evidence before you do.
+CellBoundary asks a practical question. Can you reuse a saved biological model artifact on a new cohort and trust the comparison? Transfer Preflight checks the evidence before you do.
 
 It builds the manifests for you. You do not need to write JSON by hand.
+
+## Start here
+
+This repository holds two things: a tool you can run today, and the
+research record that produced it. Pick the path that matches why you
+came. You do not need the second to use the first.
+
+- **Use the tool.** [Quickstart](#quickstart) below, then
+  [what inspect checks](#what-inspect-checks) and the
+  [Transfer Preflight guide](docs/transfer_preflight/guide.md). A sample
+  report is in [samples/inspect_report.md](samples/inspect_report.md).
+- **Review the evidence.** [Why we built it](#why-we-built-it),
+  [what the experiments found](#what-the-experiments-found), and the
+  [experiment index](experiments/README.md). Negative and flawed results
+  are kept and labelled, not deleted.
+- **Reproduce the research.** [Reproduce](#reproduce),
+  [installation](docs/installation.md), and the
+  [docs index](docs/README.md). Experiment runners live in `scripts/`.
+
+### Get the tool without the research archive
+
+A full clone carries the experiment artifacts in `experiments/` and
+`results/`. If you only want the tool, take a sparse checkout instead.
+It is a few megabytes rather than a few hundred, and it contains
+everything needed to install, run and test the package.
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse \
+  https://github.com/srcmode/cellboundary.git
+cd cellboundary
+git sparse-checkout set src docs samples schemas tests scripts configs
+pip install ".[h5ad]"
+cellboundary --help
+cellboundary schemas
+```
+
+To add the research record later, run `git sparse-checkout disable`
+in the same checkout. Nothing is lost by starting light.
 
 ## Quickstart
 
@@ -16,7 +54,7 @@ has no third party dependencies. Reading h5ad metadata needs the `h5ad`
 extra above. Parquet, scientific and foundation model work each have
 their own extra. See [docs/installation.md](docs/installation.md).
 
-That checks one local cohort against a known checkpoint and writes a report in JSON and Markdown. Want to see the shape first. Read the [sample report](samples/inspect_report.md) or the [sample JSON](samples/inspect_report.json) from a public pilot run.
+That checks one local cohort against a known checkpoint and writes a report in JSON and Markdown. Want to see the shape first? Read the [sample report](samples/inspect_report.md) or the [sample JSON](samples/inspect_report.json) from a public pilot run. New to the tool? The [AnnData tutorial](docs/tutorial_anndata.md) walks through inspect, the 13 gates, and what evidence changes an UNKNOWN in about ten minutes.
 
 Inspect writes `candidate_manifest.json`, `checkpoint_contract_manifest.json`, `evidence_integrity.json`, `inspect_record.json`, `report.json` and `report.md` into the output directory.
 
@@ -149,7 +187,7 @@ Negative results stay in the repo. Flawed analyses stay too, labelled as flawed.
 
 `scripts/` holds the command line entry points and the experiment runners. `schemas/` holds the JSON schemas. `tests/` holds the unit and regression suite.
 
-`experiments/` holds one folder per experiment with manifests, metrics, reports, limitations and reviews. Predictions and embeddings are included where size allows. `docs/preregistrations/` holds registered protocols. `docs/literature/` and `docs/provenance/` hold the literature position and pretraining overlap evidence.
+`experiments/` holds one folder per experiment with manifests, metrics, reports, limitations and reviews. Predictions and embeddings are included where size allows. Start from the [experiment index](experiments/README.md) rather than browsing folders. `docs/preregistrations/` holds registered protocols. `docs/literature/` and `docs/provenance/` hold the literature position and pretraining overlap evidence. The [docs index](docs/README.md) groups tool documentation separately from research documentation, and [CONTRIBUTING.md](CONTRIBUTING.md) explains where a change belongs.
 
 Dependencies are split on purpose. The core package installs with no third party dependencies at all. Optional extras add h5py for h5ad, pyarrow for parquet, the scientific stack and the foundation model stack. The requirements files pin the exact versions proven together. `requirements-preflight.txt` is the light tier for validating saved artifacts. `requirements.txt` pins the scientific stack plus h5py. `requirements-foundation.txt` pins the heavy CPU torch and transformers stack. If you only want preflight, you never install that last one. The full guide is in [docs/installation.md](docs/installation.md).
 
@@ -191,6 +229,8 @@ A PASS from Transfer Preflight covers the recorded fields and the named operatio
 Questions and bug reports are welcome in [GitHub Issues](https://github.com/srcmode/cellboundary/issues). You can also write to guynnglen9@gmail.com.
 
 If the tool flags something odd in your cohort, an issue with the redacted report is the fastest way to get a useful answer. Please do not attach raw patient data.
+
+External testers are especially welcome. The [external validation protocol](docs/external_validation.md) records the success criteria in advance, and `scripts/external_validation_kit.py` runs ten planted-defect scenarios with known expected outcomes on your machine in minutes, with an optional redacted inspect of your own cohort. Your data stays local.
 
 ## Citation and licence
 

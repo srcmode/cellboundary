@@ -1,0 +1,43 @@
+# Documentation index
+
+Tool documentation and research documentation are grouped separately, so
+using CellBoundary does not require reading the research record first.
+
+## Use the tool
+
+- [Installation](installation.md), extras, pinned requirements, and
+  building distributions. The core install has no third-party
+  dependencies.
+- [Transfer Preflight guide](transfer_preflight/guide.md), the full
+  guide to comparing two saved artifacts.
+- [Sample inspect report](../samples/inspect_report.md), what a report
+  looks like before you run anything.
+- [Main README](../README.md#start-here), quickstart, the thirteen
+  gates, checkpoint registry, and the sparse checkout that skips the
+  experiment archive.
+
+## Understand the checks
+
+- [Transfer Preflight validation summary](transfer_preflight/validation_summary.md)
+- [Identity check](transfer_preflight/identity_check.md)
+- [Truncation validation](transfer_preflight/truncation_validation.md)
+- [scGPT and Geneformer compatibility](transfer_preflight/scgpt_geneformer_compatibility.md)
+- [Runtime validation](transfer_preflight/runtime_validation.md)
+- [Review notes](transfer_preflight/review_notes.md)
+- [Acceptance test report](acceptance_test_report.md)
+
+## Review the research
+
+- [Experiment index](../experiments/README.md), one line per
+  experiment, including negative, flawed and corrected results.
+- [Research program](research_program.md)
+- [Scientific reproducibility audit](scientific_reproducibility_audit.md)
+- [Defect register](defect_register.md)
+- [Foundation model feasibility](foundation_model_feasibility.md)
+- [CB-010 pretraining overlap](cb010_pretraining_overlap.md)
+- [Unseen cohort candidates](unseen_cohort_candidates.md)
+- `preregistrations/`, registered protocols, written before the runs
+  they govern.
+- `literature/`, the literature position.
+- `provenance/`, pretraining-overlap evidence and unseen-cohort
+  limitations.

@@ -1,0 +1,46 @@
+name: External validation report
+description: Return an external validation kit run, with or without your own cohort
+title: "[external-validation] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing. Please do not attach raw patient data.
+        The kit report contains no gene, label, donor or file identity
+        strings from a real cohort. Protocol and predeclared success
+        criteria: docs/external_validation.md
+  - type: textarea
+    id: tester_report
+    attributes:
+      label: tester_report.md
+      description: Paste the full report the kit wrote, including your feedback answers.
+    validations:
+      required: true
+  - type: dropdown
+    id: own_cohort
+    attributes:
+      label: Did you run your own cohort?
+      options:
+        - "Yes, gate results are in the report"
+        - "No, planted scenarios only"
+        - "Tried, but could not complete it"
+    validations:
+      required: true
+  - type: textarea
+    id: surprising
+    attributes:
+      label: Anything surprising, wrong, or hard to interpret?
+      description: Name the gate and the evidence that supports a different result, if you have it. UNKNOWN means the proof is not there.
+    validations:
+      required: false
+  - type: dropdown
+    id: attribution
+    attributes:
+      label: May we quote this report?
+      options:
+        - "Yes, with attribution"
+        - "Yes, anonymously"
+        - "No"
+    validations:
+      required: true

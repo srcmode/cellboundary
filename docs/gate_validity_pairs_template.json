@@ -1,0 +1,86 @@
+{
+  "materiality_threshold": 0.05,
+  "pairs": [
+    {
+      "artifact_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "evidence_completion": false,
+      "operation": "saved_probability_reuse",
+      "outcome": null,
+      "pair_id": "GV-0001",
+      "same_analyst": true,
+      "stratum": "public",
+      "task": "cell_type_annotation",
+      "verdict": {
+        "evidence_integrity": "UNVERIFIED",
+        "freeze_hash": "sha256:ac68498db5003abb3db70d33ea7eac73bc6fb3c8590cf6dbf69bd28692c826cf",
+        "gates": {
+          "artifact_compatibility": "PASS",
+          "batch_confounders": "PASS",
+          "cell_identity": "PASS",
+          "checkpoint": "PASS",
+          "donor_leakage": "PASS",
+          "gene_vocabulary": "UNKNOWN",
+          "input_scale": "PASS",
+          "label_compatibility": "UNKNOWN",
+          "label_rejection": "PASS",
+          "manifest_completeness": "UNKNOWN",
+          "pretraining_overlap": "UNKNOWN",
+          "stability": "UNKNOWN",
+          "truncation": "PASS"
+        },
+        "overall": "UNKNOWN",
+        "recorded_at": "2027-01-01T00:00:00+00:00",
+        "report_hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "artifact_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_hash": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "evidence_completion": true,
+      "operation": "direct_embedding_comparison",
+      "outcome": {
+        "degradation": 0.09,
+        "material_failure": true,
+        "measured_at": "2027-01-10T00:00:00+00:00",
+        "metric": "donor_mean_macro_f1",
+        "n_donors": 24,
+        "outcome_script_hash": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "reference_near_chance": false,
+        "transfer_performance": 0.82,
+        "within_cohort_reference": 0.91
+      },
+      "pair_id": "GV-0002",
+      "same_analyst": false,
+      "stratum": "external",
+      "task": "cell_type_annotation",
+      "verdict": {
+        "evidence_integrity": "VERIFIED",
+        "freeze_hash": "sha256:6732d77cfd04796360bcacd3889e26e73e5ae50de6e26e9a6649e92ce3c7980f",
+        "gates": {
+          "artifact_compatibility": "PASS",
+          "batch_confounders": "PASS",
+          "cell_identity": "PASS",
+          "checkpoint": "PASS",
+          "donor_leakage": "FAIL",
+          "gene_vocabulary": "PASS",
+          "input_scale": "PASS",
+          "label_compatibility": "PASS",
+          "label_rejection": "PASS",
+          "manifest_completeness": "PASS",
+          "pretraining_overlap": "PASS",
+          "stability": "PASS",
+          "truncation": "PASS"
+        },
+        "overall": "FAIL",
+        "recorded_at": "2027-01-02T00:00:00+00:00",
+        "report_hash": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+      }
+    }
+  ],
+  "protocol_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "protocol_id": "gate-validity-prospective-v1",
+  "schema_version": "gate_validity_registry_v1"
+}

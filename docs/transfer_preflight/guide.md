@@ -98,7 +98,7 @@ Gene identifiers must be explicit for a gene PASS. Similar names across namespac
 
 ## Install tiers
 
-The core command line tool needs only Python 3.11 or newer standard library, with `PYTHONPATH=src`. Automatic h5ad inspection needs optional h5py from `requirements-manifest-builder.txt`. NPZ metadata inspection needs numpy. Parquet inspection needs optional pyarrow. Missing optional readers produce a clear install message and do not affect core preflight. Saved artifact validation additionally needs the minimal set in `requirements-preflight.txt` (numpy and pandas plus pandas companions including six, pinned except the tzdata lower bound, proved on Python 3.12.3). The full `requirements.txt` and foundation stack are not needed for either tier. Offline install of the minimal set still needs those wheels present locally.
+The core command line tool needs only Python 3.11 or newer standard library, with `PYTHONPATH=src`. Automatic h5ad inspection needs optional h5py from `requirements-manifest-builder.txt`. NPZ metadata inspection needs numpy. Parquet inspection needs optional pyarrow. Missing optional readers produce a clear install message and do not affect core preflight. Saved artifact validation also needs the minimal set in `requirements-preflight.txt` (numpy and pandas plus pandas companions including six, pinned except the tzdata lower bound, proved on Python 3.12.3). The full `requirements.txt` and foundation stack are not needed for either tier. Offline install of the minimal set still needs those wheels present locally.
 
 ## Command
 
