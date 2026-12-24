@@ -148,26 +148,32 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def _reject_constant(value: str) -> Any:
-    raise ValueError(f"non standard JSON constant in checkpoint metadata: {value}")
+    raise ValueError("non standard JSON constant in checkpoint metadata")
 
 
 def load_vocabulary_metadata(path: str | Path) -> dict[str, Any]:
     """Load a local vocabulary file as data and hash its exact bytes."""
     source = Path(path)
     if not source.is_file():
-        raise ValueError(f"checkpoint vocabulary file not found {source}")
+        raise ValueError("checkpoint vocabulary file not found")
     if source.stat().st_size > _MAX_METADATA_BYTES:
         raise ValueError("checkpoint vocabulary file exceeds the metadata size cap")
-    raw_bytes = source.read_bytes()
+    try:
+        raw_bytes = source.read_bytes()
+    except OSError as error:
+        raise ValueError("checkpoint vocabulary file could not be read") from error
     suffix = source.suffix.casefold()
     genes: list[str] = []
     duplicate_keys: list[str] = []
     if suffix == ".json":
-        data = json.loads(
-            raw_bytes.decode("utf-8"),
-            object_pairs_hook=_reject_duplicate_keys,
-            parse_constant=_reject_constant,
-        )
+        try:
+            data = json.loads(
+                raw_bytes.decode("utf-8"),
+                object_pairs_hook=_reject_duplicate_keys,
+                parse_constant=_reject_constant,
+            )
+        except (ValueError, UnicodeDecodeError) as error:
+            raise ValueError("checkpoint vocabulary JSON could not be parsed") from error
         if isinstance(data, dict):
             duplicate_keys = [str(key) for key in data.pop("__cellboundary_duplicate_keys__", [])]
             genes = [str(key) for key in data] + duplicate_keys
@@ -176,7 +182,10 @@ def load_vocabulary_metadata(path: str | Path) -> dict[str, Any]:
         else:
             raise ValueError("checkpoint vocabulary JSON must be an object or a list")
     elif suffix == ".csv":
-        text = raw_bytes.decode("utf-8")
+        try:
+            text = raw_bytes.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ValueError("checkpoint vocabulary CSV is not valid UTF-8") from error
         rows = list(csv.DictReader(text.splitlines()))
         if not rows and not text.strip():
             raise ValueError("checkpoint vocabulary CSV is empty")
@@ -189,7 +198,11 @@ def load_vocabulary_metadata(path: str | Path) -> dict[str, Any]:
             raise ValueError("checkpoint vocabulary CSV has no header")
         genes = [(row.get(field) or "").strip() for row in rows]
     else:
-        genes = [line.strip().split()[0] for line in raw_bytes.decode("utf-8").splitlines() if line.strip()]
+        try:
+            text = raw_bytes.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise ValueError("checkpoint vocabulary file is not valid UTF-8") from error
+        genes = [line.strip().split()[0] for line in text.splitlines() if line.strip()]
     genes = [gene for gene in genes if gene]
     if not genes:
         raise ValueError("checkpoint vocabulary file contains no genes")
@@ -210,18 +223,33 @@ def load_checkpoint_config_metadata(path: str | Path) -> dict[str, Any]:
     """
     source = Path(path)
     if not source.is_file():
-        raise ValueError(f"checkpoint config file not found {source}")
+        raise ValueError("checkpoint config file not found")
     if source.stat().st_size > _MAX_METADATA_BYTES:
         raise ValueError("checkpoint config file exceeds the metadata size cap")
-    raw_bytes = source.read_bytes()
-    data = json.loads(
-        raw_bytes.decode("utf-8"),
-        object_pairs_hook=_reject_duplicate_keys,
-        parse_constant=_reject_constant,
-    )
+    try:
+        raw_bytes = source.read_bytes()
+        data = json.loads(
+            raw_bytes.decode("utf-8"),
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_constant,
+        )
+    except (OSError, ValueError, UnicodeDecodeError) as error:
+        raise ValueError("checkpoint config JSON could not be read or parsed") from error
     if not isinstance(data, dict):
         raise ValueError("checkpoint config JSON must be an object")
     duplicate_keys = [str(key) for key in data.pop("__cellboundary_duplicate_keys__", [])]
+
+    def _nested_duplicates(value: Any) -> None:
+        if isinstance(value, dict):
+            duplicate_keys.extend(
+                str(key) for key in value.get("__cellboundary_duplicate_keys__", []))
+            for item in value.values():
+                _nested_duplicates(item)
+        elif isinstance(value, list):
+            for item in value:
+                _nested_duplicates(item)
+
+    _nested_duplicates(data)
     fields: dict[str, Any] = {}
     for name in _CONFIG_SCALAR_FIELDS:
         value = data.get(name)
@@ -242,12 +270,16 @@ def hash_checkpoint_file(path: str | Path) -> dict[str, Any]:
     """Hash a local checkpoint file without loading its contents."""
     source = Path(path)
     if not source.is_file():
-        raise ValueError(f"checkpoint file not found {source}")
+        raise ValueError("checkpoint file not found")
     digest = hashlib.sha256()
-    with source.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return {"file_name": source.name, "file_sha256": digest.hexdigest(), "size_bytes": source.stat().st_size}
+    try:
+        with source.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+        size = source.stat().st_size
+    except OSError as error:
+        raise ValueError("checkpoint file could not be read for hashing") from error
+    return {"file_name": source.name, "file_sha256": digest.hexdigest(), "size_bytes": size}
 
 
 def _check(
@@ -464,7 +496,11 @@ def verify_checkpoint_compatibility(
     contract_vocab_sha = contract.get("vocabulary_sha256")
     supplied_vocab_sha = (vocabulary_metadata or {}).get("file_sha256")
     if _present(contract_vocab_sha) and _present(supplied_vocab_sha):
-        if str(contract_vocab_sha).casefold() != str(supplied_vocab_sha).casefold():
+        if not _SHA256_RE.match(str(contract_vocab_sha)) or not _SHA256_RE.match(str(supplied_vocab_sha)):
+            version_outcome = "INCOMPATIBLE"
+            version_codes.append("VOCABULARY_FILE_SHA256_MALFORMED")
+            version_findings.append("A recorded vocabulary file digest is malformed.")
+        elif str(contract_vocab_sha).casefold() != str(supplied_vocab_sha).casefold():
             version_outcome = "INCOMPATIBLE"
             version_codes.append("VOCABULARY_FILE_SHA256_MISMATCH")
             version_findings.append("Supplied vocabulary file digest differs from the contract vocabulary digest.")
@@ -606,7 +642,11 @@ def verify_checkpoint_compatibility(
             # descriptive contract string. A class name contained in
             # the contract description is comparable. Anything else is
             # unresolved rather than assumed equivalent or different.
-            if _normalised_text(observed_architecture) in _normalised_text(contract_architecture):
+            observed_text = _normalised_text(observed_architecture)
+            if len(observed_text) >= 4 and re.search(
+                r"(?<![a-z0-9])" + re.escape(observed_text) + r"(?![a-z0-9])",
+                _normalised_text(contract_architecture),
+            ):
                 architecture_codes.append("ARCHITECTURE_CLASS_RECORDED_IN_CONTRACT")
                 architecture_findings.append("Observed architecture class is recorded in the contract architecture description.")
             else:
@@ -726,7 +766,11 @@ def verify_checkpoint_compatibility(
     expected_scale = contract.get("expected_input_scale") or contract.get("input_scale")
     candidate_scale = candidate.get("input_scale")
     expected_steps = contract.get("preprocessing_steps")
+    if isinstance(expected_steps, tuple):
+        expected_steps = list(expected_steps)
     candidate_steps = candidate.get("preprocessing_steps")
+    if isinstance(candidate_steps, tuple):
+        candidate_steps = list(candidate_steps)
     preprocessing_missing: list[str] = []
     if _present(expected_scale) and _present(candidate_scale) and expected_scale != candidate_scale:
         checks.append(_check(
@@ -779,7 +823,11 @@ def verify_checkpoint_compatibility(
     # is self reported identity, not verified identity.
     contract_sha = contract.get("checkpoint_sha256")
     observed_sha = observed.get("checkpoint_sha256") or candidate.get("checkpoint_sha256")
-    identity_basis = str(observed.get("checkpoint_sha256_basis") or ("observed_file_hash" if observed.get("checkpoint_sha256") else "candidate_declared" if candidate.get("checkpoint_sha256") else "none"))
+    # Agreement between two recorded digests is not a file hash. The
+    # observed_file_hash basis must be asserted explicitly by a caller
+    # that hashed an actual local checkpoint artifact, as inspect
+    # does. A digest merely present in observed metadata is declared.
+    identity_basis = str(observed.get("checkpoint_sha256_basis") or ("observed_declared" if observed.get("checkpoint_sha256") else "candidate_declared" if candidate.get("checkpoint_sha256") else "none"))
     contract_version = contract.get("model_version") or contract.get("version")
     observed_version = observed.get("model_version") or candidate.get("model_version") or candidate.get("version")
     identity_codes: list[str] = []

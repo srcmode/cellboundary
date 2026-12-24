@@ -465,5 +465,170 @@ class ExportedReportPrivacyTests(unittest.TestCase):
              if p.name.startswith(".transfer-preflight-")], [])
 
 
+
+@unittest.skipIf(h5py is None, "h5py optional dependency not installed")
+class SensitiveColumnNameTests(unittest.TestCase):
+    """Mission section 5 regression. Sensitive custom column names and
+    every other user supplied string must not survive any file in a
+    redacted inspect bundle, not only inspect_record.json."""
+
+    SECRETS = (
+        "patient_diagnosis_private", "internal_clinical_notes",
+        "restricted_donor_identifier", "secret_var_column",
+        "SECRETFILE", "SECRETVOCABGENE", "SECRETCONFIGARCH",
+        "SECRETSTEP", "SECRETORG", "SECRETVERSION", "SECRETMAPFILE",
+        "SECRETCHECKFILE", "SECRETCONFIGFILE", "SECRETVOCABFILE",
+        "secret_partition_value", "secret_batch_value",
+        "secret_label_value", "secret_donor_value",
+        "secret_cell_value", "secret_dup_key",
+    )
+
+    def write_sensitive_cohort(self, path):
+        with h5py.File(path, "w") as root:
+            obs = root.create_group("obs")
+            obs.attrs["_index"] = "_index"
+            obs.create_dataset("_index", data=np.array(
+                [f"secret_cell_value-{i}" for i in range(4)], dtype="S"))
+            obs.create_dataset("restricted_donor_identifier", data=np.array(
+                ["secret_donor_value-a"] * 2 + ["secret_donor_value-b"] * 2,
+                dtype="S"))
+            obs.create_dataset("patient_diagnosis_private", data=np.array(
+                ["secret_label_value-A"] * 2 + ["secret_label_value-B"] * 2,
+                dtype="S"))
+            obs.create_dataset("internal_clinical_notes", data=np.array(
+                ["secret_batch_value-1", "secret_batch_value-2"] * 2,
+                dtype="S"))
+            obs.create_dataset("split", data=np.array(
+                ["secret_partition_value"] * 2 + ["other_partition"] * 2,
+                dtype="S"))
+            obs.create_dataset("n_genes_by_counts",
+                               data=np.array([10, 20, 30, 40]))
+            obs.create_dataset("total_counts",
+                               data=np.array([1.0, 2.0, 3.0, 4.0]))
+            var = root.create_group("var")
+            var.attrs["_index"] = "_index"
+            var.create_dataset("_index", data=np.array(
+                ["SECRETVOCABGENE", "CD3D"], dtype="S"))
+            var.create_dataset("secret_var_column",
+                               data=np.array(["x", "y"], dtype="S"))
+            uns = root.create_group("uns")
+            uns.create_dataset("input_scale",
+                               data=np.array("raw_counts", dtype="S"))
+            root.create_dataset("X", data=np.zeros((4, 2)))
+
+    def test_sensitive_names_absent_from_every_redacted_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            cohort = base / "SECRETFILE-cohort.h5ad"
+            self.write_sensitive_cohort(cohort)
+            vocab = base / "SECRETVOCABFILE.json"
+            vocab.write_text(
+                '{"SECRETVOCABGENE": 0, "CD3D": 1, "SECRETVOCABGENE": 2}')
+            config = base / "SECRETCONFIGFILE.json"
+            config.write_text(
+                '{"architectures": ["SECRETCONFIGARCH"], '
+                '"hidden_size": 512, "secret_dup_key": 1, '
+                '"secret_dup_key": 2}')
+            checkpoint = base / "SECRETCHECKFILE.bin"
+            checkpoint.write_bytes(b"fixture weights hashed only")
+            mapping = base / "SECRETMAPFILE.csv"
+            mapping.write_text(
+                "source_id,target_id\nSECRETVOCABGENE,ENSG1\n")
+            out = base / "out"
+            _, record, _ = inspect_cohort(
+                cohort, "scgpt-blood", out,
+                donor_column="restricted_donor_identifier",
+                label_column="patient_diagnosis_private",
+                batch_column="internal_clinical_notes",
+                partition_column="split",
+                gene_id_column="secret_var_column",
+                checkpoint_vocab=vocab, checkpoint_config=config,
+                checkpoint_file=checkpoint, gene_mapping=mapping,
+                redacted=True, organism="SECRETORG",
+                vocabulary_version="SECRETVERSION",
+                preprocessing_steps=["SECRETSTEP"])
+            files = sorted(out.iterdir())
+            self.assertEqual(len(files), 6)
+            for path in files:
+                text = path.read_text()
+                for secret in self.SECRETS + (str(base),):
+                    self.assertNotIn(
+                        secret, text, f"{secret} leaked into {path.name}")
+            # Detected columns are pseudonym tokens, consistent with
+            # the available column tokens in the same bundle, and not
+            # a bare hash a reader can dictionary attack.
+            import hashlib
+            detected = record["detected_columns"]
+            for value in detected.values():
+                if value is not None:
+                    self.assertTrue(value.startswith("redacted_"))
+            self.assertIn(detected["donor"],
+                          record["available_obs_columns"])
+            bare = "redacted_" + hashlib.sha256(
+                b"restricted_donor_identifier").hexdigest()[:16]
+            self.assertNotEqual(detected["donor"], bare)
+            self.assertIn("not anonymization",
+                          record["redaction"]["pseudonymization"])
+
+    def test_redacted_tokens_differ_between_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            cohort = base / "cohort.h5ad"
+            self.write_sensitive_cohort(cohort)
+            tokens = []
+            for index in range(2):
+                _, record, _ = inspect_cohort(
+                    cohort, "scgpt-blood", base / f"out{index}",
+                    donor_column="restricted_donor_identifier",
+                    redacted=True)
+                tokens.append(record["detected_columns"]["donor"])
+            self.assertNotEqual(tokens[0], tokens[1])
+
+    def test_builder_redacted_fields_and_custom_partition(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            cohort = base / "SECRETFILE.h5ad"
+            self.write_sensitive_cohort(cohort)
+            manifest, record = build_manifest(cohort, BuilderOptions(
+                donor_column="restricted_donor_identifier",
+                label_column="patient_diagnosis_private",
+                batch_column="internal_clinical_notes",
+                partition_column="split",
+                hash_key=HASH_KEY,
+                redact_genes_and_labels=True,
+                redact_source_identity=True,
+                artifact_id="SECRETFILE-artifact",
+                dataset_id="SECRETFILE-dataset",
+                dataset_version="SECRETVERSION",
+                organism="SECRETORG",
+                preprocessing_steps=("SECRETSTEP",),
+                model_id="SECRETMODELID",
+                model_version="SECRETMODELVERSION",
+                model_architecture="SECRETMODELARCH",
+                training_vocabulary="SECRETTRAININGVOCAB",
+            ))
+            text = json.dumps(manifest) + json.dumps(record)
+            for secret in self.SECRETS + (
+                    "SECRETMODELID", "SECRETMODELVERSION",
+                    "SECRETMODELARCH", "SECRETTRAININGVOCAB", str(base)):
+                self.assertNotIn(secret, text)
+            self.assertTrue(
+                manifest["batch"]["batch_field"].startswith("redacted_"))
+            self.assertTrue(
+                manifest["batch"]["group_field"].startswith("redacted_"))
+
+    def test_missing_file_errors_do_not_echo_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "SECRETFILE-missing.h5ad"
+            with self.assertRaises(ManifestBuildError) as caught:
+                inspect_cohort(missing, "scgpt-blood",
+                               Path(tmp) / "out", redacted=True)
+            self.assertNotIn("SECRETFILE", str(caught.exception))
+            self.assertNotIn(str(tmp), str(caught.exception))
+            with self.assertRaises(ManifestBuildError) as caught:
+                build_manifest(missing, BuilderOptions(hash_key=HASH_KEY))
+            self.assertNotIn("SECRETFILE", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

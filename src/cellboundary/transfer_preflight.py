@@ -20,6 +20,7 @@ from typing import Any, Mapping, Sequence
 from .checkpoint_verification import verify_checkpoint_compatibility
 from .evidence_integrity import (
     assess_evidence,
+    provenance_missing_fields,
     utc_now_iso,
     validate_provenance_record,
 )
@@ -191,11 +192,11 @@ def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
         else:
             for name, part in partitions.items():
                 if not isinstance(part, Mapping):
-                    errors.append(f"cells.partitions.{name} must be an object")
+                    errors.append("cells.partitions entry must be an object")
                     continue
                 for field in ("cell_ids", "donor_ids"):
                     if field in part and (not isinstance(part[field], list) or not all(isinstance(x, (str, int)) and not isinstance(x, bool) for x in part[field])):
-                        errors.append(f"cells.partitions.{name}.{field} must be an array of strings or integers")
+                        errors.append(f"cells.partitions entry {field} must be an array of strings or integers")
     genes = manifest.get("genes") if isinstance(manifest.get("genes"), Mapping) else {}
     for field in ("ids", "unresolved_mappings"):
         if field in genes and (not isinstance(genes[field], list) or not all(isinstance(x, str) for x in genes[field])):
@@ -311,11 +312,11 @@ def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
         for name, part in partitions.items():
             if isinstance(part, Mapping):
                 if set(part) - {"cell_ids", "donor_ids"}:
-                    errors.append(f"cells.partitions.{name} contains unknown fields")
+                    errors.append("cells.partitions entry contains unknown fields")
                 for field in ("cell_ids", "donor_ids"):
                     values = part.get(field)
                     if isinstance(values, list) and len(values) != len(set(map(str, values))):
-                        errors.append(f"cells.partitions.{name}.{field} contains duplicates")
+                        errors.append(f"cells.partitions entry {field} contains duplicates")
     # Empty identifiers and empty label definitions carry no identity or meaning.
     for path, values in (("cells.ids", cells.get("ids")), ("cells.donor_ids", cells.get("donor_ids")),
                          ("genes.ids", genes.get("ids")), ("genes.unresolved_mappings", genes.get("unresolved_mappings")),
@@ -357,13 +358,13 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     data: dict[str, Any] = {}
     for key, value in pairs:
         if key in data:
-            raise ValueError(f"duplicate JSON key in manifest: {key}")
+            raise ValueError("duplicate JSON key in manifest or report")
         data[key] = value
     return data
 
 
 def _reject_json_constant(value: str) -> Any:
-    raise ValueError(f"non standard JSON constant in manifest: {value}")
+    raise ValueError("non standard JSON constant in manifest or report")
 
 
 def load_manifest(path: str | Path) -> dict[str, Any]:
@@ -1640,6 +1641,15 @@ def validate_report(report: Mapping[str, Any]) -> list[str]:
                     errors.append("version 1.3 gates must record unique machine reason codes")
                 elif f"{str(gate.get('gate')).upper()}_{gate.get('result')}" not in codes:
                     errors.append("gate reason codes must include the gate result code")
+                elif not set(codes).issubset({
+                    f"{str(gate.get('gate')).upper()}_{gate.get('result')}",
+                    "CRITICAL_INFORMATION_MISSING",
+                    "GATE_EVIDENCE_MISSING_FROM_ONE_OR_BOTH_ARTIFACTS",
+                }):
+                    errors.append("gate reason codes contain an unrecognised code")
+                elif bool(gate.get("missing_information")) != (
+                    "CRITICAL_INFORMATION_MISSING" in codes):
+                    errors.append("gate reason codes do not match missing information")
             by_side = gate.get("evidence_refs_by_side")
             if by_side is not None:
                 if (not isinstance(by_side, Mapping) or set(by_side) != {"reference", "candidate"}
@@ -1753,7 +1763,42 @@ def validate_report(report: Mapping[str, Any]) -> list[str]:
             errors.append("evidence_integrity status does not match items")
         if evidence.get("independently_verified") is not (evidence_status == "VERIFIED"):
             errors.append("evidence independently_verified must match status")
+        item_bases = {item.get("verification_basis") for item in items}
+        expected_basis = (
+            "independent_recomputation"
+            if item_bases == {"independent_recomputation"}
+            else "self_reported" if "self_reported" in item_bases else "none")
+        if evidence.get("verification_basis") != expected_basis:
+            errors.append("evidence verification basis does not match items")
+        if evidence.get("self_reported") is not (expected_basis == "self_reported"):
+            errors.append("evidence self_reported must match verification basis")
+        if evidence.get("schema_version") != "1.0":
+            errors.append("evidence_integrity schema_version must be 1.0")
+        if evidence.get("reason_codes") != sorted(
+            {code for item in items for code in item.get("reason_codes", [])
+             if isinstance(code, str)}):
+            errors.append("evidence reason codes do not match items")
+        if not _string_list(evidence.get("corrective_actions")):
+            errors.append("evidence corrective actions must be an array of strings")
         for item in items:
+            if item.get("ref") is not None and not (
+                isinstance(item.get("ref"), str) and item["ref"].strip()):
+                errors.append("evidence item ref must be null or a non empty string")
+            for digest_field in ("expected_sha256", "observed_sha256"):
+                if item.get(digest_field) is not None and not _is_sha256(item.get(digest_field)):
+                    errors.append("evidence item digests must be null or sha256")
+            provenance = item.get("provenance")
+            if provenance is not None and not isinstance(provenance, Mapping):
+                errors.append("evidence item provenance must be null or an object")
+            elif isinstance(provenance, Mapping) and provenance:
+                if item.get("ref") is not None and provenance.get("ref") != item.get("ref"):
+                    errors.append("evidence item ref does not match provenance ref")
+                recorded = provenance.get("sha256")
+                if isinstance(recorded, str) and recorded.strip() and (
+                    item.get("expected_sha256") != recorded.strip().lower()):
+                    errors.append("evidence expected digest does not match provenance")
+                if item.get("missing_provenance_fields") != provenance_missing_fields(provenance):
+                    errors.append("evidence missing provenance fields do not match provenance")
             if item.get("status") not in ("VERIFIED", "UNVERIFIED", "MISSING", "INVALID"):
                 errors.append("evidence item status is not recognised")
             if item.get("verification_basis") not in ("independent_recomputation", "self_reported", "none"):
@@ -1798,6 +1843,22 @@ def validate_report(report: Mapping[str, Any]) -> list[str]:
             errors.append("checkpoint compatibility status does not match checks")
         if checkpoint.get("downloads_used") is not False or checkpoint.get("untrusted_code_executed") is not False or checkpoint.get("weights_loaded") is not False:
             errors.append("checkpoint verification must record no downloads, untrusted code, or weights loaded")
+        if checkpoint.get("outcome", checkpoint_status) != checkpoint_status:
+            errors.append("checkpoint outcome does not match status")
+        if checkpoint.get("schema_version") != "1.0" or checkpoint.get("metadata_only") is not True:
+            errors.append("checkpoint verification must record schema 1.0 metadata only")
+        if checkpoint.get("comparison_basis") not in (
+            "observed_checkpoint_metadata", "recorded_manifest_comparison"):
+            errors.append("checkpoint comparison basis is not recognised")
+        if checkpoint.get("reason_codes") != sorted(
+            {code for check in checks for code in check.get("reason_codes", [])}):
+            errors.append("checkpoint reason codes do not match checks")
+        if sorted(checkpoint.get("missing_information") or []) != sorted(
+            {item for check in checks for item in check.get("missing_information", [])}):
+            errors.append("checkpoint missing information does not match checks")
+        if set(checkpoint.get("corrective_actions") or []) != {
+            action for check in checks for action in check.get("corrective_actions", [])}:
+            errors.append("checkpoint corrective actions do not match checks")
 
     if report.get("overall_disposition") == "PASS":
         if any(gate.get("result") != "PASS" for gate in gates if isinstance(gate, Mapping)):
@@ -1834,6 +1895,30 @@ def validate_report(report: Mapping[str, Any]) -> list[str]:
             errors.append("report_quality critical unknown gates must match gates")
         if quality.get("evidence_status") != evidence_status or quality.get("checkpoint_compatibility_status") != checkpoint_status:
             errors.append("report_quality evidence and checkpoint status must match sections")
+        if isinstance(evidence, Mapping) and quality.get(
+            "evidence_verification_basis") != evidence.get("verification_basis"):
+            errors.append("report_quality evidence basis must match evidence section")
+        if isinstance(identities, Mapping) and identities:
+            if quality.get("dataset_identities") != {
+                side: {field: identity.get(field) for field in (
+                    "dataset_id", "dataset_version", "organism")}
+                for side, identity in identities.items()
+            }:
+                errors.append("report_quality dataset identities must match identities")
+            if quality.get("checkpoint_identities") != {
+                side: {field: identity.get(field) for field in (
+                    "checkpoint_id", "checkpoint_version", "checkpoint_sha256")}
+                for side, identity in identities.items()
+            }:
+                errors.append("report_quality checkpoint identities must match identities")
+        expected_reproducibility = (
+            "UNKNOWN" if evidence_status in ("INVALID", "MISSING")
+            or checkpoint_status == "INCOMPATIBLE"
+            else "REPRODUCIBLE" if evidence_status == "VERIFIED"
+            and checkpoint_status == "COMPATIBLE"
+            else "PARTIALLY_REPRODUCIBLE")
+        if quality.get("reproducibility_status") != expected_reproducibility:
+            errors.append("report_quality reproducibility status does not match evidence and checkpoint status")
         if quality.get("warnings") != warnings:
             errors.append("report_quality warnings must match report warnings")
         if quality.get("framework_name") != FRAMEWORK_NAME or quality.get("framework_version") != FRAMEWORK_VERSION or quality.get("report_schema_version") != SCHEMA_VERSION or quality.get("generated_at") != generated_at:
@@ -1855,6 +1940,24 @@ def validate_report(report: Mapping[str, Any]) -> list[str]:
         errors.append("top level reason codes must match report_quality")
     elif f"OVERALL_{report.get('overall_disposition')}" not in reason_codes:
         errors.append("reason codes must include overall disposition code")
+    if version == SCHEMA_VERSION and _string_list(reason_codes, allow_empty=False):
+        derived_codes = (
+            {code for gate in gates if isinstance(gate, Mapping)
+             for code in gate.get("reason_codes", [])}
+            | set(evidence.get("reason_codes", []) if isinstance(evidence, Mapping) else [])
+            | set(checkpoint.get("reason_codes", []) if isinstance(checkpoint, Mapping) else [])
+            | {f"OVERALL_{report.get('overall_disposition')}"}
+        )
+        allowed_extra = {
+            "PASS_BLOCKED_BY_CHECKPOINT_COMPATIBILITY_NOT_COMPATIBLE",
+            "PASS_BLOCKED_BY_EVIDENCE_INVALID_OR_MISSING",
+            "PASS_BLOCKED_BY_EVIDENCE_UNVERIFIED",
+            "LEGACY_REPORT_MIGRATED",
+            "LEGACY_TIMESTAMP_MISSING",
+        }
+        if not derived_codes.issubset(set(reason_codes)) or not (
+            set(reason_codes) - derived_codes).issubset(allowed_extra):
+            errors.append("reason codes do not match gates, evidence and checkpoint sections")
     return errors
 
 

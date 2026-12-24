@@ -42,6 +42,9 @@ using CellBoundary does not require reading the research record first.
   experiment, including negative, flawed and corrected results.
 - [Research program](research_program.md)
 - [Scientific reproducibility audit](scientific_reproducibility_audit.md)
+- [Provenance reconciliation](provenance_reconciliation.md), hash
+  mismatches, the CB-024-R1 Brier definition, split verdicts and the
+  AIDA recomputation, each classified
 - [Defect register](defect_register.md)
 - [Foundation model feasibility](foundation_model_feasibility.md)
 - [CB-010 pretraining overlap](cb010_pretraining_overlap.md)

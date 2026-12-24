@@ -96,6 +96,8 @@ Performance evidence, the tutorial, the external validation kit,
 the CI summary and the gate validity registry are scripts in a
 checkout, not installed commands.
 
+Checkpoint verification keeps missing metadata apart from a real mismatch. Missing comparable values stay UNKNOWN. Recorded values that contradict each other are INCOMPATIBLE. Verification reads local metadata as data. It does not download model code, execute downloaded code, or load checkpoint weights. A checkpoint file you supply is hashed as bytes. A config file you supply is parsed as JSON, and only allowlisted scalar fields are kept.
+
 ```bash
 cellboundary inspect cohort.h5ad --checkpoint scgpt-blood
 cellboundary preflight --reference reference.json --candidate candidate.json --json-out report.json --markdown-out report.md --evidence-base evidence
@@ -126,9 +128,9 @@ Inspect runs on your machine. There is no network call and no telemetry.
 
 For an h5ad file it reads obs and var metadata and detected genes per cell metadata such as `n_genes_by_counts`. From uns it reads only allowlisted scalar input scale keys. Those keys are `input_scale`, `expression_scale`, `preprocessing_input_scale` and `scale`, and only when the value is a recognised documented scale. Every other uns entry stays unread. Its value and key name are not copied into outputs. It never reads X count values. It also leaves raw values, layer values, embedding values and obsp values alone. If you select an embedding entry, only its shape is used.
 
-Default inspect output also records the source file name as dataset identity, available obs and var column names, detected columns, and total counts metadata distribution when present. Redacted mode hashes column names and source identity.
+Default inspect output also records the source file name as dataset identity, available obs and var column names, detected columns, and total counts metadata distribution when present. Redacted mode replaces column names, detected column names, gene and label strings, custom partition values, supplied file names and source identity with keyed pseudonym tokens in every generated file. The run key is not saved, so the tokens cannot be dictionary attacked from the bundle. This is pseudonymization, not anonymization. Equal values share a token within one bundle, and counts, shapes and timing can still identify a cohort, so review a redacted bundle before sharing it.
 
-Donor, label, batch and partition columns are picked up from common names. You can name them yourself when your file uses different labels. Cell and donor identifiers are hashed with a key made for that run. The key is not saved. Add `--redacted` when you want gene and label strings hashed too.
+Donor, label, batch and partition columns are picked up from common names. You can name them yourself when your file uses different labels. Cell and donor identifiers are hashed with a key made for that run. The key is not saved. Add `--redacted` when you want that pseudonymization applied across the whole bundle.
 
 Some things cannot be derived from metadata. Checkpoint provenance is one. Preprocessing history is another. Pretraining overlap for your cohort is a third. Those stay UNKNOWN until you supply evidence. The tool will not guess.
 
@@ -137,8 +139,6 @@ Some things cannot be derived from metadata. Checkpoint provenance is one. Prepr
 Four checkpoint contracts are built in. They are `scgpt-blood`, `scgpt-human`, `geneformer-v1-10m` and `geneformer-v2-104m`. Only fields we could verify are recorded.
 
 Exact vocabulary overlap needs the checkpoint vocabulary file from your own copy of the model. No verified vocabulary list is bundled here, so overlap stays UNKNOWN without it.
-
-Checkpoint verification keeps missing metadata apart from a real mismatch. Missing comparable values stay UNKNOWN. Recorded values that contradict each other are INCOMPATIBLE. Verification reads local metadata as data. It does not download model code, execute downloaded code, or load checkpoint weights. A checkpoint file you supply is hashed as bytes. A config file you supply is parsed as JSON, and only allowlisted scalar fields are kept.
 
 ```bash
 cellboundary inspect cohort.h5ad --checkpoint scgpt-blood \
@@ -179,7 +179,7 @@ CB-024-R1 tested frozen scGPT blood and Geneformer V1-10M representations agains
 
 Logistic regression scored 0.9793 accuracy. scGPT scored 0.9554. Geneformer scored 0.9347. Donor mean gaps against logistic were minus 0.0240 for scGPT and minus 0.0448 for Geneformer.
 
-Read that result with its limits. Singapore donors made up 46.8 percent of the allocation. Country results are descriptive only. The claim is pooled and tied to this allocation.
+Read that result with its limits. Singapore donors made up 46.8 percent of the allocation. Country results are descriptive only. The claim is pooled and tied to this allocation. The 47 donors and their source rows are disjoint from the earlier AIDA pilot, but 37 library identifiers are shared with it, so this is new donor evidence inside the same asset, not an independent cohort. CB-024-R1 reports Brier as a mean over the 8 classes where the other AIDA experiments report the sum, so multiply by 8 before comparing Brier across experiments. See the [provenance reconciliation](docs/provenance_reconciliation.md).
 
 Still, the lesson is hard to ignore. A foundation model embedding is not automatically better than a simple count baseline. And a saved artifact is not automatically safe to reuse somewhere else. You need the evidence about genes, labels, checkpoint, preprocessing, truncation, donor splits and pretraining overlap. Transfer Preflight is where we put that check.
 
@@ -187,7 +187,7 @@ Still, the lesson is hard to ignore. A foundation model embedding is not automat
 
 We also tested whether ranked folding windows can repair scGPT truncation loss without retraining. The work used the same frozen Kang, Wilk and AIDA subsets.
 
-On AIDA, expression mass pooling lifted scGPT from 0.9554 to 0.9625 accuracy and improved calibration. It still trailed logistic regression at 0.9793. Across 47 donors the record was 7 wins, 8 ties and 32 losses. Uniform pooling failed at 0.9449.
+On AIDA, expression mass pooling lifted scGPT from 0.9554 to 0.9625 accuracy and lowered ECE from 0.0152 to 0.0116. It still trailed logistic regression at 0.9793. Across 47 donors the record was 7 wins, 8 ties and 32 losses. Uniform pooling scored 0.9449, below plain scGPT. The folding probability files carry no row identity, so those numbers recompute by joining them to the frozen CB-024-R1 row order, as recorded in the [provenance reconciliation](docs/provenance_reconciliation.md).
 
 On Wilk, second stage folding scored 0.9310 against logistic at 0.8962. That looks good until you ask about pretraining overlap. Overlap there is unverified, so we do not call it a clean unseen cohort win.
 
@@ -199,7 +199,7 @@ The early PBMC work set the protocol. CB-001 used PBMC3k. CB-002 used Kang. CB-0
 
 CB-004 was a clear negative result. Frozen Geneformer V1-10M trailed logistic regression on Kang at 0.8337 against 0.8901 and on Wilk at 0.8752 against 0.8962. Calibration was worse in both.
 
-CB-010 was mixed. scGPT scored 0.8617 on Kang against logistic at 0.8901. On Wilk scGPT scored 0.9243 against logistic at 0.8962, with pretraining overlap unverified. Independent review recomputed the metrics from saved predictions and passed with limitations.
+CB-010 was mixed. scGPT scored 0.8617 on Kang against logistic at 0.8901. On Wilk scGPT scored 0.9243 against logistic at 0.8962, with pretraining overlap probable for Wilk and not confirmed either way. The accuracies recompute from saved predictions. The validation record is split. Its scientific audit verdict is REQUIRES_REVISION. A later parity record established Tier 1 identical tensor encoder parity on 32 fixed cells, PASS WITH LIMITATIONS, while Tier 2 official end to end equivalence was not established. The Wilk gain is not clean unseen cohort generalisation.
 
 CB-011 looked at truncation. Cohort accuracy stayed stable below the 0.01 materiality threshold. Individual truncated cell predictions still flipped often enough to matter in several arms. That gap between a calm cohort number and unstable cell level calls is exactly the sort of reuse risk this project cares about. The result is PASS WITH LIMITS.
 

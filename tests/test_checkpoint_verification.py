@@ -54,6 +54,7 @@ def candidate(**overrides):
 def observed(**overrides):
     values = {
         "checkpoint_sha256": "b" * 64,
+        "checkpoint_sha256_basis": "observed_file_hash",
         "model_version": "fixture-v1",
         "config": {
             "fields": {
@@ -222,6 +223,47 @@ class CheckpointVerificationTests(unittest.TestCase):
 
     def test_registry_contracts_are_structurally_valid(self):
         self.assertEqual(validate_registry(), [])
+
+
+    def test_declared_digest_without_file_basis_is_unknown(self):
+        # Manifest agreement alone is not strict artifact verification.
+        declared = observed()
+        declared.pop("checkpoint_sha256_basis")
+        result = verify(observed=declared)
+        self.assertEqual(
+            check(result, "checkpoint_identity")["outcome"], "UNKNOWN")
+        self.assertIn(
+            "CHECKPOINT_DIGEST_SELF_REPORTED_NOT_RECOMPUTED",
+            result["reason_codes"])
+        self.assertEqual(result["status"], "UNKNOWN")
+
+    def test_architecture_substring_and_malformed_vocab_digest(self):
+        weak = observed()
+        weak["config"]["fields"]["architectures"] = ["e"]
+        result = verify(observed=weak)
+        self.assertNotEqual(
+            check(result, "architecture_config")["outcome"], "COMPATIBLE")
+        malformed = verify(vocabulary_metadata={"file_sha256": "not-a-digest"})
+        self.assertEqual(
+            check(malformed, "vocabulary_version")["outcome"],
+            "INCOMPATIBLE")
+        self.assertIn(
+            "VOCABULARY_FILE_SHA256_MALFORMED", malformed["reason_codes"])
+
+    def test_missing_artifact_errors_do_not_echo_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "SECRETCHECKFILE.bin"
+            for loader in (hash_checkpoint_file, load_vocabulary_metadata,
+                           load_checkpoint_config_metadata):
+                with self.assertRaises(ValueError) as caught:
+                    loader(missing)
+                self.assertNotIn("SECRETCHECKFILE", str(caught.exception))
+                self.assertNotIn(tmp, str(caught.exception))
+            config = Path(tmp) / "config.json"
+            config.write_text(
+                '{"hidden_size": 256, "nested": {"a": 1, "a": 2}}')
+            loaded = load_checkpoint_config_metadata(config)
+            self.assertIn("a", loaded["duplicate_json_keys"])
 
 
 if __name__ == "__main__":

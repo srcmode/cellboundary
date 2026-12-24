@@ -221,20 +221,29 @@ flawed evidence. CB-019 is the corrected record. Baseline accuracy 0.9909
 is in sample for the head in both, so only paired deletion contrasts are
 interpretable.
 
-### 9. CB-010 validation remains REQUIRES_REVISION
+### 9. CB-010 validation verdicts are split
 
 CB-010 headline accuracies reproduce from saved predictions. The
-validation record still says official scGPT parity was not established,
-Tier 1 and Tier 2 official execution did not run, GELU versus ReLU is
-untested, and an earlier truncation count of 614 Wilk cells was corrected
-to 612 actually truncated cells. Parity prediction columns in the first
-CSV are incomplete. This audit recomputed parity file accuracies on 32
-cells, Kang saved 0.7500 and Wilk saved 0.9375, but no reported accuracy
-exists to verify them against. Software correctness of the local scGPT
-reimplementation against the official implementation is UNVERIFIED.
-Pretraining overlap is probable for Wilk and probable exclusion for Kang.
-Neither is confirmed. The Wilk scGPT gain must not be called clean unseen
-cohort generalisation.
+validation directory holds two records that must be quoted together.
+The scientific audit verdict is REQUIRES_REVISION. In that record
+official scGPT parity was not established, Tier 1 and Tier 2 official
+execution did not run because the official package import failed, and
+an earlier truncation count of 614 Wilk cells was corrected to 612
+actually truncated cells. A later v2 parity record in the same
+directory, verdict PASS_WITH_LIMITATIONS, establishes Tier 1
+identical tensor encoder parity on 32 fixed cells, encoder tensors
+exact 153 of 153 and prediction agreement 32 of 32, under the pinned
+official commit, package, torch version and CPU fallback. The same v2
+record states Tier 2 end to end equivalence was not established, with
+prediction agreement 30 of 32 against saved. Parity prediction
+columns in the first CSV are incomplete. This audit recomputed parity
+file accuracies on 32 cells, Kang saved 0.7500 and Wilk saved 0.9375,
+but no reported accuracy exists to verify them against. Encoder
+parity on 32 cells is supported. Official preprocessing equivalence
+is UNVERIFIED. Pretraining overlap is probable for Wilk and probable
+exclusion for Kang. Neither is confirmed. The Wilk scGPT gain must
+not be called clean unseen cohort generalisation. See
+`docs/provenance_reconciliation.md` for hashes.
 
 ### 10. Empty, bytecode only and schema limited artifacts
 
@@ -308,7 +317,7 @@ cohort generalisation.
   vocab SHA256
   `9b8df99caf1da1d58f0b7c7f871c64b75f2c5fba256d1f18fe14b29c4529e64c`.
   This is a reupload of bowang-lab weights with a narrow local encoder
-  reimplementation. Official parity is UNVERIFIED, as above.
+  reimplementation. Tier 1 identical tensor encoder parity was later established on 32 cells. Tier 2 end to end equivalence was not, as above.
 - Logistic baseline. No checkpoint. Multinomial logistic regression on
   log normalised counts, usually top 2000 genes selected inside training
   donors, with scaler and head fitted on training donors only where the
@@ -375,8 +384,8 @@ intervals are UNVERIFIED by this audit.
 | CB-007 | Kang subset, 8 donors, 1206 cells, marker deletion | Reported only. Baseline 0.9909, all marker deletion 0.8806, random matched 0.9710. Specificity positive all lineages | UNVERIFIED, no saved predictions. Flawed marker token set. Superseded by CB-019 with identical numbers for the reason stated above | No CI recorded | No predictions, limitations file, audit or sha256 file. In sample head baseline |
 | CB-008 | CB-004 pilot errors, failure geometry | Reported only. Error AUROC Kang confidence 0.7830, geometry 0.8468, combined 0.8555. Wilk 0.8609, 0.8828, 0.8988 | UNVERIFIED, geometry tables saved but no prediction file with labels and scores in a schema the script can recompute | No CI recorded | No limitations file, audit, sha256 file or per donor table. Errors defined against annotation labels |
 | CB-009 | Nested leave one donor out conformal, Kang and Wilk pilot | Reported only. Coverage about 0.900 to 0.909 across methods. Temperature scaling cuts ECE sharply | UNVERIFIED, no saved predictions. Quantile flaw disclosed by successors. Interpretation overstrong as stated above | No CI recorded | No predictions, limitations file, audit or sha256 file. Superseded by CB-022 and CB-023 |
-| CB-010 | Kang 2567 and Wilk 2100 pilot cells, leave one donor out | scGPT Kang 0.8617, logistic 0.8901, Geneformer from CB-004 0.8337. scGPT Wilk 0.9243, logistic 0.8962, Geneformer 0.8752 | REPRODUCED for accuracy family. No full probabilities in the prediction file | Donor mean scGPT Kang 0.8603, Wilk 0.9231. Paired donor bootstrap CI recorded, UNVERIFIED | No limitations file, audit, sha256 file or per donor table. Wilk overlap probable. Official parity UNVERIFIED |
-| CB-010-validation | 32 parity cells plus overlap and truncation records | Recomputed saved accuracy Kang 0.7500, Wilk 0.9375 on 16 cells each. No reported accuracy to match | UNVERIFIED against reported accuracy. Verdict REQUIRES_REVISION preserved | No CI | No metrics, metadata, manifests, environment, analysis report, limitations, audit or sha256 file in directory. Parity not established |
+| CB-010 | Kang 2567 and Wilk 2100 pilot cells, leave one donor out | scGPT Kang 0.8617, logistic 0.8901, Geneformer from CB-004 0.8337. scGPT Wilk 0.9243, logistic 0.8962, Geneformer 0.8752 | REPRODUCED for accuracy family. No full probabilities in the prediction file | Donor mean scGPT Kang 0.8603, Wilk 0.9231. Paired donor bootstrap CI recorded, UNVERIFIED | No limitations file, audit, sha256 file or per donor table. Wilk overlap probable. Tier 1 parity established on 32 cells, Tier 2 equivalence not established |
+| CB-010-validation | 32 parity cells plus overlap and truncation records | Recomputed saved accuracy Kang 0.7500, Wilk 0.9375 on 16 cells each. No reported accuracy to match | UNVERIFIED against reported accuracy. Scientific audit REQUIRES_REVISION and v2 parity audit PASS_WITH_LIMITATIONS both preserved | No CI | No metrics, metadata, manifests, environment, analysis report, limitations, audit or sha256 file in directory. Tier 1 parity established on 32 cells, Tier 2 equivalence not established |
 | CB-011 | Truncation sensitivity, Kang 2567 and Wilk 2100, 16 arm and head combinations per cohort | Reference scGPT Kang 0.8617, Wilk 0.9243. Arm accuracy range Kang 0.8617 to 0.8672, Wilk 0.9176 to 0.9267 | REPRODUCED, including full probabilities. Audit verdict PASS_WITH_LIMITATIONS in saved record | Donor bootstrap CI recorded per arm, UNVERIFIED by this audit | No limitations file, sha256 file, fold manifest or per donor table. Cohort stability does not imply per cell stability. Truncated cell flips remain material in several arms |
 | CB-012 | Runtime benchmark, 96 Wilk pilot cells | Reported only. scGPT 2.732 seconds per cell, Geneformer 0.830. Median cosine to saved embeddings scGPT 0.997446, Geneformer 1.000000 | UNVERIFIED by prediction recomputation. Runtime record only | No CI | No predictions or sha256 file. Seeded binning depends on subset row index |
 | CB-013 | AIDA acquisition verification, no download | Reported only. Decision CONDITIONAL_GO_METADATA_ONLY, full extraction NO GO, 1265624 cells, 619 healthy donors, 6 controls | UNVERIFIED fields listed in its own metrics. Later pinning in CB-015 supersedes asset identity | No CI | Exact asset identity was UNVERIFIED at this stage by its own record |
@@ -544,8 +553,10 @@ programme, correct flags and argmax agree, probability rows sum to 1, and
 checksum files mostly verify. Weak points are provenance, not arithmetic.
 Two sha256 mismatches, one stale CB-027 input hash, object array NPZ,
 NaN inner probability schema, probability files without row identity, an
-empty directory and a bytecode only directory. Official scGPT parity is
-UNVERIFIED, so local encoder correctness against upstream remains open.
+empty directory and a bytecode only directory. Tier 1 identical tensor
+encoder parity is established on 32 fixed cells, so local encoder
+correctness against upstream is supported within that scope. Tier 2
+official preprocessing equivalence remains UNVERIFIED.
 
 Statistical reproducibility. Strong where full probabilities, donors,
 seeds and manifests are saved, especially AIDA CB-015, CB-018 and
@@ -600,9 +611,10 @@ where overlap is probable.
    manifest hash, preserving the stale recorded hash.
 5. Brier definition erratum for CB-024-R1 stating average over classes,
    with sum over classes values alongside for cross experiment comparison.
-6. Official scGPT parity execution in a compatible environment, or a
-   permanent statement that local reimplementation results are not
-   official implementation results.
+6. Tier 2 official preprocessing decomposition, or a permanent
+   statement that local preprocessing results are not official end to
+   end implementation results. Tier 1 encoder parity on 32 cells is
+   already recorded and does not cover preprocessing.
 7. Pretraining corpus membership evidence at dataset or donor level for
    scGPT blood and Geneformer V1, or permanent UNKNOWN labelling wherever
    Wilk and Kang gains are quoted.

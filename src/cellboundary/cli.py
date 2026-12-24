@@ -191,7 +191,7 @@ def run_auto_pair(args: argparse.Namespace) -> int:
     (out / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     (out / "report.md").write_text(render_markdown(report))
     if args.redacted:
-        redacted = redact_report(report)
+        redacted = redact_report(report, hash_key=key)
         (out / "report.redacted.json").write_text(
             json.dumps(redacted, indent=2, sort_keys=True) + "\n")
         (out / "report.redacted.md").write_text(render_markdown(redacted))
@@ -276,7 +276,7 @@ def build_parser() -> argparse.ArgumentParser:
     inspect.add_argument("--allow-unmatched-genes", action="store_true", help="Record that candidate genes outside the checkpoint vocabulary are dropped under a documented policy.")
     inspect.add_argument("--require-verified-evidence", action="store_true", help="Kept for compatibility. PASS always requires VERIFIED evidence, with or without this flag.")
     inspect.add_argument("--organism", help="Organism name recorded as supplied evidence.")
-    inspect.add_argument("--redacted", action="store_true", help="Hash gene, label and source file identity strings in outputs.")
+    inspect.add_argument("--redacted", action="store_true", help="Pseudonymize gene, label, column name and source identity strings in every output with keyed tokens. Pseudonymization is not anonymization.")
 
     preflight = sub.add_parser(
         "preflight",
@@ -297,7 +297,7 @@ def build_parser() -> argparse.ArgumentParser:
     auto.add_argument("--candidate", required=True, type=Path, help="Candidate h5ad csv npz or parquet file.")
     auto.add_argument("--out-dir", type=Path, default=Path("preflight-out"), help="Output directory. Default preflight-out.")
     auto.add_argument("--operation", default="bounded_pipeline_comparison", choices=OPERATIONS, help="Named reuse operation. Default bounded_pipeline_comparison. This differs from preflight, which defaults to direct embedding comparison.")
-    auto.add_argument("--redacted", action="store_true", help="Also write a redacted report and hash gene, label and source identity strings.")
+    auto.add_argument("--redacted", action="store_true", help="Also write a redacted report and pseudonymize gene, label, column name and source identity strings with keyed tokens. Pseudonymization is not anonymization.")
     add_builder_arguments(auto)
 
     manifest = sub.add_parser(

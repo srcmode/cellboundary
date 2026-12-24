@@ -310,5 +310,41 @@ class ReportQualityTests(unittest.TestCase):
             self.assertEqual(verify_report_evidence(report, out)["status"], "MISSING")
 
 
+    def test_cross_section_tampering_is_detected(self):
+        report = pair()
+        self.assertEqual(report["overall_disposition"], "PASS")
+        self.assertEqual(validate_report(report), [])
+
+        def tampered(mutate):
+            changed = copy.deepcopy(report)
+            mutate(changed)
+            return validate_report(changed)
+
+        cases = [
+            lambda r: r["report_quality"]["dataset_identities"][
+                "candidate"].update(dataset_id="tampered"),
+            lambda r: r["report_quality"].update(
+                evidence_verification_basis="self_reported"),
+            lambda r: r["report_quality"].update(
+                reproducibility_status="PARTIALLY_REPRODUCIBLE"),
+            lambda r: r["evidence_integrity"].update(reason_codes=[]),
+            lambda r: r["evidence_integrity"].update(
+                verification_basis="self_reported"),
+            lambda r: r["checkpoint_compatibility"].update(reason_codes=[]),
+            lambda r: r["checkpoint_compatibility"].update(
+                missing_information=["tampered"]),
+            lambda r: r["checkpoint_compatibility"].update(
+                outcome="UNKNOWN"),
+            lambda r: (r.update(reason_codes=[
+                code for code in r["reason_codes"]
+                if not code.startswith("EVIDENCE") and "DIGEST" not in code]),
+                r["report_quality"].update(reason_codes=r["reason_codes"])),
+            lambda r: r["evidence_integrity"]["items"][0].update(
+                ref="tampered.txt"),
+        ]
+        for mutate in cases:
+            self.assertNotEqual(tampered(mutate), [], mutate)
+
+
 if __name__ == "__main__":
     unittest.main()

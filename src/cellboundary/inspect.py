@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import secrets
 import statistics
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -29,7 +30,9 @@ from .manifest_builder import (
     BuilderOptions,
     ManifestBuildError,
     _H5Metadata,
+    _hash_value,
     _load_gene_mapping,
+    _redacted_token,
     build_manifest,
     detect_gene_namespace,
 )
@@ -91,7 +94,11 @@ def _probe_h5ad(path: Path) -> dict[str, Any]:
         raise ManifestBuildError(
             "h5ad inspection needs optional h5py. Install the h5ad extra, or requirements-manifest-builder.txt for the pinned version."
         ) from error
-    with h5py.File(path, "r") as root:
+    try:
+        handle = h5py.File(path, "r")
+    except OSError as error:
+        raise ManifestBuildError("cohort file could not be read as h5ad metadata") from error
+    with handle as root:
         reader = _H5Metadata(root)
         obs_columns, _ = reader.dataframe("obs")
         var_columns, _ = reader.dataframe("var")
@@ -145,21 +152,39 @@ def _distribution(values: Sequence[float]) -> dict[str, float] | None:
     }
 
 
-def _scrub_gene_lists(value: Any) -> Any:
-    """Hash gene identifier lists in inspection summaries when redacted."""
+_SCRUB_LIST_FIELDS = {
+    "duplicate_genes", "duplicate_normalized_genes",
+    "invalid_for_namespace", "duplicate_json_keys",
+    "expected_steps", "candidate_steps",
+}
+_SCRUB_STRING_FIELDS = {
+    "normalized_genes_sha256", "observed_architecture",
+    "supplied_vocabulary_version", "observed_model_version",
+}
+
+
+def _scrub_gene_lists(value: Any, key: bytes) -> Any:
+    """Pseudonymize identifying strings in summaries when redacted.
+
+    Gene lists, duplicate key names, observed config architecture,
+    supplied version strings and preprocessing steps are user or
+    dataset supplied strings. None may survive a redacted export.
+    Contract fields from the public registry are retained.
+    """
     if isinstance(value, dict):
         scrubbed = {}
-        for key, item in value.items():
-            if key in {"duplicate_genes", "duplicate_normalized_genes", "invalid_for_namespace", "duplicate_json_keys"} and isinstance(item, list):
-                scrubbed[key] = [
-                    "redacted_" + hashlib.sha256(str(gene).encode()).hexdigest()[:16]
-                    for gene in item
-                ]
+        for name, item in value.items():
+            if name in _SCRUB_LIST_FIELDS and isinstance(item, list):
+                scrubbed[name] = [_redacted_token(entry, key) for entry in item]
+            elif name in _SCRUB_STRING_FIELDS and isinstance(item, str):
+                scrubbed[name] = _redacted_token(item, key)
+            elif name == "steps" and isinstance(item, list):
+                scrubbed[name] = [_redacted_token(entry, key) for entry in item]
             else:
-                scrubbed[key] = _scrub_gene_lists(item)
+                scrubbed[name] = _scrub_gene_lists(item, key)
         return scrubbed
     if isinstance(value, list):
-        return [_scrub_gene_lists(item) for item in value]
+        return [_scrub_gene_lists(item, key) for item in value]
     return value
 
 
@@ -196,12 +221,19 @@ def inspect_cohort(
     if source.suffix.casefold() not in {".h5ad", ".h5"}:
         raise ManifestBuildError("inspect currently accepts one h5ad cohort file")
     if not source.is_file():
-        raise ManifestBuildError(f"cohort file not found {source}")
+        raise ManifestBuildError("cohort file not found")
     registry_errors = validate_registry()
     if registry_errors:
         raise ManifestBuildError("checkpoint registry is invalid. " + "; ".join(registry_errors))
     contract = get_checkpoint(checkpoint)
     timestamp = generated_at or utc_now_iso()
+    # One run key for every pseudonym in this bundle. It is never
+    # written out, so tokens cannot be dictionary attacked from the
+    # exported files and do not link to other runs.
+    run_key = secrets.token_bytes(32)
+
+    def token(value: Any) -> str:
+        return _redacted_token(value, run_key)
     probe = _probe_h5ad(source)
     obs_columns = probe["obs_columns"]
     donor = _pick(obs_columns, donor_column, DONOR_COLUMNS)
@@ -223,19 +255,17 @@ def inspect_cohort(
     if scale is not None and scale not in KNOWN_INPUT_SCALES:
         raise ManifestBuildError(f"input scale must be one of {sorted(KNOWN_INPUT_SCALES)}")
 
+    total_column_label = token(total_column) if redacted and total_column else total_column
     total_distribution = None
     if total_column and probe.get("total_counts_values") is not None:
-        total_distribution = {"column": total_column, "distribution": _distribution(probe["total_counts_values"]), "values_retained": False}
+        total_distribution = {"column": total_column_label, "distribution": _distribution(probe["total_counts_values"]), "values_retained": False}
     elif total_column:
-        total_distribution = {"column": total_column, "distribution": None, "values_retained": False}
+        total_distribution = {"column": total_column_label, "distribution": None, "values_retained": False}
 
-    source_label = (
-        "redacted_" + hashlib.sha256(source.name.encode()).hexdigest()[:16]
-        if redacted else source.name)
+    source_label = token(source.name) if redacted else source.name
     options = BuilderOptions(
-        artifact_id=(
-            "redacted_" + hashlib.sha256(source.stem.encode()).hexdigest()[:16]
-            if redacted else source.stem),
+        hash_key=run_key,
+        artifact_id=token(source.stem) if redacted else source.stem,
         redact_source_identity=redacted,
         artifact_kind="expression_matrix",
         donor_column=donor,
@@ -268,7 +298,7 @@ def inspect_cohort(
     # needs the unredacted gene list from a metadata only rebuild.
     raw_genes = candidate_genes
     if redacted:
-        raw_manifest, _ = build_manifest(source, BuilderOptions(gene_id_column=gene_id_column, evidence_ref="inspect_record.json", redact_source_identity=redacted))
+        raw_manifest, _ = build_manifest(source, BuilderOptions(gene_id_column=gene_id_column, evidence_ref="inspect_record.json", redact_source_identity=redacted, hash_key=run_key))
         raw_genes = list(raw_manifest.get("genes", {}).get("ids", []))
     namespace, namespace_counts = detect_gene_namespace(raw_genes)
 
@@ -313,7 +343,7 @@ def inspect_cohort(
         overlap = {
             "status": "exact_from_supplied_vocabulary",
             "vocabulary_file": (
-                "redacted_" + hashlib.sha256(Path(checkpoint_vocab).name.encode()).hexdigest()[:16]
+                token(Path(checkpoint_vocab).name)
                 if redacted else Path(checkpoint_vocab).name),
             "vocabulary_file_sha256": vocab_metadata["file_sha256"],
             "vocabulary_entries": len(vocab_genes),
@@ -360,7 +390,7 @@ def inspect_cohort(
         alias = {
             "status": "computed_from_supplied_mapping",
             "mapping_file": (
-                "redacted_" + hashlib.sha256(Path(gene_mapping).name.encode()).hexdigest()[:16]
+                token(Path(gene_mapping).name)
                 if redacted else Path(gene_mapping).name),
             "mapped": len(set(mapped)),
             "ambiguous": len(set(ambiguous)),
@@ -382,7 +412,14 @@ def inspect_cohort(
     if contract["vocabulary_version"]:
         reference["genes"]["vocabulary_version"] = contract["vocabulary_version"]
     if vocab_genes is not None:
-        reference["genes"]["ids"] = sorted({gene for gene in vocab_genes if not (gene.startswith("<") and gene.endswith(">"))})
+        reference_gene_ids = sorted({gene for gene in vocab_genes if not (gene.startswith("<") and gene.endswith(">"))})
+        if redacted:
+            # Same keyed domain as candidate gene hashing, so overlap
+            # gates compare pseudonyms and no raw vocabulary gene is
+            # exported in the contract manifest.
+            reference_gene_ids = sorted(
+                {_hash_value(run_key, "gene", gene) for gene in reference_gene_ids})
+        reference["genes"]["ids"] = reference_gene_ids
         reference["genes"]["unresolved_mappings"] = []
         if contract["vocabulary_version"] is None:
             reference["genes"]["vocabulary_version"] = "supplied local checkpoint vocabulary file"
@@ -397,7 +434,9 @@ def inspect_cohort(
     if scale:
         candidate["preprocessing"]["input_scale"] = scale
     if preprocessing_steps:
-        candidate["preprocessing"]["steps"] = list(preprocessing_steps)
+        candidate["preprocessing"]["steps"] = (
+            [token(step) for step in preprocessing_steps]
+            if redacted else list(preprocessing_steps))
     reference["artifact"] = {
         "kind": "embedding",
         "shape": [candidate["artifact"]["shape"][0], int(contract["embedding_dimension"])],
@@ -415,8 +454,7 @@ def inspect_cohort(
             "label_flip_cells": 0,
         }
     dataset_identity = (
-        "local-cohort:" + "redacted_"
-        + hashlib.sha256(source.stem.encode()).hexdigest()[:16]
+        "local-cohort:" + token(source.stem)
         if redacted else f"local-cohort:{source.stem}")
     reference["provenance"] = {
         "source_refs": ["built in checkpoint registry " + REGISTRY_VERSION] + list(contract["sources"]),
@@ -482,14 +520,16 @@ def inspect_cohort(
         vocabulary_complete=checkpoint_vocab_complete,
         observed={
             "checkpoint_sha256": checkpoint_file_metadata["file_sha256"] if checkpoint_file_metadata else None,
+            "checkpoint_sha256_basis": (
+                "observed_file_hash" if checkpoint_file_metadata else "none"),
             "config": config_metadata or {},
         },
         allow_unmatched_genes=allow_unmatched_genes,
     )
 
     if redacted:
-        overlap = _scrub_gene_lists(overlap)
-        checkpoint_result = _scrub_gene_lists(checkpoint_result)
+        overlap = _scrub_gene_lists(overlap, run_key)
+        checkpoint_result = _scrub_gene_lists(checkpoint_result, run_key)
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -517,9 +557,7 @@ def inspect_cohort(
     for supplied in (checkpoint_vocab, gene_mapping, checkpoint_config, checkpoint_file):
         if supplied:
             supplied_path = Path(supplied)
-            supplied_ref = (
-                "redacted_" + hashlib.sha256(supplied_path.name.encode()).hexdigest()[:16]
-                if redacted else supplied_path.name)
+            supplied_ref = token(supplied_path.name) if redacted else supplied_path.name
             evidence_records.append(_evidence_record(supplied_ref, path=supplied_path))
             if supplied_path.parent not in evidence_bases:
                 evidence_bases.append(supplied_path.parent)
@@ -550,14 +588,31 @@ def inspect_cohort(
     evidence_verification = verify_report_evidence(report, evidence_bases)
 
     if redacted:
+        # Evidence base directories are absolute local paths. They are
+        # never part of a shareable redacted bundle.
+        evidence_verification = {
+            **evidence_verification,
+            "evidence_base": [token(base) for base in evidence_verification.get("evidence_base", [])]
+            if isinstance(evidence_verification.get("evidence_base"), list)
+            else token(evidence_verification.get("evidence_base")),
+        }
         for metadata in (config_metadata, checkpoint_file_metadata):
             if isinstance(metadata, dict):
                 for field in list(metadata):
                     if field.endswith("_file") or field in {"file_name", "source_file", "path"}:
                         if isinstance(metadata[field], str):
-                            metadata[field] = (
-                                "redacted_"
-                                + hashlib.sha256(metadata[field].encode()).hexdigest()[:16])
+                            metadata[field] = token(metadata[field])
+                    elif field == "duplicate_json_keys" and isinstance(metadata[field], list):
+                        metadata[field] = [token(entry) for entry in metadata[field]]
+                    elif field == "fields" and isinstance(metadata[field], dict):
+                        metadata[field] = {
+                            name: (
+                                token(value) if isinstance(value, str)
+                                else [token(entry) for entry in value]
+                                if isinstance(value, list)
+                                else value)
+                            for name, value in metadata[field].items()
+                        }
     truncation = candidate.get("truncation")
     record: dict[str, Any] = {
         "tool": "cellboundary inspect",
@@ -575,24 +630,38 @@ def inspect_cohort(
         "checkpoint_weights_loaded": False,
         "untrusted_code_executed": False,
         "read": (
-            ["redacted_" + hashlib.sha256(str(path_name).encode()).hexdigest()[:16]
-             for path_name in probe["probe_read"] + build_record["read"]]
+            [token(path_name) for path_name in probe["probe_read"]]
+            + list(build_record["read"])
             if redacted else probe["probe_read"] + build_record["read"]),
         "not_read": build_record["not_read"] + probe["uns_skipped"],
         "detected_columns": {
-            "donor": donor,
-            "label": label,
-            "batch": batch,
-            "partition": partition,
-            "n_genes": n_genes,
-            "total_counts_metadata": total_column,
+            name: (token(value) if redacted and value else value)
+            for name, value in {
+                "donor": donor,
+                "label": label,
+                "batch": batch,
+                "partition": partition,
+                "n_genes": n_genes,
+                "total_counts_metadata": total_column,
+                "gene_id": gene_id_column,
+            }.items()
         },
         "available_obs_columns": (
-            ["redacted_" + hashlib.sha256(str(column).encode()).hexdigest()[:16]
-             for column in obs_columns] if redacted else obs_columns),
+            [token(column) for column in obs_columns] if redacted else obs_columns),
         "available_var_columns": (
-            ["redacted_" + hashlib.sha256(str(column).encode()).hexdigest()[:16]
-             for column in probe["var_columns"]] if redacted else probe["var_columns"]),
+            [token(column) for column in probe["var_columns"]]
+            if redacted else probe["var_columns"]),
+        "redaction": {
+            "mode": "redacted" if redacted else "not_redacted",
+            "pseudonymization": (
+                "Keyed HMAC pseudonym tokens with a run key that is not "
+                "exported. This is pseudonymization, not anonymization. "
+                "Equal values share a token within this bundle and "
+                "counts, shapes and timing can still identify a cohort."
+                if redacted else
+                "No redaction was requested. Column names, gene and "
+                "label strings and the source file name are recorded."),
+        },
         "uns_scalar_metadata": uns,
         "gene_namespace": namespace,
         "gene_namespace_counts": namespace_counts,
@@ -615,7 +684,7 @@ def inspect_cohort(
         },
         "truncation": {
             "status": "computed_from_n_genes_metadata" if truncation else "UNKNOWN",
-            "n_genes_column": n_genes,
+            "n_genes_column": token(n_genes) if redacted and n_genes else n_genes,
             "max_gene_tokens": contract["max_gene_tokens"],
             "truncated_cells": truncation["truncated_cells"] if truncation else None,
             "total_cells": truncation["total_cells"] if truncation else build_record["cell_count"],
@@ -636,6 +705,7 @@ def inspect_cohort(
             "Checkpoint compatibility is UNKNOWN unless vocabulary, config, checkpoint digest, version, dimensionality, and preprocessing are established from comparable metadata. Metadata existing alone is not compatibility.",
             "SHA-256 proves integrity against the recorded digest, not truth of the contents.",
             "A PASS would cover recorded contract fields only. It would not prove biological validity.",
+            "Redacted exports are pseudonymized with keyed tokens, not anonymized. Do not share them as if reidentification were impossible.",
         ],
     }
     (out / "inspect_record.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
