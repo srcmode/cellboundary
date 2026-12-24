@@ -7,6 +7,14 @@ issues and preregistrations, not here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Parquet export privacy, defect D15, verified locally on
+  2026-12-25 with pyarrow 27.0.0 on Python 3.12.3. The test now
+  also plants a sensitive unselected column name. GitHub CI
+  parquet confirmation still waits on the owner adding the wider
+  workflow file, so no CI matrix is claimed here.
+
 ### Added
 
 - External validation kit and protocol. The ten planted scenarios

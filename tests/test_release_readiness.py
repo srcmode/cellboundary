@@ -73,7 +73,7 @@ class WorkflowSafetyTest(unittest.TestCase):
             self.assertIn("ubuntu-latest", text)
             checklist = (ROOT / "docs" / "release_checklist.md").read_text()
             self.assertIn("no macOS matrix", checklist)
-            self.assertIn("D15 stays open", checklist)
+            self.assertIn("CI confirmation of D15 is still pending", checklist)
             return
         for needle in ("ubuntu-latest", "macos-latest",
                        '"3.11"', '"3.12"', '"3.13"',

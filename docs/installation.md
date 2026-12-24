@@ -48,9 +48,11 @@ versions proven together on CPython 3.12, for reproducing experiment runs.
 
 `requirements-preflight.txt` is the light set for validating saved
 artifacts with numpy and pandas. It is not needed for a core install.
-No pyarrow version is pinned yet because none is part of the proven local
-environment. The `parquet` extra and `requirements-parquet.txt` carry the
-same lower bound, `pyarrow>=14`.
+The `parquet` extra and `requirements-parquet.txt` carry the same
+lower bound, `pyarrow>=14`. Parquet privacy was verified locally on
+2026-12-25 with pyarrow 27.0.0 on Python 3.12.3. That is a tested
+version, not a pin, and GitHub CI confirmation waits on the wider
+workflow file.
 
 ## Building distributions
 

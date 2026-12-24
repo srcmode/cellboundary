@@ -2,14 +2,18 @@
 
 ## Fix run status
 
-John approved hardening this repository. The implementation fixes
-below were applied without weakening the failing assertions and
-without a commit or push.
+The repository owner approved hardening this repository. The
+implementation fixes below were applied without weakening the
+failing assertions.
 
-D01 to D14 and D16 are fixed in implementation. D15 remains UNKNOWN
-for parquet behaviour because pyarrow is not installed in the project
-virtual environment. The missing dependency error path is clear and
-the parquet test still skips with that reason.
+D01 to D14 and D16 are fixed in implementation. D15 was UNKNOWN in
+the original environment because pyarrow was absent. On
+2026-12-25 the parquet privacy test ran without skipping on
+Python 3.12.3 with pyarrow 27.0.0 and passed, including a sensitive
+unselected column name. D15 is therefore resolved locally. A
+parquet job in GitHub CI is still pending the owner adding the
+wider workflow file, so no CI parquet claim is made yet. The
+original D15 record below is kept as history.
 
 Legacy disposition preservation was removed. Missing or unverified
 evidence now caps overall disposition at UNKNOWN for every manifest
@@ -311,9 +315,21 @@ Actual. Exit 1 with an invalid input message and no traceback.
 Test. tests/test_acceptance_external.py
 test_invalid_and_missing_inputs_exit_2_without_traceback.
 
-## D15. Parquet export privacy is UNKNOWN in this environment
+## D15. Parquet export privacy
 
-Severity blocker for that format only. Status UNKNOWN in this environment. The builder error names pyarrow and the cellboundary parquet extra clearly and does not echo file content. No parquet behaviour claim is made until pyarrow is present and the test runs without skipping.
+Severity blocker for that format only. Status fixed and verified
+locally on 2026-12-25. Python 3.12.3, pyarrow 27.0.0, the parquet
+privacy test passed without skipping. It covers hashed cell, donor,
+batch and label values, an unselected private value, a sensitive
+unselected column name, and the recorded shape. The missing
+dependency error path also names pyarrow and the cellboundary
+parquet extra clearly and does not echo file content. GitHub CI
+confirmation is still pending the owner adding the wider workflow
+file with its parquet job.
+
+Original record, kept as history. Status was UNKNOWN in the
+original environment. No parquet behaviour claim was made until
+pyarrow was present and the test ran without skipping.
 
 pyarrow is not installed in the project virtual environment, so no
 parquet artifact could be built or inspected. The builder error path

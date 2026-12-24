@@ -313,3 +313,22 @@ and the cellboundary parquet extra without echoing file content.
 Exit code contract after fixes. PASS is 0. FAIL is 10. UNKNOWN is
 11. Invalid input is 2 across installed commands and checkout script
 wrappers.
+
+
+## Addendum, 2026-12-25
+
+The sections above are the original acceptance run and are kept
+unchanged as history. Two statements there are now superseded.
+
+Parquet is no longer UNKNOWN. On Python 3.12.3 with pyarrow
+27.0.0, `test_parquet_builder_or_clear_optional_dependency_error`
+ran without skipping and passed. The fixture now also plants a
+sensitive unselected column name, and neither that name nor the
+planted cell, donor, batch, label or unselected values appear in
+the manifest or build record in redacted mode. Defect D15 is
+resolved locally. GitHub CI parquet confirmation still waits on
+the owner adding the wider workflow file.
+
+External validation still has not happened. No external tester
+has run the kit, and internal runs of the synthetic fixtures are
+not external validation.

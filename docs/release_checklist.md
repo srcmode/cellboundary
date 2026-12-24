@@ -5,7 +5,8 @@ The wider CI workflow is not on main yet, and neither is
 `publish.yml`. They
 still need the repository owner to add the workflow files. Until
 then CI is one Ubuntu job on Python 3.12, with no macOS matrix
-and no parquet job, and D15 stays open. Once the owner adds
+and no parquet job. D15 is resolved locally with pyarrow present,
+and CI confirmation of D15 is still pending. Once the owner adds
 `publish.yml`, it must run only when a GitHub Release is
 published, and it must refuse to publish when the release tag
 does not match the package version.
@@ -57,12 +58,13 @@ is safe: nothing is uploaded.
    links. Entries describe what shipped, not what is planned.
 4. Run the full test suite and confirm CI is green. Today that is
    the single Ubuntu Python 3.12 job, with no macOS matrix and no
-   parquet job, so D15 stays open. After the owner adds the wider
-   workflow files, this step also covers the core matrix
-   (Ubuntu/macOS, Python 3.11-3.13) and the parquet job. If the
-   parquet job passes, close defect D15 in
-   `docs/defect_register.md` citing that run, do not close it on a
-   local skip.
+   parquet job. D15 is resolved locally, CI confirmation pending.
+   After the owner adds the wider workflow files, this step also
+   covers the core matrix (Ubuntu and macOS, Python 3.11 to 3.13),
+   the science job, the h5ad job and the parquet job. When the
+   parquet job passes, record that run in
+   `docs/defect_register.md`. Do not claim CI coverage before the
+   run is green.
 5. Build locally and inspect the artifacts before tagging:
 
    ```bash
@@ -144,5 +146,6 @@ requirements to satisfy before opening the listing pull request:
 - Do not claim Bioconda or scverse listing before the respective
   pull requests merge, and do not describe listing as endorsement
   or validation.
-- Do not close defect D15 until the parquet CI job has actually
-  run green with pyarrow installed.
+- Do not claim D15 is CI confirmed until the parquet CI job has
+  actually run green with pyarrow installed. Local resolution is
+  already recorded in `docs/defect_register.md`.
