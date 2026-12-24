@@ -249,7 +249,7 @@ def inspect_cohort(
         gene_mapping=Path(gene_mapping) if gene_mapping else None,
         organism=organism,
         input_scale=scale,
-        preprocessing_steps=(),
+        preprocessing_steps=tuple(preprocessing_steps),
         model_id=contract["id"],
         model_version=contract["model_version"],
         model_architecture=contract["architecture"],
