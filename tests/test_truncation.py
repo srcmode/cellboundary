@@ -1,6 +1,9 @@
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError as error:
+    raise unittest.SkipTest(f"NumPy not installed: {error.name}")
 
 from cellboundary.truncation import (
     select_expression_stratified,

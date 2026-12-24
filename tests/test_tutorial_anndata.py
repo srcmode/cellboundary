@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
 HAVE_H5PY = importlib.util.find_spec("h5py") is not None
+HAVE_ANNDATA = importlib.util.find_spec("anndata") is not None
 
 
 def run_tutorial(out_dir, *extra):
@@ -44,6 +45,11 @@ class TutorialTests(unittest.TestCase):
         self.assertIn("not a soft pass", summary)
         self.assertIn("No checkpoint vocabulary is", summary)
         self.assertIn("not biological evidence", summary)
+        # anndata itself is optional. Inspect reads h5ad metadata
+        # through h5py, so the tutorial must complete and report
+        # availability honestly whether anndata is present or not.
+        self.assertIn(f"anndata available: {HAVE_ANNDATA}", result.stdout)
+        self.assertIn("anndata is optional", result.stdout)
         if HAVE_H5PY:
             self.assertIn("synthetic cohort inspect", summary)
             report = json.loads(
