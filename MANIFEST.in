@@ -19,4 +19,5 @@ include CHANGELOG.md docs/release_checklist.md
 include docs/tutorial_anndata.md docs/external_validation.md
 include docs/gate_validity_protocol.md docs/gate_validity_pairs_template.json
 include scripts/external_validation_kit.py scripts/tutorial_anndata.py
-include scripts/preflight_ci_summary.py scripts/gate_validity_registry.py
+include scripts/preflight_ci_summary.py scripts/gate_validity_registry.py scripts/performance_evidence.py
+recursive-include docs/transfer_preflight *.md

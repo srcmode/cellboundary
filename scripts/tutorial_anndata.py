@@ -40,6 +40,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -171,7 +172,8 @@ def run_inspect(cohort: Path, checkpoint: str, out_dir: Path) -> dict | None:
     ]
     print(f"\nRunning: cellboundary inspect {cohort.name} "
           f"--checkpoint {checkpoint} --redacted")
-    proc = subprocess.run(command, capture_output=True, text=True,
+    env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "src")}
+    proc = subprocess.run(command, capture_output=True, text=True, env=env,
                           check=False, timeout=1800)
     print(proc.stdout.strip())
     report_path = inspect_dir / "report.json"

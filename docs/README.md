@@ -33,6 +33,8 @@ using CellBoundary does not require reading the research record first.
 - [Gate validity protocol](gate_validity_protocol.md), the prospective
   test of whether gate verdicts predict transfer failure. No result is
   claimed yet.
+- [Release checklist](release_checklist.md), what remains before a
+  tagged package release.
 
 ## Review the research
 

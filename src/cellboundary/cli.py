@@ -274,7 +274,7 @@ def build_parser() -> argparse.ArgumentParser:
     inspect.add_argument("--input-scale", help="Documented cohort input scale. Never inferred from counts.")
     inspect.add_argument("--preprocessing-step", action="append", default=[], help="Recorded candidate preprocessing step. Repeat in order.")
     inspect.add_argument("--allow-unmatched-genes", action="store_true", help="Record that candidate genes outside the checkpoint vocabulary are dropped under a documented policy.")
-    inspect.add_argument("--require-verified-evidence", action="store_true", help="Block PASS unless evidence integrity is VERIFIED. This is always in effect.")
+    inspect.add_argument("--require-verified-evidence", action="store_true", help="Kept for compatibility. PASS always requires VERIFIED evidence, with or without this flag.")
     inspect.add_argument("--organism", help="Organism name recorded as supplied evidence.")
     inspect.add_argument("--redacted", action="store_true", help="Hash gene, label and source file identity strings in outputs.")
 

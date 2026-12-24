@@ -12,8 +12,8 @@ is an optional extra, so you only install what your work needs.
 | none | nothing | Preflight on existing manifests, CLI help |
 | `h5ad` | h5py | Reading h5ad metadata in `cellboundary inspect` |
 | `parquet` | pyarrow | Reading parquet artifact metadata |
-| `science` | numpy, scipy, pandas, scikit-learn, matplotlib | Experiment modules and runners |
-| `foundation` | torch, transformers, safetensors | Foundation model inference |
+| `science` | h5py, numpy, scipy, pandas, scikit-learn, matplotlib | Experiment modules and runners |
+| `foundation` | numpy, scipy, torch, transformers, safetensors | Foundation model inference |
 | `all` | every extra above except `dev` | Full research stack |
 | `dev` | build, setuptools, wheel | Building distributions |
 
@@ -21,12 +21,12 @@ is an optional extra, so you only install what your work needs.
 python3 -m venv .venv
 .venv/bin/pip install .              # core, standard library only
 .venv/bin/pip install ".[h5ad]"      # inspect an h5ad cohort
-.venv/bin/pip install ".[science,h5ad]"
+.venv/bin/pip install ".[science]"        # includes h5py
 .venv/bin/pip install ".[all]"
 ```
 
-Experiment modules that read h5ad files need `science` and `h5ad`
-together. Foundation runners need `science` and `foundation` together.
+The `science` extra already includes h5py. Foundation runners need
+`science` and `foundation` together.
 
 The `foundation` extra resolves torch from PyPI. On Linux that build can
 pull large CUDA dependencies. For the pinned CPU-only torch build used by
