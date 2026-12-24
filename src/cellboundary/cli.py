@@ -257,37 +257,37 @@ def build_parser() -> argparse.ArgumentParser:
         help="Inspect one h5ad cohort against a known checkpoint contract using metadata only.",
     )
     inspect.add_argument("cohort", type=Path, help="Local h5ad cohort file. X count values are never read.")
-    inspect.add_argument("--checkpoint", required=True, help="Known checkpoint. One of " + ", ".join(sorted(CHECKPOINTS)))
+    inspect.add_argument("--checkpoint", required=True, choices=sorted(CHECKPOINTS), help="Known checkpoint. One of " + ", ".join(sorted(CHECKPOINTS)))
     inspect.add_argument("--checkpoint-vocab", type=Path, help="Local checkpoint vocab.json, token list, CSV, or text file for exact overlap.")
     inspect.add_argument("--checkpoint-config", type=Path, help="Local checkpoint config JSON metadata. Parsed as data only. Weights and code are never loaded.")
     inspect.add_argument("--checkpoint-file", type=Path, help="Local checkpoint file to hash for identity. Weights are never loaded.")
     inspect.add_argument("--vocabulary-version", help="Version of the supplied checkpoint vocabulary file from source evidence.")
     inspect.add_argument("--checkpoint-vocab-complete", action="store_true", help="Assert the supplied vocabulary file is the complete checkpoint vocabulary including special tokens.")
     inspect.add_argument("--gene-mapping", type=Path, help="Optional local HGNC alias mapping CSV with source and target columns.")
-    inspect.add_argument("--out-dir", type=Path, default=Path("cellboundary-inspect-out"))
-    inspect.add_argument("--donor-column")
-    inspect.add_argument("--label-column")
-    inspect.add_argument("--batch-column")
-    inspect.add_argument("--partition-column")
-    inspect.add_argument("--gene-id-column")
+    inspect.add_argument("--out-dir", type=Path, default=Path("cellboundary-inspect-out"), help="Output directory. Default cellboundary-inspect-out.")
+    inspect.add_argument("--donor-column", help="Obs column naming donors. Auto detected when omitted.")
+    inspect.add_argument("--label-column", help="Obs column naming labels. Auto detected when omitted.")
+    inspect.add_argument("--batch-column", help="Obs column naming batches. Auto detected when omitted.")
+    inspect.add_argument("--partition-column", help="Obs column naming train test partitions. Auto detected when omitted.")
+    inspect.add_argument("--gene-id-column", help="Var column naming gene identifiers. Auto detected when omitted.")
     inspect.add_argument("--genes-per-cell-column", help="Detected genes per cell obs metadata column. Auto detected when omitted.")
     inspect.add_argument("--input-scale", help="Documented cohort input scale. Never inferred from counts.")
     inspect.add_argument("--preprocessing-step", action="append", default=[], help="Recorded candidate preprocessing step. Repeat in order.")
     inspect.add_argument("--allow-unmatched-genes", action="store_true", help="Record that candidate genes outside the checkpoint vocabulary are dropped under a documented policy.")
     inspect.add_argument("--require-verified-evidence", action="store_true", help="Block PASS unless evidence integrity is VERIFIED. This is always in effect.")
-    inspect.add_argument("--organism")
+    inspect.add_argument("--organism", help="Organism name recorded as supplied evidence.")
     inspect.add_argument("--redacted", action="store_true", help="Hash gene, label and source file identity strings in outputs.")
 
     preflight = sub.add_parser(
         "preflight",
         help="Run Transfer Preflight on two saved artifact manifests.",
     )
-    preflight.add_argument("--reference", required=True, type=Path)
-    preflight.add_argument("--candidate", required=True, type=Path)
-    preflight.add_argument("--operation", default="direct_embedding_comparison", choices=OPERATIONS)
-    preflight.add_argument("--json-out", required=True, type=Path)
-    preflight.add_argument("--markdown-out", required=True, type=Path)
-    preflight.add_argument("--evidence-base", type=Path, default=Path.cwd())
+    preflight.add_argument("--reference", required=True, type=Path, help="Reference manifest JSON.")
+    preflight.add_argument("--candidate", required=True, type=Path, help="Candidate manifest JSON.")
+    preflight.add_argument("--operation", default="direct_embedding_comparison", choices=OPERATIONS, help="Named reuse operation. Default direct_embedding_comparison.")
+    preflight.add_argument("--json-out", required=True, type=Path, help="Where to write the JSON report.")
+    preflight.add_argument("--markdown-out", required=True, type=Path, help="Where to write the Markdown report.")
+    preflight.add_argument("--evidence-base", type=Path, default=Path.cwd(), help="Directory evidence paths are resolved under. Default current directory.")
 
     auto = sub.add_parser(
         "auto",
@@ -295,8 +295,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     auto.add_argument("--reference", required=True, type=Path, help="Reference h5ad csv npz or parquet file.")
     auto.add_argument("--candidate", required=True, type=Path, help="Candidate h5ad csv npz or parquet file.")
-    auto.add_argument("--out-dir", type=Path, default=Path("preflight-out"))
-    auto.add_argument("--operation", default="bounded_pipeline_comparison", choices=OPERATIONS)
+    auto.add_argument("--out-dir", type=Path, default=Path("preflight-out"), help="Output directory. Default preflight-out.")
+    auto.add_argument("--operation", default="bounded_pipeline_comparison", choices=OPERATIONS, help="Named reuse operation. Default bounded_pipeline_comparison. This differs from preflight, which defaults to direct embedding comparison.")
     auto.add_argument("--redacted", action="store_true", help="Also write a redacted report and hash gene, label and source identity strings.")
     add_builder_arguments(auto)
 
@@ -304,13 +304,13 @@ def build_parser() -> argparse.ArgumentParser:
         "manifest",
         help="Build one Transfer Preflight manifest from local artifact metadata.",
     )
-    manifest.add_argument("--input", required=True, type=Path)
-    manifest.add_argument("--out", required=True, type=Path)
-    manifest.add_argument("--record-out", type=Path, default=Path("auto_manifest_build_record.json"))
-    manifest.add_argument("--artifact-id")
-    manifest.add_argument("--dataset-id")
-    manifest.add_argument("--dataset-version")
-    manifest.add_argument("--dataset-provenance")
+    manifest.add_argument("--input", required=True, type=Path, help="Local artifact file to read metadata from.")
+    manifest.add_argument("--out", required=True, type=Path, help="Where to write the manifest JSON.")
+    manifest.add_argument("--record-out", type=Path, default=Path("auto_manifest_build_record.json"), help="Where to write the build record. Default auto_manifest_build_record.json.")
+    manifest.add_argument("--artifact-id", help="Artifact identifier recorded as supplied.")
+    manifest.add_argument("--dataset-id", help="Dataset identifier recorded as supplied.")
+    manifest.add_argument("--dataset-version", help="Dataset version recorded as supplied.")
+    manifest.add_argument("--dataset-provenance", help="Dataset provenance note recorded as supplied.")
     add_builder_arguments(manifest)
 
     verify = sub.add_parser(
@@ -337,7 +337,7 @@ def build_parser() -> argparse.ArgumentParser:
         "schemas",
         help="List packaged JSON schemas, or export them with --out-dir.",
     )
-    schemas.add_argument("--out-dir", type=Path, help="Directory to write packaged schema files into.")
+    schemas.add_argument("--out-dir", type=Path, help="Directory to write packaged schema files into. Existing files with the same names are overwritten.")
     return parser
 
 

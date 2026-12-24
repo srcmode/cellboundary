@@ -35,6 +35,7 @@ parquet = ["pyarrow>=14"]
 # Scientific analysis stack used by the experiment modules and runners.
 # Modules that read h5ad files also need the h5ad extra.
 science = [
+    "h5py>=3.8,<4",
     "numpy>=1.26,<3",
     "scipy>=1.11,<2",
     "pandas>=2.1,<3",
@@ -45,6 +46,8 @@ science = [
 # runners. For the pinned CPU-only torch build use
 # requirements-foundation.txt, which points at the PyTorch CPU index.
 foundation = [
+    "numpy>=1.26,<3",
+    "scipy>=1.11,<2",
     "torch>=2.4,<3",
     "transformers>=4.44,<5",
     "safetensors>=0.4,<1",
@@ -64,4 +67,4 @@ cellboundary = "cellboundary.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-cellboundary = ["schemas/*.json"]
+cellboundary = ["schemas/*.json", "schemas/**/*.json"]

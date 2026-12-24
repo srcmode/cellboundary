@@ -81,11 +81,11 @@ class PyprojectTest(unittest.TestCase):
         self.assertEqual(extra_names(self.extras, "parquet"), {"pyarrow"})
         self.assertEqual(
             extra_names(self.extras, "science"),
-            {"numpy", "scipy", "pandas", "scikit-learn", "matplotlib"},
+            {"h5py", "numpy", "scipy", "pandas", "scikit-learn", "matplotlib"},
         )
         self.assertEqual(
             extra_names(self.extras, "foundation"),
-            {"torch", "transformers", "safetensors"},
+            {"numpy", "scipy", "torch", "transformers", "safetensors"},
         )
         self.assertEqual(
             extra_names(self.extras, "dev"), {"build", "setuptools", "wheel"}
@@ -188,6 +188,17 @@ class DistributionContentsTest(unittest.TestCase):
         readme = (ROOT / "README.md").read_text()
         self.assertIn('pip install ".[h5ad]"', readme)
         self.assertIn("docs/installation.md", readme)
+
+
+class SchemaCopiesTest(unittest.TestCase):
+    def test_repo_and_packaged_schemas_are_identical(self):
+        repo = {p.name: p.read_bytes() for p in (ROOT / "schemas").glob("*.json")}
+        packaged = {
+            p.name: p.read_bytes()
+            for p in (ROOT / "src" / "cellboundary" / "schemas").glob("*.json")
+        }
+        self.assertTrue(repo)
+        self.assertEqual(repo, packaged)
 
 
 class CliHelpTest(unittest.TestCase):

@@ -138,7 +138,14 @@ def validate_registry(data: object) -> list[str]:
     errors: list[str] = []
     if not isinstance(data, dict):
         return ["registry root must be a JSON object"]
-    _scan_identity(data, "registry", errors)
+    if "_template_notice" in data:
+        errors.append(
+            "_template_notice present. This is the synthetic template. "
+            "Do not submit it. Remove the notice only after every "
+            "invented hash and date is replaced with a real frozen pair.")
+    _scan_identity(
+        {k: v for k, v in data.items() if k != "_template_notice"},
+        "registry", errors)
 
     if data.get("schema_version") != "gate_validity_registry_v1":
         errors.append("schema_version must be 'gate_validity_registry_v1'")

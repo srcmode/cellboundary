@@ -27,8 +27,11 @@ came. You do not need the second to use the first.
 
 A full clone carries the experiment artifacts in `experiments/` and
 `results/`. If you only want the tool, take a sparse checkout instead.
-It is a few megabytes rather than a few hundred, and it contains
-everything needed to install, run and test the package.
+It is a few megabytes rather than a few hundred. It contains the
+tool, docs, samples, schemas, scripts, configs and tests. Some
+tests read workflow files under `.github`, so the full test suite
+needs a full checkout. Links into `experiments/` and `results/`
+work on GitHub but not inside this sparse checkout.
 
 ```bash
 git clone --depth 1 --filter=blob:none --sparse \
@@ -44,6 +47,9 @@ To add the research record later, run `git sparse-checkout disable`
 in the same checkout. Nothing is lost by starting light.
 
 ## Quickstart
+
+There is no PyPI package yet. Run this inside a checkout or an
+unpacked source distribution.
 
 ```bash
 pip install ".[h5ad]"
@@ -67,7 +73,10 @@ PYTHONPATH=src python3 -m cellboundary inspect cohort.h5ad --checkpoint scgpt-bl
 
 ## Installed commands
 
-The installed `cellboundary` command covers every flow. No repository checkout is needed.
+The installed `cellboundary` command covers the main flows below.
+Performance evidence, the tutorial, the external validation kit,
+the CI summary and the gate validity registry are scripts in a
+checkout, not installed commands.
 
 ```bash
 cellboundary inspect cohort.h5ad --checkpoint scgpt-blood
@@ -81,7 +90,7 @@ cellboundary schemas --out-dir schemas-out
 cellboundary --version
 ```
 
-The `verify` and `migrate` short names work as aliases for `verify-report` and `migrate-report`. The scripts in a checkout are thin wrappers over the same commands.
+The `verify` and `migrate` short names work as aliases for `verify-report` and `migrate-report`. Some checkout scripts wrap these commands. Others, named above, do work the installed command does not.
 
 ## What inspect checks
 
@@ -134,7 +143,7 @@ cellboundary auto \
   --out-dir preflight-out
 ```
 
-Saved embeddings and probabilities in NPZ, CSV and parquet are supported too. NPZ shape comes from array headers. Matrix values are not loaded. Parquet reads schema, row count and the metadata columns you select.
+Saved embeddings and probabilities in NPZ, CSV and parquet are supported too. NPZ reading needs NumPy, from the `science` extra. NPZ shape comes from array headers. Matrix values are not loaded. Parquet reads schema, row count and the metadata columns you select.
 
 The core check needs only Python 3.11 or newer from the standard library. Reading h5ad metadata needs h5py, from the `h5ad` extra or `requirements-manifest-builder.txt`. Parquet needs pyarrow, from the `parquet` extra. If you already have manifests, `cellboundary preflight` runs them against an evidence directory. Manifest schema 1.1 carries complete evidence provenance records. Each record names the evidence file, its SHA-256 digest, creation time, source identity, software name and version, dataset identity and checkpoint identity. The digest is recomputed from the real file under the evidence base before evidence can count as VERIFIED. A matching digest proves the bytes match the recorded digest. It does not prove the contents are true. Use `cellboundary verify-report` later to catch evidence that was modified or removed after a report was issued. The full guide is in [docs/transfer_preflight/guide.md](docs/transfer_preflight/guide.md).
 
@@ -197,7 +206,7 @@ Dependencies are split on purpose. The core package installs with no third party
 Start light.
 
 ```bash
-PYTHONPATH=src python3 -m unittest tests.test_transfer_preflight tests.test_manifest_builder tests.test_reliability
+PYTHONPATH=src python3 -m unittest tests.test_transfer_preflight tests.test_manifest_builder
 cellboundary --help
 cellboundary auto --help
 ```
