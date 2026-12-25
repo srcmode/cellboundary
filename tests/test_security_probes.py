@@ -199,6 +199,21 @@ class EvidenceBindingTests(unittest.TestCase):
             self.assertIn(
                 "DUPLICATE_PROVENANCE_CONFLICT", result["reason_codes"])
 
+    def test_shared_transfer_evidence_may_have_cohort_context(self):
+        path = write_json(
+            self.base / "checkpoint.joblib", {"model": "shared"})
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        first = evidence_record(
+            path, "checkpoint.joblib", kind="checkpoint_file",
+            claims={"checkpoint_sha256": digest})
+        second = copy.deepcopy(first)
+        second["dataset_id"] = "candidate-cohort"
+        result = assess_evidence(
+            [first, second], evidence_base=self.base,
+            bound_claims={"checkpoint.joblib": [self.bound]})
+        self.assertNotIn(
+            "DUPLICATE_PROVENANCE_CONFLICT", result["reason_codes"])
+
     def test_duplicate_json_keys_do_not_verify(self):
         # Duplicate measured keys, last value wins
         # in a naive parser and hides the first.
@@ -529,6 +544,18 @@ class SidecarTests(unittest.TestCase):
                 options_from_args(self.args_for(sidecar))
             with self.assertRaises(ManifestBuildError):
                 options_from_args(self.args_for(Path(tmp)))
+
+    def test_preflight_requires_explicit_operation(self):
+        from cellboundary.cli import build_parser
+
+        parser = build_parser()
+        with self.assertRaises(SystemExit) as raised:
+            parser.parse_args([
+                "preflight", "--reference", "reference.json",
+                "--candidate", "candidate.json", "--json-out", "report.json",
+                "--markdown-out", "report.md",
+            ])
+        self.assertEqual(raised.exception.code, 2)
 
     def test_sidecar_oversize_refused(self):
         # A sidecar above the size cap.

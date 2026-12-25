@@ -195,8 +195,10 @@ still does not claim the report is authentic.
 
 Operation names are `same_cells`, `checkpoint_to_cohort` and
 `cohort_to_cohort`. Inspect uses `checkpoint_to_cohort`.
-`preflight` defaults to `same_cells`. `auto` defaults to
-`cohort_to_cohort`. Older names still work as legacy aliases.
+`preflight` requires an explicit `--operation`, because the three
+operations have materially different gate semantics and cannot be safely
+inferred from two manifests. `auto` defaults to `cohort_to_cohort`.
+Older names still work as legacy aliases.
 `direct_embedding_comparison` and `saved_probability_reuse` mean
 `same_cells`. `bounded_pipeline_comparison` means
 `cohort_to_cohort`. New work should use the current names.

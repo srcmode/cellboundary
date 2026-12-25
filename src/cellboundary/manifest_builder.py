@@ -1119,6 +1119,7 @@ def _extract_npz(path: Path, options: BuilderOptions) -> Extracted:
         "genes_per_cell": ("genes_per_cell", "n_genes", "n_genes_by_counts"),
     }
     shapes: dict[str, tuple[int, ...]] = {}
+    dtypes: dict[str, str] = {}
     member_sizes: dict[str, int] = {}
     try:
         with zipfile.ZipFile(path) as archive:
@@ -1142,8 +1143,9 @@ def _extract_npz(path: Path, options: BuilderOptions) -> Extracted:
                 if not name or "/" in name:
                     raise ManifestBuildError("NPZ member name is not a plain array name")
                 with archive.open(info) as handle:
-                    shapes[name], _, header_bytes = _npy_header(
+                    shapes[name], dtype_descr, header_bytes = _npy_header(
                         handle, info.file_size)
+                    dtypes[name] = dtype_descr
                 total_header_bytes += header_bytes
                 if total_header_bytes > MAX_NPZ_TOTAL_HEADER_BYTES:
                     raise ManifestBuildError(
@@ -1194,6 +1196,17 @@ def _extract_npz(path: Path, options: BuilderOptions) -> Extracted:
                 if total_selected_elements > MAX_TOTAL_METADATA_ELEMENTS or total_selected_bytes > MAX_TOTAL_METADATA_BYTES:
                     raise ManifestBuildError(
                         "selected NPZ metadata exceeds the cumulative cap")
+                try:
+                    dtype = np.dtype(dtypes[key])
+                except (TypeError, ValueError) as error:
+                    raise ManifestBuildError(
+                        f"NPZ metadata array {key!r} has an unsupported dtype") from error
+                if dtype.hasobject:
+                    raise ManifestBuildError(
+                        f"NPZ metadata array {key!r} uses object dtype; "
+                        "rewrite string metadata as fixed-width Unicode "
+                        "(for example dtype='<U...') because CellBoundary "
+                        "never enables pickle loading")
                 values[role] = _decode_hdf5_values(bundle[key])
                 total_selected_bytes += sum(
                     len(value.encode("utf-8"))
@@ -1732,6 +1745,19 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     vocabulary = data.label_vocabulary
     if vocabulary is None and data.labels is not None:
         vocabulary = sorted(set(data.labels))
+    if artifact_kind_label == "probabilities" and data.labels is not None and vocabulary:
+        observed_labels = set(data.labels)
+        vocabulary_set = set(vocabulary)
+        unlisted_labels = sorted(observed_labels - vocabulary_set)
+        allowed_unlisted = set(options.unlisted_labels or ())
+        unexpected = [label for label in unlisted_labels if label not in allowed_unlisted]
+        if unexpected:
+            preview = ", ".join(repr(label) for label in unexpected[:5])
+            suffix = "" if len(unexpected) <= 5 else ", ..."
+            raise ManifestBuildError(
+                "probability artifact labels are not in label_vocabulary: "
+                f"{preview}{suffix}. Store predicted labels using the declared "
+                "vocabulary, or explicitly record these labels as unlisted.")
     if vocabulary:
         manifest["labels"]["vocabulary"] = _hash_list(key, "label", vocabulary) if options.redact_genes_and_labels else list(vocabulary)
     if options.label_mapping_version:

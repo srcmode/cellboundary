@@ -385,6 +385,7 @@ class QualifierAndVerifyTests(unittest.TestCase):
             code = cli_main([
                 "preflight", "--reference", str(ref_path),
                 "--candidate", str(cand_path),
+                "--operation", "same_cells",
                 "--json-out", str(self.base / "report.json"),
                 "--markdown-out", str(self.base / "report.md"),
                 "--evidence-base", str(self.base)])
