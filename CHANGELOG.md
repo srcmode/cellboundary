@@ -16,6 +16,26 @@ them and a matrix run is green.
 
 ### Added
 
+- The prepared wider CI workflow pointed its parquet job at a
+  test module renamed in the plain wording pass, so that job
+  would have failed on collection when first activated. It now
+  names the current module, and a release readiness test checks
+  every test name in the prepared workflow against the tree and
+  requires the optional stack import assertions. Installation
+  docs and the release checklist now separate declared, locally
+  tested, CI-verified and unverified combinations, with the
+  first green matrix run left blank until it exists. The wider
+  workflow is still not active.
+- Distribution tests no longer skip when the ambient setuptools
+  predates the licence metadata floor. They build with the pinned
+  setuptools and wheel from `requirements-dev.txt` in a throwaway
+  environment, so the active CI job runs them.
+- Redacted manifests and reports no longer carry supplied free
+  text in fields that should hold known values, crafted reports
+  cannot inject markup or terminal escapes into the markdown
+  report, explain and verify output is safe for one terminal
+  line, and malformed evidence references and deeply nested
+  inputs fail closed with a plain message instead of a crash.
 - A real evidence check on PBMC3k against scGPT blood is recorded
   in docs/real_evidence_pbmc3k_scgpt.md. Exact vocabulary overlap
   is 1,686 of 1,838 candidate genes. Donor, partition, label
@@ -50,12 +70,6 @@ them and a matrix run is green.
   its report hash, and states the registration steps still owed.
   The protocol remains prepared, not registered, and gate validity
   remains unproven.
-- Redacted manifests and reports no longer carry supplied free
-  text in fields that should hold known values, crafted reports
-  cannot inject markup or terminal escapes into the markdown
-  report, explain and verify output is safe for one terminal
-  line, and malformed evidence references and deeply nested
-  inputs fail closed with a plain message instead of a crash.
 - The external evaluator package is complete on paper. A feedback
   template and matching issue template ask the nine questions the
   success criteria need, and the protocol now covers prerequisites,
