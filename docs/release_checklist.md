@@ -18,6 +18,22 @@ uses OIDC Trusted Publishing with no stored PyPI token. It cannot
 publish anything until the owner setup below is done and a release
 is created. No PyPI package exists yet.
 
+## CI coverage record
+
+Fill this in from a real run, never from the prepared file.
+
+- Declared: Python 3.11 or newer in `requires-python`.
+- Locally tested: Ubuntu Python 3.12 core wheel, h5ad and
+  parquet jobs on 2026-12-25, in clean virtual environments.
+  Local runs are not CI confirmation.
+- CI-verified today: Ubuntu Python 3.12 science stack only,
+  the one active job.
+- Unverified: macOS, Python 3.11, Python 3.13, Windows.
+  Windows is not claimed.
+- First green wider matrix run: date and run link to be
+  recorded here by the owner after copying the workflow file.
+  Blank until that run exists.
+
 ## Before the first PyPI release (owner-only setup)
 
 These steps need the owner's PyPI and GitHub accounts. They cannot

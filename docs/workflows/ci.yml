@@ -135,4 +135,4 @@ jobs:
       - run: >-
           python -m unittest
           tests.test_privacy_exports.TablePrivacyTests.test_parquet_builder_or_clear_optional_dependency_error
-          tests.test_security_review2_fixes.ParquetAndCacheTests.test_parquet_selected_byte_cap
+          tests.test_security_redaction.ParquetAndCacheTests.test_parquet_selected_byte_cap
