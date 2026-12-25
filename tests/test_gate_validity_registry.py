@@ -309,7 +309,7 @@ class GateValidityRegistryTests(unittest.TestCase):
                 ),
             )
 
-    # Mutations the adversarial review showed were accepted before.
+    # Mutations that were accepted before.
 
     def test_mutated_threshold_rejected(self) -> None:
         data = registry_with_outcome()

@@ -63,7 +63,7 @@ PYTHONPATH=src .venv/bin/python -m unittest discover -s tests
   expression values, embedding values or unallowlisted `uns` entries to
   make a gate easier to pass.
 - **Keep the indexes complete.** A new experiment folder needs a line
-  in [experiments/README.md](experiments/README.md); a new document
+  in [experiments/README.md](experiments/README.md). A new document
   needs a line in [docs/README.md](docs/README.md). Tests check this.
 
 ## Pull requests

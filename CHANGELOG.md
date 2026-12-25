@@ -50,8 +50,8 @@ them and a matrix run is green.
   detects a checkout instead of printing a current-directory
   install command to wheel users. The prepared CI workflow now
   installs the built wheel into a clean venv and runs the kit
-  and tutorial outside the checkout. It remains owner-copy only, not
-  active, and no CI matrix is claimed.
+  and tutorial outside the checkout. It is not active, and no
+  CI matrix is claimed.
 
 - The validation kit and tutorial clean pairs are now invented
   1000 cell fixtures with 10 donors, 100 genes and recorded
@@ -190,7 +190,7 @@ them and a matrix run is green.
   documentation families are never pooled, power is exact
   Fisher, and the registry validator rejects mutated
   registries. Prepared, not registered, not run.
-- Gate validity protocol tightened after adversarial review.
+- Gate validity protocol tightened after review.
   Sampling frame file with stratum quotas and a sampling cap,
   executable outcome script with fixed transfer routes and a
   clean-donor optimism contrast, clean PASS primary group with
