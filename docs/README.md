@@ -11,6 +11,9 @@ using CellBoundary does not require reading the research record first.
 - [Use cases](use_cases.md), synthetic worked examples for a CRO
   deliverable, a biotech platform promotion gate, and a biobank or
   atlas handoff. Examples only, no organization is claimed as a user.
+- [Independent reuse audit](reuse_audit.md), the single proposed
+  receiving side offer. No customers, no published price, gate
+  validity unproven.
 - [Transfer Preflight guide](transfer_preflight/guide.md), the full
   guide to comparing two saved artifacts.
 - [AnnData tutorial](tutorial_anndata.md), inspect a cohort and read
@@ -21,8 +24,9 @@ using CellBoundary does not require reading the research record first.
 - [PBMC3k pilot inspect report](../samples/inspect_report.md), output format only, not gate validation, what a report
   looks like before you run anything.
 - [Real cohort run](real_cohort_run.md), current inspect, preflight,
-  explain and verify on the public PBMC3k file, FAIL on truncation
-  with twelve UNKNOWN gates, and what supplied evidence changed.
+  explain and verify on the public PBMC3k file, truncation exposure
+  UNKNOWN as an unmapped upper bound, thirteen UNKNOWN gates, and
+  what supplied evidence changed.
 - [Main README](../README.md#start-here), quickstart, the thirteen
   gates, checkpoint registry, and the sparse checkout that skips the
   experiment archive.
@@ -40,7 +44,10 @@ using CellBoundary does not require reading the research record first.
   test of whether gate verdicts predict transfer failure. No result is
   claimed yet.
 - [Release checklist](release_checklist.md), what remains before a
-  tagged package release.
+  tagged package release. Prepared CI matrix and PyPI publish
+  workflows sit in `prepared_workflows/` for the owner to copy
+  into `.github/workflows/`. They are not active and no CI matrix
+  or PyPI package is claimed.
 
 ## Review the research
 

@@ -32,6 +32,9 @@
     },
     "operation": {
       "enum": [
+        "same_cells",
+        "checkpoint_to_cohort",
+        "cohort_to_cohort",
         "direct_embedding_comparison",
         "saved_probability_reuse",
         "bounded_pipeline_comparison"

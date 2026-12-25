@@ -79,7 +79,9 @@ workflow file.
 ```
 
 That writes a wheel and a source distribution to `dist/`. The wheel holds
-only the `cellboundary` package. The source distribution also holds the
+the `cellboundary` package, including the `kit` and `tutorial`
+commands and the packaged schemas, so the first run works from a
+wheel install with no checkout. The source distribution also holds the
 README, licence, citation file, requirements files, this guide, schemas,
 samples and tests. Experiment outputs, results and raw data stay out.
 
@@ -97,7 +99,7 @@ The fastest proof is the validation kit. It needs only the core
 install and finishes in seconds.
 
 ```bash
-python3 scripts/external_validation_kit.py --out-dir first-run-out
+cellboundary kit --out-dir first-run-out
 ```
 
 A good run ends with `Synthetic planted fixtures matched expected: 10/10`
@@ -108,6 +110,8 @@ after it, is in the README five minute first run section.
 
 ```bash
 cellboundary --help
+cellboundary kit --help
+cellboundary tutorial --help
 cellboundary inspect --help
 cellboundary explain report.json
 ```

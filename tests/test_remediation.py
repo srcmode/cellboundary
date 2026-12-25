@@ -12,9 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from cellboundary.remediation import (  # noqa: E402
-    GATE_GUIDANCE, GATE_RISK, immediate_decision,
-    remediation_items, render_immediate_decision,
-    render_remediation)
+    GATE_GUIDANCE, GATE_RISK, OWNER_PRODUCER, OWNER_REFERENCE,
+    OWNER_THIRD_PARTY, OWNER_YOU, immediate_decision,
+    owner_for_missing, owner_summary, remediation_items,
+    render_immediate_decision, render_remediation)
 from cellboundary.transfer_preflight import GATE_NAMES  # noqa: E402
 
 ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
@@ -151,6 +152,71 @@ class RemediationTests(unittest.TestCase):
                  str(bad)], cwd=ROOT, env=ENV, text=True,
                 capture_output=True, check=False, timeout=120)
             self.assertEqual(result.returncode, 2)
+
+    def test_unknown_owners_split_by_who_can_supply(self):
+        self.assertEqual(
+            owner_for_missing("manifest_completeness",
+                              "candidate.dataset.id")[0], OWNER_YOU)
+        self.assertEqual(
+            owner_for_missing("manifest_completeness",
+                              "reference.dataset.id")[0],
+            OWNER_REFERENCE)
+        self.assertEqual(
+            owner_for_missing(
+                "artifact_compatibility",
+                "reference.gate_evidence.artifact_compatibility")[0],
+            OWNER_REFERENCE)
+        self.assertEqual(
+            owner_for_missing("cell_identity",
+                              "reference.cells.donor_ids")[0],
+            OWNER_REFERENCE)
+        owner, resolvability = owner_for_missing(
+            "pretraining_overlap",
+            "candidate.pretraining_overlap.status")
+        self.assertEqual(owner, OWNER_THIRD_PARTY)
+        self.assertIn("permanently", resolvability)
+        self.assertEqual(
+            owner_for_missing("stability",
+                              "candidate.stability")[0],
+            OWNER_PRODUCER)
+        items = remediation_items(sample_report())
+        summary = owner_summary(items)
+        owners = {entry["owner"] for entry in summary}
+        self.assertEqual(owners, {OWNER_YOU, OWNER_REFERENCE,
+                                  OWNER_THIRD_PARTY,
+                                  OWNER_PRODUCER})
+        for item in items:
+            self.assertTrue(item["owners"], item["gate"])
+            grouped = [field for entry in item["owners"]
+                       for field in entry["missing"]]
+            self.assertEqual(sorted(grouped),
+                             sorted(item["missing"]))
+        text = render_remediation(sample_report())
+        self.assertIn("Who owns the missing evidence:", text)
+        self.assertIn("not fixable from your cohort file", text)
+        self.assertIn("Owner: " + OWNER_REFERENCE, text)
+        payload = json.loads(
+            render_remediation(sample_report(), "json"))
+        self.assertTrue(payload["unknown_owners"])
+        self.assertTrue(
+            payload["immediate_decision"]["unknown_owners"])
+        decision = immediate_decision(sample_report())
+        self.assertIn("Owner:", decision["next_actions"][1])
+
+    def test_sample_report_markdown_matches_current_renderer(self):
+        from cellboundary.transfer_preflight import render_markdown
+        sample = (ROOT / "samples" / "inspect_report.md").read_text()
+        # Regenerated sample must end with exactly what current
+        # code renders from the recorded JSON. Stale sample fails.
+        self.assertTrue(
+            sample.endswith(render_markdown(sample_report())))
+        self.assertLess(sample.index("## Immediate decision"),
+                        sample.index("## Executive summary"))
+        for phrase in ("package version\n0.1.0",
+                       "upper bound on truncation exposure",
+                       "Who owns the missing evidence:",
+                       "bounded_pipeline_comparison means"):
+            self.assertIn(phrase, sample)
 
 
 if __name__ == "__main__":

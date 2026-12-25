@@ -55,6 +55,7 @@ _CONFIG_SCALAR_FIELDS = (
     "n_head",
 )
 _MAX_METADATA_BYTES = 10 * 1024 * 1024
+_MAX_VOCABULARY_ENTRIES = 1_000_000
 
 
 def normalize_namespace(value: Any) -> str | None:
@@ -133,22 +134,43 @@ def inspect_vocabulary(
     }
 
 
-def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    data: dict[str, Any] = {}
+class _ParsedObject(dict):
+    """JSON object carrying duplicate key evidence outside the data.
+
+    A sentinel key inside the object would collide with a real gene
+    named like the sentinel. The duplicate list lives on the object
+    instead, so every string key remains available as data.
+    """
+
+    duplicate_keys: list[str]
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> _ParsedObject:
+    data = _ParsedObject()
     duplicates: list[str] = []
     for key, value in pairs:
         if key in data:
             duplicates.append(key)
         data[key] = value
-    if duplicates:
-        # Vocabulary JSON objects encode genes as keys. Preserve the
-        # duplicate evidence instead of silently collapsing it.
-        data["__cellboundary_duplicate_keys__"] = duplicates
+    data.duplicate_keys = duplicates
     return data
 
 
 def _reject_constant(value: str) -> Any:
     raise ValueError("non standard JSON constant in checkpoint metadata")
+
+
+def _collect_duplicate_keys(value: Any, found: list[str]) -> None:
+    if isinstance(value, _ParsedObject):
+        found.extend(value.duplicate_keys)
+        for item in value.values():
+            _collect_duplicate_keys(item, found)
+    elif isinstance(value, dict):
+        for item in value.values():
+            _collect_duplicate_keys(item, found)
+    elif isinstance(value, list):
+        for item in value:
+            _collect_duplicate_keys(item, found)
 
 
 def load_vocabulary_metadata(path: str | Path) -> dict[str, Any]:
@@ -172,10 +194,12 @@ def load_vocabulary_metadata(path: str | Path) -> dict[str, Any]:
                 object_pairs_hook=_reject_duplicate_keys,
                 parse_constant=_reject_constant,
             )
+        except RecursionError as error:
+            raise ValueError("checkpoint vocabulary JSON is nested too deeply") from error
         except (ValueError, UnicodeDecodeError) as error:
             raise ValueError("checkpoint vocabulary JSON could not be parsed") from error
         if isinstance(data, dict):
-            duplicate_keys = [str(key) for key in data.pop("__cellboundary_duplicate_keys__", [])]
+            _collect_duplicate_keys(data, duplicate_keys)
             genes = [str(key) for key in data] + duplicate_keys
         elif isinstance(data, list):
             genes = [str(value) for value in data]
@@ -186,7 +210,13 @@ def load_vocabulary_metadata(path: str | Path) -> dict[str, Any]:
             text = raw_bytes.decode("utf-8")
         except UnicodeDecodeError as error:
             raise ValueError("checkpoint vocabulary CSV is not valid UTF-8") from error
-        rows = list(csv.DictReader(text.splitlines()))
+        try:
+            rows = list(csv.DictReader(text.splitlines()))
+        except csv.Error as error:
+            raise ValueError("checkpoint vocabulary CSV could not be parsed") from error
+        if len(rows) > _MAX_VOCABULARY_ENTRIES:
+            raise ValueError(
+                f"checkpoint vocabulary exceeds the {_MAX_VOCABULARY_ENTRIES} entry cap")
         if not rows and not text.strip():
             raise ValueError("checkpoint vocabulary CSV is empty")
         fieldnames = list(rows[0]) if rows else []
@@ -204,6 +234,9 @@ def load_vocabulary_metadata(path: str | Path) -> dict[str, Any]:
             raise ValueError("checkpoint vocabulary file is not valid UTF-8") from error
         genes = [line.strip().split()[0] for line in text.splitlines() if line.strip()]
     genes = [gene for gene in genes if gene]
+    if len(genes) > _MAX_VOCABULARY_ENTRIES:
+        raise ValueError(
+            f"checkpoint vocabulary exceeds the {_MAX_VOCABULARY_ENTRIES} entry cap")
     if not genes:
         raise ValueError("checkpoint vocabulary file contains no genes")
     return {
@@ -233,23 +266,14 @@ def load_checkpoint_config_metadata(path: str | Path) -> dict[str, Any]:
             object_pairs_hook=_reject_duplicate_keys,
             parse_constant=_reject_constant,
         )
+    except RecursionError as error:
+        raise ValueError("checkpoint config JSON is nested too deeply") from error
     except (OSError, ValueError, UnicodeDecodeError) as error:
         raise ValueError("checkpoint config JSON could not be read or parsed") from error
     if not isinstance(data, dict):
         raise ValueError("checkpoint config JSON must be an object")
-    duplicate_keys = [str(key) for key in data.pop("__cellboundary_duplicate_keys__", [])]
-
-    def _nested_duplicates(value: Any) -> None:
-        if isinstance(value, dict):
-            duplicate_keys.extend(
-                str(key) for key in value.get("__cellboundary_duplicate_keys__", []))
-            for item in value.values():
-                _nested_duplicates(item)
-        elif isinstance(value, list):
-            for item in value:
-                _nested_duplicates(item)
-
-    _nested_duplicates(data)
+    duplicate_keys: list[str] = []
+    _collect_duplicate_keys(data, duplicate_keys)
     fields: dict[str, Any] = {}
     for name in _CONFIG_SCALAR_FIELDS:
         value = data.get(name)

@@ -16,6 +16,7 @@ import statistics
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from ._safe_output import check_output_paths, safe_write_bytes, safe_write_text
 from .checkpoint_registry import REGISTRY_VERSION, get_checkpoint, validate_registry
 from .checkpoint_verification import (
     hash_checkpoint_file,
@@ -36,7 +37,7 @@ from .manifest_builder import (
     build_manifest,
     detect_gene_namespace,
 )
-from .transfer_preflight import KNOWN_INPUT_SCALES, render_markdown, run_preflight, validate_report
+from .transfer_preflight import GATE_NAMES, KNOWN_INPUT_SCALES, render_markdown, run_preflight, validate_report
 
 INSPECT_VERSION = "1.1"
 DONOR_COLUMNS = ("donor_id", "donor", "subject_id", "subject", "patient_id", "individual_id", "sample_id")
@@ -67,13 +68,13 @@ def _safe_uns(root: Any, reader: _H5Metadata) -> tuple[dict[str, Any], list[str]
     """
     safe: dict[str, Any] = {}
     skipped: list[str] = []
-    if "uns" not in root:
-        return safe, skipped
     for key in reader.keys("uns"):
         if key not in SCALE_UNS_KEYS:
             skipped.append("uns entry outside the input scale allowlist not read")
             continue
-        obj = root["uns"][key]
+        # Link checked access. A soft or external link named like a
+        # scale key is refused by the reader instead of followed.
+        obj = reader._object(f"uns/{key}", {"uns"})
         shape = getattr(obj, "shape", None)
         if shape not in ((), None) or hasattr(obj, "keys"):
             skipped.append("uns input scale entry non scalar value not read")
@@ -222,6 +223,24 @@ def inspect_cohort(
         raise ManifestBuildError("inspect currently accepts one h5ad cohort file")
     if not source.is_file():
         raise ManifestBuildError("cohort file not found")
+    output_dir = Path(out_dir)
+    output_names = (
+        "candidate_manifest.json", "checkpoint_contract_manifest.json",
+        "report.json", "report.md", "inspect_record.json",
+        "evidence_integrity.json",
+    )
+    input_paths = [
+        source,
+        Path(checkpoint_vocab) if checkpoint_vocab else None,
+        Path(gene_mapping) if gene_mapping else None,
+        Path(checkpoint_config) if checkpoint_config else None,
+        Path(checkpoint_file) if checkpoint_file else None,
+    ]
+    try:
+        check_output_paths(
+            [output_dir / name for name in output_names], input_paths)
+    except ValueError as error:
+        raise ManifestBuildError(str(error)) from error
     registry_errors = validate_registry()
     if registry_errors:
         raise ManifestBuildError("checkpoint registry is invalid. " + "; ".join(registry_errors))
@@ -403,12 +422,44 @@ def inspect_cohort(
             "reason": "No HGNC alias mapping was supplied with --gene-mapping, so alias mismatches were not guessed.",
         }
 
-    # Reference manifest is the checkpoint contract applied to the same
-    # cohort identity, labels, batch, and partitions. It is a contract
-    # template, not a second artifact and not evidence about the cohort.
-    reference = json.loads(json.dumps(candidate))
-    reference["artifact_id"] = contract["id"] + "-contract"
-    reference["genes"] = {"namespace": contract["gene_namespace"]}
+    # Reference manifest is the checkpoint contract only. It is not
+    # cloned from the candidate, so it carries no candidate cells,
+    # donors, labels, batches, partitions or truncation counts, and
+    # no fabricated zeros. Checkpoint to cohort gate semantics judge
+    # candidate evidence against this contract. A subset panel is
+    # normal and does not fail on vocabulary size difference.
+    reference: dict[str, Any] = {
+        "schema_version": "1.1",
+        "artifact_id": contract["id"] + "-contract",
+        "dataset": {"organism": contract["organism"]},
+        "genes": {"namespace": contract["gene_namespace"]},
+        "preprocessing": {
+            "input_scale": contract["expected_input_scale"],
+            "steps": list(contract["preprocessing_steps"]),
+        },
+        "model": {
+            key: value for key, value in {
+                "id": contract["id"],
+                "version": contract["model_version"],
+                "architecture": contract["architecture"],
+                "checkpoint_sha256": contract["checkpoint_sha256"],
+                "training_vocabulary": contract["training_vocabulary"],
+                "input_dimension": int(contract["embedding_dimension"]),
+            }.items() if value is not None
+        },
+        "truncation": {"sequence_limit": int(contract["max_gene_tokens"])},
+        "provenance": {
+            "source_refs": ["built in checkpoint registry " + REGISTRY_VERSION] + list(contract["sources"]),
+            "created_at": timestamp,
+            "source_identity": "built in checkpoint registry " + REGISTRY_VERSION,
+            "software_name": "cellboundary.inspect",
+            "software_version": INSPECT_VERSION,
+            "checkpoint_id": contract["id"],
+        },
+        "evidence_refs": ["checkpoint_contract_manifest.json"],
+        "gate_evidence": {},
+        "evidence_provenance": [],
+    }
     if contract["vocabulary_version"]:
         reference["genes"]["vocabulary_version"] = contract["vocabulary_version"]
     if vocab_genes is not None:
@@ -424,12 +475,10 @@ def inspect_cohort(
         if contract["vocabulary_version"] is None:
             reference["genes"]["vocabulary_version"] = "supplied local checkpoint vocabulary file"
             candidate["genes"]["vocabulary_version"] = "supplied local checkpoint vocabulary file"
-    reference["preprocessing"] = {
-        "input_scale": contract["expected_input_scale"],
-        "steps": list(contract["preprocessing_steps"]),
-    }
-    # Candidate preprocessing steps describe the cohort as found. They are
-    # not copied from the checkpoint contract.
+    # Candidate preprocessing steps describe the cohort as found. They
+    # are not copied from the checkpoint contract. Candidate model
+    # fields are likewise not copied from the contract, because the
+    # cohort does not carry a checkpoint of its own.
     candidate["preprocessing"] = {}
     if scale:
         candidate["preprocessing"]["input_scale"] = scale
@@ -437,34 +486,14 @@ def inspect_cohort(
         candidate["preprocessing"]["steps"] = (
             [token(step) for step in preprocessing_steps]
             if redacted else list(preprocessing_steps))
-    reference["artifact"] = {
-        "kind": "embedding",
-        "shape": [candidate["artifact"]["shape"][0], int(contract["embedding_dimension"])],
-    }
+    candidate["model"] = {}
     candidate["artifact"] = {
         "kind": "expression_matrix",
         "shape": candidate["artifact"]["shape"],
     }
-    if "truncation" in candidate:
-        reference["truncation"] = {
-            "sequence_limit": int(contract["max_gene_tokens"]),
-            "rule": candidate["truncation"]["rule"],
-            "truncated_cells": 0,
-            "total_cells": candidate["truncation"]["total_cells"],
-            "label_flip_cells": 0,
-        }
     dataset_identity = (
         "local-cohort:" + token(source.stem)
         if redacted else f"local-cohort:{source.stem}")
-    reference["provenance"] = {
-        "source_refs": ["built in checkpoint registry " + REGISTRY_VERSION] + list(contract["sources"]),
-        "created_at": timestamp,
-        "source_identity": "built in checkpoint registry " + REGISTRY_VERSION,
-        "software_name": "cellboundary.inspect",
-        "software_version": INSPECT_VERSION,
-        "dataset_id": dataset_identity,
-        "checkpoint_id": contract["id"],
-    }
     candidate.setdefault("provenance", {})
     candidate["provenance"].update({
         "created_at": timestamp,
@@ -477,18 +506,14 @@ def inspect_cohort(
     reference["evidence_refs"] = ["checkpoint_contract_manifest.json"]
     candidate["evidence_refs"] = ["candidate_manifest.json"]
     # Gate evidence points at the hashed manifests that carry the
-    # derived facts. The inspect record is written after the report
-    # and is covered by evidence_integrity.json instead.
+    # recorded facts for each side. The inspect record is written
+    # after the report and is covered by evidence_integrity.json.
     candidate["gate_evidence"] = {
-        key: ["candidate_manifest.json"]
-        for key in candidate.get("gate_evidence", {})
+        key: ["candidate_manifest.json"] for key in GATE_NAMES
     }
-    if vocab_genes is not None:
-        candidate["gate_evidence"]["gene_vocabulary"] = ["candidate_manifest.json"]
-        reference["gate_evidence"] = {"gene_vocabulary": ["checkpoint_contract_manifest.json"]}
-    else:
-        candidate["gate_evidence"].pop("gene_vocabulary", None)
-        reference["gate_evidence"] = {}
+    reference["gate_evidence"] = {
+        key: ["checkpoint_contract_manifest.json"] for key in GATE_NAMES
+    }
 
     # Strict observed metadata checkpoint verification. The candidate
     # manifest model fields were copied from the contract, so they are
@@ -564,7 +589,7 @@ def inspect_cohort(
     report = run_preflight(
         reference,
         candidate,
-        operation="bounded_pipeline_comparison",
+        operation="checkpoint_to_cohort",
         input_hashes={
             "reference_manifest": hashlib.sha256(reference_bytes).hexdigest(),
             "candidate_manifest": hashlib.sha256(candidate_bytes).hexdigest(),
@@ -579,10 +604,12 @@ def inspect_cohort(
     if errors:
         raise ManifestBuildError("generated report is invalid. " + "; ".join(errors))
 
-    (out / "candidate_manifest.json").write_bytes(candidate_bytes)
-    (out / "checkpoint_contract_manifest.json").write_bytes(reference_bytes)
-    (out / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    (out / "report.md").write_text(render_markdown(report))
+    safe_write_bytes(out / "candidate_manifest.json", candidate_bytes, inputs=input_paths)
+    safe_write_bytes(out / "checkpoint_contract_manifest.json", reference_bytes, inputs=input_paths)
+    safe_write_text(
+        out / "report.json",
+        json.dumps(report, indent=2, sort_keys=True) + "\n", inputs=input_paths)
+    safe_write_text(out / "report.md", render_markdown(report), inputs=input_paths)
     # Independent after write recomputation. This is the check that
     # later detects evidence modified or removed after the report.
     evidence_verification = verify_report_evidence(report, evidence_bases)
@@ -683,7 +710,7 @@ def inspect_cohort(
             "total_counts_metadata": total_distribution,
         },
         "truncation": {
-            "status": "computed_from_n_genes_metadata" if truncation else "UNKNOWN",
+            "status": "exposure_upper_bound_from_n_genes_metadata" if truncation else "UNKNOWN",
             "n_genes_column": token(n_genes) if redacted and n_genes else n_genes,
             "max_gene_tokens": contract["max_gene_tokens"],
             "truncated_cells": truncation["truncated_cells"] if truncation else None,
@@ -691,13 +718,13 @@ def inspect_cohort(
             "truncated_fraction": (
                 truncation["truncated_cells"] / truncation["total_cells"] if truncation else None
             ),
-            "note": "n_genes counts detected genes in the cohort panel. Genes outside the checkpoint vocabulary would not enter the sequence, so this is an upper bound on truncation exposure when vocabulary overlap is UNKNOWN.",
+            "note": "n_genes counts detected genes in the cohort panel before vocabulary mapping. Genes outside the checkpoint vocabulary would not enter the sequence, so this is an upper bound on truncation exposure. It caps the truncation gate at UNKNOWN and cannot support FAIL.",
         },
         "build_record": build_record,
         "overall_disposition": report["overall_disposition"],
         "exit_code": {"PASS": 0, "FAIL": 10, "UNKNOWN": 11}[report["overall_disposition"]],
         "limitations": [
-            "Reference manifest is a checkpoint contract template applied to the same cohort identity. It is not a second measured artifact.",
+            "Reference manifest is the checkpoint contract only. It is not cloned from the candidate and carries no candidate cells, labels, batches or truncation counts.",
             "Exact vocabulary overlap is UNKNOWN unless a verified local vocabulary file is supplied.",
             "HGNC alias mismatch is UNKNOWN unless a local mapping file is supplied.",
             "Expression scale is UNKNOWN unless recorded in scalar uns metadata or supplied by the user.",
@@ -708,7 +735,9 @@ def inspect_cohort(
             "Redacted exports are pseudonymized with keyed tokens, not anonymized. Do not share them as if reidentification were impossible.",
         ],
     }
-    (out / "inspect_record.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
+    safe_write_text(
+        out / "inspect_record.json",
+        json.dumps(record, indent=2, sort_keys=True) + "\n", inputs=input_paths)
     output_records = [
         _evidence_record(name, path=out / name)
         for name in (
@@ -729,9 +758,10 @@ def inspect_cohort(
         "output_file_provenance": output_records,
         "digest_meaning": "SHA-256 proves integrity against the recorded digest, not truth of the contents.",
     }
-    (out / "evidence_integrity.json").write_text(
-        json.dumps(evidence_bundle, indent=2, sort_keys=True) + "\n"
-    )
+    safe_write_text(
+        out / "evidence_integrity.json",
+        json.dumps(evidence_bundle, indent=2, sort_keys=True) + "\n",
+        inputs=input_paths)
     return report, record, out
 
 def inspect_summary_lines(report: Mapping[str, Any], record: Mapping[str, Any], out: Path) -> list[str]:
@@ -757,8 +787,8 @@ def inspect_summary_lines(report: Mapping[str, Any], record: Mapping[str, Any], 
         lines.append(f"Truncation UNKNOWN. No n_genes metadata column was found. Limit is {truncation['max_gene_tokens']} gene tokens.")
     else:
         lines.append(
-            f"Truncation exposure {truncation['truncated_cells']} of {truncation['total_cells']} cells "
-            f"above {truncation['max_gene_tokens']} detected genes."
+            f"Truncation exposure UNKNOWN. Upper bound {truncation['truncated_cells']} of {truncation['total_cells']} cells "
+            f"above {truncation['max_gene_tokens']} detected genes before vocabulary mapping."
         )
     lines.append(f"Expression scale {record['expression_scale']['status']}. Checkpoint expects {record['expression_scale']['expected_by_checkpoint']}.")
     quality = report.get("report_quality") if isinstance(report.get("report_quality"), dict) else {}

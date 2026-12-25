@@ -72,9 +72,10 @@ class TutorialTests(unittest.TestCase):
             gates = {g["gate"]: g["result"] for g in report["gates"]}
             # No vocabulary file is supplied or invented, so exact
             # overlap stays UNKNOWN. One synthetic cell exceeds the
-            # scgpt-blood gene-token limit, so truncation FAILs.
+            # scgpt-blood gene-token limit before vocabulary mapping,
+            # which is exposure UNKNOWN, not a measured FAIL.
             self.assertEqual(gates["gene_vocabulary"], "UNKNOWN")
-            self.assertEqual(gates["truncation"], "FAIL")
+            self.assertEqual(gates["truncation"], "UNKNOWN")
             self.assertIn("evidence that would change this", result.stdout)
         else:
             self.assertIn("h5py is not installed", result.stdout)

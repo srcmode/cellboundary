@@ -4,14 +4,19 @@ These are synthetic worked examples. They show the intended workflow
 for three kinds of team. No organization named by type here has used
 CellBoundary, and no customer, user or adoption claim is made. There
 are no external users yet, and gate validity is still unproven.
+They are illustrations, not three markets. The single proposed
+commercial offer is the receiving side
+[independent reuse audit](reuse_audit.md). It has no customers
+and no published price.
 
 The decision in each example is the same. Can this saved artifact be
 reused for this named operation on this new cohort, and what
 evidence supports that decision?
 
 UNKNOWN is the work queue in each example. It tells the team exactly
-what evidence must be supplied before the artifact can be approved
-for reuse. The proof is not there. It is not a soft pass, and it
+what evidence must be supplied, and who owns supplying it, before
+the artifact can be approved for reuse. Reference side and third
+party items are not fixable from the cohort file. The proof is not there. It is not a soft pass, and it
 blocks approval until the named evidence is supplied from source
 records.
 

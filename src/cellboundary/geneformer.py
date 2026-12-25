@@ -10,6 +10,7 @@ non-zero median expression across Genecorpus-30M, ranked descending.
 Cell embedding: mean of last-hidden states over non-pad tokens
 (upstream EmbExtractor embeddings_mode="cell", V1 branch).
 """
+import hashlib
 import pickle
 from pathlib import Path
 
@@ -19,15 +20,60 @@ from scipy import sparse
 MAX_LEN = 2048
 PAD_ID = 0
 
+# Pinned SHA-256 digests for the three upstream Geneformer V1
+# dictionaries. These match the pins already recorded in
+# scripts/prepare_cb024_r1.py. Pickle content is code execution, so a
+# dictionary is only unpickled after its exact bytes match the pin.
+# A different upstream release needs a deliberate pin update here after
+# the new files have been obtained from a trusted source. There is no
+# caller option to skip this check.
+PINNED_DICTIONARY_SHA256 = {
+    "geneformer_gene_dictionaries_30m_token_dictionary_gc30M.pkl":
+        "ab9dc40973fa5224d77b793e2fd114cacf3d08423ed9c4c49caf0ba9c7f218f1",
+    "geneformer_gene_dictionaries_30m_gene_median_dictionary_gc30M.pkl":
+        "b3b589bb5ec75040d05fc44dd6bf0184cf87f3c362cf158d196a6ed3b7fe5f39",
+    "geneformer_gene_dictionaries_30m_ensembl_mapping_dict_gc30M.pkl":
+        "eac0fb0b3007267871b6305ac0003ceba19d4f28d85686cb9067ecf142787869",
+}
+_MAX_DICTIONARY_BYTES = 128 * 1024 * 1024
+
+
+def _load_pinned_dictionary(path, expected_sha256):
+    """Unpickle one dictionary only after its bytes match the pin.
+
+    The same bytes that were hashed are the bytes unpickled, so the
+    file cannot be swapped between the check and the load.
+    """
+    path = Path(path)
+    try:
+        with path.open("rb") as handle:
+            data = handle.read(_MAX_DICTIONARY_BYTES + 1)
+    except OSError as error:
+        raise ValueError(f"Geneformer dictionary could not be read: {path.name}") from error
+    if len(data) > _MAX_DICTIONARY_BYTES:
+        raise ValueError(f"Geneformer dictionary exceeds the size cap: {path.name}")
+    if hashlib.sha256(data).hexdigest() != expected_sha256:
+        raise ValueError(
+            "Geneformer dictionary SHA-256 does not match the pinned digest. "
+            f"Refusing to unpickle {path.name}.")
+    return pickle.loads(data)
+
 
 def load_dictionaries(model_dir):
+    """Load the three pinned Geneformer dictionaries from a directory.
+
+    Each file must match its pinned SHA-256 before it is unpickled.
+    Any mismatch, missing file, or oversized file fails closed and
+    nothing from that file is executed.
+    """
     model_dir = Path(model_dir)
-    def _load(name):
-        with open(model_dir / name, "rb") as f:
-            return pickle.load(f)
-    token = _load("geneformer_gene_dictionaries_30m_token_dictionary_gc30M.pkl")
-    median = _load("geneformer_gene_dictionaries_30m_gene_median_dictionary_gc30M.pkl")
-    mapping = _load("geneformer_gene_dictionaries_30m_ensembl_mapping_dict_gc30M.pkl")
+    loaded = {
+        name: _load_pinned_dictionary(model_dir / name, digest)
+        for name, digest in PINNED_DICTIONARY_SHA256.items()
+    }
+    token = loaded["geneformer_gene_dictionaries_30m_token_dictionary_gc30M.pkl"]
+    median = loaded["geneformer_gene_dictionaries_30m_gene_median_dictionary_gc30M.pkl"]
+    mapping = loaded["geneformer_gene_dictionaries_30m_ensembl_mapping_dict_gc30M.pkl"]
     return token, median, mapping
 
 

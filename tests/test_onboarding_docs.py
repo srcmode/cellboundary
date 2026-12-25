@@ -75,7 +75,7 @@ class StartHereTest(unittest.TestCase):
         for phrase in (
             "python3 -m venv .venv",
             "python3 -m pip install .",
-            "scripts/external_validation_kit.py --out-dir first-run-out",
+            "cellboundary kit --out-dir first-run-out",
             "Synthetic planted fixtures matched expected: 10/10",
             "software mechanics only",
             "not biological",
@@ -87,9 +87,16 @@ class StartHereTest(unittest.TestCase):
             self.assertIn(phrase, journey)
         # The kit success comes before any own-cohort demand.
         self.assertLess(
-            readme.index("external_validation_kit.py"),
+            readme.index("cellboundary kit"),
             readme.index("inspect cohort.h5ad"),
         )
+        # Buyer positioning sits below the first run, and the
+        # shareable inspect example is redacted.
+        self.assertLess(readme.index("## Five minute first run"),
+                        readme.index("## Who this is for"))
+        self.assertIn(
+            "inspect cohort.h5ad --checkpoint scgpt-blood --redacted",
+            readme)
         # One plain star mention, never repeated prompts.
         self.assertEqual(readme.lower().count("star on github"), 1)
 
@@ -105,16 +112,17 @@ class PositioningTest(unittest.TestCase):
         readme = read("README.md")
         for phrase in (
             "transfer readiness and evidence gate",
-            "CROs delivering cross cohort",
-            "mid sized biotech",
-            "translational research teams",
-            "biobanks, atlases",
+            "receiving side",
+            "independent reuse audit",
+            "docs/reuse_audit.md",
             "adoption and validation audience",
             "Can this saved artifact be reused",
             "UNKNOWN is the work queue",
             "does not prove biological truth",
             "no external users",
             "docs/use_cases.md",
+            "no PyPI package yet",
+            "cellboundary tutorial",
         ):
             self.assertIn(phrase, readme)
 

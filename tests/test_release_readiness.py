@@ -50,7 +50,7 @@ class WorkflowSafetyTest(unittest.TestCase):
             self.assertIn("no CI matrix", changelog)
             self.assertIn("No PyPI package has been", changelog)
             checklist = (ROOT / "docs" / "release_checklist.md").read_text()
-            self.assertIn("owner to add that workflow file", checklist)
+            self.assertIn("repository owner to copy it to", checklist)
             return
         text = path.read_text()
         self.assertIn("release:", text)
@@ -84,6 +84,32 @@ class WorkflowSafetyTest(unittest.TestCase):
                        '"3.11"', '"3.12"', '"3.13"',
                        ".[parquet]", "test_parquet_builder"):
             self.assertIn(needle, text)
+
+    def test_prepared_workflows_ready_for_owner_not_claimed(self):
+        ci = (ROOT / "docs" / "prepared_workflows"
+              / "ci.yml").read_text()
+        for needle in ("ubuntu-latest", "macos-latest",
+                       '"3.11"', '"3.12"', '"3.13"',
+                       ".[parquet", "cellboundary kit",
+                       "cellboundary tutorial",
+                       "validation_kit.py", "tutorial.py",
+                       "Not active until the repository owner"):
+            self.assertIn(needle, ci)
+        publish = (ROOT / "docs" / "prepared_workflows"
+                   / "publish.yml").read_text()
+        for needle in ("release:", "types: [published]",
+                       "pypa/gh-action-pypi-publish",
+                       "GITHUB_REF_NAME", "python -m build",
+                       "No PyPI"):
+            self.assertIn(needle, publish)
+        for forbidden in ("workflow_dispatch", "pull_request",
+                          "PYPI_API_TOKEN", "password:"):
+            self.assertNotIn(forbidden, publish)
+        checklist = (ROOT / "docs" / "release_checklist.md").read_text()
+        self.assertIn("docs/prepared_workflows/ci.yml", checklist)
+        self.assertIn("docs/prepared_workflows/publish.yml", checklist)
+        self.assertIn("no CI matrix is claimed", checklist)
+        self.assertIn("No PyPI package exists yet", checklist)
 
     def test_release_checklist_names_owner_setup(self):
         text = (ROOT / "docs" / "release_checklist.md").read_text()

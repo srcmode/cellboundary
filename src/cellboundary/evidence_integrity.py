@@ -350,7 +350,11 @@ def assess_evidence(
             "verification_basis": basis if status != "INVALID" or observed is not None else "self_reported",
             "reason_codes": codes,
             "expected_sha256": expected,
-            "observed_sha256": observed,
+            # Only a matching digest is disclosed. Emitting the true
+            # digest of a mismatched file would turn a hostile
+            # manifest into a hash oracle for files under the
+            # evidence base. Match or mismatch is all a reader needs.
+            "observed_sha256": observed if observed is not None and observed == expected else None,
             "missing_provenance_fields": missing_fields,
             "provenance": provenance,
             "corrective_actions": _corrective_actions(codes),
@@ -414,6 +418,68 @@ def assess_evidence(
     }
 
 
+def _claimed_evidence_refs(report: Mapping[str, Any]) -> tuple[set[str], list[str]]:
+    """Evidence references the report gates claim, plus structure codes.
+
+    Collects gate evidence_refs, evidence_refs_by_side, and the
+    pretraining evidence references recorded in gate details. A claim
+    that is not a non empty string, or a by side set that disagrees
+    with the gate evidence_refs union, is a structural defect.
+    """
+    claimed: set[str] = set()
+    codes: list[str] = []
+    gates = report.get("gates") if isinstance(report, Mapping) else None
+    if gates is None:
+        return claimed, codes
+    if not isinstance(gates, list):
+        return claimed, ["REPORT_GATES_MALFORMED"]
+    for gate in gates:
+        if not isinstance(gate, Mapping):
+            codes.append("REPORT_GATES_MALFORMED")
+            continue
+        gate_refs: set[str] = set()
+        refs = gate.get("evidence_refs", [])
+        if not isinstance(refs, list) or not all(_clean_string(ref) for ref in refs):
+            codes.append("REPORT_GATE_EVIDENCE_REFS_MALFORMED")
+        else:
+            gate_refs = {str(ref).strip() for ref in refs}
+            claimed |= gate_refs
+        by_side = gate.get("evidence_refs_by_side")
+        if by_side is not None:
+            if not isinstance(by_side, Mapping) or not all(
+                isinstance(values, list)
+                and all(_clean_string(ref) for ref in values)
+                for values in by_side.values()
+            ):
+                codes.append("REPORT_GATE_EVIDENCE_REFS_MALFORMED")
+            else:
+                side_refs = {
+                    str(ref).strip()
+                    for values in by_side.values() for ref in values
+                }
+                claimed |= side_refs
+                if isinstance(refs, list) and side_refs != gate_refs:
+                    codes.append("REPORT_GATE_EVIDENCE_REFS_BY_SIDE_MISMATCH")
+        if gate.get("gate") == "pretraining_overlap":
+            details = gate.get("details")
+            if isinstance(details, Mapping):
+                for side in ("reference", "candidate"):
+                    side_details = details.get(side)
+                    if not isinstance(side_details, Mapping):
+                        continue
+                    for field in ("evidence_refs", "resolved_evidence"):
+                        entries = side_details.get(field, [])
+                        if not isinstance(entries, list):
+                            codes.append("REPORT_GATE_EVIDENCE_REFS_MALFORMED")
+                            continue
+                        for entry in entries:
+                            if isinstance(entry, Mapping) and _clean_string(entry.get("ref")):
+                                claimed.add(str(entry["ref"]).strip())
+                            elif isinstance(entry, str) and _clean_string(entry):
+                                claimed.add(entry.strip())
+    return claimed, sorted(set(codes))
+
+
 def verify_report_evidence(
     report: Mapping[str, Any],
     evidence_base: str | Path | Sequence[str | Path],
@@ -426,10 +492,25 @@ def verify_report_evidence(
     removed since the report was issued. The report itself is not
     mutated. Legacy reports without provenance assess as UNVERIFIED or
     MISSING, never VERIFIED.
+
+    Every evidence reference claimed by a gate, by side, or by the
+    pretraining gate details must have exactly one evidence item.
+    Deleting a failing item therefore does not produce a clean
+    verification. The claimed reference is assessed again and the
+    mismatch is INVALID. Evidence items beyond the gate claims are
+    allowed because bundles legitimately carry provenance for supplied
+    vocabulary, mapping, config and manifest files that no single
+    gate claims. Those items are still recomputed.
+
+    The report is unsigned. Verification covers evidence bytes against
+    the digests recorded in the report. It does not authenticate the
+    report, its gate results, or its claims, because an editor can
+    change all of them together.
     """
     section = report.get("evidence_integrity") if isinstance(report, Mapping) else None
     records: list[Any] = []
     refs: list[str] = []
+    item_refs: list[str] = []
     if isinstance(section, Mapping) and isinstance(section.get("items"), list):
         for item in section["items"]:
             if not isinstance(item, Mapping):
@@ -437,6 +518,8 @@ def verify_report_evidence(
                 # dropped so the remaining items can verify.
                 records.append(item)
                 continue
+            if _clean_string(item.get("ref")):
+                item_refs.append(str(item["ref"]).strip())
             provenance = item.get("provenance")
             if isinstance(provenance, Mapping) and provenance:
                 if (
@@ -450,13 +533,48 @@ def verify_report_evidence(
                 refs.append(str(item["ref"]))
             else:
                 records.append(item)
-    if not records and not refs and isinstance(report, Mapping):
-        for gate in report.get("gates", []) if isinstance(report.get("gates"), list) else []:
-            if isinstance(gate, Mapping) and isinstance(gate.get("evidence_refs"), list):
-                refs.extend(str(ref) for ref in gate["evidence_refs"])
+    claimed, crosscheck_codes = _claimed_evidence_refs(report) if isinstance(report, Mapping) else (set(), [])
+    if len(item_refs) != len(set(item_refs)):
+        crosscheck_codes.append("REPORT_EVIDENCE_ITEM_DUPLICATE_REF")
+    missing_claims = claimed - set(item_refs)
+    if missing_claims:
+        crosscheck_codes.append("REPORT_GATE_EVIDENCE_CLAIM_WITHOUT_ITEM")
+        # Assess the deleted claims as bare references so the result
+        # names them as missing or unverified instead of hiding them.
+        refs.extend(sorted(missing_claims))
     result = assess_evidence(records, refs=refs, evidence_base=evidence_base, now=now)
+    if crosscheck_codes:
+        crosscheck_codes = sorted(set(crosscheck_codes))
+        result["items"].append({
+            "ref": None,
+            "status": "INVALID",
+            "verification_basis": "none",
+            "reason_codes": crosscheck_codes,
+            "expected_sha256": None,
+            "observed_sha256": None,
+            "missing_provenance_fields": [],
+            "provenance": None,
+            "corrective_actions": [
+                "Restore the complete original report and evidence set. "
+                "Gate evidence claims and evidence items must match."],
+        })
+        result["counts"]["INVALID"] += 1
+        result["status"] = "INVALID"
+        result["independently_verified"] = False
+        result["reason_codes"] = sorted(
+            set(result["reason_codes"]) | set(crosscheck_codes))
+        for action in result["items"][-1]["corrective_actions"]:
+            if action not in result["corrective_actions"]:
+                result["corrective_actions"].append(action)
     result["report_run_id"] = report.get("run_id") if isinstance(report, Mapping) else None
     result["report_schema_version"] = report.get("schema_version") if isinstance(report, Mapping) else None
+    result["claimed_evidence_refs"] = sorted(claimed)
+    result["item_evidence_refs"] = sorted(set(item_refs))
+    result["report_signed"] = False
+    result["verification_scope"] = (
+        "Evidence bytes were recomputed against the digests recorded "
+        "in this unsigned report. Verification does not authenticate "
+        "the report itself, its gate results, or its overall disposition.")
     # Evidence base directories are local absolute paths and are not
     # echoed into a result that may be exported or shared.
     result["evidence_base"] = (
