@@ -15,7 +15,9 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import re
+import stat
 from collections import Counter
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -56,6 +58,29 @@ _CONFIG_SCALAR_FIELDS = (
 )
 _MAX_METADATA_BYTES = 10 * 1024 * 1024
 _MAX_VOCABULARY_ENTRIES = 1_000_000
+
+
+def _read_capped_regular_file(path: Path, kind: str) -> bytes:
+    """Read at most the metadata cap from a regular file.
+
+    Reading one byte past the cap from the open descriptor closes
+    the stat then read race where a swapped or grown file was read
+    without a cap, and opening without blocking means a FIFO cannot
+    hang the loader.
+    """
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    except FileNotFoundError as error:
+        raise ValueError(f"{kind} file not found") from error
+    except OSError as error:
+        raise ValueError(f"{kind} file could not be read") from error
+    with os.fdopen(fd, "rb") as handle:
+        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+            raise ValueError(f"{kind} path is not a regular file")
+        raw = handle.read(_MAX_METADATA_BYTES + 1)
+    if len(raw) > _MAX_METADATA_BYTES:
+        raise ValueError(f"{kind} file exceeds the metadata size cap")
+    return raw
 
 
 def normalize_namespace(value: Any) -> str | None:
@@ -176,14 +201,7 @@ def _collect_duplicate_keys(value: Any, found: list[str]) -> None:
 def load_vocabulary_metadata(path: str | Path) -> dict[str, Any]:
     """Load a local vocabulary file as data and hash its exact bytes."""
     source = Path(path)
-    if not source.is_file():
-        raise ValueError("checkpoint vocabulary file not found")
-    if source.stat().st_size > _MAX_METADATA_BYTES:
-        raise ValueError("checkpoint vocabulary file exceeds the metadata size cap")
-    try:
-        raw_bytes = source.read_bytes()
-    except OSError as error:
-        raise ValueError("checkpoint vocabulary file could not be read") from error
+    raw_bytes = _read_capped_regular_file(source, "checkpoint vocabulary")
     suffix = source.suffix.casefold()
     genes: list[str] = []
     duplicate_keys: list[str] = []
@@ -255,12 +273,8 @@ def load_checkpoint_config_metadata(path: str | Path) -> dict[str, Any]:
     weights are loaded.
     """
     source = Path(path)
-    if not source.is_file():
-        raise ValueError("checkpoint config file not found")
-    if source.stat().st_size > _MAX_METADATA_BYTES:
-        raise ValueError("checkpoint config file exceeds the metadata size cap")
+    raw_bytes = _read_capped_regular_file(source, "checkpoint config")
     try:
-        raw_bytes = source.read_bytes()
         data = json.loads(
             raw_bytes.decode("utf-8"),
             object_pairs_hook=_reject_duplicate_keys,
@@ -293,14 +307,23 @@ def load_checkpoint_config_metadata(path: str | Path) -> dict[str, Any]:
 def hash_checkpoint_file(path: str | Path) -> dict[str, Any]:
     """Hash a local checkpoint file without loading its contents."""
     source = Path(path)
-    if not source.is_file():
-        raise ValueError("checkpoint file not found")
     digest = hashlib.sha256()
+    size = 0
     try:
-        with source.open("rb") as handle:
+        fd = os.open(source, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    except FileNotFoundError as error:
+        raise ValueError("checkpoint file not found") from error
+    except OSError as error:
+        raise ValueError("checkpoint file could not be read for hashing") from error
+    try:
+        with os.fdopen(fd, "rb") as handle:
+            if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                raise ValueError("checkpoint path is not a regular file")
             for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                size += len(chunk)
                 digest.update(chunk)
-        size = source.stat().st_size
+    except ValueError:
+        raise
     except OSError as error:
         raise ValueError("checkpoint file could not be read for hashing") from error
     return {"file_name": source.name, "file_sha256": digest.hexdigest(), "size_bytes": size}

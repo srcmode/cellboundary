@@ -1,5 +1,6 @@
 # Optional parquet artifact reader for the manifest builder.
 # Install only where parquet artifacts must be inspected.
-# Range matches the parquet extra. No pyarrow version is pinned here
-# because none is part of the proven local environment yet.
-pyarrow>=14
+# Range matches the parquet extra. pyarrow 27.0.0 was verified
+# locally on Python 3.12.3, so the range stops below 28 until a
+# newer major is run.
+pyarrow>=14,<28

@@ -25,7 +25,11 @@ Do not attach raw patient data.
 
 Synthetic scenarios are software checks. They are not biological
 evidence, and passing them is not external validation of a scientific
-claim. They exist so an external run is scoreable in minutes.
+claim. They exist so an external run is scoreable in minutes. The
+kit is a determinism and gate-behaviour check across all 13 gates,
+with benign and graded-severity scenarios. Expectations were
+verified against the engine, so matching them carries no
+sensitivity or specificity meaning.
 
 Exit codes follow the CellBoundary contract: 0 means every planted
 scenario matched its expected outcome, 10 means at least one did not,
@@ -46,9 +50,10 @@ import sys
 import time
 from pathlib import Path
 
+from ._safe_output import check_output_paths, ensure_output_dir, safe_write_text
 from .transfer_preflight import GATE_NAMES, run_preflight, validate_report
 
-KIT_VERSION = "1.0"
+KIT_VERSION = "1.1"
 
 EVIDENCE_TEXT = "external validation kit fixture evidence\n"
 GATE_EVIDENCE_REF = "kit-gate-evidence.txt"
@@ -85,18 +90,21 @@ def complete_manifest() -> dict:
                     "organism": "human",
                     "provenance": "external validation kit fixture",
                     "assay": "scRNA-seq", "chemistry": "3prime",
-                    "tissue": "blood"},
+                    "tissue": "blood", "accession": "FIXTURE-ACC-1",
+                    "taxon_id": "NCBITaxon:9606", "genome_build": "GRCh38",
+                    "median_genes_per_cell": 2000},
         "cells": {
-            "ids": ["c1", "c2", "c3", "c4"],
-            "donor_ids": ["d1", "d1", "d2", "d2"],
+            "ids": [f"c{i}" for i in range(1, 13)],
+            "donor_ids": [f"d{i // 2 + 1}" for i in range(12)],
             "partitions": {
-                "train": {"cell_ids": ["c1", "c2"], "donor_ids": ["d1"]},
-                "test": {"cell_ids": ["c3", "c4"], "donor_ids": ["d2"]},
+                "train": {"cell_ids": [f"c{i}" for i in range(1, 7)], "donor_ids": ["d1", "d2", "d3"]},
+                "test": {"cell_ids": [f"c{i}" for i in range(7, 13)], "donor_ids": ["d4", "d5", "d6"]},
             },
             "fit_scope": {name: "train_only" for name in (
                 "preprocessing", "feature_selection", "integration",
                 "clustering", "labels", "head", "calibration", "thresholds")},
             "donor_identity_basis": "recorded donor identifier column",
+            "donor_identity_namespace": "fixture-donor-namespace",
         },
         "genes": {"namespace": "ensembl", "vocabulary_version": "kit-v1",
                   "ids": ["ENSG1", "ENSG2"], "unresolved_mappings": [],
@@ -115,7 +123,7 @@ def complete_manifest() -> dict:
             "unlisted": [],
             "ontology_ids": {"A": "CL:0000001", "B": "CL:0000002"},
             "annotation_provenance": "fixture marker gating record",
-            "counts": {"A": 2, "B": 2},
+            "counts": {"A": 6, "B": 6},
             "rejection": {"supported": True, "method": "fixture threshold",
                           "threshold": 0.5, "coverage_fraction": 0.95,
                           "accepted_error_rate": 0.01,
@@ -123,20 +131,23 @@ def complete_manifest() -> dict:
                           "prespecified_min_coverage_fraction": 0.9},
         },
         "preprocessing": {"input_scale": "raw_counts",
-                          "steps": ["fixture raw counts"]},
+                          "steps": ["fixture raw counts"],
+                          "parameters": {"normalisation": "none", "feature_selection": "all_genes"}},
         "model": {
             "id": "kit-fixture-model", "version": "1",
             "architecture": "fixture",
             "checkpoint_sha256": "a" * 64,
             "training_vocabulary": "kit-v1",
-            "input_dimension": 2,
+            "input_dimension": 2, "label_vocabulary": ["A", "B"],
         },
         "truncation": {"sequence_limit": 10, "rule": "top expressed genes by rank",
-                       "truncated_cells": 0, "total_cells": 4,
+                       "truncated_cells": 0, "total_cells": 12,
                        "label_flip_cells": 0,
                        "measurement_basis": "measured_after_vocabulary_mapping",
                        "prespecified_max_truncated_fraction": 0.05,
-                       "prespecified_max_label_flip_fraction": 0.01},
+                       "prespecified_max_label_flip_fraction": 0.01,
+                       "count_mass_lost_fraction": 0.0,
+                       "marker_genes_lost_fraction": 0.0},
         "pretraining_overlap": {
             "status": "evidence_no_overlap",
             "corpus_name": "fixture corpus", "corpus_version": "1",
@@ -146,15 +157,19 @@ def complete_manifest() -> dict:
             "evidence_refs": [{"ref": PRETRAINING_EVIDENCE_REF,
                                "sha256": PRETRAINING_EVIDENCE_SHA}],
         },
-        "batch": {"batch_by_group": {"b1": {"g1": 1, "g2": 1},
-                                     "b2": {"g1": 1, "g2": 1}},
+        "batch": {"batch_by_group": {"b1": {"g1": 3, "g2": 3},
+                                     "b2": {"g1": 3, "g2": 3}},
+                  "batch_by_label": {"b1": {"A": 3, "B": 3},
+                                     "b2": {"A": 3, "B": 3}},
+                  "batch_by_donor": {"b1": {"d1": 2, "d2": 2, "d3": 2},
+                                     "b2": {"d4": 2, "d5": 2, "d6": 2}},
                   "batch_field": "batch", "group_field": "group", "claim_scope": "cross_batch"},
         "stability": {"exact_equal": True,
                       "maximum_absolute_difference": 0.0,
                       "label_flip_cells": 0, "replicates": 2,
-                      "perturbation": "gene_dropout_resampling",
+                      "perturbation": "cell_order_permutation",
                       "prespecified_max_flip_rate": 0.01},
-        "artifact": {"kind": "embedding", "shape": [4, 2]},
+        "artifact": {"kind": "embedding", "shape": [12, 2]},
         "provenance": {"source_refs": ["kit-fixture-source"]},
         "evidence_refs": [GATE_EVIDENCE_REF],
         "gate_evidence": {name: [GATE_EVIDENCE_REF] for name in GATE_NAMES},
@@ -165,9 +180,10 @@ def complete_manifest() -> dict:
     }
 
 
-def write_evidence(base: Path) -> None:
-    (base / GATE_EVIDENCE_REF).write_text(EVIDENCE_TEXT)
-    (base / PRETRAINING_EVIDENCE_REF).write_text(EVIDENCE_TEXT)
+def write_evidence(base: Path, inputs=()) -> None:
+    safe_write_text(base / GATE_EVIDENCE_REF, EVIDENCE_TEXT, inputs=inputs)
+    safe_write_text(
+        base / PRETRAINING_EVIDENCE_REF, EVIDENCE_TEXT, inputs=inputs)
 
 
 # Each scenario: name, what was planted, expected overall disposition,
@@ -191,6 +207,30 @@ SCENARIOS = [
      "FAIL", {"checkpoint": "FAIL"}),
     ("batch_confounding", "Candidate batches each contain a single group.",
      "FAIL", {"batch_confounders": "FAIL"}),
+    ("manifest_organism_mismatch", "Candidate organism recorded as mouse.",
+     "FAIL", {"manifest_completeness": "FAIL"}),
+    ("cell_identity_donor_mapping",
+     "Same cells carry swapped donor identifiers in the candidate.",
+     "FAIL", {"cell_identity": "FAIL", "donor_leakage": "FAIL"}),
+    ("pretraining_overlap_confirmed",
+     "Candidate records confirmed pretraining overlap at donor level.",
+     "FAIL", {"pretraining_overlap": "FAIL"}),
+    ("stability_label_flips",
+     "Candidate replicates flip labels on half the cells.",
+     "FAIL", {"stability": "FAIL"}),
+    ("artifact_shape_mismatch",
+     "Candidate embedding width differs from the model dimension.",
+     "FAIL", {"artifact_compatibility": "FAIL"}),
+    ("label_rejection_unsupported",
+     "Candidate forces classification with no rejection path.",
+     "FAIL", {"label_rejection": "FAIL"}),
+    ("benign_identical_pair",
+     "Benign variation. Candidate differs only in artifact identifier.",
+     "PASS", {}),
+    ("graded_truncation_small",
+     "Graded severity. One truncated cell and no label flips, against "
+     "the larger truncation scenario above.",
+     "FAIL", {"truncation": "FAIL"}),
     ("missing_genes", "Candidate gene vocabulary removed entirely.",
      "UNKNOWN", {"manifest_completeness": "UNKNOWN",
                  "gene_vocabulary": "UNKNOWN"}),
@@ -215,22 +255,41 @@ def _mutate(name: str, reference: dict, candidate: dict) -> None:
     elif name == "batch_confounding":
         candidate["batch"]["batch_by_group"] = {"b1": {"g1": 2},
                                                 "b2": {"g2": 2}}
+    elif name == "manifest_organism_mismatch":
+        candidate["dataset"]["organism"] = "mouse"
+    elif name == "cell_identity_donor_mapping":
+        candidate["cells"]["donor_ids"] = ["d2", "d2", "d1", "d1", "d4", "d4", "d3", "d3", "d6", "d6", "d5", "d5"]
+    elif name == "pretraining_overlap_confirmed":
+        candidate["pretraining_overlap"].update(
+            status="confirmed_overlap", overlap_level="same_donor")
+    elif name == "stability_label_flips":
+        candidate["stability"].update(
+            exact_equal=False, maximum_absolute_difference=0.2,
+            label_flip_cells=2)
+    elif name == "artifact_shape_mismatch":
+        candidate["artifact"]["shape"] = [12, 3]
+    elif name == "label_rejection_unsupported":
+        candidate["labels"]["rejection"]["supported"] = False
+    elif name == "graded_truncation_small":
+        candidate["truncation"].update(truncated_cells=1, label_flip_cells=0)
     elif name == "missing_genes":
         candidate.pop("genes")
 
 
-def run_scenarios(out_dir: Path) -> list[dict]:
+def run_scenarios(out_dir: Path, inputs=()) -> list[dict]:
     results = []
     for name, planted, expected_overall, expected_nonpass in SCENARIOS:
         scenario_dir = out_dir / "scenarios" / name
-        scenario_dir.mkdir(parents=True)
-        write_evidence(scenario_dir)
+        ensure_output_dir(scenario_dir)
+        write_evidence(scenario_dir, inputs=inputs)
         reference = complete_manifest()
         candidate = copy.deepcopy(reference)
         candidate["artifact_id"] = "kit-fixture-b"
         _mutate(name, reference, candidate)
         if name == "tampered_evidence":
-            (scenario_dir / GATE_EVIDENCE_REF).write_text("tampered\n")
+            safe_write_text(
+                scenario_dir / GATE_EVIDENCE_REF, "tampered\n",
+                inputs=inputs)
         started = time.perf_counter()
         report = run_preflight(
             reference, candidate,
@@ -238,8 +297,10 @@ def run_scenarios(out_dir: Path) -> list[dict]:
             evidence_base=scenario_dir,
         )
         elapsed = time.perf_counter() - started
-        (scenario_dir / "report.json").write_text(
-            json.dumps(report, indent=2, sort_keys=True) + "\n")
+        safe_write_text(
+            scenario_dir / "report.json",
+            json.dumps(report, indent=2, sort_keys=True) + "\n",
+            inputs=inputs)
         nonpass = {gate["gate"]: gate["result"] for gate in report["gates"]
                    if gate["result"] != "PASS"}
         matched = (
@@ -264,6 +325,8 @@ def run_scenarios(out_dir: Path) -> list[dict]:
 def run_own_cohort(out_dir: Path, cohort: Path, checkpoint: str) -> dict:
     """Inspect the tester's own cohort, recording gate results only."""
     inspect_dir = out_dir / "own_cohort"
+    if inspect_dir.is_symlink() or (inspect_dir / "report.json").is_symlink():
+        raise ValueError("refusing symlinked own cohort output")
     command = [
         sys.executable, "-m", "cellboundary", "inspect", str(cohort),
         "--checkpoint", checkpoint, "--redacted",
@@ -295,8 +358,12 @@ def run_own_cohort(out_dir: Path, cohort: Path, checkpoint: str) -> dict:
         ),
     }
     report_path = inspect_dir / "report.json"
-    if report_path.exists():
-        report = json.loads(report_path.read_text())
+    if report_path.is_file() and not report_path.is_symlink():
+        with report_path.open("rb") as handle:
+            raw_report = handle.read(128 * 1024 * 1024 + 1)
+        if len(raw_report) > 128 * 1024 * 1024:
+            raise ValueError("own cohort report exceeds the size cap")
+        report = json.loads(raw_report.decode("utf-8"))
         result["overall_disposition"] = report.get("overall_disposition")
         result["gate_results"] = {
             gate["gate"]: gate["result"] for gate in report.get("gates", [])
@@ -386,7 +453,11 @@ def render_markdown(report: dict) -> str:
         lines.append(f"- {own['note']}")
         if own.get("hint"):
             lines.append(f"- Hint: {own['hint']}")
-    lines += ["", "## Feedback", ""]
+    lines += ["", "## Feedback, only if returning this as an external tester", "",
+              "If you ran the kit only to learn the tool, skip this "
+              "section. Your next step is your own cohort, not a "
+              "feedback form. The questions below are for people "
+              "returning this report as an external tester.", ""]
     for question in FEEDBACK_QUESTIONS:
         lines += [f"**{question}**", "", "_(your answer)_", ""]
     lines += [
@@ -413,19 +484,40 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--checkpoint is required with --cohort")
     if args.cohort is not None and not args.cohort.is_file():
         parser.error(f"cohort file not found: {args.cohort}")
+    # Refuse planted symlinks, including dangling ones that exists()
+    # reports as absent, before any scenario or subprocess work.
+    inputs = [args.cohort] if args.cohort is not None else []
+    try:
+        if args.out_dir.is_symlink():
+            raise ValueError("refusing symlinked output directory")
+        check_output_paths(
+            [args.out_dir / "tester_report.json",
+             args.out_dir / "tester_report.md"], inputs)
+        if (args.out_dir / "scenarios").is_symlink() or (
+                args.out_dir / "own_cohort").is_symlink():
+            raise ValueError("refusing symlinked kit output directory")
+    except ValueError as error:
+        parser.error(str(error))
     if (args.out_dir / "tester_report.json").exists() or (
             args.out_dir / "scenarios").exists():
         parser.error(
             f"{args.out_dir} already holds a previous or partial kit run; "
             "choose a new --out-dir so it is not overwritten")
-    args.out_dir.mkdir(parents=True, exist_ok=True)
-
-    scenarios = run_scenarios(args.out_dir)
-    own_cohort = (
-        run_own_cohort(args.out_dir, args.cohort, args.checkpoint)
-        if args.cohort is not None
-        else {"status": "not_run"}
-    )
+    try:
+        ensure_output_dir(args.out_dir)
+        scenarios = run_scenarios(args.out_dir, inputs=inputs)
+    except ValueError as error:
+        print(f"kit failed. {error}", file=sys.stderr)
+        return 2
+    try:
+        own_cohort = (
+            run_own_cohort(args.out_dir, args.cohort, args.checkpoint)
+            if args.cohort is not None
+            else {"status": "not_run"}
+        )
+    except (ValueError, RecursionError) as error:
+        print(f"kit failed. {error}", file=sys.stderr)
+        return 2
     report = {
         "kit_version": KIT_VERSION,
         "cellboundary_version": _package_version(),
@@ -444,14 +536,46 @@ def main(argv: list[str] | None = None) -> int:
             "biological evidence."
         ),
     }
-    (args.out_dir / "tester_report.json").write_text(
-        json.dumps(report, indent=2, sort_keys=True) + "\n")
-    (args.out_dir / "tester_report.md").write_text(render_markdown(report))
+    try:
+        safe_write_text(
+            args.out_dir / "tester_report.json",
+            json.dumps(report, indent=2, sort_keys=True) + "\n",
+            inputs=inputs)
+        safe_write_text(
+            args.out_dir / "tester_report.md", render_markdown(report),
+            inputs=inputs)
+    except ValueError as error:
+        print(f"kit failed. {error}", file=sys.stderr)
+        return 2
     print(f"Synthetic planted fixtures matched expected: "
           f"{report['scenarios_matched']}/{len(scenarios)}")
-    print(f"Wrote {args.out_dir}/tester_report.md")
-    print("Please return that report with the feedback answers. "
-          "Do not attach raw patient data.")
+    print(f"Wrote {args.out_dir}/tester_report.md and "
+          f"{args.out_dir}/tester_report.json. The scenarios folder "
+          "beside them holds one report per synthetic fixture, so "
+          "you can open any single scenario in full.")
+    if own_cohort.get("status") == "ran":
+        print("Next, read what your own cohort report asks for:")
+        print(f"  cellboundary explain {args.out_dir}/own_cohort/report.json")
+        print("Explain prints the immediate decision first, then "
+              "the UNKNOWN queue with owners. Its exit code follows "
+              "the report, 0 PASS, 10 FAIL, 11 UNKNOWN.")
+    else:
+        print("That proves the install, not your cohort. The next "
+              "step that creates value is your own cohort:")
+        print('  python3 -m pip install ".[h5ad]"')
+        print(f"  cellboundary kit --out-dir {args.out_dir}-own "
+              "--cohort your-cohort.h5ad --checkpoint scgpt-blood")
+        print("Or inspect directly, then explain the result:")
+        print("  cellboundary inspect your-cohort.h5ad "
+              "--checkpoint scgpt-blood --redacted")
+        print("  cellboundary explain cellboundary-inspect-out/report.json")
+    print("Returning this as an external tester is optional. If "
+          "you do, paste tester_report.md, with the feedback "
+          "answers at the end of it, into the external validation "
+          "issue template at "
+          "https://github.com/srcmode/cellboundary/issues/new"
+          "?template=external-validation.yml")
+    print("Do not attach raw patient data.")
     if own_cohort.get("status") == "invalid_input":
         return 2
     return 0 if report["scenarios_matched"] == len(scenarios) else 10

@@ -122,7 +122,9 @@ The `verify` and `migrate` short names work as aliases for `verify-report` and `
 
 The preflight command defaults to same_cells. The auto command defaults to cohort_to_cohort. Inspect uses checkpoint_to_cohort. The three operations have different gate semantics. same_cells compares two artifacts on the same cells, so cell identity, gene set and order must match. checkpoint_to_cohort checks one candidate cohort against a checkpoint contract, so the reference carries no cohort cells, labels or batches of its own and a subset gene panel is normal. cohort_to_cohort checks transfer to a genuinely new cohort, so different cells, donors, dataset identity and batch identifiers are normal and donor overlap with the reference is leakage. Legacy operation names still work. direct_embedding_comparison and saved_probability_reuse mean same_cells, and bounded_pipeline_comparison means cohort_to_cohort. Unknown operations are rejected.
 
-FAIL requires measured incompatibility. Missing evidence is UNKNOWN and blocks PASS. Truncation counted before vocabulary mapping is exposure, an upper bound that caps at UNKNOWN. Measured truncation fails only above a prespecified bound for truncated fraction or label flips. Batch confounding is measured in proportions, so near total confounding fails even when token cells cross the table. Pretraining PASS needs structured corpus evidence with corpus name and version, accessions checked, cutoff date, checker, method and overlap level, not any hashed file. Donor PASS needs fit scope for preprocessing, feature selection, integration, clustering, labels, head, calibration and thresholds. Label PASS needs ontology identifiers, annotation provenance and per label counts. Stability PASS needs a named perturbation and a prespecified flip bound. Assay, chemistry and tissue are recorded manifest fields, and absent fields are UNKNOWN.
+FAIL requires measured incompatibility. Missing evidence is UNKNOWN and blocks PASS. Truncation counted before vocabulary mapping is exposure, an upper bound that caps at UNKNOWN, but a recorded label flip count is measured harm and is judged under every basis. Recorded bounds have materiality floors. A bound that would ratify total truncation, total label flips, zero rejection coverage or zero marker coverage cannot support PASS, and a measured value beyond the floor fails however weak the recorded bound is. The floors are judgement calls. No cohort outcome data in this project validates them, and the timing of a recorded bound is not verified, so findings call it a recorded bound. Batch confounding is measured in proportions and in per group concentration, so one confounded group cannot be diluted by crossed groups, and a within cohort claim scope cannot certify a cross cohort operation. Gene coverage is judged against the reference vocabulary under both cohort operations, and marker and expressed coverage values are judged, not only recorded. Pretraining PASS needs the checked accession list to cover the dataset accession, a real cutoff date and a recognised method, and it records a declaration rather than proving absence. Donor PASS needs fit scope, a recognised donor identity basis, a shared donor identity namespace and at least three donors in each of train and test. Label PASS needs ontology identifiers that identify distinct labels, and excluded labels cap the gate at UNKNOWN. Stability PASS needs a recognised perturbation, flip count and rate that reconcile, and exact equality only where the perturbation should not change the result. Assay, chemistry, tissue, taxon, genome build and median genes per cell are recorded context fields. Absent fields are UNKNOWN. A recorded difference is named as a difference, not as missing paperwork.
+
+The manifest builder can emit the fields a PASS needs. Label counts and batch by label and batch by donor tables are derived from columns the builder already reads. Context, fit scope, panel coverage, ontology identifiers, rejection, measured truncation, structured pretraining and stability records are supplied through builder options or a JSON evidence sidecar with `--evidence-sidecar`. Anything not supplied stays UNKNOWN. The builder does not invent it.
 
 Exit code is 0 for PASS, 10 for FAIL, 11 for UNKNOWN and 2 for invalid input. Input and output paths must be distinct. Outputs must not overwrite inputs or evidence files.
 
@@ -185,9 +187,21 @@ After writing, inspect recomputes those digests from disk and writes
 `evidence_integrity.json`. Later modification or removal can be
 checked with `cellboundary verify-report report.json
 --evidence-base out-dir`. Repeat `--evidence-base` when supplied
-files live in other directories. Exit code is 0 for VERIFIED, 10 for
-INVALID, and 11 for MISSING or UNVERIFIED. Only local files under an
-explicit evidence directory are read.
+files live in other directories. Only local files under an explicit
+evidence directory are read.
+
+The report itself is unsigned. Verification recomputes evidence
+bytes against digests recorded in the report. It does not
+authenticate the report or its gate results. A fully forged
+consistent report with fake evidence passes the same internal
+checks. Consistency alone is therefore reported as
+CONSISTENT_UNAUTHENTICATED with exit 12. Supply
+`--expected-report-sha256` with a trusted digest of the report file
+obtained out of band for a VERIFIED verdict with exit 0. A digest
+mismatch exits 10. INVALID evidence exits 10. MISSING or UNVERIFIED
+evidence exits 11. The `--consistency-only` flag exits 0 on internal
+consistency alone for local checks where the unsigned limit is
+understood. It must not be used as a CI authenticity gate.
 
 The manifest builder records provenance only for local files it
 hashes. It does not hash the source h5ad file because hashing the
@@ -256,7 +270,7 @@ dimensions cannot be established from the legacy report.
 
 ## Gate meaning
 
-Manifest completeness checks required recorded fields. Cell identity checks unique identical ordered identifiers. Gene vocabulary checks namespace, version, explicit identifiers, duplicates, missing genes and order. Input scale checks documented scale only. Checkpoint checks recorded contract fields. Truncation fails when truncated cells or truncation label flips are recorded. Label compatibility checks vocabulary, definitions, mapping version, excluded and unlisted labels. Label rejection checks recorded abstention support. Donor leakage checks recorded partition donor and cell overlap. Pretraining overlap passes only with recorded evidence of no overlap. Batch confounding checks recorded batch by group crossing and does not prove absence of batch effects. Stability passes only for exact repeats or differences within a recorded tolerance and no label flips. Artifact compatibility checks kind and shape for the named operation.
+Each gate judges recorded evidence for the named operation. PASS means the recorded evidence supports that gate. It does not mean the cohort is biologically valid, the labels are correct, batch effects are absent, or the artifact will perform. Pretraining PASS in particular records a structured declaration tied to the dataset accession. It does not establish absence from a corpus.
 
 ## Limits
 

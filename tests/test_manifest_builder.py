@@ -85,7 +85,10 @@ class ManifestBuilderTests(unittest.TestCase):
             gates = {gate["gate"]: gate["result"] for gate in report["gates"]}
             self.assertEqual(gates["cell_identity"], "FAIL")
             self.assertEqual(gates["donor_leakage"], "FAIL")
-            self.assertEqual(gates["batch_confounders"], "UNKNOWN")  # no claim scope recorded
+            # Claim scope and batch by label and donor tables are
+            # derived from the columns the builder read, and the
+            # recorded table is crossed with no material association.
+            self.assertEqual(gates["batch_confounders"], "PASS")
             self.assertEqual(validate_report(report), [])
 
     def test_gene_mapping_counts_and_unknowns_block_pass(self):
@@ -128,8 +131,12 @@ class ManifestBuilderTests(unittest.TestCase):
             )
             self.assertIn(result.returncode, (10, 11), result.stderr)
             self.assertIn("more than gene overlap", result.stdout)
-            for name in ("reference_manifest.json", "candidate_manifest.json", "auto_manifest_build_record.json", "report.json", "report.md", "report.redacted.json"):
+            for name in ("reference_manifest.json", "candidate_manifest.json", "auto_manifest_build_record.json", "report.redacted.json", "report.redacted.md"):
                 self.assertTrue((out / name).is_file(), name)
+            # A redacted run must not write the unredacted report
+            # beside the redacted one.
+            self.assertFalse((out / "report.json").exists())
+            self.assertFalse((out / "report.md").exists())
             combined = "".join((out / name).read_text() for name in ("reference_manifest.json", "candidate_manifest.json", "auto_manifest_build_record.json", "report.redacted.json"))
             self.assertNotIn("cell-secret", combined)
             self.assertNotIn("donor-a", combined)

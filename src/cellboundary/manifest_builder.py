@@ -25,15 +25,16 @@ import json
 import numbers
 import re
 import secrets
+import unicodedata
 import zipfile
 from collections import Counter, defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
 from .checkpoint_verification import inspect_vocabulary
-from .evidence_integrity import assess_evidence, make_provenance_record, utc_now_iso
-from .transfer_preflight import validate_manifest
+from .evidence_integrity import assess_evidence, make_provenance_record, sha256_file, utc_now_iso
+from .transfer_preflight import GATE_NAMES, OPERATIONS, validate_manifest
 
 BUILDER_VERSION = "1.1"
 FORBIDDEN_HDF5_ROOTS = {"X", "raw", "layers", "obsp"}
@@ -55,6 +56,15 @@ MAX_METADATA_ELEMENTS = 20_000_000
 MAX_METADATA_BYTES = 512 * 1024 * 1024
 MAX_PARQUET_ROWS = 5_000_000
 MAX_PARQUET_COLUMNS = 100_000
+# Cumulative budgets across every selected metadata column in one
+# build, so several columns cannot each spend the per column cap.
+MAX_TOTAL_METADATA_ELEMENTS = 100_000_000
+MAX_TOTAL_METADATA_BYTES = 1024 * 1024 * 1024
+MAX_HDF5_KEYS = 100_000
+MAX_HDF5_FORBIDDEN_OBJECTS = 100_000
+MAX_CSV_HEADER_BYTES = 16 * 1024 * 1024
+MAX_NPZ_TOTAL_HEADER_BYTES = 16 * 1024 * 1024
+MAX_NPZ_MEMBER_NAME_BYTES = 1024 * 1024
 
 
 class ManifestBuildError(ValueError):
@@ -97,6 +107,47 @@ class BuilderOptions:
     label_definitions: Path | None = None
     pretraining_status: str | None = None
     pretraining_evidence: Path | None = None
+    # Context and gate evidence the builder cannot derive from the
+    # artifact. Supplying these is what makes a PASSable manifest
+    # reachable from real data. Anything left out stays UNKNOWN.
+    assay: str | None = None
+    chemistry: str | None = None
+    tissue: str | None = None
+    accession: str | None = None
+    study_accession: str | None = None
+    taxon_id: str | None = None
+    genome_build: str | None = None
+    median_genes_per_cell: float | None = None
+    fit_scope: Mapping[str, str] | None = None
+    fit_scope_reasons: Mapping[str, str] | None = None
+    donor_identity_basis: str | None = None
+    donor_identity_namespace: str | None = None
+    panel_provenance: str | None = None
+    panel_selection_scope: str | None = None
+    marker_coverage_fraction: float | None = None
+    expressed_coverage_fraction: float | None = None
+    min_candidate_coverage_fraction: float | None = None
+    min_reference_coverage_fraction: float | None = None
+    min_marker_coverage_fraction: float | None = None
+    min_expressed_coverage_fraction: float | None = None
+    unmatched_policy: str | None = None
+    ontology_ids: Mapping[str, str] | None = None
+    annotation_provenance: str | None = None
+    excluded_labels: tuple[str, ...] | None = None
+    unlisted_labels: tuple[str, ...] | None = None
+    excluded_scope: str | None = None
+    label_mapping: Mapping[str, str] | None = None
+    rejection: Mapping[str, Any] | None = None
+    scale_detail: str | None = None
+    preprocessing_parameters: Mapping[str, Any] | None = None
+    model_label_vocabulary: tuple[str, ...] | None = None
+    truncation_record: Mapping[str, Any] | None = None
+    pretraining_record: Mapping[str, Any] | None = None
+    batch_claim_scope: str | None = None
+    stability_record: Mapping[str, Any] | None = None
+    # A sidecar mapping with the same keys as the options above, for
+    # values that are awkward on a command line. Explicit options win.
+    evidence_sidecar: Mapping[str, Any] | None = None
     evidence_ref: str = "auto_manifest_build_record.json"
     evidence_source_identity: str | None = None
     evidence_created_at: str | None = None
@@ -230,7 +281,7 @@ def _redacted_token(value: Any, key: bytes | None = None) -> str:
     tokens are never a bare deterministic hash of the raw value.
     """
     token_key = key if key is not None else secrets.token_bytes(32)
-    return "redacted_" + _hash_value(token_key, "redacted-token", value)[:16]
+    return "redacted_" + _hash_value(token_key, "redacted-token", value)[:32]
 
 
 def _digest(values: Sequence[Any]) -> str:
@@ -267,6 +318,9 @@ def detect_gene_namespace(gene_ids: Sequence[str]) -> tuple[str, dict[str, int]]
 
 def _load_gene_mapping(path: Path) -> dict[str, set[str]]:
     mapping: dict[str, set[str]] = defaultdict(set)
+    if not path.is_file():
+        raise ManifestBuildError("gene mapping file could not be read")
+    retained_bytes = 0
     try:
         handle = path.open(newline="", encoding="utf-8")
     except OSError as error:
@@ -277,9 +331,11 @@ def _load_gene_mapping(path: Path) -> dict[str, set[str]]:
             fieldnames = reader.fieldnames
             if not fieldnames or len(fieldnames) < 2:
                 raise ManifestBuildError("gene mapping CSV needs source and target columns")
-            if len(fieldnames) > MAX_CSV_COLUMNS:
+            if len(fieldnames) > MAX_CSV_COLUMNS or sum(
+                    len(name.encode("utf-8")) for name in fieldnames
+            ) > MAX_CSV_HEADER_BYTES:
                 raise ManifestBuildError(
-                    f"gene mapping CSV exceeds the {MAX_CSV_COLUMNS} column cap")
+                    "gene mapping CSV exceeds the column or header byte cap")
             fields = {name.casefold(): name for name in fieldnames}
             source = next((fields[name] for name in ("source_id", "source", "from_id", "alias", "symbol") if name in fields), fieldnames[0])
             target = next((fields[name] for name in ("target_id", "target", "to_id", "ensembl_id", "ensembl") if name in fields), fieldnames[1])
@@ -287,7 +343,14 @@ def _load_gene_mapping(path: Path) -> dict[str, set[str]]:
                 if index >= MAX_GENE_MAPPING_ROWS:
                     raise ManifestBuildError(
                         f"gene mapping CSV exceeds the {MAX_GENE_MAPPING_ROWS} row cap")
+                if None in row:
+                    raise ManifestBuildError(
+                        "gene mapping CSV has a row wider than its header")
                 left, right = (row.get(source) or "").strip(), (row.get(target) or "").strip()
+                retained_bytes += len(left.encode("utf-8")) + len(right.encode("utf-8"))
+                if retained_bytes > MAX_METADATA_BYTES:
+                    raise ManifestBuildError(
+                        "gene mapping CSV exceeds the retained metadata byte cap")
                 if left and right:
                     mapping[left].add(right)
         except ManifestBuildError:
@@ -335,6 +398,15 @@ class _H5Metadata:
     Caller and file supplied names must be single path components.
     A name containing a slash, or equal to "." or "..", is refused
     instead of being interpolated into a path that could reach X.
+
+    Hard links are checked by object identity. The addresses of
+    every object under X, raw, layers and obsp, and under obsm, are
+    collected from object headers only. No forbidden dataset values,
+    shape or dtype are read. An allowlisted object whose address
+    matches a forbidden object is refused, so obs/donor_id hard
+    linked to X cannot be read as donor metadata. The one exception
+    is shape only access to a selected obsm entry, which may match
+    an obsm object but never an X, raw, layers or obsp object.
     """
 
     _VALUE_ROOTS = {"obs", "var", "uns"}
@@ -343,6 +415,11 @@ class _H5Metadata:
     def __init__(self, root: Any):
         self.root = root
         self.read_paths: list[str] = []
+        self._total_elements = 0
+        self._total_bytes = 0
+        self._forbidden_addresses: set[tuple[Any, Any]] = set()
+        self._obsm_addresses: set[tuple[Any, Any]] = set()
+        self._collect_forbidden_addresses()
 
     @staticmethod
     def _validate_component(name: Any) -> str:
@@ -369,35 +446,131 @@ class _H5Metadata:
                 "refusing to read HDF5 values outside the metadata allowlist")
         return parts
 
-    def _walk(self, parts: list[str]) -> Any | None:
-        """Return the object at parts, refusing soft/external links.
+    @staticmethod
+    def _link(parent: Any, name: str) -> Any | None:
+        getlink = getattr(parent, "getlink", None)
+        get = getattr(parent, "get", None)
+        if not callable(getlink) and not callable(get):
+            raise ManifestBuildError(
+                "HDF5 link types cannot be verified for this file")
+        try:
+            # h5py groups expose link objects through
+            # get(name, getlink=True), not a getlink method.
+            return getlink(name) if callable(getlink) else get(name, getlink=True)
+        except Exception as error:
+            raise ManifestBuildError(
+                "HDF5 metadata link could not be inspected") from error
+
+    @staticmethod
+    def _is_soft_or_external(link: Any) -> bool:
+        link_kind = type(link).__name__
+        return link_kind in {"SoftLink", "ExternalLink"} or (
+            link_kind != "HardLink"
+            and (hasattr(link, "filename") or hasattr(link, "path")))
+
+    @staticmethod
+    def _address(obj: Any) -> tuple[Any, Any] | None:
+        """Object identity as file number and object address.
+
+        Returns None for test doubles without an HDF5 object id.
+        Real h5py objects always carry one, and a failure to read it
+        fails closed rather than skipping the hard link check.
+        """
+        obj_id = getattr(obj, "id", None)
+        if obj_id is None:
+            return None
+        try:
+            import h5py
+
+            info = h5py.h5o.get_info(obj_id)
+            return (info.fileno, info.addr)
+        except Exception as error:
+            raise ManifestBuildError(
+                "HDF5 object identity could not be verified") from error
+
+    def _collect_forbidden_addresses(self) -> None:
+        """Collect forbidden object addresses from headers only.
+
+        Soft and external links inside a forbidden tree are not
+        followed. A soft link from X to a metadata object does not
+        make that metadata object count data. A hard link from
+        metadata to a forbidden object shares its address and is
+        caught by the comparison in _walk.
+        """
+        for root_name, target in (
+                [(name, self._forbidden_addresses)
+                 for name in sorted(FORBIDDEN_HDF5_ROOTS)]
+                + [("obsm", self._obsm_addresses)]):
+            link = self._link(self.root, root_name)
+            if link is None or self._is_soft_or_external(link):
+                continue
+            try:
+                root_obj = self.root[root_name]
+            except Exception:
+                continue
+            stack = [(root_obj, 0)]
+            visited: set[tuple[Any, Any]] = set()
+            while stack:
+                obj, depth = stack.pop()
+                address = self._address(obj)
+                if address is not None:
+                    if address in visited:
+                        continue
+                    visited.add(address)
+                    target.add(address)
+                    if len(visited) > MAX_HDF5_FORBIDDEN_OBJECTS:
+                        raise ManifestBuildError(
+                            "HDF5 forbidden tree exceeds the object cap")
+                if depth >= 32 or not hasattr(obj, "keys"):
+                    continue
+                for key in self._capped_keys(obj):
+                    child_link = self._link(obj, key)
+                    if child_link is None or self._is_soft_or_external(child_link):
+                        continue
+                    try:
+                        stack.append((obj[key], depth + 1))
+                    except Exception:
+                        continue
+
+    @staticmethod
+    def _capped_keys(obj: Any) -> list[str]:
+        keys: list[str] = []
+        for key in obj.keys():
+            keys.append(key)
+            if len(keys) > MAX_HDF5_KEYS:
+                raise ManifestBuildError(
+                    f"HDF5 metadata group exceeds the {MAX_HDF5_KEYS} key cap")
+        return keys
+
+    def _check_address(self, obj: Any, purpose: str) -> None:
+        address = self._address(obj)
+        if address is None:
+            return
+        if address in self._forbidden_addresses:
+            raise ManifestBuildError(
+                "refusing HDF5 metadata hard linked to count or "
+                "forbidden data. Object identity matches X, raw, "
+                "layers or obsp.")
+        if purpose == "values" and address in self._obsm_addresses:
+            raise ManifestBuildError(
+                "refusing HDF5 metadata hard linked to obsm values. "
+                "Only a selected obsm shape may be read.")
+
+    def _walk(self, parts: list[str], purpose: str = "values") -> Any | None:
+        """Return the object at parts, refusing unsafe links.
 
         Returns None when a component does not exist. Link type is
         checked before the object is opened, so a soft link from an
         allowed name to X, or an external link to another file, is
-        never followed.
+        never followed. Hard links are checked by object address
+        against the forbidden trees after opening the header.
         """
         current = self.root
         for part in parts:
-            getlink = getattr(current, "getlink", None)
-            get = getattr(current, "get", None)
-            if not callable(getlink) and not callable(get):
-                raise ManifestBuildError(
-                    "HDF5 link types cannot be verified for this file")
-            try:
-                # h5py groups expose link objects through
-                # get(name, getlink=True), not a getlink method.
-                link = getlink(part) if callable(getlink) else get(part, getlink=True)
-            except Exception as error:
-                raise ManifestBuildError(
-                    "HDF5 metadata link could not be inspected") from error
+            link = self._link(current, part)
             if link is None:
                 return None
-            link_kind = type(link).__name__
-            if link_kind in {"SoftLink", "ExternalLink"} or (
-                link_kind != "HardLink"
-                and (hasattr(link, "filename") or hasattr(link, "path"))
-            ):
+            if self._is_soft_or_external(link):
                 raise ManifestBuildError(
                     "refusing HDF5 soft or external link in metadata. "
                     "Links can point at count data or another file.")
@@ -406,16 +579,30 @@ class _H5Metadata:
             except Exception as error:
                 raise ManifestBuildError(
                     "HDF5 metadata path could not be opened") from error
+            self._check_address(current, purpose)
         return current
 
-    def _object(self, path: str, allowed_roots: set[str]) -> Any | None:
-        return self._walk(self._validate_path(path, allowed_roots))
+    def _object(
+            self, path: str, allowed_roots: set[str],
+            purpose: str = "values") -> Any | None:
+        return self._walk(self._validate_path(path, allowed_roots), purpose)
 
-    @staticmethod
-    def _check_size(obj: Any) -> None:
+    def _charge(self, elements: int, byte_count: int) -> None:
+        self._total_elements += elements
+        self._total_bytes += byte_count
+        if self._total_elements > MAX_TOTAL_METADATA_ELEMENTS:
+            raise ManifestBuildError(
+                "selected HDF5 metadata exceeds the cumulative "
+                f"{MAX_TOTAL_METADATA_ELEMENTS} element cap")
+        if self._total_bytes > MAX_TOTAL_METADATA_BYTES:
+            raise ManifestBuildError(
+                "selected HDF5 metadata exceeds the cumulative "
+                f"{MAX_TOTAL_METADATA_BYTES} byte cap")
+
+    def _check_size(self, obj: Any, *, charge: bool = True) -> int:
         shape = getattr(obj, "shape", None)
         if shape is None:
-            return
+            return 0
         elements = 1
         for dimension in shape:
             elements *= int(dimension)
@@ -426,13 +613,52 @@ class _H5Metadata:
         if itemsize and elements * itemsize > MAX_METADATA_BYTES:
             raise ManifestBuildError(
                 f"HDF5 metadata dataset exceeds the {MAX_METADATA_BYTES} byte cap")
+        if charge:
+            # Variable length strings report a pointer sized itemsize.
+            # Their real bytes are charged as they are read, in
+            # chunks, by _read_values.
+            self._charge(elements, elements * itemsize)
+        return elements
+
+    def _read_values(self, obj: Any) -> list[Any]:
+        shape = tuple(getattr(obj, "shape", ()) or ())
+        dtype = getattr(obj, "dtype", None)
+        kind = getattr(dtype, "kind", None)
+        if shape and kind == "O":
+            # Read variable length data in chunks and charge the
+            # actual string bytes before reading more, so a dataset
+            # of very long strings is refused part way rather than
+            # after it has all been allocated.
+            row_elements = 1
+            for dimension in shape[1:]:
+                row_elements *= int(dimension)
+            chunk_rows = max(1, 65536 // max(1, row_elements))
+            decoded: list[Any] = []
+            for start in range(0, int(shape[0]), chunk_rows):
+                chunk = _decode_hdf5_values(
+                    obj[start:start + chunk_rows])
+                self._charge(0, sum(
+                    len(value.encode("utf-8", "surrogatepass"))
+                    if isinstance(value, str)
+                    else len(value) if isinstance(value, bytes) else 0
+                    for value in chunk))
+                decoded.extend(chunk)
+            return decoded
+        values = _decode_hdf5_values(obj[()])
+        if kind == "O":
+            self._charge(0, sum(
+                len(value.encode("utf-8", "surrogatepass"))
+                if isinstance(value, str)
+                else len(value) if isinstance(value, bytes) else 0
+                for value in values))
+        return values
 
     def keys(self, path: str) -> list[str]:
-        obj = self._object(path, self._KEY_ROOTS)
+        obj = self._object(path, self._KEY_ROOTS, purpose="keys")
         if obj is None:
             return []
         self.read_paths.append(f"{path} keys")
-        return list(obj.keys()) if hasattr(obj, "keys") else []
+        return self._capped_keys(obj) if hasattr(obj, "keys") else []
 
     def values(self, path: str) -> list[Any]:
         parts = self._validate_path(path, self._VALUE_ROOTS)
@@ -444,14 +670,14 @@ class _H5Metadata:
             raise ManifestBuildError("metadata path not found")
         self._check_size(obj)
         self.read_paths.append(path)
-        return _decode_hdf5_values(obj[()])
+        return self._read_values(obj)
 
     def shape_only(self, path: str) -> tuple[int, ...]:
         parts = self._validate_path(path, {"obsm"})
         if len(parts) != 2:
             raise ManifestBuildError(
                 "shape only access is limited to a selected obsm entry")
-        obj = self._walk(parts)
+        obj = self._walk(parts, purpose="shape")
         if obj is None:
             raise ManifestBuildError("embedding entry not found")
         self.read_paths.append(f"{path} shape only")
@@ -470,10 +696,13 @@ class _H5Metadata:
         if hasattr(obj, "keys"):
             index_name = self._validate_component(
                 _text(obj.attrs.get("_index", "_index")))
-            columns = [key for key in obj.keys() if key not in {"__categories", index_name, "_index"}]
+            columns = [key for key in self._capped_keys(obj) if key not in {"__categories", index_name, "_index"}]
             return columns, {"kind": "group", "index_name": index_name}
-        self._check_size(obj)
+        self._check_size(obj, charge=False)
         dtype_names = list(obj.dtype.names or ())
+        if len(dtype_names) > MAX_HDF5_KEYS:
+            raise ManifestBuildError(
+                f"HDF5 metadata group exceeds the {MAX_HDF5_KEYS} key cap")
         index_name = "_index" if "_index" in dtype_names else "index" if "index" in dtype_names else dtype_names[0] if dtype_names else "_index"
         return [key for key in dtype_names if key != index_name], {"kind": "structured", "index_name": index_name}
 
@@ -506,10 +735,13 @@ class _H5Metadata:
         if obj is None:
             raise ManifestBuildError(f"{name} column not found")
         if hasattr(obj, "keys"):
-            keys = list(obj.keys())
+            keys = self._capped_keys(obj)
             if "codes" in keys and "categories" in keys:
                 codes = self.values(f"{path}/codes")
                 categories = self.values(f"{path}/categories")
+                if len(codes) > MAX_METADATA_ELEMENTS:
+                    raise ManifestBuildError(
+                        "categorical metadata exceeds the element cap")
                 return [categories[int(code)] if int(code) >= 0 else "" for code in codes]
             raise ManifestBuildError("unsupported categorical metadata")
         values = self.values(path)
@@ -607,9 +839,11 @@ def _extract_csv(path: Path, options: BuilderOptions) -> Extracted:
             fields = list(reader.fieldnames or [])
             if not fields:
                 raise ManifestBuildError("CSV artifact has no header")
-            if len(fields) > MAX_CSV_COLUMNS:
+            if len(fields) > MAX_CSV_COLUMNS or sum(
+                    len(name.encode("utf-8")) for name in fields
+            ) > MAX_CSV_HEADER_BYTES:
                 raise ManifestBuildError(
-                    f"CSV artifact exceeds the {MAX_CSV_COLUMNS} column cap")
+                    "CSV artifact exceeds the column or header byte cap")
             if len(set(fields)) != len(fields):
                 raise ManifestBuildError("CSV artifact has duplicate column names")
             cell_column = options.cell_id_column or next(
@@ -622,6 +856,9 @@ def _extract_csv(path: Path, options: BuilderOptions) -> Extracted:
             # Stream rows and retain only selected metadata columns.
             # Unselected values are scanned by the parser but never
             # retained, and the row cap bounds retained metadata.
+            retained_bytes = sum(
+                len(name.encode("utf-8")) for name in fields)
+            retained_elements = len(fields)
             for row in reader:
                 row_count += 1
                 if row_count > MAX_CSV_ROWS:
@@ -632,7 +869,16 @@ def _extract_csv(path: Path, options: BuilderOptions) -> Extracted:
                         "CSV artifact has a row wider than its header")
                 for role, name in selected_names.items():
                     if name is not None:
-                        columns[role].append(row.get(name) or "")
+                        value = row.get(name) or ""
+                        retained_bytes += len(value.encode("utf-8"))
+                        retained_elements += 1
+                        if retained_bytes > MAX_TOTAL_METADATA_BYTES or (
+                                retained_elements
+                                > MAX_TOTAL_METADATA_ELEMENTS):
+                            raise ManifestBuildError(
+                                "selected CSV metadata exceeds the "
+                                "cumulative metadata cap")
+                        columns[role].append(value)
     except ManifestBuildError:
         raise
     except (csv.Error, UnicodeDecodeError) as error:
@@ -676,7 +922,7 @@ def _read_exact(handle: Any, count: int) -> bytes:
     return data
 
 
-def _npy_header(handle: Any, member_size: int) -> tuple[tuple[int, ...], str]:
+def _npy_header(handle: Any, member_size: int) -> tuple[tuple[int, ...], str, int]:
     """Parse and size check one npy header inside an NPZ member.
 
     The claimed shape is gate evidence, so it is only trusted when
@@ -726,7 +972,7 @@ def _npy_header(handle: Any, member_size: int) -> tuple[tuple[int, ...], str]:
     if member_size < header_start + header_length + elements * dtype.itemsize:
         raise ManifestBuildError(
             "NPZ member is smaller than its claimed npy shape and dtype")
-    return tuple(int(value) for value in shape), str(header["descr"])
+    return tuple(int(value) for value in shape), str(header["descr"]), header_start + header_length
 
 
 def _extract_npz(path: Path, options: BuilderOptions) -> Extracted:
@@ -754,10 +1000,14 @@ def _extract_npz(path: Path, options: BuilderOptions) -> Extracted:
                 raise ManifestBuildError(
                     f"NPZ artifact exceeds the {MAX_NPZ_MEMBERS} member cap")
             member_names = [info.filename for info in infos]
+            if sum(len(name.encode("utf-8")) for name in member_names) > MAX_NPZ_MEMBER_NAME_BYTES:
+                raise ManifestBuildError(
+                    "NPZ artifact member names exceed the byte cap")
             if len(set(member_names)) != len(member_names):
                 raise ManifestBuildError(
                     "NPZ artifact has duplicate members. Refusing to "
                     "choose between two arrays with one name.")
+            total_header_bytes = 0
             for info in infos:
                 if not info.filename.endswith(".npy"):
                     continue
@@ -765,7 +1015,12 @@ def _extract_npz(path: Path, options: BuilderOptions) -> Extracted:
                 if not name or "/" in name:
                     raise ManifestBuildError("NPZ member name is not a plain array name")
                 with archive.open(info) as handle:
-                    shapes[name], _ = _npy_header(handle, info.file_size)
+                    shapes[name], _, header_bytes = _npy_header(
+                        handle, info.file_size)
+                total_header_bytes += header_bytes
+                if total_header_bytes > MAX_NPZ_TOTAL_HEADER_BYTES:
+                    raise ManifestBuildError(
+                        "NPZ artifact headers exceed the cumulative byte cap")
                 member_sizes[name] = info.file_size
     except ManifestBuildError:
         raise
@@ -787,6 +1042,8 @@ def _extract_npz(path: Path, options: BuilderOptions) -> Extracted:
     }
     read_paths = ["NPZ member names", "NPZ array headers and shapes"]
     values: dict[str, list[Any] | None] = {}
+    total_selected_elements = 0
+    total_selected_bytes = 0
     try:
         with np.load(path, allow_pickle=False) as bundle:
             for role in aliases:
@@ -805,7 +1062,20 @@ def _extract_npz(path: Path, options: BuilderOptions) -> Extracted:
                 if member_sizes[key] > MAX_METADATA_BYTES:
                     raise ManifestBuildError(
                         f"NPZ metadata array exceeds the {MAX_METADATA_BYTES} byte cap")
+                total_selected_elements += elements
+                total_selected_bytes += member_sizes[key]
+                if total_selected_elements > MAX_TOTAL_METADATA_ELEMENTS or total_selected_bytes > MAX_TOTAL_METADATA_BYTES:
+                    raise ManifestBuildError(
+                        "selected NPZ metadata exceeds the cumulative cap")
                 values[role] = _decode_hdf5_values(bundle[key])
+                total_selected_bytes += sum(
+                    len(value.encode("utf-8"))
+                    if isinstance(value, str)
+                    else len(value) if isinstance(value, bytes) else 0
+                    for value in values[role] or [])
+                if total_selected_bytes > MAX_TOTAL_METADATA_BYTES:
+                    raise ManifestBuildError(
+                        "selected NPZ metadata exceeds the cumulative cap")
                 read_paths.append(f"NPZ metadata array {key}")
     except ManifestBuildError:
         raise
@@ -852,13 +1122,39 @@ def _extract_parquet(path: Path, options: BuilderOptions) -> Extracted:
     missing = [name for name in selected if name not in fields]
     if missing:
         raise ManifestBuildError("parquet columns not found")
-    if rows * max(len(selected), 1) > MAX_METADATA_ELEMENTS:
+    if rows * max(len(selected), 1) > MAX_TOTAL_METADATA_ELEMENTS:
         raise ManifestBuildError(
-            f"selected parquet metadata exceeds the {MAX_METADATA_ELEMENTS} element cap")
+            "selected parquet metadata exceeds the cumulative element cap")
+    # Bound selected columns by their recorded uncompressed size
+    # before pyarrow materialises them. Footer parsing itself is
+    # pyarrow work on the file as supplied and cannot be capped here.
+    try:
+        uncompressed = 0
+        metadata = parquet.metadata
+        for group_index in range(metadata.num_row_groups):
+            group = metadata.row_group(group_index)
+            for column_index in range(group.num_columns):
+                column = group.column(column_index)
+                if column.path_in_schema in selected:
+                    uncompressed += int(column.total_uncompressed_size)
+        if uncompressed > MAX_TOTAL_METADATA_BYTES:
+            raise ManifestBuildError(
+                "selected parquet metadata exceeds the cumulative byte cap")
+    except ManifestBuildError:
+        raise
+    except Exception:
+        pass
     table = parquet.read(columns=selected) if selected else None
     raw_columns = (
         {name: table.column(name).to_pylist() for name in selected}
         if table is not None else {})
+    if sum(
+            len(value.encode("utf-8")) if isinstance(value, str)
+            else len(value) if isinstance(value, bytes) else 0
+            for values in raw_columns.values() for value in values
+    ) > MAX_TOTAL_METADATA_BYTES:
+        raise ManifestBuildError(
+            "selected parquet metadata exceeds the cumulative byte cap")
     columns = {name: _selected(values) or [] for name, values in raw_columns.items()}
     cell_column = options.cell_id_column or next((name for name in ("cell_id", "barcode", "index") if name in fields and name in selected), None)
     metadata = {value for value in selected if value}
@@ -912,21 +1208,38 @@ def _extract(path: Path, options: BuilderOptions) -> Extracted:
 
 
 def _file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
     try:
-        with path.open("rb") as handle:
-            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-                digest.update(chunk)
-    except OSError as error:
-        raise ManifestBuildError("a supplied local file could not be read for hashing") from error
-    return digest.hexdigest()
+        return sha256_file(path)
+    except (OSError, ValueError) as error:
+        raise ManifestBuildError(
+            "a supplied local file could not be read for hashing") from error
 
 
 def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     """Return a manifest and a build record. No network access is used."""
     options = options or BuilderOptions()
+    if options.evidence_sidecar:
+        # Sidecar values fill options the caller left unset. Unknown
+        # sidecar keys are an error, not silently dropped evidence.
+        # dataclasses.replace, not copy.copy. Copying goes through
+        # pickling, which deliberately regenerates the hash key and
+        # would split one bundle into two donor namespaces.
+        updates = {}
+        for name, value in options.evidence_sidecar.items():
+            if name not in BuilderOptions.__dataclass_fields__ or name in (
+                    "evidence_sidecar", "hash_key"):
+                raise ManifestBuildError(f"unknown evidence sidecar field {name}")
+            if getattr(options, name) is None:
+                updates[name] = value
+        options = replace(options, **updates)
     if options.identity_mode not in {"hashed", "raw", "omit"}:
         raise ManifestBuildError("identity mode must be hashed raw or omit")
+    if options.identity_mode == "raw" and (
+            options.redact_genes_and_labels
+            or options.redact_source_identity):
+        raise ManifestBuildError(
+            "raw identity mode cannot be combined with redaction. "
+            "Raw mode writes real cell, donor and batch identifiers.")
     source = Path(path)
     if not source.is_file():
         raise ManifestBuildError("artifact file not found")
@@ -974,15 +1287,27 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         },
         "evidence_refs": [options.evidence_ref],
         "gate_evidence": {},
+        # Supplied records are filtered to known provenance fields.
+        # Unknown fields are never copied into a manifest, and every
+        # identity string is tokenised in redacted mode.
         "evidence_provenance": [
             {
                 name: (
                     _redacted_token(value, key)
                     if options.redact_source_identity
-                    and name in {"ref", "source_identity", "dataset_id"}
+                    and name in {
+                        "ref", "source_identity", "dataset_id",
+                        "checkpoint_id", "software_name",
+                        "software_version", "media_type"}
                     and isinstance(value, str)
                     else value)
                 for name, value in dict(record).items()
+                if name in {
+                    "schema_version", "ref", "sha256", "created_at",
+                    "source_identity", "software_name",
+                    "software_version", "dataset_id", "checkpoint_id",
+                    "digest_origin", "media_type", "side"}
+                and isinstance(value, (str, type(None)))
             }
             for record in options.evidence_records
         ],
@@ -990,10 +1315,25 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     for field_name, value in (
         ("id", options.dataset_id), ("version", options.dataset_version),
         ("organism", options.organism), ("provenance", options.dataset_provenance),
+        ("assay", options.assay), ("chemistry", options.chemistry),
+        ("tissue", options.tissue), ("accession", options.accession),
+        ("study_accession", options.study_accession),
+        ("taxon_id", options.taxon_id), ("genome_build", options.genome_build),
     ):
         if value:
             manifest["dataset"][field_name] = (
-                _redacted_token(value, key) if options.redact_source_identity else value)
+                _redacted_token(value, key)
+                if options.redact_source_identity
+                and field_name in ("id", "version", "provenance", "accession", "study_accession", "organism", "assay", "chemistry", "tissue", "genome_build")
+                else value)
+    if options.median_genes_per_cell is not None:
+        manifest["dataset"]["median_genes_per_cell"] = options.median_genes_per_cell
+    elif data.genes_per_cell:
+        ordered = sorted(data.genes_per_cell)
+        middle = len(ordered) // 2
+        manifest["dataset"]["median_genes_per_cell"] = (
+            ordered[middle] if len(ordered) % 2
+            else (ordered[middle - 1] + ordered[middle]) / 2)
     if options.identity_mode != "omit":
         transform = (lambda domain, values: _hash_list(key, domain, values)) if options.identity_mode == "hashed" else (lambda domain, values: list(values))
         manifest["cells"]["ids"] = transform("cell", data.cell_ids)
@@ -1022,6 +1362,28 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
                         key=lambda value: (type(value).__name__, str(value))),
                 }
             manifest["cells"]["partitions"] = partitions
+    if options.fit_scope:
+        manifest["cells"]["fit_scope"] = dict(options.fit_scope)
+    if options.fit_scope_reasons:
+        manifest["cells"]["fit_scope_reasons"] = dict(options.fit_scope_reasons)
+    if data.donor_ids is not None and options.identity_mode != "omit":
+        # The builder read a named donor column, so the basis is a
+        # fact about the build, not a claim supplied after the fact.
+        manifest["cells"]["donor_identity_basis"] = (
+            options.donor_identity_basis
+            or "recorded donor identifier column")
+        if options.donor_identity_namespace:
+            manifest["cells"]["donor_identity_namespace"] = (
+                _redacted_token(options.donor_identity_namespace, key)
+                if options.redact_source_identity
+                else options.donor_identity_namespace)
+        elif options.identity_mode == "hashed":
+            # Tokens from separate builds use different keys and must
+            # not read as one namespace. A digest of the bundle key
+            # names the namespace without exporting the key. Manifests
+            # built in one bundle share it, separate builds do not.
+            manifest["cells"]["donor_identity_namespace"] = (
+                "builder-hmac-" + hashlib.sha256(key).hexdigest()[:16])
     namespace, namespace_counts = detect_gene_namespace(data.gene_ids)
     gene_record: dict[str, Any] = {
         "namespace_counts": namespace_counts,
@@ -1056,6 +1418,19 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
                 1 for gene in mapped if ENSEMBL_RE.match(gene) and next(iter(mapping[gene])) != gene
             ),
         }
+    for field_name, value in (
+        ("panel_provenance", options.panel_provenance),
+        ("panel_selection_scope", options.panel_selection_scope),
+        ("marker_coverage_fraction", options.marker_coverage_fraction),
+        ("expressed_coverage_fraction", options.expressed_coverage_fraction),
+        ("min_candidate_coverage_fraction", options.min_candidate_coverage_fraction),
+        ("min_reference_coverage_fraction", options.min_reference_coverage_fraction),
+        ("min_marker_coverage_fraction", options.min_marker_coverage_fraction),
+        ("min_expressed_coverage_fraction", options.min_expressed_coverage_fraction),
+        ("unmatched_policy", options.unmatched_policy),
+    ):
+        if value is not None:
+            manifest["genes"][field_name] = value
     vocabulary = data.label_vocabulary
     if vocabulary is None and data.labels is not None:
         vocabulary = sorted(set(data.labels))
@@ -1066,6 +1441,8 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             _redacted_token(options.label_mapping_version, key)
             if options.redact_source_identity else options.label_mapping_version)
     if options.label_definitions:
+        if not options.label_definitions.is_file():
+            raise ManifestBuildError("label definitions file could not be read")
         try:
             with options.label_definitions.open("rb") as handle:
                 raw_definitions = handle.read(MAX_LABEL_DEFINITIONS_BYTES + 1)
@@ -1074,8 +1451,22 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         if len(raw_definitions) > MAX_LABEL_DEFINITIONS_BYTES:
             raise ManifestBuildError(
                 f"label definitions file exceeds the {MAX_LABEL_DEFINITIONS_BYTES} byte cap")
+        def _reject_duplicate_label_keys(pairs):
+            data = {}
+            for name, value in pairs:
+                if name in data:
+                    raise ValueError("duplicate label definition key")
+                data[name] = value
+            return data
+
+        def _reject_label_constant(value):
+            raise ValueError("non standard JSON constant")
+
         try:
-            definitions = json.loads(raw_definitions.decode("utf-8"))
+            definitions = json.loads(
+                raw_definitions.decode("utf-8"),
+                object_pairs_hook=_reject_duplicate_label_keys,
+                parse_constant=_reject_label_constant)
         except RecursionError as error:
             raise ManifestBuildError("label definitions JSON is nested too deeply") from error
         except (ValueError, UnicodeDecodeError) as error:
@@ -1088,8 +1479,42 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         if options.redact_genes_and_labels:
             definitions = {_hash_value(key, "label", name): _hash_value(key, "label_definition", value) for name, value in definitions.items()}
         manifest["labels"]["definitions"] = definitions
+    if data.labels is not None and vocabulary:
+        # Per label counts are derived from the label column the
+        # builder already read.
+        label_counts = Counter(data.labels)
+        if options.redact_genes_and_labels:
+            manifest["labels"]["counts"] = {
+                _hash_value(key, "label", name): label_counts.get(name, 0)
+                for name in vocabulary}
+        else:
+            manifest["labels"]["counts"] = {
+                name: label_counts.get(name, 0) for name in vocabulary}
+    if options.ontology_ids:
+        manifest["labels"]["ontology_ids"] = (
+            {_hash_value(key, "label", name): value
+             for name, value in options.ontology_ids.items()}
+            if options.redact_genes_and_labels
+            else dict(options.ontology_ids))
+    if options.annotation_provenance:
+        manifest["labels"]["annotation_provenance"] = options.annotation_provenance
+    if options.excluded_labels is not None:
+        manifest["labels"]["excluded"] = list(options.excluded_labels)
+    if options.unlisted_labels is not None:
+        manifest["labels"]["unlisted"] = list(options.unlisted_labels)
+    if options.excluded_scope:
+        manifest["labels"]["excluded_scope"] = options.excluded_scope
+    if options.label_mapping:
+        manifest["labels"]["label_mapping"] = dict(options.label_mapping)
+    if options.rejection:
+        manifest["labels"]["rejection"] = dict(options.rejection)
     if options.input_scale:
         manifest["preprocessing"]["input_scale"] = options.input_scale
+    if options.scale_detail:
+        manifest["preprocessing"]["scale_detail"] = options.scale_detail
+    if options.preprocessing_parameters:
+        manifest["preprocessing"]["parameters"] = dict(
+            options.preprocessing_parameters)
     if options.preprocessing_steps:
         manifest["preprocessing"]["steps"] = (
             [_redacted_token(step, key) for step in options.preprocessing_steps]
@@ -1108,7 +1533,14 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         "input_dimension": options.model_input_dimension,
     }
     manifest["model"] = {name: value for name, value in model_values.items() if value is not None}
-    if options.sequence_limit is not None and data.genes_per_cell is not None:
+    if options.model_label_vocabulary:
+        manifest["model"]["label_vocabulary"] = list(options.model_label_vocabulary)
+    if options.truncation_record:
+        # A measured truncation record supplied by the caller replaces
+        # the upper bound exposure count. The gate judges it as
+        # recorded, including its basis.
+        manifest["truncation"] = dict(options.truncation_record)
+    elif options.sequence_limit is not None and data.genes_per_cell is not None:
         manifest["truncation"] = {
             "sequence_limit": options.sequence_limit,
             "rule": "detected genes per cell above sequence limit from selected metadata column",
@@ -1121,19 +1553,37 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             "measurement_basis": "upper_bound_pre_vocabulary",
         }
     if data.batch_values is not None and data.group_values is not None:
-        counts: dict[str, Counter[str]] = defaultdict(Counter)
-        for batch, group in zip(data.batch_values, data.group_values):
-            batch_key = _hash_value(key, "batch", batch) if options.identity_mode in {"hashed", "omit"} else batch
-            group_key = _hash_value(key, "label", group) if options.redact_genes_and_labels else group
-            counts[batch_key][group_key] += 1
+        def _batch_table(values, domain, redact_values):
+            table: dict[str, Counter[str]] = defaultdict(Counter)
+            for batch, value in zip(data.batch_values, values):
+                batch_key = _hash_value(key, "batch", batch) if options.identity_mode in {"hashed", "omit"} else batch
+                value_key = _hash_value(key, domain, value) if redact_values else str(value)
+                table[batch_key][value_key] += 1
+            return {name: dict(sorted(groups.items()))
+                    for name, groups in sorted(table.items())}
         manifest["batch"] = {
-            "batch_by_group": {name: dict(sorted(groups.items())) for name, groups in sorted(counts.items())},
+            "batch_by_group": _batch_table(
+                data.group_values, "label", options.redact_genes_and_labels),
             "batch_field": (
                 _redacted_token(options.batch_column, key) if redacted else options.batch_column),
             "group_field": (
                 _redacted_token(options.group_column or options.label_column, key)
                 if redacted else options.group_column or options.label_column),
+            # Naming a batch and group column for a transfer check is
+            # a cross batch claim unless the caller says otherwise.
+            "claim_scope": options.batch_claim_scope or "cross_batch",
         }
+        if data.labels is not None:
+            manifest["batch"]["batch_by_label"] = _batch_table(
+                data.labels, "label", options.redact_genes_and_labels)
+        if data.donor_ids is not None:
+            manifest["batch"]["batch_by_donor"] = _batch_table(
+                data.donor_ids, "donor",
+                options.identity_mode in {"hashed", "omit"})
+    if options.pretraining_record:
+        manifest["pretraining_overlap"].update(dict(options.pretraining_record))
+    if options.stability_record:
+        manifest["stability"] = dict(options.stability_record)
     if options.pretraining_evidence:
         manifest["pretraining_overlap"]["evidence_refs"] = [{
             "ref": _redacted_token(str(options.pretraining_evidence), key) if options.redact_source_identity else str(options.pretraining_evidence),
@@ -1163,12 +1613,15 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     _record_for(options.checkpoint_file)
     if options.pretraining_evidence:
         _record_for(options.pretraining_evidence, ref=str(options.pretraining_evidence))
-    # Evidence is claimed only for facts this builder actually derived.
+    # Evidence is claimed only for facts this builder derived or the
+    # caller supplied through options or the sidecar. The build record
+    # is the evidence file. Its provenance still has to verify before
+    # any gate can PASS.
     evidence = [options.evidence_ref]
     manifest["gate_evidence"]["artifact_compatibility"] = evidence
     if manifest["cells"].get("ids") and manifest["cells"].get("donor_ids"):
         manifest["gate_evidence"]["cell_identity"] = evidence
-    if data.gene_ids and options.gene_mapping:
+    if data.gene_ids and (options.gene_mapping or options.panel_provenance):
         manifest["gate_evidence"]["gene_vocabulary"] = evidence
     if manifest["cells"].get("partitions"):
         manifest["gate_evidence"]["donor_leakage"] = evidence
@@ -1176,6 +1629,20 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         manifest["gate_evidence"]["batch_confounders"] = evidence
     if manifest.get("truncation"):
         manifest["gate_evidence"]["truncation"] = evidence
+    if options.assay and options.taxon_id:
+        manifest["gate_evidence"]["manifest_completeness"] = evidence
+    if options.input_scale and options.preprocessing_steps:
+        manifest["gate_evidence"]["input_scale"] = evidence
+    if manifest["model"].get("checkpoint_sha256"):
+        manifest["gate_evidence"]["checkpoint"] = evidence
+    if options.ontology_ids and options.annotation_provenance:
+        manifest["gate_evidence"]["label_compatibility"] = evidence
+    if options.rejection:
+        manifest["gate_evidence"]["label_rejection"] = evidence
+    if options.pretraining_record or options.pretraining_evidence:
+        manifest["gate_evidence"]["pretraining_overlap"] = evidence
+    if options.stability_record:
+        manifest["gate_evidence"]["stability"] = evidence
     errors = validate_manifest(manifest)
     if errors:
         raise ManifestBuildError("generated manifest is invalid. " + "; ".join(errors))
@@ -1194,7 +1661,10 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         ("truncation", bool(manifest.get("truncation"))),
         ("pretraining_overlap evidence", bool(options.pretraining_evidence)),
         ("batch structure", bool(manifest.get("batch"))),
-        ("stability", False),
+        ("stability", bool(options.stability_record)),
+        ("dataset context", bool(options.assay and options.taxon_id)),
+        ("fit scope", bool(options.fit_scope)),
+        ("panel coverage", options.marker_coverage_fraction is not None),
         ("evidence_provenance", bool(manifest["evidence_provenance"])),
     ):
         if not present:
@@ -1283,8 +1753,12 @@ def redact_report(
     findings, missing information, checkpoint check findings and
     vocabulary lists are replaced with keyed pseudonym tokens. This is
     pseudonymization, not anonymization.
-    Statuses, reason codes, timestamps, counts and digests are
-    retained so the redacted report still validates. Retained digests
+    Known statuses, known reason codes, timestamps, counts and
+    digests are retained so the redacted report still validates.
+    Retained fields are checked against their known vocabularies.
+    A value outside the vocabulary, including a secret placed in a
+    known field such as operation or a reason code, is tokenised
+    rather than retained. Retained digests
     are a confirmation oracle for a reader who already holds a
     candidate manifest or evidence file. Corrective actions are
     generic templates and are retained after scrubbing any collected
@@ -1299,16 +1773,28 @@ def redact_report(
     def token(value: Any) -> str:
         return _redacted_token(value, key)
 
-    def scrub(value: Any) -> Any:
+    sensitive_numbers: set[Any] = set()
+
+    def scrub(value: Any, field_name: Any = None) -> Any:
         if isinstance(value, Mapping):
             return {
-                _hash_value(key, "redacted-field", name)[:16]: scrub(item)
+                _hash_value(key, "redacted-field", name)[:32]: scrub(item, name)
                 for name, item in value.items()
             }
         if isinstance(value, list):
-            return [scrub(item) for item in value]
+            return [scrub(item, field_name) for item in value]
         if isinstance(value, str):
             return token(value)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            # A numeric identifier under an identifier field is
+            # tokenised. Plain counts under other fields are retained,
+            # because a count is not an identifier.
+            name_text = str(field_name or "").casefold()
+            if value in sensitive_numbers or any(
+                    hint in name_text for hint in (
+                        "donor", "cell_id", "batch_id", "partition_id",
+                        "subject", "patient", "sample_id", "identifier")):
+                return token(value)
         return value
 
     # Collect identifying strings so generic text fields can be
@@ -1357,8 +1843,44 @@ def redact_report(
                     collect(name)
                     collect(item)
 
+    def collect_numbers(value: Any, field_name: Any = None) -> None:
+        if isinstance(value, Mapping):
+            for name, item in value.items():
+                collect_numbers(item, name)
+        elif isinstance(value, list):
+            for item in value:
+                collect_numbers(item, field_name)
+        elif isinstance(value, (int, float)) and not isinstance(value, bool):
+            name_text = str(field_name or "").casefold()
+            if any(hint in name_text for hint in (
+                    "donor", "cell_id", "batch_id", "partition_id",
+                    "subject", "patient", "sample_id", "identifier",
+                    "artifact_id", "dataset_id", "checkpoint_id")):
+                sensitive_numbers.add(value)
+
     collect(redacted.get("inputs"))
     collect(redacted.get("identities"))
+    collect_numbers(redacted.get("inputs"))
+    collect_numbers(redacted.get("identities"))
+    for gate in redacted.get("gates", []):
+        if isinstance(gate, dict):
+            collect_numbers(gate.get("details"))
+    quality_for_collect = redacted.get("report_quality")
+    if isinstance(quality_for_collect, dict):
+        collect(quality_for_collect.get("dataset_identities"))
+        collect(quality_for_collect.get("checkpoint_identities"))
+        collect(quality_for_collect.get("migration"))
+    collect(redacted.get("operation"))
+    collect(redacted.get("run_id"))
+    checkpoint_for_collect = redacted.get("checkpoint_compatibility")
+    if isinstance(checkpoint_for_collect, dict):
+        collect(checkpoint_for_collect.get("comparison_basis"))
+        collect(checkpoint_for_collect.get("meaning"))
+    # Known structural values are not secrets and must not be
+    # scrubbed out of generic template text.
+    sensitive.difference_update(structural_values)
+    sensitive.difference_update(OPERATIONS)
+    sensitive.difference_update(GATE_NAMES)
     for gate in redacted.get("gates", []):
         if isinstance(gate, dict):
             collect(gate.get("details"))
@@ -1515,31 +2037,40 @@ def redact_report(
     def scrub_text(text: Any) -> Any:
         if not isinstance(text, str):
             return text
-        result = text
+        # Normalise unicode so a compatibility variant of a secret
+        # does not survive, and match case insensitively. Short
+        # identifiers are matched with non alphanumeric boundaries,
+        # so an underscore wrapped code is still removed.
+        result = unicodedata.normalize("NFKC", text)
         for secret in sorted(sensitive, key=len, reverse=True):
-            if len(secret) >= 4:
-                if secret in result:
-                    result = result.replace(secret, token(secret))
+            normalised = unicodedata.normalize("NFKC", secret)
+            if not normalised:
+                continue
+            if normalised.casefold() not in result.casefold():
+                continue
+            if len(normalised) >= 4:
+                pattern = re.escape(normalised)
             else:
-                # Short identifiers are matched as whole words so a
-                # two letter donor code is removed without replacing
-                # every occurrence of those letters inside other words.
-                result = re.sub(
-                    r"(?<![A-Za-z0-9_])" + re.escape(secret)
-                    + r"(?![A-Za-z0-9_])",
-                    token(secret), result)
+                pattern = (
+                    r"(?<![A-Za-z0-9])" + re.escape(normalised)
+                    + r"(?![A-Za-z0-9])")
+            result = re.sub(
+                pattern, token(secret), result, flags=re.IGNORECASE)
         return result
 
     inputs = redacted.get("inputs")
     if isinstance(inputs, dict):
         for field in ("reference_artifact_id", "candidate_artifact_id"):
-            if isinstance(inputs.get(field), str):
+            if inputs.get(field) is not None:
                 inputs[field] = token(inputs[field])
         hashes = inputs.get("input_hashes")
         if isinstance(hashes, dict):
             inputs["input_hashes"] = {
                 (name if name in {"reference_manifest", "candidate_manifest"}
-                 else token(name)): value
+                 else token(name)): (
+                     value if isinstance(value, str)
+                     and re.fullmatch(r"[0-9a-fA-F]{64}", value)
+                     else token(value))
                 for name, value in hashes.items()
             }
 
@@ -1550,8 +2081,17 @@ def redact_report(
                 continue
             for field in ("artifact_id", "dataset_id", "dataset_version",
                           "organism", "checkpoint_id", "checkpoint_version"):
-                if isinstance(identity.get(field), str):
+                if identity.get(field) is not None:
                     identity[field] = token(identity[field])
+            checkpoint_digest = identity.get("checkpoint_sha256")
+            if checkpoint_digest is not None and not (
+                    isinstance(checkpoint_digest, str)
+                    and re.fullmatch(r"[0-9a-fA-F]{64}", checkpoint_digest)):
+                identity["checkpoint_sha256"] = token(checkpoint_digest)
+            if identity.get("manifest_schema_version") not in (
+                    None, "1.0", "1.1"):
+                identity["manifest_schema_version"] = token(
+                    identity["manifest_schema_version"])
 
     for gate in redacted.get("gates", []):
         if not isinstance(gate, dict):
@@ -1663,6 +2203,24 @@ def redact_report(
                 for side, identity in identities.items()
                 if isinstance(identity, dict)
             }
+        if not isinstance(identities, dict):
+            # Quality identity copies must not survive just because
+            # the top level identities section is absent.
+            for section_name in ("dataset_identities", "checkpoint_identities"):
+                section = quality.get(section_name)
+                if isinstance(section, dict):
+                    quality[section_name] = {
+                        side: {
+                            field: (
+                                value if field == "checkpoint_sha256"
+                                and isinstance(value, str)
+                                and re.fullmatch(r"[0-9a-fA-F]{64}", value)
+                                else token(value) if value is not None
+                                else None)
+                            for field, value in identity.items()
+                        } if isinstance(identity, dict) else token(identity)
+                        for side, identity in section.items()
+                    }
         if isinstance(quality.get("missing_critical_information"), list):
             quality["missing_critical_information"] = sorted(
                 {token(item) for item in quality["missing_critical_information"]}
@@ -1703,6 +2261,290 @@ def redact_report(
             if action not in merged:
                 merged.append(action)
         quality["corrective_actions"] = merged
+
+    # Retained known fields are checked against known vocabularies.
+    # Anything outside is tokenised, so a secret placed only in a
+    # retained field does not survive.
+    known_reason_codes = {
+        "AMBIGUOUS_EVIDENCE_BASE_MATCH", "ARCHITECTURE_CLASS_RECORDED_IN_CONTRACT", "ARCHITECTURE_DESCRIPTION_NOT_COMPARABLE",
+        "ARCHITECTURE_MATCHES", "ARCHITECTURE_UNVERIFIED", "CANDIDATE_GENES_OUTSIDE_CHECKPOINT_VOCABULARY",
+        "CANDIDATE_GENE_PANEL_EMPTY", "CHECKPOINT_CONFIG_DUPLICATE_KEYS", "CHECKPOINT_CONFIG_MISMATCH",
+        "CHECKPOINT_CONFIG_NOT_COMPARABLE", "CHECKPOINT_CONFIG_UNAVAILABLE", "CHECKPOINT_CONFIG_VALUES_MATCH",
+        "CHECKPOINT_DIGEST_SELF_REPORTED_NOT_RECOMPUTED", "CHECKPOINT_IDENTITY_UNESTABLISHED", "CHECKPOINT_SHA256_MALFORMED",
+        "CHECKPOINT_SHA256_MATCHES", "CHECKPOINT_SHA256_MISMATCH", "CHECKPOINT_VERSION_MATCHES",
+        "CHECKPOINT_VERSION_MISMATCH", "CHECKPOINT_VERSION_UNESTABLISHED", "COMPATIBLE",
+        "CONFLICTING", "CONFLICTING_PROVENANCE_DIGESTS_FOR_REF", "CRITICAL_INFORMATION_MISSING",
+        "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES", "DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES", "DIGEST_MATCHES_BUT_PROVENANCE_INCOMPLETE", "DUPLICATE_PROVENANCE_INCOMPLETE",
+        "DIGEST_MISMATCH", "DUPLICATE_CHECK_INCOMPLETE", "DUPLICATE_OR_INVALID_GENE_IDENTIFIERS",
+        "EMBEDDING_DIMENSION_MATCHES", "EMBEDDING_DIMENSION_MISMATCH", "EMBEDDING_DIMENSION_UNESTABLISHED",
+        "EVIDENCE_DIGEST_MISMATCH_MODIFIED_OR_WRONG_FILE", "EVIDENCE_FILE_MISSING", "EVIDENCE_FILE_NOT_REGULAR_OR_UNREADABLE",
+        "EVIDENCE_REF_WITHOUT_PROVENANCE", "FAIL", "GATE_EVIDENCE_MISSING_FROM_ONE_OR_BOTH_ARTIFACTS",
+        "GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION", "GENE_NAMESPACE_MISMATCH", "GENE_NAMESPACE_UNESTABLISHED",
+        "INCOMPATIBLE", "INPUT_SCALE_MISMATCH", "INVALID",
+        "LEGACY_REPORT_MIGRATED", "LEGACY_TIMESTAMP_MISSING", "MALFORMED",
+        "MISSING", "MISSING_PROVENANCE", "NOT_OBJECT",
+        "NO_CANDIDATE_GENES_IN_CHECKPOINT_VOCABULARY", "NO_DUPLICATE_GENE_IDENTIFIERS", "NO_EVIDENCE",
+        "NO_EVIDENCE_REFERENCED", "PARTIALLY_REPRODUCIBLE", "PASS",
+        "PASS_BLOCKED_BY_CHECKPOINT_COMPATIBILITY_NOT_COMPATIBLE", "PASS_BLOCKED_BY_EVIDENCE_INVALID_OR_MISSING", "PASS_BLOCKED_BY_EVIDENCE_UNVERIFIED",
+        "PREPROCESSING_CONTRACT_MATCHES", "PREPROCESSING_CONTRACT_UNESTABLISHED", "PREPROCESSING_STEPS_DIFFER_EQUIVALENCE_UNESTABLISHED",
+        "PROVENANCE_CREATED_AT_IN_FUTURE", "PROVENANCE_CREATED_AT_MALFORMED_OR_TIMEZONE_MISSING", "PROVENANCE_DIGEST_ORIGIN_UNSUPPORTED",
+        "PROVENANCE_MEDIA_TYPE_MALFORMED", "PROVENANCE_RECORD_NOT_OBJECT", "PROVENANCE_REF_MISSING",
+        "PROVENANCE_SCHEMA_VERSION_UNSUPPORTED", "PROVENANCE_SHA256_MALFORMED", "PROVENANCE_SIDE_UNSUPPORTED",
+        "PROVENANCE_UNKNOWN_FIELDS", "REPORT_EVIDENCE_ITEM_DUPLICATE_REF", "REPORT_GATES_MALFORMED",
+        "REPORT_GATE_EVIDENCE_CLAIM_WITHOUT_ITEM", "REPORT_GATE_EVIDENCE_REFS_BY_SIDE_MISMATCH", "REPORT_GATE_EVIDENCE_REFS_MALFORMED",
+        "REPORT_PROVENANCE_IDENTITY_MISMATCH", "REPRODUCIBLE", "SELF_REPORTED",
+        "SELF_REPORTED_DIGEST_NOT_RECOMPUTED", "UNKNOWN", "UNKNOWN_FIELDS",
+        "UNMATCHED_GENES_DROPPED_UNDER_RECORDED_POLICY", "UNMATCHED_GENES_DROPPING_POLICY_UNESTABLISHED", "UNSAFE",
+        "UNSAFE_EVIDENCE_REF_OUTSIDE_EVIDENCE_BASE", "UNSUPPORTED", "UNVERIFIED",
+        "VERIFIED", "VOCABULARY_FILE_DIGEST_UNESTABLISHED", "VOCABULARY_FILE_SHA256_MALFORMED",
+        "VOCABULARY_FILE_SHA256_MATCHES", "VOCABULARY_FILE_SHA256_MISMATCH", "VOCABULARY_LIST_AVAILABLE",
+        "VOCABULARY_LIST_UNAVAILABLE", "VOCABULARY_OVERLAP_ESTABLISHED", "VOCABULARY_OVERLAP_UNESTABLISHED",
+        "VOCABULARY_SIZE_DIFFERS_COMPLETENESS_UNESTABLISHED", "VOCABULARY_SIZE_MATCHES", "VOCABULARY_SIZE_MISMATCH",
+        "VOCABULARY_VERSION_MATCHES", "VOCABULARY_VERSION_MISMATCH", "VOCABULARY_VERSION_UNESTABLISHED",
+    }
+
+    def clean_reason_codes(value: Any) -> Any:
+        if not isinstance(value, list):
+            return token(value) if value is not None else value
+        cleaned = []
+        for code in value:
+            if isinstance(code, str) and (
+                    code in known_reason_codes
+                    or re.fullmatch(
+                        r"(?:OVERALL|"
+                        + "|".join(gate.upper() for gate in GATE_NAMES)
+                        + r")_(?:PASS|FAIL|UNKNOWN)", code)
+                    or re.fullmatch(
+                        r"MISSING_PROVENANCE_(?:REF|SHA256|CREATED_AT|"
+                        r"SOURCE_IDENTITY|SOFTWARE_NAME|SOFTWARE_VERSION|"
+                        r"DATASET_ID|CHECKPOINT_ID)", code)):
+                cleaned.append(code)
+            else:
+                cleaned.append(
+                    "REDACTED_REASON_CODE_"
+                    + _hash_value(key, "redacted-reason-code", code)[:16].upper())
+        return sorted(set(cleaned))
+
+    def clean_timestamp(value: Any) -> Any:
+        if value is None:
+            return None
+        if isinstance(value, str) and re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}"
+                r"(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})", value):
+            return value
+        return token(value)
+
+    def clean_digest(value: Any) -> Any:
+        if value is None:
+            return None
+        if isinstance(value, str) and re.fullmatch(
+                r"[0-9a-fA-F]{64}", value):
+            return value
+        return token(value)
+
+    def clean_choice(value: Any, choices: set[str]) -> Any:
+        if value is None or value in choices:
+            return value
+        return token(value)
+
+    if redacted.get("schema_version") not in ("1.0", "1.1", "1.2", "1.3"):
+        if redacted.get("schema_version") is not None:
+            redacted["schema_version"] = token(redacted["schema_version"])
+    if isinstance(redacted.get("run_id"), str):
+        # Keyed hex keeps the report shape while removing the
+        # original run identifier confirmation oracle.
+        redacted["run_id"] = _hash_value(
+            key, "redacted-run-id", redacted["run_id"])
+    elif redacted.get("run_id") is not None:
+        redacted["run_id"] = token(redacted["run_id"])
+    redacted["generated_at"] = clean_timestamp(redacted.get("generated_at"))
+    redacted["operation"] = clean_choice(
+        redacted.get("operation"), set(OPERATIONS))
+    redacted["overall_disposition"] = clean_choice(
+        redacted.get("overall_disposition"), {"PASS", "FAIL", "UNKNOWN"})
+    if "reason_codes" in redacted:
+        redacted["reason_codes"] = clean_reason_codes(redacted["reason_codes"])
+    framework = redacted.get("framework")
+    if isinstance(framework, dict):
+        if framework.get("name") != "cellboundary.transfer_preflight":
+            if framework.get("name") is not None:
+                framework["name"] = token(framework["name"])
+        if not (isinstance(framework.get("version"), str)
+                and re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", framework["version"])):
+            if framework.get("version") is not None:
+                framework["version"] = token(framework["version"])
+    reproducibility = redacted.get("reproducibility")
+    if isinstance(reproducibility, dict):
+        if reproducibility.get("engine") != "cellboundary.transfer_preflight":
+            if reproducibility.get("engine") is not None:
+                reproducibility["engine"] = token(reproducibility["engine"])
+        for field in ("schema_version", "engine_version", "framework_version"):
+            value = reproducibility.get(field)
+            if value is not None and not (
+                    isinstance(value, str)
+                    and re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", value)):
+                reproducibility[field] = token(value)
+        reproducibility["generated_at"] = clean_timestamp(
+            reproducibility.get("generated_at"))
+        reproducibility["status"] = clean_choice(
+            reproducibility.get("status"),
+            {"REPRODUCIBLE", "PARTIALLY_REPRODUCIBLE", "UNKNOWN"})
+        if isinstance(reproducibility.get("deterministic_run_id"), str):
+            reproducibility["deterministic_run_id"] = scrub_text(
+                reproducibility["deterministic_run_id"])
+    for gate in redacted.get("gates", []):
+        if not isinstance(gate, dict):
+            continue
+        gate["gate"] = clean_choice(gate.get("gate"), set(GATE_NAMES))
+        gate["result"] = clean_choice(
+            gate.get("result"), {"PASS", "FAIL", "UNKNOWN"})
+        if "reason_codes" in gate:
+            gate["reason_codes"] = clean_reason_codes(gate["reason_codes"])
+    if isinstance(evidence, dict):
+        evidence["status"] = clean_choice(
+            evidence.get("status"),
+            {"VERIFIED", "UNVERIFIED", "MISSING", "INVALID"})
+        evidence["verification_basis"] = clean_choice(
+            evidence.get("verification_basis"),
+            {"independent_recomputation", "self_reported", "none"})
+        if evidence.get("schema_version") not in (None, "1.0"):
+            evidence["schema_version"] = token(evidence["schema_version"])
+        if "reason_codes" in evidence:
+            evidence["reason_codes"] = clean_reason_codes(
+                evidence["reason_codes"])
+        for item in evidence.get("items", []):
+            if not isinstance(item, dict):
+                continue
+            item["status"] = clean_choice(
+                item.get("status"),
+                {"VERIFIED", "UNVERIFIED", "MISSING", "INVALID"})
+            item["verification_basis"] = clean_choice(
+                item.get("verification_basis"),
+                {"independent_recomputation", "self_reported", "none"})
+            if "reason_codes" in item:
+                item["reason_codes"] = clean_reason_codes(item["reason_codes"])
+            item["expected_sha256"] = clean_digest(item.get("expected_sha256"))
+            item["observed_sha256"] = clean_digest(item.get("observed_sha256"))
+            provenance = item.get("provenance")
+            if isinstance(provenance, dict):
+                if provenance.get("schema_version") not in (None, "1.0"):
+                    provenance["schema_version"] = token(
+                        provenance["schema_version"])
+                provenance["sha256"] = clean_digest(provenance.get("sha256"))
+                provenance["created_at"] = clean_timestamp(
+                    provenance.get("created_at"))
+                provenance["digest_origin"] = clean_choice(
+                    provenance.get("digest_origin"),
+                    {"computed_by_framework", "supplied_by_source", "unknown"})
+                provenance["side"] = clean_choice(
+                    provenance.get("side"),
+                    {"reference", "candidate", "report"})
+    if isinstance(checkpoint, dict):
+        checkpoint["status"] = clean_choice(
+            checkpoint.get("status"),
+            {"COMPATIBLE", "INCOMPATIBLE", "UNKNOWN"})
+        checkpoint["outcome"] = clean_choice(
+            checkpoint.get("outcome"),
+            {"COMPATIBLE", "INCOMPATIBLE", "UNKNOWN"})
+        if checkpoint.get("schema_version") not in (None, "1.0"):
+            checkpoint["schema_version"] = token(checkpoint["schema_version"])
+        checkpoint["comparison_basis"] = clean_choice(
+            checkpoint.get("comparison_basis"),
+            {"recorded_manifest_comparison",
+              "observed_checkpoint_metadata"})
+        if isinstance(checkpoint.get("meaning"), str):
+            checkpoint["meaning"] = scrub_text(checkpoint["meaning"])
+        if "reason_codes" in checkpoint:
+            checkpoint["reason_codes"] = clean_reason_codes(
+                checkpoint["reason_codes"])
+        for check in checkpoint.get("checks", []):
+            if not isinstance(check, dict):
+                continue
+            if not (isinstance(check.get("check"), str)
+                    and re.fullmatch(r"[a-z][a-z0-9_]*", check["check"])):
+                if check.get("check") is not None:
+                    check["check"] = token(check["check"])
+            check["outcome"] = clean_choice(
+                check.get("outcome"),
+                {"COMPATIBLE", "INCOMPATIBLE", "UNKNOWN"})
+            if "reason_codes" in check:
+                check["reason_codes"] = clean_reason_codes(
+                    check["reason_codes"])
+        for field in ("candidate_vocabulary", "checkpoint_vocabulary"):
+            section = checkpoint.get(field)
+            if isinstance(section, dict):
+                if section.get("namespace") not in (
+                        None, "ensembl", "symbol", "mixed_ensembl_and_symbol",
+                        "unrecognised", "unknown"):
+                    section["namespace"] = token(section["namespace"])
+                if "status" in section:
+                    section["status"] = clean_choice(
+                        section.get("status"),
+                        {"PASS", "FAIL", "UNKNOWN", "VERIFIED",
+                          "UNVERIFIED", "MISSING", "INVALID"})
+    if isinstance(quality, dict):
+        quality["overall_disposition"] = clean_choice(
+            quality.get("overall_disposition"),
+            {"PASS", "FAIL", "UNKNOWN"})
+        quality["evidence_status"] = clean_choice(
+            quality.get("evidence_status"),
+            {"VERIFIED", "UNVERIFIED", "MISSING", "INVALID"})
+        quality["evidence_verification_basis"] = clean_choice(
+            quality.get("evidence_verification_basis"),
+            {"independent_recomputation", "self_reported", "none"})
+        quality["checkpoint_compatibility_status"] = clean_choice(
+            quality.get("checkpoint_compatibility_status"),
+            {"COMPATIBLE", "INCOMPATIBLE", "UNKNOWN"})
+        quality["reproducibility_status"] = clean_choice(
+            quality.get("reproducibility_status"),
+            {"REPRODUCIBLE", "PARTIALLY_REPRODUCIBLE", "UNKNOWN"})
+        for field in ("critical_gates", "critical_failed_gates",
+                      "critical_unknown_gates"):
+            if isinstance(quality.get(field), list):
+                quality[field] = [
+                    gate if gate in GATE_NAMES else token(gate)
+                    for gate in quality[field]]
+        if quality.get("framework_name") != "cellboundary.transfer_preflight":
+            if quality.get("framework_name") is not None:
+                quality["framework_name"] = token(quality["framework_name"])
+        for field in ("framework_version", "report_schema_version",
+                      "schema_version"):
+            value = quality.get(field)
+            if value is not None and not (
+                    isinstance(value, str)
+                    and re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", value)):
+                quality[field] = token(value)
+        quality["generated_at"] = clean_timestamp(quality.get("generated_at"))
+        if "reason_codes" in quality:
+            quality["reason_codes"] = clean_reason_codes(quality["reason_codes"])
+        migration = quality.get("migration")
+        if isinstance(migration, dict):
+            if isinstance(migration.get("original_run_id"), str):
+                migration["original_run_id"] = _hash_value(
+                    key, "redacted-run-id", migration["original_run_id"])
+            elif migration.get("original_run_id") is not None:
+                migration["original_run_id"] = token(
+                    migration["original_run_id"])
+            if migration.get("migrated_from") not in (
+                    None, "1.0", "1.1", "1.2", "1.3"):
+                migration["migrated_from"] = token(migration["migrated_from"])
+            migration["original_overall_disposition"] = clean_choice(
+                migration.get("original_overall_disposition"),
+                {"PASS", "FAIL", "UNKNOWN"})
+            for field in ("current_report_schema_version",):
+                value = migration.get(field)
+                if value is not None and not (
+                        isinstance(value, str)
+                        and re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", value)):
+                    migration[field] = token(value)
+            for field in ("legacy_report_schema_versions_supported",
+                          "manifest_schema_versions_supported"):
+                if isinstance(migration.get(field), list):
+                    migration[field] = [
+                        value if isinstance(value, str)
+                        and re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", value)
+                        else token(value)
+                        for value in migration[field]]
     return redacted
 
 def gate_summary_lines(report: Mapping[str, Any]) -> list[str]:
@@ -1749,6 +2591,16 @@ def add_builder_arguments(parser: Any) -> None:
     parser.add_argument("--label-definitions", type=Path, help="Optional local JSON object mapping labels to definitions.")
     parser.add_argument("--pretraining-status", choices=("confirmed_overlap", "evidence_no_overlap", "potential_overlap", "unknown"))
     parser.add_argument("--pretraining-evidence", type=Path, help="Local evidence file to hash and reference.")
+    parser.add_argument("--assay")
+    parser.add_argument("--chemistry")
+    parser.add_argument("--tissue")
+    parser.add_argument("--accession", help="Dataset accession the pretraining check must cover.")
+    parser.add_argument("--study-accession")
+    parser.add_argument("--taxon-id", help="For example NCBITaxon:9606.")
+    parser.add_argument("--genome-build")
+    parser.add_argument("--batch-claim-scope", choices=("cross_batch", "within_cohort"))
+    parser.add_argument("--evidence-sidecar", type=Path,
+                        help="Local JSON object with BuilderOptions field names for gate evidence that cannot be derived from the artifact, such as fit_scope, ontology_ids, rejection, truncation_record, pretraining_record and stability_record.")
 
 
 def options_from_args(args: Any, **overrides: Any) -> BuilderOptions:
@@ -1772,6 +2624,23 @@ def options_from_args(args: Any, **overrides: Any) -> BuilderOptions:
         label_definitions=args.label_definitions,
         pretraining_status=args.pretraining_status,
         pretraining_evidence=args.pretraining_evidence,
+        assay=getattr(args, "assay", None),
+        chemistry=getattr(args, "chemistry", None),
+        tissue=getattr(args, "tissue", None),
+        accession=getattr(args, "accession", None),
+        study_accession=getattr(args, "study_accession", None),
+        taxon_id=getattr(args, "taxon_id", None),
+        genome_build=getattr(args, "genome_build", None),
+        batch_claim_scope=getattr(args, "batch_claim_scope", None),
     )
+    sidecar_path = getattr(args, "evidence_sidecar", None)
+    if sidecar_path is not None:
+        try:
+            sidecar = json.loads(Path(sidecar_path).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise ManifestBuildError("evidence sidecar could not be read as JSON") from error
+        if not isinstance(sidecar, dict):
+            raise ManifestBuildError("evidence sidecar must be a JSON object")
+        values["evidence_sidecar"] = sidecar
     values.update(overrides)
     return BuilderOptions(**values)

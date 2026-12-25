@@ -15,7 +15,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "gate_validity_registry.py"
 TEMPLATE = ROOT / "docs" / "gate_validity_pairs_template.json"
+FRAME = ROOT / "docs" / "gate_validity_frame_template.json"
 PROTOCOL = ROOT / "docs" / "gate_validity_protocol.md"
+OUTCOME_SCRIPT = ROOT / "scripts" / "gate_validity_outcome.py"
 
 spec = importlib.util.spec_from_file_location("gate_validity_registry", SCRIPT)
 registry = importlib.util.module_from_spec(spec)
@@ -35,58 +37,98 @@ def valid_registry() -> dict:
 def refreeze(data: dict) -> dict:
     for pair in data["pairs"]:
         pair["verdict"]["freeze_hash"] = registry.verdict_freeze_hash(
-            pair, data["protocol_hash"], data["frame"]["frame_hash"]
+            pair, data["protocol_hash"], data["frame"]["frame_hash"], data
         )
+        outcome = pair.get("outcome")
+        if isinstance(outcome, dict):
+            outcome["verdict_freeze_hash"] = pair["verdict"]["freeze_hash"]
+            outcome["outcome_hash"] = registry.outcome_hash(outcome)
+        if isinstance(pair.get("exclusion"), dict):
+            pair["exclusion"]["exclusion_hash"] = registry.exclusion_hash(pair)
     return data
 
 
-def registry_with_outcome() -> dict:
-    """Template pair GV-0002 with a registered protocol and an outcome.
+def frame_entries() -> list:
+    return json.loads(FRAME.read_text(encoding="utf-8"))["frame_entries"]
 
-    GV-0002 is degradation PASS, optimism FAIL, documentation PASS,
-    so it enters the optimism and documentation populations only.
+
+def registry_with_outcome() -> dict:
+    """Template pair GV-0002 with a registered protocol and outcome.
+
+    GV-0002 is degradation PASS, optimism FAIL, documentation PASS.
+    It is contaminated for the primary contrast, so it enters the
+    exploratory optimism and documentation populations only. The
+    clean contrast gap is 0.09, so material optimism is true even
+    though the reference contrast alone would not define it.
     """
     data = valid_registry()
     data["registration"] = {
         "status": "registered",
         "registration_type": "github",
-        "registered_at": "2026-12-19T00:00:00+00:00",
+        "registered_at": "2026-12-20T12:00:00+00:00",
         "registration_proof_hash": "sha256:"
         + hashlib.sha256(b"synthetic registration").hexdigest(),
     }
-    data["pairs"][1]["outcome"] = {
-        "measured_at": "2026-12-23T00:00:00+00:00",
+    pair = data["pairs"][1]
+    outcome = {
+        "measured_at": "2026-12-24T00:00:00+00:00",
         "metric": "donor_mean_macro_f1",
         "reference_method": "logistic_regression_cohort_features",
         "label_set_rule": "union_true_and_both_predictions_per_donor",
         "paired_heldout_donors": True,
         "n_folds": 5,
         "n_donors": 24,
+        "n_donors_removed_low_cells": 2,
         "min_cells_per_donor": 80,
+        "n_cells_total": 2400,
         "n_classes": 8,
         "within_cohort_reference": 0.82,
         "transfer_performance": 0.89,
         "degradation": -0.07,
-        "degradation_ci_low": -0.12,
-        "degradation_ci_high": -0.02,
+        "degradation_ci_low": -0.07,
+        "degradation_ci_high": -0.07,
+        "donor_reference_macro_f1": [0.82] * 24,
+        "donor_transfer_macro_f1": [0.89] * 24,
+        "donor_majority_macro_f1": [0.30] * 24,
         "material_failure": False,
+        "transfer_advantage": 0.07,
+        "clean_transfer_performance": 0.80,
+        "clean_n_donors": 12,
+        "overlap_donor_fraction": 0.5,
+        "optimism_gap": 0.09,
         "material_optimism": True,
         "majority_baseline_macro_f1": 0.30,
         "reference_near_chance": False,
+        "reference_too_high": False,
         "reproducibility_failure": False,
-        "outcome_script_hash": "sha256:"
-        + hashlib.sha256(b"synthetic outcome script").hexdigest(),
+        "rerun_overall": "FAIL",
+        "rerun_gates_match": True,
+        "rerun_evidence_hash_match": True,
+        "rerun_report_hash": "sha256:"
+        + hashlib.sha256(b"synthetic rerun").hexdigest(),
+        "rerun_procedure_hash": "sha256:"
+        + hashlib.sha256(b"synthetic rerun procedure").hexdigest(),
+        "outcome_script_hash": data["outcome_script"]["script_hash"],
+        "outcome_script_version": registry.OUTCOME_SCRIPT_VERSION,
+        "verdict_freeze_hash": pair["verdict"]["freeze_hash"],
         "analysis_populations": {
             "degradation": False,
             "optimism": True,
             "documentation": True,
         },
+        "primary_analysis_set": False,
+        "primary_overflow_reason": "not_primary_population",
+        "outcome_hash": "sha256:" + "0" * 64,
     }
+    outcome["outcome_hash"] = registry.outcome_hash(outcome)
+    pair["outcome"] = outcome
     return data
 
 
 def errors_of(data: dict) -> list[str]:
-    return registry.validate_registry(data)
+    return registry.validate_registry(
+        data, PROTOCOL.read_bytes(), OUTCOME_SCRIPT.read_bytes(),
+        frame_entries())
 
 
 class GateValidityRegistryTests(unittest.TestCase):
@@ -101,13 +143,11 @@ class GateValidityRegistryTests(unittest.TestCase):
         data = valid_registry()
         actual = "sha256:" + hashlib.sha256(PROTOCOL.read_bytes()).hexdigest()
         self.assertEqual(data["protocol_hash"], actual)
-        self.assertEqual(
-            registry.validate_registry(data, PROTOCOL.read_bytes()), []
-        )
+        self.assertEqual(errors_of(data), [])
         mutated = copy.deepcopy(data)
         mutated["protocol_hash"] = "sha256:" + hashlib.sha256(b"other").hexdigest()
         refreeze(mutated)
-        errors = registry.validate_registry(mutated, PROTOCOL.read_bytes())
+        errors = errors_of(mutated)
         self.assertTrue(
             any("does not match the protocol document" in e for e in errors),
             errors,
@@ -116,18 +156,30 @@ class GateValidityRegistryTests(unittest.TestCase):
     def test_cli_validate_exit_codes(self) -> None:
         rejected = subprocess.run(
             [sys.executable, str(SCRIPT), "validate", str(TEMPLATE),
-             "--protocol", str(PROTOCOL)],
+             "--protocol", str(PROTOCOL),
+             "--outcome-script", str(OUTCOME_SCRIPT),
+             "--frame", str(FRAME)],
             capture_output=True,
             text=True,
         )
         self.assertEqual(rejected.returncode, 10, rejected.stdout + rejected.stderr)
         self.assertIn("Do not submit", rejected.stdout + rejected.stderr)
         missing = subprocess.run(
-            [sys.executable, str(SCRIPT), "validate", str(ROOT / "nope.json")],
+            [sys.executable, str(SCRIPT), "validate", str(ROOT / "nope.json"),
+             "--protocol", str(PROTOCOL),
+             "--outcome-script", str(OUTCOME_SCRIPT),
+             "--frame", str(FRAME)],
             capture_output=True,
             text=True,
         )
         self.assertEqual(missing.returncode, 2)
+        no_provenance = subprocess.run(
+            [sys.executable, str(SCRIPT), "validate", str(TEMPLATE)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(no_provenance.returncode, 2)
+        self.assertIn("provenance", no_provenance.stderr)
 
     def test_outcome_registry_is_valid(self) -> None:
         self.assertEqual(errors_of(registry_with_outcome()), [])
@@ -135,10 +187,14 @@ class GateValidityRegistryTests(unittest.TestCase):
     def test_outcome_before_verdict_or_proof_rejected(self) -> None:
         data = registry_with_outcome()
         data["pairs"][1]["outcome"]["measured_at"] = "2026-12-22T00:30:00+00:00"
+        data["pairs"][1]["outcome"]["outcome_hash"] = registry.outcome_hash(
+            data["pairs"][1]["outcome"])
         errors = errors_of(data)
         self.assertTrue(any("after the external freeze proof" in e for e in errors), errors)
         data = registry_with_outcome()
         data["pairs"][1]["outcome"]["measured_at"] = "2026-12-21T00:00:00+00:00"
+        data["pairs"][1]["outcome"]["outcome_hash"] = registry.outcome_hash(
+            data["pairs"][1]["outcome"])
         errors = errors_of(data)
         self.assertTrue(any("strictly after" in e for e in errors), errors)
 
@@ -165,11 +221,7 @@ class GateValidityRegistryTests(unittest.TestCase):
             ("checkpoint_compatibility", "INCOMPATIBLE"),
         ):
             data = valid_registry()
-            pair = data["pairs"][1]
-            pair["verdict"]["gates"]["donor_leakage"] = "PASS"
-            pair["verdict"]["family_verdicts"] = registry.family_verdicts(
-                pair["verdict"]["gates"]
-            )
+            pair = data["pairs"][2]
             pair["verdict"]["overall"] = "PASS"
             pair["verdict"][field] = value
             refreeze(data)
@@ -206,7 +258,7 @@ class GateValidityRegistryTests(unittest.TestCase):
         data = registry_with_outcome()
         data["pairs"][1]["outcome"]["material_optimism"] = False
         errors = errors_of(data)
-        self.assertTrue(any("material_optimism inconsistent" in e for e in errors), errors)
+        self.assertTrue(any("material_optimism must record" in e for e in errors), errors)
 
     def test_degradation_arithmetic_checked(self) -> None:
         data = registry_with_outcome()
@@ -232,6 +284,7 @@ class GateValidityRegistryTests(unittest.TestCase):
                     data["pairs"][0],
                     data["protocol_hash"],
                     data["frame"]["frame_hash"],
+                    data,
                 ),
             )
 
@@ -276,10 +329,12 @@ class GateValidityRegistryTests(unittest.TestCase):
 
     def test_minimum_donors_cells_and_classes_enforced(self) -> None:
         for field, value, fragment in (
-            ("n_donors", 1, "at least 10"),
-            ("n_donors", 9, "at least 10"),
-            ("min_cells_per_donor", 20, "at least 50"),
-            ("n_classes", 1, "at least 2"),
+            ("n_donors", 1, "between 20 and 500"),
+            ("n_donors", 19, "between 20 and 500"),
+            ("n_donors", 100000, "between 20 and 500"),
+            ("min_cells_per_donor", 20, "between 50 and 100000"),
+            ("n_classes", 1, "between 2 and 100"),
+            ("n_classes", 10000, "between 2 and 100"),
         ):
             data = registry_with_outcome()
             data["pairs"][1]["outcome"][field] = value
@@ -466,7 +521,7 @@ class GateValidityRegistryTests(unittest.TestCase):
             data["pairs"].append(extra)
         refreeze(data)
         errors = errors_of(data)
-        self.assertTrue(any("caps reuse at 3" in e for e in errors), errors)
+        self.assertTrue(any("caps reuse at 2" in e for e in errors), errors)
 
     def test_excluded_pair_must_have_no_outcome(self) -> None:
         data = registry_with_outcome()
@@ -474,7 +529,10 @@ class GateValidityRegistryTests(unittest.TestCase):
             "reason": "outcome_not_measurable",
             "excluded_at": "2026-12-22T12:00:00+00:00",
             "stage": "after_verdict_before_outcome",
+            "exclusion_hash": "sha256:" + "0" * 64,
         }
+        data["pairs"][1]["exclusion"]["exclusion_hash"] = (
+            registry.exclusion_hash(data["pairs"][1]))
         errors = errors_of(data)
         self.assertTrue(any("must have no outcome" in e for e in errors), errors)
 
@@ -491,7 +549,7 @@ class GateValidityRegistryTests(unittest.TestCase):
             "union of the true labels",
             "identical held-out donors",
             "paired at donor level",
-            "At least 10 eligible donors are",
+            "At least 20 eligible donors are required",
             "at least 50 cells",
             "One reference estimand",
             "logistic_regression_cohort_features",
@@ -505,7 +563,15 @@ class GateValidityRegistryTests(unittest.TestCase):
             "Inconclusive.",
             "is none. The report gives",
             "Fisher's exact test" if "Fisher's exact test" in text else "Fisher exact test",
-            "Holm",
+            "no Holm correction",
+            "clean overall PASS",
+            "first 23 pairs per",
+            "overflow",
+            "clean contrast",
+            "dose band",
+            "yield projection",
+            "31% of the time",
+            "format checked only",
             "PBMC bias",
             "Frozen artifacts only",
             "preprints",
@@ -519,6 +585,281 @@ class GateValidityRegistryTests(unittest.TestCase):
             "between, or indistinguishable from, the PASS and FAIL rates",
         ):
             self.assertNotIn(banned, text)
+
+
+class ReviewTwoDefectTests(unittest.TestCase):
+    """Probes from the second statistics review, as regressions."""
+
+    def test_provenance_inputs_required(self) -> None:
+        errors = registry.validate_registry(valid_registry())
+        self.assertTrue(any("provenance inputs required" in e
+                            for e in errors), errors)
+
+    def test_legacy_operations_and_invented_contract_rejected(self) -> None:
+        for operation in ("same_cells", "cohort_to_cohort",
+                          "checkpoint_to_cohort"):
+            data = valid_registry()
+            data["pairs"][0]["operation"] = operation
+            refreeze(data)
+            errors = errors_of(data)
+            self.assertTrue(any("unknown operation" in e for e in errors),
+                            (operation, errors))
+        data = valid_registry()
+        data["pairs"][0]["checkpoint_contract_id"] = "scgpt-invented"
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(any("four contracts" in e for e in errors), errors)
+        data = valid_registry()
+        data["pairs"][0]["checkpoint_contract_id"] = "new-model-v1"
+        data["pairs"][0]["checkpoint_family"] = "other_frozen_artifact"
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(any("four contracts" in e for e in errors), errors)
+
+    def test_cherry_picked_ranks_rejected(self) -> None:
+        data = valid_registry()
+        data["pairs"] = data["pairs"][:1]
+        data["pairs"][0]["hash_order_rank"] = 71
+        data["pairs"][0]["stratum_rank"] = 4
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(any("hash-order prefix" in e for e in errors),
+                        errors)
+
+    def test_quota_and_frame_tampering_rejected(self) -> None:
+        data = valid_registry()
+        data["frame"]["quotas"][0]["sample_quota"] = 0
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(any("sum to" in e for e in errors), errors)
+        data = valid_registry()
+        data["frame"]["frame_size"] = 999
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(any("frame_size" in e for e in errors), errors)
+        entries = frame_entries()
+        entries[0]["artifact_id"] = "synthetic-artifact-swapped"
+        errors = registry.validate_registry(
+            valid_registry(), PROTOCOL.read_bytes(),
+            OUTCOME_SCRIPT.read_bytes(), entries)
+        self.assertTrue(any("does not match the frame file" in e
+                            for e in errors), errors)
+
+    def test_interval_and_baseline_recomputed_from_donors(self) -> None:
+        data = registry_with_outcome()
+        outcome = data["pairs"][1]["outcome"]
+        outcome["degradation_ci_low"] = -1.0
+        outcome["degradation_ci_high"] = -0.9
+        outcome["outcome_hash"] = registry.outcome_hash(outcome)
+        errors = errors_of(data)
+        self.assertTrue(any("donor bootstrap recomputed" in e
+                            for e in errors), errors)
+        data = registry_with_outcome()
+        outcome = data["pairs"][1]["outcome"]
+        outcome["majority_baseline_macro_f1"] = 0.0
+        outcome["outcome_hash"] = registry.outcome_hash(outcome)
+        errors = errors_of(data)
+        self.assertTrue(any("does not equal the mean" in e
+                            for e in errors), errors)
+
+    def test_outcome_edit_breaks_outcome_hash(self) -> None:
+        data = registry_with_outcome()
+        data["pairs"][1]["outcome"]["transfer_performance"] = 0.50
+        errors = errors_of(data)
+        self.assertTrue(any("outcome_hash does not match" in e
+                            for e in errors), errors)
+
+    def test_clean_contrast_defines_material_optimism(self) -> None:
+        # Transfer beats the reference, but the clean gap is small.
+        data = registry_with_outcome()
+        outcome = data["pairs"][1]["outcome"]
+        outcome["clean_transfer_performance"] = 0.88
+        outcome["optimism_gap"] = 0.01
+        outcome["material_optimism"] = True
+        outcome["outcome_hash"] = registry.outcome_hash(outcome)
+        errors = errors_of(data)
+        self.assertTrue(any("material_optimism must record" in e
+                            for e in errors), errors)
+        # No clean subset means null, never false.
+        data = registry_with_outcome()
+        outcome = data["pairs"][1]["outcome"]
+        for field in ("clean_transfer_performance", "clean_n_donors",
+                      "overlap_donor_fraction", "optimism_gap"):
+            outcome[field] = None
+        outcome["material_optimism"] = False
+        outcome["analysis_populations"]["optimism"] = False
+        outcome["outcome_hash"] = registry.outcome_hash(outcome)
+        errors = errors_of(data)
+        self.assertTrue(any("must all be null" in e for e in errors),
+                        errors)
+
+    def test_contaminated_pass_stays_out_of_primary(self) -> None:
+        data = valid_registry()
+        pair = data["pairs"][2]
+        self.assertEqual(pair["verdict"]["overall"], "PASS")
+        pair["verdict"]["gates"]["pretraining_overlap"] = "UNKNOWN"
+        pair["verdict"]["family_verdicts"] = registry.family_verdicts(
+            pair["verdict"]["gates"])
+        pair["verdict"]["overall"] = "UNKNOWN"
+        populations = registry.expected_populations(pair, {
+            "reference_near_chance": False,
+            "reference_too_high": False,
+            "material_optimism": None,
+        })
+        self.assertFalse(populations["degradation"])
+        pair["verdict"]["gates"]["pretraining_overlap"] = "PASS"
+        pair["verdict"]["checkpoint_compatibility"] = "INCOMPATIBLE"
+        pair["verdict"]["overall"] = "FAIL"
+        populations = registry.expected_populations(pair, {
+            "reference_near_chance": False,
+            "reference_too_high": False,
+            "material_optimism": None,
+        })
+        self.assertFalse(populations["degradation"])
+
+    def test_dose_severity_and_band_derived(self) -> None:
+        data = valid_registry()
+        pair = data["pairs"][2]
+        pair["verdict"]["gates"]["gene_vocabulary"] = "FAIL"
+        pair["verdict"]["family_verdicts"] = registry.family_verdicts(
+            pair["verdict"]["gates"])
+        pair["verdict"]["overall"] = "FAIL"
+        pair["verdict"]["degradation_severity"]["gene_vocabulary"] = 0.1
+        pair["verdict"]["degradation_dose_band"] = "single_gate_high"
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(any("dose_band does not match" in e
+                            for e in errors), errors)
+        data["pairs"][2]["verdict"]["degradation_severity"][
+            "gene_vocabulary"] = 0
+        data["pairs"][2]["verdict"]["degradation_dose_band"] = (
+            "single_gate_low")
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(any("recorded dose" in e for e in errors), errors)
+
+    def test_as_found_settled_verdict_cannot_flip(self) -> None:
+        data = valid_registry()
+        data["pairs"][1]["as_found_overall"] = "PASS"
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(any("cannot flip" in e for e in errors), errors)
+
+    def test_exclusion_timing_and_hash(self) -> None:
+        data = valid_registry()
+        pair = data["pairs"][0]
+        pair["exclusion"] = {
+            "reason": "privacy_problem",
+            "excluded_at": "2026-12-25T00:00:00+00:00",
+            "stage": "before_verdict",
+            "exclusion_hash": "sha256:" + "0" * 64,
+        }
+        pair["exclusion"]["exclusion_hash"] = registry.exclusion_hash(pair)
+        errors = errors_of(data)
+        self.assertTrue(any("before verdict" in e for e in errors), errors)
+        pair["exclusion"]["excluded_at"] = "2020-01-01T00:00:00+00:00"
+        pair["exclusion"]["exclusion_hash"] = registry.exclusion_hash(pair)
+        errors = errors_of(data)
+        self.assertTrue(any("predates the frozen frame" in e
+                            for e in errors), errors)
+
+    def test_amendment_timing_chain_and_outcomes_seen(self) -> None:
+        data = registry_with_outcome()
+        data["amendments"] = [{
+            "amendment_id": "AMD-0001",
+            "recorded_at": "2020-01-01T00:00:00+00:00",
+            "summary_hash": "sha256:"
+            + hashlib.sha256(b"amendment").hexdigest(),
+            "outcomes_seen_before": True,
+            "previous_amendment_hash": None,
+        }]
+        errors = errors_of(data)
+        self.assertTrue(any("predates" in e for e in errors), errors)
+        data["amendments"][0]["recorded_at"] = "2026-12-25T00:00:00+00:00"
+        data["amendments"][0]["outcomes_seen_before"] = False
+        errors = errors_of(data)
+        self.assertTrue(any("cannot be false" in e for e in errors),
+                        errors)
+
+    def test_primary_analysis_set_overflow_derived(self) -> None:
+        pairs = []
+        for index in range(30):
+            pairs.append({
+                "pair_id": f"GV-{index + 1:04d}",
+                "hash_order_rank": index + 1,
+                "checkpoint_contract_id": (
+                    "scgpt-blood" if index % 2 == 0 else "scgpt-human"),
+                "artifact_hash": f"artifact-{index}",
+                "cohort_hash": f"cohort-{index}",
+                "verdict": {"overall": "PASS"},
+                "outcome": {"analysis_populations": {
+                    "degradation": True, "optimism": False,
+                    "documentation": True}},
+            })
+        result = registry.expected_primary_analysis_set(pairs)
+        included = [pid for pid, (inside, _reason) in result.items()
+                    if inside]
+        self.assertEqual(len(included), 23)
+        self.assertEqual(result["GV-0024"], (False, "group_full"))
+        self.assertEqual(result["GV-0030"], (False, "group_full"))
+
+    def test_duplicate_json_keys_rejected_by_cli(self) -> None:
+        text = TEMPLATE.read_text(encoding="utf-8")
+        text = text.replace(
+            '"materiality_threshold": 0.05',
+            '"materiality_threshold": 0.99, "materiality_threshold": 0.05',
+            1)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "registry.json"
+            path.write_text(text, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "validate", str(path),
+                 "--protocol", str(PROTOCOL),
+                 "--outcome-script", str(OUTCOME_SCRIPT),
+                 "--frame", str(FRAME)],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("duplicate JSON key", result.stderr)
+
+    def test_git_proof_verified_against_repository(self) -> None:
+        data = valid_registry()
+        pair = data["pairs"][0]
+        freeze = pair["verdict"]["freeze_hash"]
+        other = data["pairs"][2]["verdict"]["freeze_proof"]
+        other["proof_type"] = "timestamped_store"
+        other["proof_hash"] = "sha256:" + hashlib.sha256(
+            b"synthetic store proof").hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            def git(*args):
+                return subprocess.run(
+                    ["git", "-C", str(repo), *args],
+                    capture_output=True, text=True, check=True)
+            git("init", "-q")
+            git("config", "user.email", "test@example.invalid")
+            git("config", "user.name", "Test")
+            (repo / "registry.json").write_text(freeze, encoding="utf-8")
+            git("add", "registry.json")
+            git("commit", "-q", "-m", "freeze")
+            commit = git("rev-parse", "HEAD").stdout.strip()
+            committed_at = git("show", "-s", "--format=%cI",
+                               "HEAD").stdout.strip()
+            pair["verdict"]["freeze_proof"] = {
+                "proof_type": "git_commit",
+                "proof_hash": commit,
+                "proof_at": committed_at,
+            }
+            errors = registry.validate_registry(
+                data, PROTOCOL.read_bytes(), OUTCOME_SCRIPT.read_bytes(),
+                frame_entries(), str(repo))
+            self.assertFalse(
+                any("git freeze proof" in e for e in errors), errors)
+            pair["verdict"]["freeze_proof"]["proof_hash"] = "a" * 40
+            errors = registry.validate_registry(
+                data, PROTOCOL.read_bytes(), OUTCOME_SCRIPT.read_bytes(),
+                frame_entries(), str(repo))
+            self.assertTrue(
+                any("does not exist" in e for e in errors), errors)
 
 
 if __name__ == "__main__":

@@ -39,7 +39,7 @@ class ExternalValidationKitTests(unittest.TestCase):
         report = json.loads((self.out / "tester_report.json").read_text())
         self.assertEqual(report["scenarios_matched"],
                          len(report["scenarios"]))
-        self.assertEqual(len(report["scenarios"]), 10)
+        self.assertEqual(len(report["scenarios"]), 18)
         by_name = {item["scenario"]: item for item in report["scenarios"]}
         self.assertEqual(by_name["clean_pair"]["observed_overall"], "PASS")
         self.assertEqual(by_name["donor_leakage"]["observed_nonpass_gates"],
@@ -51,6 +51,27 @@ class ExternalValidationKitTests(unittest.TestCase):
         self.assertEqual(tampered["observed_nonpass_gates"], {})
         self.assertEqual(tampered["evidence_integrity"], "INVALID")
         self.assertEqual(report["own_cohort"], {"status": "not_run"})
+        covered = set()
+        for item in report["scenarios"]:
+            covered.update(item["observed_nonpass_gates"])
+        self.assertEqual(len(covered), 13, covered)
+        self.assertEqual(by_name["benign_identical_pair"]
+                         ["observed_overall"], "PASS")
+        self.assertEqual(by_name["graded_truncation_small"]
+                         ["observed_nonpass_gates"],
+                         {"truncation": "FAIL"})
+        # Success output gives the next value step and the exact
+        # return destination, and names both report files.
+        for phrase in ("tester_report.md", "tester_report.json",
+                       "scenarios folder",
+                       "--cohort your-cohort.h5ad",
+                       "cellboundary explain",
+                       "template=external-validation.yml",
+                       "Do not attach raw patient data"):
+            self.assertIn(phrase, result.stdout)
+        markdown = (self.out / "tester_report.md").read_text()
+        self.assertIn("only if returning this as an external tester",
+                      markdown)
 
     def test_tester_report_has_no_fixture_identity_strings(self):
         result = run_kit(self.out)

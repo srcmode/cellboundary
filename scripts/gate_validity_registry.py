@@ -11,9 +11,24 @@ recorded before its outcome. A registry whose protocol is only
 prepared, not registered, may not contain measured outcomes.
 
 Usage:
-    gate_validity_registry.py validate REGISTRY.json
-    gate_validity_registry.py validate REGISTRY.json --protocol PROTOCOL.md
+    gate_validity_registry.py validate REGISTRY.json \
+        --protocol PROTOCOL.md \
+        --outcome-script scripts/gate_validity_outcome.py \
+        --frame FRAME.json [--git-repo REPO]
     gate_validity_registry.py hash-verdict REGISTRY.json PAIR_ID
+    gate_validity_registry.py hash-outcome REGISTRY.json PAIR_ID
+    gate_validity_registry.py hash-exclusion REGISTRY.json PAIR_ID
+    gate_validity_registry.py hash-frame FRAME.json
+
+Validation without the protocol, outcome script and frame files is
+refused. A registry that only agrees with itself proves nothing
+about which protocol, outcome route or sampling frame it came
+from. Proof hashes are still format checked unless --git-repo is
+given, in which case git freeze proofs must name a real commit in
+that repository that contains the pair freeze hash. Registration
+and timestamped-store proof hashes remain format checked only, and
+the protocol says so plainly. No validator run can turn an
+invented registry into a registered one.
 
 Exit codes: 0 valid / hash printed, 10 validation errors,
 2 invalid input (unreadable, malformed JSON, bad usage).
@@ -23,7 +38,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 import re
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -69,16 +86,22 @@ GATE_FAMILIES = {
 RESULTS = {"PASS", "FAIL", "UNKNOWN"}
 STRATA = {"public", "external", "synthetic"}
 OPERATIONS = {
-    "same_cells",
-    "checkpoint_to_cohort",
-    "cohort_to_cohort",
     "direct_embedding_comparison",
     "saved_probability_reuse",
     "bounded_pipeline_comparison",
 }
+# The only checkpoint contracts in the protocol. A new contract
+# enters by amendment, never by typing a new identifier into a
+# registry pair.
+CHECKPOINT_CONTRACTS = {
+    "scgpt-blood": "scgpt",
+    "scgpt-human": "scgpt",
+    "geneformer-v1-10m": "geneformer",
+    "geneformer-v2-104m": "geneformer",
+}
 EVIDENCE_INTEGRITY = {"VERIFIED", "UNVERIFIED", "MISSING", "INVALID"}
 CHECKPOINT_COMPATIBILITY = {"COMPATIBLE", "INCOMPATIBLE", "UNKNOWN"}
-CHECKPOINT_FAMILIES = {"scgpt", "geneformer", "other_frozen_artifact"}
+CHECKPOINT_FAMILIES = {"scgpt", "geneformer"}
 TISSUES = {"pbmc", "non_pbmc", "mixed_or_other"}
 REGISTRATION_TYPES = {
     "osf",
@@ -96,8 +119,8 @@ EXCLUSION_REASONS = {
 }
 EXCLUSION_STAGES = {"before_verdict", "after_verdict_before_outcome"}
 
-SCHEMA_VERSION = "gate_validity_registry_v2"
-PROTOCOL_ID = "gate-validity-prospective-v2"
+SCHEMA_VERSION = "gate_validity_registry_v3"
+PROTOCOL_ID = "gate-validity-prospective-v3"
 MATERIALITY_THRESHOLD = 0.05
 EVIDENCE_POLICY = "complete_all_pairs"
 TASK = "cell_type_annotation"
@@ -105,10 +128,21 @@ METRIC = "donor_mean_macro_f1"
 REFERENCE_METHOD = "logistic_regression_cohort_features"
 LABEL_SET_RULE = "union_true_and_both_predictions_per_donor"
 N_FOLDS = 5
-MIN_DONORS = 10
+MIN_DONORS = 20
+MAX_DONORS = 500
+MAX_MIN_CELLS_PER_DONOR = 100000
+MAX_CLASSES = 100
+NEAR_CHANCE_MARGIN = 0.10
+REFERENCE_CEILING = 0.95
+TARGET_PER_GROUP = 23
+CONTRACT_CAP_PER_GROUP = 12
+FEASIBILITY_CHECK_AFTER = 12
+BOOTSTRAP_RESAMPLES = 10000
+BOOTSTRAP_SEED = 20261225
+OUTCOME_SCRIPT_VERSION = "gate_validity_outcome_v1"
 MIN_CELLS_PER_DONOR = 50
 MIN_CLASSES = 2
-MAX_PAIRS_PER_HASH = 3
+MAX_PAIRS_PER_HASH = 2
 
 HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 GIT_HASH_RE = re.compile(r"^([0-9a-f]{40}|[0-9a-f]{64})$")
@@ -138,6 +172,8 @@ ROOT_FIELDS = {
     "evidence_policy",
     "registration",
     "frame",
+    "sampling_plan",
+    "outcome_script",
     "amendments",
     "pairs",
 }
@@ -147,12 +183,19 @@ REGISTRATION_FIELDS = {
     "registered_at",
     "registration_proof_hash",
 }
-FRAME_FIELDS = {"frame_hash", "frame_size", "frozen_at"}
+FRAME_FIELDS = {"frame_hash", "frame_size", "frozen_at", "quotas"}
+QUOTA_FIELDS = {"checkpoint_family", "tissue", "operation",
+                "frame_pairs", "sample_quota"}
+SAMPLING_PLAN_FIELDS = {"target_per_group", "max_sampled_pairs",
+                        "feasibility_check_after",
+                        "contract_cap_per_group", "artifact_cohort_cap"}
+OUTCOME_SCRIPT_FIELDS = {"script_version", "script_hash", "frozen_at"}
 AMENDMENT_FIELDS = {
     "amendment_id",
     "recorded_at",
     "summary_hash",
     "outcomes_seen_before",
+    "previous_amendment_hash",
 }
 PAIR_FIELDS = {
     "pair_id",
@@ -165,6 +208,7 @@ PAIR_FIELDS = {
     "artifact_hash",
     "cohort_hash",
     "hash_order_rank",
+    "stratum_rank",
     "evidence_completion",
     "as_found_overall",
     "same_analyst",
@@ -172,7 +216,7 @@ PAIR_FIELDS = {
     "verdict",
     "outcome",
 }
-EXCLUSION_FIELDS = {"reason", "excluded_at", "stage"}
+EXCLUSION_FIELDS = {"reason", "excluded_at", "stage", "exclusion_hash"}
 VERDICT_FIELDS = {
     "recorded_at",
     "overall",
@@ -180,6 +224,8 @@ VERDICT_FIELDS = {
     "checkpoint_compatibility",
     "gates",
     "family_verdicts",
+    "degradation_severity",
+    "degradation_dose_band",
     "report_hash",
     "freeze_hash",
     "freeze_proof",
@@ -193,26 +239,56 @@ OUTCOME_FIELDS = {
     "paired_heldout_donors",
     "n_folds",
     "n_donors",
+    "n_donors_removed_low_cells",
     "min_cells_per_donor",
+    "n_cells_total",
     "n_classes",
     "within_cohort_reference",
     "transfer_performance",
     "degradation",
     "degradation_ci_low",
     "degradation_ci_high",
+    "donor_reference_macro_f1",
+    "donor_transfer_macro_f1",
+    "donor_majority_macro_f1",
     "material_failure",
+    "transfer_advantage",
+    "clean_transfer_performance",
+    "clean_n_donors",
+    "overlap_donor_fraction",
+    "optimism_gap",
     "material_optimism",
     "majority_baseline_macro_f1",
     "reference_near_chance",
+    "reference_too_high",
     "reproducibility_failure",
+    "rerun_overall",
+    "rerun_gates_match",
+    "rerun_evidence_hash_match",
+    "rerun_report_hash",
+    "rerun_procedure_hash",
     "outcome_script_hash",
+    "outcome_script_version",
+    "verdict_freeze_hash",
     "analysis_populations",
+    "primary_analysis_set",
+    "primary_overflow_reason",
+    "outcome_hash",
 }
 POPULATION_FIELDS = {"degradation", "optimism", "documentation"}
+FRAME_ENTRY_FIELDS = {"artifact_id", "cohort_id",
+                      "checkpoint_contract_id", "tissue", "operation"}
+OVERFLOW_REASONS = {"group_full", "contract_cap", "artifact_cohort_cap",
+                    "not_primary_population"}
+DOSE_BANDS = {"none", "single_gate_low", "single_gate_high",
+              "multi_gate", "unknown"}
 ALL_FIELDS = (
     ROOT_FIELDS
     | REGISTRATION_FIELDS
     | FRAME_FIELDS
+    | QUOTA_FIELDS
+    | SAMPLING_PLAN_FIELDS
+    | OUTCOME_SCRIPT_FIELDS
     | AMENDMENT_FIELDS
     | PAIR_FIELDS
     | EXCLUSION_FIELDS
@@ -272,6 +348,32 @@ def expected_overall(gates: dict, checkpoint_compatibility: object,
     return "PASS"
 
 
+def is_clean_pass(pair: dict) -> bool:
+    """Overall PASS, with no contamination from another family."""
+    verdict = pair.get("verdict") or {}
+    return verdict.get("overall") == "PASS"
+
+
+def is_degradation_fail_clean_elsewhere(pair: dict) -> bool:
+    """Degradation FAIL with every other family clean.
+
+    Optimism UNKNOWN, documentation FAIL, an incompatible
+    checkpoint and unverified evidence all keep a pair out of the
+    primary contrast, in both groups. The contrast then compares
+    clean PASS pairs against pairs whose only problem is in the
+    degradation family, which is the claim the report may make.
+    """
+    verdict = pair.get("verdict") or {}
+    families = family_verdicts(verdict.get("gates") or {})
+    return bool(
+        families["degradation"] == "FAIL"
+        and families["optimism"] == "PASS"
+        and families["documentation"] == "PASS"
+        and verdict.get("checkpoint_compatibility") == "COMPATIBLE"
+        and verdict.get("evidence_integrity") == "VERIFIED"
+    )
+
+
 def expected_populations(pair: dict, outcome: dict) -> dict:
     """Recompute analysis population membership from frozen fields."""
     verdict = pair.get("verdict") or {}
@@ -281,19 +383,26 @@ def expected_populations(pair: dict, outcome: dict) -> dict:
         pair.get("stratum") != "synthetic"
         and pair.get("exclusion") is None
         and outcome.get("reference_near_chance") is False
-        and gates.get("label_compatibility") != "FAIL"
-        and gates.get("cell_identity") != "FAIL"
+        and outcome.get("reference_too_high") is False
     )
     return {
         "degradation": bool(
             base
-            and families["degradation"] in ("PASS", "FAIL")
-            and families["optimism"] != "FAIL"
+            and (is_clean_pass(pair)
+                 or is_degradation_fail_clean_elsewhere(pair))
         ),
+        # Exploratory only. The clean contrast needs a verified
+        # clean donor subset and a defined comparison. It does not
+        # condition on the degradation family, because transfer
+        # against clean transfer is not masked by degradation.
         "optimism": bool(
-            base
+            pair.get("stratum") != "synthetic"
+            and pair.get("exclusion") is None
             and families["optimism"] in ("PASS", "FAIL")
-            and families["degradation"] != "FAIL"
+            and outcome.get("material_optimism") is not None
+            and gates.get("label_compatibility") != "FAIL"
+            and gates.get("cell_identity") != "FAIL"
+            and verdict.get("checkpoint_compatibility") == "COMPATIBLE"
         ),
         "documentation": bool(
             pair.get("stratum") != "synthetic"
@@ -303,13 +412,168 @@ def expected_populations(pair: dict, outcome: dict) -> dict:
     }
 
 
+def expected_dose_band(gates: dict) -> str:
+    members = GATE_FAMILIES["degradation"]
+    results = [gates.get(member) for member in members]
+    if "UNKNOWN" in results or None in results:
+        return "unknown"
+    fails = [member for member in members if gates.get(member) == "FAIL"]
+    if not fails:
+        return "none"
+    if len(fails) >= 2:
+        return "multi_gate"
+    return "single_gate_high_or_low"
+
+
+def dose_band_with_severity(gates: dict, severity: dict) -> str:
+    band = expected_dose_band(gates)
+    if band != "single_gate_high_or_low":
+        return band
+    failing = [m for m in GATE_FAMILIES["degradation"]
+               if gates.get(m) == "FAIL"][0]
+    value = severity.get(failing)
+    if _is_number(value) and float(value) >= 0.5:
+        return "single_gate_high"
+    return "single_gate_low"
+
+
+def bootstrap_ci(values: list[float]) -> tuple[float, float]:
+    """Same donor bootstrap as the outcome script, by design."""
+    rng = random.Random(BOOTSTRAP_SEED)
+    n = len(values)
+    means = []
+    for _ in range(BOOTSTRAP_RESAMPLES):
+        means.append(sum(values[rng.randrange(n)] for _ in range(n)) / n)
+    means.sort()
+    low = means[int(0.025 * BOOTSTRAP_RESAMPLES)]
+    high = means[int(0.975 * BOOTSTRAP_RESAMPLES) - 1]
+    point = sum(values) / n
+    return min(low, point), max(high, point)
+
+
+def _canonical_hash(body: object) -> str:
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"))
+    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def outcome_hash(outcome: dict) -> str:
+    body = {k: v for k, v in outcome.items() if k != "outcome_hash"}
+    return _canonical_hash(body)
+
+
+def exclusion_hash(pair: dict) -> str:
+    exclusion = pair.get("exclusion") or {}
+    body = {k: v for k, v in exclusion.items() if k != "exclusion_hash"}
+    body["pair_id"] = pair.get("pair_id")
+    body["freeze_hash"] = (pair.get("verdict") or {}).get("freeze_hash")
+    return _canonical_hash(body)
+
+
+def amendment_hash(amendment: dict) -> str:
+    return _canonical_hash(amendment)
+
+
+def frame_entry_sort_key(entry: dict) -> tuple:
+    return (entry.get("artifact_id"), entry.get("cohort_id"),
+            entry.get("checkpoint_contract_id"), entry.get("tissue"),
+            entry.get("operation"))
+
+
+def frame_hash_of(entries: list[dict]) -> str:
+    ordered = sorted(entries, key=frame_entry_sort_key)
+    return _canonical_hash(ordered)
+
+
+def identity_hash(kind: str, identifier: str) -> str:
+    digest = hashlib.sha256(f"{kind}\n{identifier}".encode("utf-8"))
+    return "sha256:" + digest.hexdigest()
+
+
+def frame_order(entries: list[dict], frame_hash: str) -> list[dict]:
+    """Entries in hash order, each with global and stratum rank."""
+    def order_key(entry):
+        joined = "\n".join([frame_hash, entry["artifact_id"],
+                             entry["cohort_id"]])
+        return hashlib.sha256(joined.encode("utf-8")).hexdigest()
+    ordered = sorted(entries, key=order_key)
+    stratum_counts: dict[tuple, int] = {}
+    result = []
+    for index, entry in enumerate(ordered, start=1):
+        stratum = (CHECKPOINT_CONTRACTS.get(entry.get("checkpoint_contract_id")),
+                   entry.get("tissue"), entry.get("operation"))
+        stratum_counts[stratum] = stratum_counts.get(stratum, 0) + 1
+        result.append({**entry, "_rank": index,
+                       "_stratum_rank": stratum_counts[stratum],
+                       "_stratum": stratum})
+    return result
+
+
+def expected_primary_analysis_set(pairs: list[dict]) -> dict:
+    """First 23 per group by hash order, subject to the caps.
+
+    Pairs beyond the twenty third in a group, pairs blocked by the
+    checkpoint contract cap and pairs blocked by the artifact or
+    cohort cap stay in the registry and in the flow report. They
+    are overflow, not silent deletions, and they enter only the
+    exploratory all-pairs sensitivity analysis.
+    """
+    eligible = []
+    for pair in pairs:
+        outcome = pair.get("outcome")
+        if not isinstance(outcome, dict):
+            continue
+        populations = outcome.get("analysis_populations") or {}
+        if populations.get("degradation") is True:
+            group = "PASS" if is_clean_pass(pair) else "FAIL"
+            eligible.append((pair.get("hash_order_rank"), pair, group))
+    eligible.sort(key=lambda item: item[0] if _is_int(item[0]) else 10 ** 9)
+    result = {}
+    group_counts = {"PASS": 0, "FAIL": 0}
+    contract_counts: dict[tuple, int] = {}
+    hash_counts: dict[str, int] = {}
+    for _rank, pair, group in eligible:
+        pair_id = pair.get("pair_id")
+        contract_key = (group, pair.get("checkpoint_contract_id"))
+        if group_counts[group] >= TARGET_PER_GROUP:
+            result[pair_id] = (False, "group_full")
+        elif contract_counts.get(contract_key, 0) >= CONTRACT_CAP_PER_GROUP:
+            result[pair_id] = (False, "contract_cap")
+        elif (hash_counts.get(pair.get("artifact_hash"), 0)
+              >= MAX_PAIRS_PER_HASH
+              or hash_counts.get(pair.get("cohort_hash"), 0)
+              >= MAX_PAIRS_PER_HASH):
+            result[pair_id] = (False, "artifact_cohort_cap")
+        else:
+            result[pair_id] = (True, None)
+            group_counts[group] += 1
+            contract_counts[contract_key] = (
+                contract_counts.get(contract_key, 0) + 1)
+            for field in ("artifact_hash", "cohort_hash"):
+                value = pair.get(field)
+                hash_counts[value] = hash_counts.get(value, 0) + 1
+    return result
+
+
 def verdict_freeze_hash(pair: dict, protocol_hash: object = None,
-                        frame_hash: object = None) -> str:
-    """Canonical hash of everything frozen at verdict time."""
+                        frame_hash: object = None,
+                        registry: dict | None = None) -> str:
+    """Canonical hash of everything frozen at verdict time.
+
+    With the registry supplied, the hash also covers frame size,
+    frame freeze time, stratum quotas, the sampling plan and the
+    outcome script identity. Editing any of those after a verdict
+    breaks every freeze hash in the registry.
+    """
     verdict = pair.get("verdict", {})
+    frame = (registry or {}).get("frame") or {}
     frozen = {
         "protocol_hash": protocol_hash,
         "frame_hash": frame_hash,
+        "frame_size": frame.get("frame_size"),
+        "frame_frozen_at": frame.get("frozen_at"),
+        "frame_quotas": frame.get("quotas"),
+        "sampling_plan": (registry or {}).get("sampling_plan"),
+        "outcome_script": (registry or {}).get("outcome_script"),
         "pair_id": pair.get("pair_id"),
         "stratum": pair.get("stratum"),
         "operation": pair.get("operation"),
@@ -320,6 +584,7 @@ def verdict_freeze_hash(pair: dict, protocol_hash: object = None,
         "artifact_hash": pair.get("artifact_hash"),
         "cohort_hash": pair.get("cohort_hash"),
         "hash_order_rank": pair.get("hash_order_rank"),
+        "stratum_rank": pair.get("stratum_rank"),
         "evidence_completion": pair.get("evidence_completion"),
         "as_found_overall": pair.get("as_found_overall"),
         "same_analyst": pair.get("same_analyst"),
@@ -329,10 +594,11 @@ def verdict_freeze_hash(pair: dict, protocol_hash: object = None,
         "checkpoint_compatibility": verdict.get("checkpoint_compatibility"),
         "gates": verdict.get("gates"),
         "family_verdicts": verdict.get("family_verdicts"),
+        "degradation_severity": verdict.get("degradation_severity"),
+        "degradation_dose_band": verdict.get("degradation_dose_band"),
         "report_hash": verdict.get("report_hash"),
     }
-    canonical = json.dumps(frozen, sort_keys=True, separators=(",", ":"))
-    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    return _canonical_hash(frozen)
 
 
 def _scan_identity(node: object, where: str, errors: list[str]) -> None:
@@ -394,8 +660,136 @@ def _check_timestamp(value: object, where: str,
     return parsed
 
 
+def _validate_frame_entries(entries, frame_hash, frame_size, quotas,
+                            errors):
+    """Check the frame file against the registry frame object.
+
+    Returns entries in hash order with ranks, or None when the
+    frame file is too malformed to order. The frame file holds
+    artifact and cohort identifiers and stays outside the registry.
+    The registry holds only their hashes, and this check ties the
+    two together at validation time.
+    """
+    if not isinstance(entries, list) or not entries:
+        errors.append("frame file must hold a non-empty list of entries")
+        return None
+    seen = set()
+    counts: dict[tuple, int] = {}
+    usable = True
+    for index, entry in enumerate(entries):
+        where = f"frame_entries[{index}]"
+        if not isinstance(entry, dict):
+            errors.append(f"{where}: must be an object")
+            usable = False
+            continue
+        _check_unknown(entry, FRAME_ENTRY_FIELDS, where, errors)
+        for field in ("artifact_id", "cohort_id"):
+            value = entry.get(field)
+            if not isinstance(value, str) or not value \
+                    or IDENTITY_VALUE_RE.search(value):
+                errors.append(
+                    f"{where}.{field} must be a single identifier "
+                    "with no spaces, slashes or email characters")
+                usable = False
+        contract = entry.get("checkpoint_contract_id")
+        if contract not in CHECKPOINT_CONTRACTS:
+            errors.append(
+                f"{where}: checkpoint_contract_id {contract!r} is not "
+                "one of the four contracts named in the protocol")
+            usable = False
+        if entry.get("tissue") not in TISSUES:
+            errors.append(f"{where}: unknown tissue {entry.get('tissue')!r}")
+            usable = False
+        if entry.get("operation") not in OPERATIONS:
+            errors.append(
+                f"{where}: unknown operation {entry.get('operation')!r}")
+            usable = False
+        pair_key = (entry.get("artifact_id"), entry.get("cohort_id"))
+        if pair_key in seen:
+            errors.append(f"{where}: duplicate artifact and cohort pair "
+                          "in the frame")
+            usable = False
+        seen.add(pair_key)
+        stratum = (CHECKPOINT_CONTRACTS.get(contract), entry.get("tissue"),
+                   entry.get("operation"))
+        counts[stratum] = counts.get(stratum, 0) + 1
+    if frame_size is not None and len(entries) != frame_size:
+        errors.append(
+            "frame file entry count does not match frame.frame_size")
+    if isinstance(frame_hash, str) and HASH_RE.match(frame_hash):
+        if frame_hash_of(entries) != frame_hash:
+            errors.append(
+                "frame.frame_hash does not match the frame file; the "
+                "registry is not tied to this sampling frame")
+    for stratum, quota in quotas.items():
+        if _is_int(quota.get("frame_pairs")) \
+                and quota["frame_pairs"] != counts.get(stratum, 0):
+            errors.append(
+                f"frame quota for {stratum} states "
+                f"{quota['frame_pairs']} frame pairs but the frame "
+                f"file holds {counts.get(stratum, 0)}")
+    if not usable or not isinstance(frame_hash, str):
+        return None
+    return frame_order(entries, frame_hash)
+
+
+def _verify_git_proofs(data, git_repo, errors):
+    """Check git freeze proofs against a real repository.
+
+    Each git proof must name a commit that exists in the supplied
+    repository and whose tree contains the pair freeze hash. That
+    is the difference between a format-valid hash and evidence
+    that the frozen verdict was committed before the outcome.
+    """
+    for pair in data.get("pairs", []):
+        if not isinstance(pair, dict):
+            continue
+        verdict = pair.get("verdict") or {}
+        proof = verdict.get("freeze_proof") or {}
+        if proof.get("proof_type") != "git_commit":
+            continue
+        commit = proof.get("proof_hash")
+        where = f"pair {pair.get('pair_id')}"
+        if not isinstance(commit, str) or not GIT_HASH_RE.match(commit):
+            continue
+        exists = subprocess.run(
+            ["git", "-C", git_repo, "cat-file", "-e",
+             f"{commit}^{{commit}}"],
+            capture_output=True, text=True)
+        if exists.returncode != 0:
+            errors.append(
+                f"{where}: git freeze proof commit does not exist "
+                "in the supplied repository")
+            continue
+        freeze = verdict.get("freeze_hash")
+        found = subprocess.run(
+            ["git", "-C", git_repo, "grep", "-l", "-F", str(freeze),
+             commit, "--", "."],
+            capture_output=True, text=True)
+        if found.returncode != 0 or not found.stdout.strip():
+            errors.append(
+                f"{where}: git freeze proof commit does not contain "
+                "the pair freeze hash, so it does not prove this "
+                "verdict was frozen at that commit")
+        shown = subprocess.run(
+            ["git", "-C", git_repo, "show", "-s",
+             "--format=%cI", commit],
+            capture_output=True, text=True)
+        commit_at = _parse_timestamp(shown.stdout.strip())
+        proof_at = _parse_timestamp(proof.get("proof_at"))
+        if commit_at is not None and proof_at is not None:
+            drift = abs((proof_at - commit_at).total_seconds())
+            if drift > 86400:
+                errors.append(
+                    f"{where}: freeze proof_at differs from the "
+                    "proof commit time by more than a day")
+
+
 def validate_registry(data: object,
-                      protocol_bytes: bytes | None = None) -> list[str]:
+                      protocol_bytes: bytes | None = None,
+                      outcome_script_bytes: bytes | None = None,
+                      frame_entries: list[dict] | None = None,
+                      git_repo: str | None = None) -> list[str]:
     errors: list[str] = []
     if not isinstance(data, dict):
         return ["registry root must be a JSON object"]
@@ -414,6 +808,14 @@ def validate_registry(data: object,
     if data.get("protocol_id") != PROTOCOL_ID:
         errors.append(f"protocol_id must be {PROTOCOL_ID!r}")
     _check_hash(data.get("protocol_hash"), "protocol_hash", errors)
+    if protocol_bytes is None or outcome_script_bytes is None \
+            or frame_entries is None:
+        errors.append(
+            "provenance inputs required: validation needs the protocol "
+            "document, the outcome script and the frame file, because "
+            "a registry that only agrees with itself does not prove "
+            "which protocol, outcome route or sampling frame it came "
+            "from")
     if protocol_bytes is not None:
         actual = "sha256:" + hashlib.sha256(protocol_bytes).hexdigest()
         if data.get("protocol_hash") != actual:
@@ -471,6 +873,7 @@ def validate_registry(data: object,
     frame_hash = None
     frame_size = None
     frame_frozen_at = None
+    quotas: dict[tuple, dict] = {}
     if not isinstance(frame, dict):
         errors.append("frame object is required")
         frame = {}
@@ -484,12 +887,138 @@ def validate_registry(data: object,
             frame_size = None
         frame_frozen_at = _check_timestamp(
             frame.get("frozen_at"), "frame.frozen_at", errors)
+        quota_list = frame.get("quotas")
+        if not isinstance(quota_list, list):
+            errors.append("frame.quotas must be a list of stratum quotas")
+            quota_list = []
+        expected_strata = {
+            (family, tissue, operation)
+            for family in CHECKPOINT_FAMILIES
+            for tissue in TISSUES
+            for operation in OPERATIONS
+        }
+        for index, quota in enumerate(quota_list):
+            where = f"frame.quotas[{index}]"
+            if not isinstance(quota, dict):
+                errors.append(f"{where}: must be an object")
+                continue
+            _check_unknown(quota, QUOTA_FIELDS, where, errors)
+            key = (quota.get("checkpoint_family"), quota.get("tissue"),
+                   quota.get("operation"))
+            if key not in expected_strata:
+                errors.append(f"{where}: unknown stratum {key}")
+                continue
+            if key in quotas:
+                errors.append(f"{where}: duplicate stratum quota {key}")
+            quotas[key] = quota
+            for field in ("frame_pairs", "sample_quota"):
+                if not _is_int(quota.get(field)) or quota[field] < 0:
+                    errors.append(f"{where}.{field} must be a "
+                                  "non-negative integer")
+            if (_is_int(quota.get("frame_pairs"))
+                    and _is_int(quota.get("sample_quota"))
+                    and quota["sample_quota"] > quota["frame_pairs"]):
+                errors.append(
+                    f"{where}: sample_quota exceeds the pairs the "
+                    "frame holds in this stratum")
+        if set(quotas) != expected_strata:
+            errors.append(
+                "frame.quotas must state every checkpoint family, "
+                "tissue and operation stratum exactly once, including "
+                "strata with a zero quota, before sampling starts")
+        elif frame_size is not None:
+            total_frame = sum(q["frame_pairs"] for q in quotas.values()
+                              if _is_int(q.get("frame_pairs")))
+            if total_frame != frame_size:
+                errors.append(
+                    "frame quota frame_pairs must sum to frame_size")
+    if (frame_frozen_at is not None and registered_at is not None
+            and frame_frozen_at > registered_at):
+        errors.append(
+            "frame was frozen after registration; the frame, quotas "
+            "and outcome script are registered together before "
+            "sampling")
+
+    sampling_plan = data.get("sampling_plan")
+    max_sampled = None
+    if not isinstance(sampling_plan, dict):
+        errors.append("sampling_plan object is required")
+        sampling_plan = {}
+    else:
+        _check_unknown(sampling_plan, SAMPLING_PLAN_FIELDS,
+                       "sampling_plan", errors)
+        fixed_plan = {
+            "target_per_group": TARGET_PER_GROUP,
+            "feasibility_check_after": FEASIBILITY_CHECK_AFTER,
+            "contract_cap_per_group": CONTRACT_CAP_PER_GROUP,
+            "artifact_cohort_cap": MAX_PAIRS_PER_HASH,
+        }
+        for field, expected in fixed_plan.items():
+            if sampling_plan.get(field) != expected:
+                errors.append(
+                    f"sampling_plan.{field} is fixed at {expected} "
+                    "by the protocol")
+        max_sampled = sampling_plan.get("max_sampled_pairs")
+        if not _is_int(max_sampled) or max_sampled < 2 * TARGET_PER_GROUP:
+            errors.append(
+                "sampling_plan.max_sampled_pairs must be an integer "
+                f"of at least {2 * TARGET_PER_GROUP}, the primary "
+                "analysis set size")
+            max_sampled = None
+        elif frame_size is not None and max_sampled > frame_size:
+            errors.append(
+                "sampling_plan.max_sampled_pairs exceeds the frame")
+        if quotas and max_sampled is not None:
+            total_quota = sum(q["sample_quota"] for q in quotas.values()
+                              if _is_int(q.get("sample_quota")))
+            if total_quota != max_sampled:
+                errors.append(
+                    "stratum sample quotas must sum to "
+                    "sampling_plan.max_sampled_pairs, the prespecified "
+                    "cap on total sampling")
+
+    outcome_script = data.get("outcome_script")
+    outcome_script_hash = None
+    if not isinstance(outcome_script, dict):
+        errors.append("outcome_script object is required")
+        outcome_script = {}
+    else:
+        _check_unknown(outcome_script, OUTCOME_SCRIPT_FIELDS,
+                       "outcome_script", errors)
+        if outcome_script.get("script_version") != OUTCOME_SCRIPT_VERSION:
+            errors.append(
+                "outcome_script.script_version is fixed to "
+                f"{OUTCOME_SCRIPT_VERSION!r}")
+        outcome_script_hash = outcome_script.get("script_hash")
+        _check_hash(outcome_script_hash, "outcome_script.script_hash",
+                    errors)
+        script_frozen_at = _check_timestamp(
+            outcome_script.get("frozen_at"),
+            "outcome_script.frozen_at", errors)
+        if (script_frozen_at is not None and registered_at is not None
+                and script_frozen_at > registered_at):
+            errors.append(
+                "outcome script was frozen after registration; the "
+                "outcome route is fixed before sampling, not after")
+        if outcome_script_bytes is not None:
+            actual = ("sha256:"
+                      + hashlib.sha256(outcome_script_bytes).hexdigest())
+            if outcome_script_hash != actual:
+                errors.append(
+                    "outcome_script.script_hash does not match the "
+                    "outcome script file supplied for validation")
+
+    ordered_frame = None
+    if frame_entries is not None:
+        ordered_frame = _validate_frame_entries(
+            frame_entries, frame_hash, frame_size, quotas, errors)
 
     amendments = data.get("amendments")
     if not isinstance(amendments, list):
         errors.append("amendments must be a list")
         amendments = []
     seen_amendments: set[str] = set()
+    amendment_times: list = []
     for index, amendment in enumerate(amendments):
         where = f"amendments[{index}]"
         if not isinstance(amendment, dict):
@@ -505,12 +1034,38 @@ def validate_registry(data: object,
             errors.append(f"{where}: duplicate amendment_id {amendment_id}")
         else:
             seen_amendments.add(amendment_id)
-        _check_timestamp(amendment.get("recorded_at"),
-                         f"{where}.recorded_at", errors)
+        recorded = _check_timestamp(amendment.get("recorded_at"),
+                                    f"{where}.recorded_at", errors)
+        amendment_times.append(recorded)
+        if recorded is not None and frame_frozen_at is not None \
+                and recorded < frame_frozen_at:
+            errors.append(
+                f"{where}: amendment predates the frozen frame")
+        if recorded is not None and registered_at is not None \
+                and recorded < registered_at:
+            errors.append(
+                f"{where}: amendment predates registration; changes "
+                "before registration are edits to a prepared "
+                "protocol, not amendments to a registered one")
         _check_hash(amendment.get("summary_hash"),
                     f"{where}.summary_hash", errors)
         if not isinstance(amendment.get("outcomes_seen_before"), bool):
             errors.append(f"{where}: outcomes_seen_before must be true or false")
+        previous = amendment.get("previous_amendment_hash")
+        if index == 0:
+            if previous is not None:
+                errors.append(
+                    f"{where}: first amendment previous_amendment_hash "
+                    "must be null")
+        elif previous != amendment_hash(amendments[index - 1]):
+            errors.append(
+                f"{where}: previous_amendment_hash does not match "
+                "the preceding amendment; the amendment chain is "
+                "append only")
+
+    known_times = [t for t in amendment_times if t is not None]
+    if known_times != sorted(known_times):
+        errors.append("amendments must be recorded in time order")
 
     pairs = data.get("pairs")
     if not isinstance(pairs, list):
@@ -520,11 +1075,17 @@ def validate_registry(data: object,
         errors.append("pairs must not be empty")
     if frame_size is not None and len(pairs) > frame_size:
         errors.append("pairs count exceeds frame.frame_size")
+    if max_sampled is not None and len(pairs) > max_sampled:
+        errors.append(
+            "sampled pairs exceed sampling_plan.max_sampled_pairs; "
+            "total sampling was capped before sampling started")
 
     seen_ids: set[str] = set()
     seen_ranks: set[int] = set()
     cohort_counts: dict[str, int] = {}
     artifact_counts: dict[str, int] = {}
+    stratum_sampled: dict[tuple, int] = {}
+    stratum_ranks_seen: dict[tuple, list[int]] = {}
     for index, pair in enumerate(pairs):
         where = f"pairs[{index}]"
         if not isinstance(pair, dict):
@@ -539,6 +1100,12 @@ def validate_registry(data: object,
         else:
             seen_ids.add(pair_id)
             where = f"pair {pair_id}"
+            if pair_id != f"GV-{index + 1:04d}":
+                errors.append(
+                    f"{where}: pair identifiers are sequential in "
+                    "sampling order, so this pair should be "
+                    f"GV-{index + 1:04d}; gaps would hide sampled "
+                    "pairs that were dropped from the registry")
         if pair.get("stratum") not in STRATA:
             errors.append(f"{where}: stratum must be one of {sorted(STRATA)}")
         if pair.get("operation") not in OPERATIONS:
@@ -546,9 +1113,12 @@ def validate_registry(data: object,
         if pair.get("task") != TASK:
             errors.append(f"{where}: task is fixed to {TASK!r}")
         contract = pair.get("checkpoint_contract_id")
-        if not isinstance(contract, str) or not contract:
-            errors.append(f"{where}: checkpoint_contract_id is required")
-            contract = ""
+        if contract not in CHECKPOINT_CONTRACTS:
+            errors.append(
+                f"{where}: checkpoint_contract_id {contract!r} is not "
+                "one of the four contracts named in the protocol; "
+                "new contracts enter by amendment only")
+            contract = contract if isinstance(contract, str) else ""
         family = pair.get("checkpoint_family")
         if family not in CHECKPOINT_FAMILIES:
             errors.append(
@@ -556,11 +1126,7 @@ def validate_registry(data: object,
                 f"{sorted(CHECKPOINT_FAMILIES)}"
             )
         else:
-            expected_family = (
-                "scgpt" if contract.startswith("scgpt-")
-                else "geneformer" if contract.startswith("geneformer-")
-                else "other_frozen_artifact"
-            )
+            expected_family = CHECKPOINT_CONTRACTS.get(contract)
             if family != expected_family:
                 errors.append(
                     f"{where}: checkpoint_family {family!r} inconsistent "
@@ -586,6 +1152,46 @@ def validate_registry(data: object,
             if rank in seen_ranks:
                 errors.append(f"{where}: duplicate hash_order_rank {rank}")
             seen_ranks.add(rank)
+        stratum_key = (pair.get("checkpoint_family"), pair.get("tissue"),
+                       pair.get("operation"))
+        stratum_sampled[stratum_key] = stratum_sampled.get(stratum_key, 0) + 1
+        stratum_rank = pair.get("stratum_rank")
+        if not _is_int(stratum_rank) or stratum_rank < 1:
+            errors.append(f"{where}: stratum_rank must be a positive integer")
+        else:
+            stratum_ranks_seen.setdefault(stratum_key, []).append(stratum_rank)
+            quota = quotas.get(stratum_key)
+            if quota is not None and _is_int(quota.get("sample_quota")) \
+                    and stratum_rank > quota["sample_quota"]:
+                errors.append(
+                    f"{where}: stratum_rank exceeds the prespecified "
+                    "sample quota for its stratum")
+        if ordered_frame is not None and _is_int(rank) \
+                and 1 <= rank <= len(ordered_frame):
+            entry = ordered_frame[rank - 1]
+            if entry["_stratum_rank"] != stratum_rank:
+                errors.append(
+                    f"{where}: stratum_rank does not match the frame "
+                    "hash order for this stratum")
+            if entry.get("checkpoint_contract_id") != contract:
+                errors.append(
+                    f"{where}: checkpoint contract does not match "
+                    "the frame entry at this hash order rank")
+            if entry.get("tissue") != pair.get("tissue") \
+                    or entry.get("operation") != pair.get("operation"):
+                errors.append(
+                    f"{where}: tissue or operation does not match "
+                    "the frame entry at this hash order rank")
+            if pair.get("artifact_hash") != identity_hash(
+                    "artifact", entry["artifact_id"]):
+                errors.append(
+                    f"{where}: artifact_hash does not match the "
+                    "frame artifact at this hash order rank")
+            if pair.get("cohort_hash") != identity_hash(
+                    "cohort", entry["cohort_id"]):
+                errors.append(
+                    f"{where}: cohort_hash does not match the frame "
+                    "cohort at this hash order rank")
         if pair.get("evidence_completion") is not True:
             errors.append(
                 f"{where}: evidence_completion must be true for every "
@@ -669,12 +1275,62 @@ def validate_registry(data: object,
                             "gates; degradation, optimism and documentation "
                             "families are derived, not asserted"
                         )
+            severity = verdict.get("degradation_severity")
+            if not isinstance(severity, dict):
+                errors.append(
+                    f"{where}: verdict.degradation_severity object "
+                    "is required; a FAIL without a dose cannot be "
+                    "read for severity")
+                severity = {}
+            else:
+                members = set(GATE_FAMILIES["degradation"])
+                if set(severity) != members:
+                    errors.append(
+                        f"{where}: degradation_severity must cover "
+                        "exactly the seven degradation gates")
+                for member in sorted(members & set(severity)):
+                    value = severity[member]
+                    result = gates.get(member)
+                    if result == "PASS" and value != 0:
+                        errors.append(
+                            f"{where}: severity for passing gate "
+                            f"{member} must be 0")
+                    elif result == "UNKNOWN" and value is not None:
+                        errors.append(
+                            f"{where}: severity for unknown gate "
+                            f"{member} must be null")
+                    elif result == "FAIL" and (
+                            not _is_number(value)
+                            or not 0 < float(value) <= 1):
+                        errors.append(
+                            f"{where}: severity for failing gate "
+                            f"{member} must be a number in (0, 1], "
+                            "the recorded dose of that defect")
+                band = verdict.get("degradation_dose_band")
+                if band not in DOSE_BANDS:
+                    errors.append(
+                        f"{where}: degradation_dose_band must be one "
+                        f"of {sorted(DOSE_BANDS)}")
+                elif set(gates) == set(GATE_NAMES) and band != \
+                        dose_band_with_severity(gates, severity):
+                    errors.append(
+                        f"{where}: degradation_dose_band does not "
+                        "match the gates and severities; dose band "
+                        "is derived, not asserted")
+            if overall in RESULTS:
+                as_found = pair.get("as_found_overall")
+                if as_found in ("PASS", "FAIL") and overall != as_found:
+                    errors.append(
+                        f"{where}: as-found {as_found} became frozen "
+                        f"{overall}; evidence completion adds missing "
+                        "evidence only, so a settled PASS or FAIL "
+                        "cannot flip during completion")
             _check_hash(verdict.get("report_hash"), f"{where}.verdict.report_hash", errors)
             freeze = verdict.get("freeze_hash")
             _check_hash(freeze, f"{where}.verdict.freeze_hash", errors)
             if isinstance(freeze, str) and HASH_RE.match(freeze):
                 if freeze != verdict_freeze_hash(
-                    pair, data.get("protocol_hash"), frame_hash
+                    pair, data.get("protocol_hash"), frame_hash, data
                 ):
                     errors.append(
                         f"{where}: freeze_hash does not match the frozen "
@@ -741,16 +1397,31 @@ def validate_registry(data: object,
                 excluded_at = _check_timestamp(
                     exclusion.get("excluded_at"),
                     f"{where}.exclusion.excluded_at", errors)
-                if (
-                    exclusion.get("stage") == "after_verdict_before_outcome"
-                    and excluded_at is not None
-                    and recorded_at is not None
-                    and excluded_at <= recorded_at
-                ):
+                if excluded_at is not None and frame_frozen_at is not None \
+                        and excluded_at < frame_frozen_at:
                     errors.append(
-                        f"{where}: exclusion after the verdict must be "
-                        "timestamped after verdict recorded_at"
-                    )
+                        f"{where}: exclusion predates the frozen frame")
+                if excluded_at is not None and recorded_at is not None:
+                    if exclusion.get("stage") == \
+                            "after_verdict_before_outcome" \
+                            and excluded_at <= recorded_at:
+                        errors.append(
+                            f"{where}: exclusion after the verdict "
+                            "must be timestamped after verdict "
+                            "recorded_at")
+                    if exclusion.get("stage") == "before_verdict" \
+                            and excluded_at >= recorded_at:
+                        errors.append(
+                            f"{where}: exclusion staged before_verdict "
+                            "must be timestamped before verdict "
+                            "recorded_at")
+                _check_hash(exclusion.get("exclusion_hash"),
+                            f"{where}.exclusion.exclusion_hash", errors)
+                if exclusion.get("exclusion_hash") != exclusion_hash(pair):
+                    errors.append(
+                        f"{where}: exclusion_hash does not match the "
+                        "exclusion and frozen verdict; exclusions "
+                        "are hashed so they cannot be edited later")
             if pair.get("outcome") is not None:
                 errors.append(f"{where}: an excluded pair must have no outcome")
 
@@ -802,22 +1473,40 @@ def validate_registry(data: object,
         if outcome.get("n_folds") != N_FOLDS or not _is_int(outcome.get("n_folds")):
             errors.append(f"{where}: outcome.n_folds is fixed to {N_FOLDS}")
         n_donors = outcome.get("n_donors")
-        if not _is_int(n_donors) or n_donors < MIN_DONORS:
+        if not _is_int(n_donors) or not MIN_DONORS <= n_donors <= MAX_DONORS:
             errors.append(
-                f"{where}: outcome.n_donors must be an integer of at "
-                f"least {MIN_DONORS}"
+                f"{where}: outcome.n_donors must be an integer "
+                f"between {MIN_DONORS} and {MAX_DONORS}; below "
+                f"{MIN_DONORS} donors the degradation noise is large "
+                "against the 0.05 floor, and counts above the "
+                "ceiling are not plausible for this design"
             )
+        removed = outcome.get("n_donors_removed_low_cells")
+        if not _is_int(removed) or not 0 <= removed <= 10000:
+            errors.append(
+                f"{where}: outcome.n_donors_removed_low_cells must "
+                "be an integer between 0 and 10000")
         min_cells = outcome.get("min_cells_per_donor")
-        if not _is_int(min_cells) or min_cells < MIN_CELLS_PER_DONOR:
+        if not _is_int(min_cells) or not MIN_CELLS_PER_DONOR \
+                <= min_cells <= MAX_MIN_CELLS_PER_DONOR:
             errors.append(
                 f"{where}: outcome.min_cells_per_donor must be an "
-                f"integer of at least {MIN_CELLS_PER_DONOR}"
+                f"integer between {MIN_CELLS_PER_DONOR} and "
+                f"{MAX_MIN_CELLS_PER_DONOR}"
             )
-        n_classes = outcome.get("n_classes")
-        if not _is_int(n_classes) or n_classes < MIN_CLASSES:
+        n_cells = outcome.get("n_cells_total")
+        if not _is_int(n_cells) or (
+                _is_int(n_donors) and _is_int(min_cells)
+                and not n_donors * min_cells <= n_cells
+                <= n_donors * 200000):
             errors.append(
-                f"{where}: outcome.n_classes must be an integer of at "
-                f"least {MIN_CLASSES}"
+                f"{where}: outcome.n_cells_total is inconsistent "
+                "with the donor count and minimum cells per donor")
+        n_classes = outcome.get("n_classes")
+        if not _is_int(n_classes) or not MIN_CLASSES <= n_classes <= MAX_CLASSES:
+            errors.append(
+                f"{where}: outcome.n_classes must be an integer "
+                f"between {MIN_CLASSES} and {MAX_CLASSES}"
             )
         numbers = {}
         for field in ("within_cohort_reference", "transfer_performance",
@@ -849,25 +1538,29 @@ def validate_registry(data: object,
                     f"{where}: degradation must equal within_cohort_reference "
                     "minus transfer_performance"
                 )
-            for field, expected_flag in (
-                ("material_failure",
-                 numbers["degradation"] >= MATERIALITY_THRESHOLD),
-                ("material_optimism",
-                 numbers["degradation"] <= -MATERIALITY_THRESHOLD),
-            ):
-                flag = outcome.get(field)
-                if not isinstance(flag, bool):
-                    errors.append(f"{where}: outcome.{field} must be true or false")
-                elif flag != expected_flag:
-                    errors.append(
-                        f"{where}: {field} inconsistent with degradation "
-                        f"and the fixed {MATERIALITY_THRESHOLD} threshold"
-                    )
+            flag = outcome.get("material_failure")
+            if not isinstance(flag, bool):
+                errors.append(
+                    f"{where}: outcome.material_failure must be true "
+                    "or false")
+            elif flag != (numbers["degradation"] >= MATERIALITY_THRESHOLD):
+                errors.append(
+                    f"{where}: material_failure inconsistent with "
+                    f"degradation and the fixed "
+                    f"{MATERIALITY_THRESHOLD} threshold")
+            advantage = outcome.get("transfer_advantage")
+            if not _is_number(advantage) or abs(
+                    float(advantage) + numbers["degradation"]) > 1e-9:
+                errors.append(
+                    f"{where}: transfer_advantage must equal "
+                    "transfer minus reference, the negative of "
+                    "degradation; it is descriptive only and is not "
+                    "the optimism outcome")
         if "within_cohort_reference" in numbers \
                 and "majority_baseline_macro_f1" in numbers:
             expected_near = (
                 numbers["within_cohort_reference"]
-                <= numbers["majority_baseline_macro_f1"] + MATERIALITY_THRESHOLD
+                <= numbers["majority_baseline_macro_f1"] + NEAR_CHANCE_MARGIN
                 + 1e-9
             )
             near = outcome.get("reference_near_chance")
@@ -880,15 +1573,166 @@ def validate_registry(data: object,
                     f"{where}: reference_near_chance inconsistent with "
                     "the reference and majority baseline values"
                 )
-        if not isinstance(outcome.get("reproducibility_failure"), bool):
+        if "within_cohort_reference" in numbers:
+            too_high = outcome.get("reference_too_high")
+            expected_high = (
+                numbers["within_cohort_reference"] > REFERENCE_CEILING)
+            if not isinstance(too_high, bool) or too_high != expected_high:
+                errors.append(
+                    f"{where}: reference_too_high must record "
+                    f"whether the reference exceeds "
+                    f"{REFERENCE_CEILING}, where a 0.05 loss has "
+                    "almost no headroom to occur in")
+        # Donor-level values let the validator recompute the means
+        # and interval instead of trusting the aggregates.
+        donor_lists = {}
+        for field, aggregate in (
+                ("donor_reference_macro_f1", "within_cohort_reference"),
+                ("donor_transfer_macro_f1", "transfer_performance"),
+                ("donor_majority_macro_f1", "majority_baseline_macro_f1")):
+            values = outcome.get(field)
+            if not isinstance(values, list) or (
+                    _is_int(n_donors) and len(values) != n_donors):
+                errors.append(
+                    f"{where}: outcome.{field} must list one value "
+                    "per eligible donor, without donor identifiers")
+                continue
+            if any(not _is_number(v) or not 0.0 <= float(v) <= 1.0
+                   for v in values):
+                errors.append(
+                    f"{where}: outcome.{field} values must lie in "
+                    "[0, 1]")
+                continue
+            donor_lists[field] = [float(v) for v in values]
+            if aggregate in numbers and abs(
+                    sum(donor_lists[field]) / len(values)
+                    - numbers[aggregate]) > 1e-9:
+                errors.append(
+                    f"{where}: outcome.{aggregate} does not equal "
+                    f"the mean of {field}")
+        if "donor_reference_macro_f1" in donor_lists \
+                and "donor_transfer_macro_f1" in donor_lists \
+                and "degradation" in numbers:
+            donor_degradation = [
+                r - t for r, t in zip(donor_lists["donor_reference_macro_f1"],
+                                      donor_lists["donor_transfer_macro_f1"])]
+            low, high = bootstrap_ci(donor_degradation)
+            if "degradation_ci_low" in numbers and (
+                    abs(numbers["degradation_ci_low"] - low) > 1e-9
+                    or abs(numbers["degradation_ci_high"] - high) > 1e-9):
+                errors.append(
+                    f"{where}: degradation interval does not match "
+                    "the donor bootstrap recomputed from the "
+                    "donor-level values; the interval must contain "
+                    "the estimate and carry the recorded precision")
+        # Clean contrast. Material optimism is transfer on all
+        # donors minus transfer on verified clean donors. It is
+        # null, never false, when no clean subset exists.
+        clean_transfer = outcome.get("clean_transfer_performance")
+        clean_n = outcome.get("clean_n_donors")
+        overlap = outcome.get("overlap_donor_fraction")
+        gap = outcome.get("optimism_gap")
+        material_optimism = outcome.get("material_optimism")
+        if clean_n is None:
+            if clean_transfer is not None or gap is not None \
+                    or material_optimism is not None \
+                    or overlap is not None:
+                errors.append(
+                    f"{where}: without clean donor records the clean "
+                    "contrast fields must all be null; missing clean "
+                    "evidence is not a negative optimism result")
+        else:
+            if not _is_int(clean_n) or not 0 <= clean_n \
+                    or (_is_int(n_donors) and clean_n > n_donors):
+                errors.append(
+                    f"{where}: clean_n_donors must be an integer "
+                    "between 0 and n_donors")
+            if not _is_number(overlap) or not 0.0 <= float(overlap) <= 1.0 \
+                    or (_is_int(clean_n) and _is_int(n_donors)
+                        and n_donors
+                        and abs(float(overlap)
+                                - (1.0 - clean_n / n_donors)) > 1e-9):
+                errors.append(
+                    f"{where}: overlap_donor_fraction must equal "
+                    "one minus clean donors over eligible donors")
+            if _is_int(clean_n) and clean_n >= 10:
+                if not _is_number(clean_transfer) \
+                        or not 0.0 <= float(clean_transfer) <= 1.0:
+                    errors.append(
+                        f"{where}: clean_transfer_performance must "
+                        "be a number in [0, 1] when at least 10 "
+                        "clean donors exist")
+                elif "transfer_performance" in numbers:
+                    expected_gap = (numbers["transfer_performance"]
+                                    - float(clean_transfer))
+                    if not _is_number(gap) or abs(
+                            float(gap) - expected_gap) > 1e-9:
+                        errors.append(
+                            f"{where}: optimism_gap must equal "
+                            "transfer on all donors minus transfer "
+                            "on verified clean donors")
+                    elif not isinstance(material_optimism, bool) \
+                            or material_optimism != (
+                                float(gap) >= MATERIALITY_THRESHOLD):
+                        errors.append(
+                            f"{where}: material_optimism must record "
+                            "whether the clean contrast gap reaches "
+                            f"{MATERIALITY_THRESHOLD}; beating the "
+                            "logistic reference is not material "
+                            "optimism")
+            elif clean_transfer is not None or gap is not None \
+                    or material_optimism is not None:
+                errors.append(
+                    f"{where}: fewer than 10 clean donors cannot "
+                    "support a clean contrast, so its fields must "
+                    "be null")
+        # Reproducibility is derived from the blinded rerun record,
+        # not asserted as a bare boolean.
+        rerun_overall = outcome.get("rerun_overall")
+        if rerun_overall not in RESULTS:
             errors.append(
-                f"{where}: outcome.reproducibility_failure must be true or false"
-            )
+                f"{where}: rerun_overall must be PASS, FAIL or UNKNOWN")
+        for field in ("rerun_gates_match", "rerun_evidence_hash_match"):
+            if not isinstance(outcome.get(field), bool):
+                errors.append(f"{where}: outcome.{field} must be true or false")
+        for field in ("rerun_report_hash", "rerun_procedure_hash"):
+            _check_hash(outcome.get(field), f"{where}.outcome.{field}",
+                        errors)
+        frozen_overall = (pair.get("verdict") or {}).get("overall")
+        expected_repro = bool(
+            rerun_overall != frozen_overall
+            or outcome.get("rerun_gates_match") is not True
+            or outcome.get("rerun_evidence_hash_match") is not True)
+        if outcome.get("reproducibility_failure") != expected_repro:
+            errors.append(
+                f"{where}: reproducibility_failure does not match "
+                "the rerun record; it is derived from the rerun "
+                "overall, gate match and evidence hash match")
         _check_hash(
             outcome.get("outcome_script_hash"),
             f"{where}.outcome.outcome_script_hash",
             errors,
         )
+        if outcome.get("outcome_script_hash") != outcome_script_hash:
+            errors.append(
+                f"{where}: outcome was not measured with the frozen "
+                "outcome script recorded in the registry")
+        if outcome.get("outcome_script_version") != OUTCOME_SCRIPT_VERSION:
+            errors.append(
+                f"{where}: outcome_script_version is fixed to "
+                f"{OUTCOME_SCRIPT_VERSION!r}")
+        if outcome.get("verdict_freeze_hash") != \
+                (pair.get("verdict") or {}).get("freeze_hash"):
+            errors.append(
+                f"{where}: verdict_freeze_hash does not tie this "
+                "outcome to the frozen verdict it belongs to")
+        _check_hash(outcome.get("outcome_hash"),
+                    f"{where}.outcome.outcome_hash", errors)
+        if outcome.get("outcome_hash") != outcome_hash(outcome):
+            errors.append(
+                f"{where}: outcome_hash does not match the outcome "
+                "contents; outcome values were edited after "
+                "measurement or never hashed")
         populations = outcome.get("analysis_populations")
         if not isinstance(populations, dict):
             errors.append(f"{where}: outcome.analysis_populations object is required")
@@ -901,6 +1745,83 @@ def validate_registry(data: object,
                     "frozen family verdicts and exclusion rules; "
                     "population membership is derived, not asserted"
                 )
+    for stratum, count in stratum_sampled.items():
+        quota = quotas.get(stratum)
+        if quota is not None and _is_int(quota.get("sample_quota")) \
+                and count > quota["sample_quota"]:
+            errors.append(
+                f"stratum {stratum} sampled {count} pairs above its "
+                f"prespecified quota of {quota['sample_quota']}")
+    for stratum, ranks in stratum_ranks_seen.items():
+        if sorted(ranks) != list(range(1, len(ranks) + 1)):
+            errors.append(
+                f"stratum {stratum} sampled ranks {sorted(ranks)} "
+                "are not a prefix of the hash order; pairs cannot "
+                "be skipped within a stratum")
+    if ordered_frame is not None and pairs:
+        sampled_ranks = {pair.get("hash_order_rank") for pair in pairs
+                         if isinstance(pair, dict)}
+        integer_ranks = [r for r in sampled_ranks if _is_int(r)]
+        if integer_ranks:
+            # Sampling walks the global hash order and takes a pair
+            # while its stratum quota is unfilled. Every
+            # quota-eligible frame pair at or before the last
+            # sampled rank must therefore be in the registry.
+            taken: dict[tuple, int] = {}
+            expected_sampled = set()
+            for entry in ordered_frame:
+                if entry["_rank"] > max(integer_ranks):
+                    break
+                quota = quotas.get(entry["_stratum"]) or {}
+                limit = quota.get("sample_quota")
+                if _is_int(limit) and taken.get(entry["_stratum"], 0) < limit:
+                    expected_sampled.add(entry["_rank"])
+                    taken[entry["_stratum"]] = \
+                        taken.get(entry["_stratum"], 0) + 1
+            if expected_sampled != set(integer_ranks):
+                errors.append(
+                    "sampled pairs are not the hash-order prefix "
+                    "under the stratum quotas; cherry-picked ranks "
+                    "or skipped pairs break the sampling rule")
+    primary_expected = expected_primary_analysis_set(
+        [pair for pair in pairs if isinstance(pair, dict)])
+    for pair in pairs:
+        if not isinstance(pair, dict):
+            continue
+        outcome = pair.get("outcome")
+        if not isinstance(outcome, dict):
+            continue
+        where = f"pair {pair.get('pair_id')}"
+        expected_in, expected_reason = primary_expected.get(
+            pair.get("pair_id"), (False, "not_primary_population"))
+        if outcome.get("primary_analysis_set") is not expected_in \
+                or outcome.get("primary_overflow_reason") != expected_reason:
+            errors.append(
+                f"{where}: primary analysis set membership does not "
+                "match the first 23 per group by hash order under "
+                "the contract and reuse caps; overflow pairs are "
+                "recorded with their reason, not dropped or "
+                "promoted after outcomes are seen")
+    outcome_times = []
+    for pair in pairs:
+        if isinstance(pair, dict) and isinstance(pair.get("outcome"), dict):
+            measured = _parse_timestamp(pair["outcome"].get("measured_at"))
+            if measured is not None:
+                outcome_times.append(measured)
+    for index, amendment in enumerate(amendments):
+        if not isinstance(amendment, dict):
+            continue
+        recorded = _parse_timestamp(amendment.get("recorded_at"))
+        if recorded is None:
+            continue
+        if amendment.get("outcomes_seen_before") is False and any(
+                t < recorded for t in outcome_times):
+            errors.append(
+                f"amendments[{index}]: outcomes were measured "
+                "before this amendment, so outcomes_seen_before "
+                "cannot be false")
+    if git_repo is not None:
+        _verify_git_proofs(data, git_repo, errors)
     for field, counts in (("cohort_hash", cohort_counts),
                           ("artifact_hash", artifact_counts)):
         for value, count in counts.items():
@@ -912,28 +1833,77 @@ def validate_registry(data: object,
     return errors
 
 
+def _reject_duplicate_keys(pairs_list: list) -> dict:
+    data: dict = {}
+    for key, value in pairs_list:
+        if key in data:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        data[key] = value
+    return data
+
+
 def _load(path: str) -> object:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    return json.loads(Path(path).read_text(encoding="utf-8"),
+                      object_pairs_hook=_reject_duplicate_keys)
+
+
+def _load_frame(path: str) -> list:
+    data = _load(path)
+    if isinstance(data, dict):
+        entries = data.get("frame_entries")
+        if set(data) != {"frame_entries"} or not isinstance(entries, list):
+            raise ValueError(
+                "frame file must be an object holding only "
+                "frame_entries, or a bare list of entries")
+        return entries
+    if isinstance(data, list):
+        return data
+    raise ValueError("frame file must hold a list of frame entries")
+
+
+def _find_pair(data: object, pair_id: str) -> dict | None:
+    pairs = data.get("pairs", []) if isinstance(data, dict) else []
+    for pair in pairs:
+        if isinstance(pair, dict) and pair.get("pair_id") == pair_id:
+            return pair
+    return None
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) in (3, 5) and argv[1] == "validate":
-        protocol_bytes = None
-        if len(argv) == 5:
-            if argv[3] != "--protocol":
+    if len(argv) >= 3 and argv[1] == "validate":
+        options = {}
+        rest = argv[3:]
+        while rest:
+            if len(rest) < 2 or rest[0] not in (
+                    "--protocol", "--outcome-script", "--frame",
+                    "--git-repo"):
                 print(__doc__, file=sys.stderr)
                 return 2
-            try:
-                protocol_bytes = Path(argv[4]).read_bytes()
-            except OSError as exc:
-                print(f"invalid input: {exc}", file=sys.stderr)
-                return 2
+            options[rest[0]] = rest[1]
+            rest = rest[2:]
+        missing = [flag for flag in
+                   ("--protocol", "--outcome-script", "--frame")
+                   if flag not in options]
+        if missing:
+            print(
+                "invalid input: validate requires "
+                + ", ".join(missing)
+                + ". A registry that only agrees with itself does "
+                "not prove provenance.",
+                file=sys.stderr)
+            return 2
         try:
+            protocol_bytes = Path(options["--protocol"]).read_bytes()
+            outcome_script_bytes = Path(
+                options["--outcome-script"]).read_bytes()
+            frame_entries = _load_frame(options["--frame"])
             data = _load(argv[2])
-        except (OSError, json.JSONDecodeError) as exc:
+        except (OSError, ValueError) as exc:
             print(f"invalid input: {exc}", file=sys.stderr)
             return 2
-        errors = validate_registry(data, protocol_bytes)
+        errors = validate_registry(
+            data, protocol_bytes, outcome_script_bytes, frame_entries,
+            options.get("--git-repo"))
         if errors:
             for error in errors:
                 print(f"ERROR: {error}")
@@ -946,24 +1916,49 @@ def main(argv: list[str]) -> int:
             f"{len(pairs) - measured} awaiting outcome"
         )
         return 0
-    if len(argv) == 4 and argv[1] == "hash-verdict":
+    if len(argv) == 4 and argv[1] in (
+            "hash-verdict", "hash-outcome", "hash-exclusion"):
         try:
             data = _load(argv[2])
-        except (OSError, json.JSONDecodeError) as exc:
+        except (OSError, ValueError) as exc:
             print(f"invalid input: {exc}", file=sys.stderr)
             return 2
-        pairs = data.get("pairs", []) if isinstance(data, dict) else []
-        frame = data.get("frame", {}) if isinstance(data, dict) else {}
-        for pair in pairs:
-            if isinstance(pair, dict) and pair.get("pair_id") == argv[3]:
-                print(verdict_freeze_hash(
-                    pair,
-                    data.get("protocol_hash") if isinstance(data, dict) else None,
-                    frame.get("frame_hash") if isinstance(frame, dict) else None,
-                ))
-                return 0
-        print(f"invalid input: no pair with id {argv[3]}", file=sys.stderr)
-        return 2
+        pair = _find_pair(data, argv[3])
+        if pair is None:
+            print(f"invalid input: no pair with id {argv[3]}",
+                  file=sys.stderr)
+            return 2
+        if argv[1] == "hash-verdict":
+            frame = data.get("frame", {}) if isinstance(data, dict) else {}
+            print(verdict_freeze_hash(
+                pair,
+                data.get("protocol_hash") if isinstance(data, dict) else None,
+                frame.get("frame_hash") if isinstance(frame, dict) else None,
+                data if isinstance(data, dict) else None,
+            ))
+        elif argv[1] == "hash-outcome":
+            outcome = pair.get("outcome")
+            if not isinstance(outcome, dict):
+                print("invalid input: pair has no outcome",
+                      file=sys.stderr)
+                return 2
+            print(outcome_hash(outcome))
+        else:
+            if not isinstance(pair.get("exclusion"), dict):
+                print("invalid input: pair has no exclusion",
+                      file=sys.stderr)
+                return 2
+            print(exclusion_hash(pair))
+        return 0
+    if len(argv) == 3 and argv[1] == "hash-frame":
+        try:
+            entries = _load_frame(argv[2])
+        except (OSError, ValueError) as exc:
+            print(f"invalid input: {exc}", file=sys.stderr)
+            return 2
+        print(frame_hash_of(entries))
+        print(f"frame_size {len(entries)}")
+        return 0
     print(__doc__, file=sys.stderr)
     return 2
 

@@ -31,7 +31,7 @@ CHECKPOINTS: dict[str, dict[str, Any]] = {
         "architecture": "12 transformer layers, 8 heads, embedding 512, feedforward 512, vocab 36574, max length 1200",
         "model_version": "perturblab/scgpt-blood revision f750d986",
         "checkpoint_sha256": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
-        "training_vocabulary": "scGPT blood checkpoint vocabulary, 36574 gene symbols",
+        "training_vocabulary": "perturblab/scgpt-blood vocab.json revision f750d986",
         "expected_input_scale": "quantile_binned_log1p",
         "preprocessing_steps": [
             "map gene symbols to checkpoint vocabulary",
@@ -97,7 +97,7 @@ CHECKPOINTS: dict[str, dict[str, Any]] = {
         "architecture": "BertForMaskedLM hidden 256 layers 6 heads 4 vocab 25426 max_len 2048 relu",
         "model_version": "ctheodoris/Geneformer Geneformer-V1-10M revision 1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5",
         "checkpoint_sha256": "a5e33a757431643b3697de7ef6127950cdc49e06e58d4266b3a3ab191b683f14",
-        "training_vocabulary": "Geneformer gc30M Ensembl token dictionary, 25426 tokens",
+        "training_vocabulary": "ctheodoris/Geneformer Geneformer-V1-10M revision 1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5",
         "expected_input_scale": "rank_value_encoding",
         "preprocessing_steps": [
             "map genes to Ensembl identifiers",

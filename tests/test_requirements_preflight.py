@@ -26,7 +26,7 @@ class RequirementsPreflightTest(unittest.TestCase):
     def test_minimal_set_exact(self):
         self.assertEqual(
             set(pins("requirements-preflight.txt")),
-            {"numpy", "pandas", "python-dateutil", "six", "pytz", "tzdata"},
+            {"numpy", "pandas", "python-dateutil", "pytz", "tzdata"},
         )
 
     def test_shared_pins_match_full_requirements(self):
@@ -37,7 +37,6 @@ class RequirementsPreflightTest(unittest.TestCase):
     def test_companion_versions(self):
         got = pins("requirements-preflight.txt")
         self.assertEqual(got["python-dateutil"], ("==", "2.8.2"))
-        self.assertEqual(got["six"], ("==", "1.16.0"))
         self.assertEqual(got["pytz"], ("==", "2024.1"))
         self.assertEqual(got["tzdata"], (">=", "2022.1"))
 

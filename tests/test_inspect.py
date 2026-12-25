@@ -106,10 +106,10 @@ class InspectTests(unittest.TestCase):
             self.assertEqual(overlap["unmatched_candidate_genes"], 1)
             self.assertEqual(record["hgnc_alias_mapping"]["ambiguous"], 1)
             gates = {gate["gate"]: gate["result"] for gate in report["gates"]}
-            # A subset panel with one unmatched gene is not a failure.
-            # Without panel provenance and a prespecified coverage
-            # bound it is UNKNOWN.
-            self.assertEqual(gates["gene_vocabulary"], "UNKNOWN")
+            # One unmatched gene in a three gene panel is a third
+            # of the panel unresolved, above the materiality cap,
+            # so the gate fails rather than shrugging.
+            self.assertEqual(gates["gene_vocabulary"], "FAIL")
 
     def test_supplied_preprocessing_steps_survive_into_candidate_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -54,18 +54,21 @@ def complete_manifest():
     return {
         "schema_version": "1.1",
         "artifact_id": "fixture-a",
-        "dataset": {"id": "fixture", "version": "1", "organism": "human", "provenance": "fixture", "assay": "scRNA-seq", "chemistry": "3prime", "tissue": "blood"},
+        "dataset": {"id": "fixture", "version": "1", "organism": "human", "provenance": "fixture", "assay": "scRNA-seq", "chemistry": "3prime", "tissue": "blood",
+                    "accession": "FIXTURE-ACC-1", "taxon_id": "NCBITaxon:9606",
+                    "genome_build": "GRCh38", "median_genes_per_cell": 2000},
         "cells": {
-            "ids": ["c1", "c2", "c3", "c4"],
-            "donor_ids": ["d1", "d1", "d2", "d2"],
+            "ids": [f"c{i}" for i in range(1, 13)],
+            "donor_ids": [f"d{i // 2 + 1}" for i in range(12)],
             "partitions": {
-                "train": {"cell_ids": ["c1", "c2"], "donor_ids": ["d1"]},
-                "test": {"cell_ids": ["c3", "c4"], "donor_ids": ["d2"]},
+                "train": {"cell_ids": [f"c{i}" for i in range(1, 7)], "donor_ids": ["d1", "d2", "d3"]},
+                "test": {"cell_ids": [f"c{i}" for i in range(7, 13)], "donor_ids": ["d4", "d5", "d6"]},
             },
             "fit_scope": {name: "train_only" for name in (
                 "preprocessing", "feature_selection", "integration",
                 "clustering", "labels", "head", "calibration", "thresholds")},
             "donor_identity_basis": "recorded donor identifier column",
+            "donor_identity_namespace": "fixture-donor-namespace",
         },
         "genes": {"namespace": "ensembl", "vocabulary_version": "fixture-v1", "ids": ["ENSG1", "ENSG2"], "unresolved_mappings": [],
                   "panel_provenance": "fixture panel record",
@@ -83,24 +86,26 @@ def complete_manifest():
             "unlisted": [],
             "ontology_ids": {"A": "CL:0000001", "B": "CL:0000002"},
             "annotation_provenance": "fixture marker gating record",
-            "counts": {"A": 2, "B": 2},
+            "counts": {"A": 6, "B": 6},
             "rejection": {"supported": True, "method": "fixture threshold",
                           "threshold": 0.5, "coverage_fraction": 0.95,
                           "accepted_error_rate": 0.01,
                           "prespecified_max_error_rate": 0.05,
                           "prespecified_min_coverage_fraction": 0.9},
         },
-        "preprocessing": {"input_scale": "raw_counts", "steps": ["fixture raw counts"]},
+        "preprocessing": {"input_scale": "raw_counts", "steps": ["fixture raw counts"], "parameters": {"normalisation": "none", "feature_selection": "all_genes"}},
         "model": {
             "id": "fixture-model", "version": "1", "architecture": "fixture",
             "checkpoint_sha256": "a" * 64, "training_vocabulary": "fixture-v1",
-            "input_dimension": 2,
+            "input_dimension": 2, "label_vocabulary": ["A", "B"],
         },
-        "truncation": {"sequence_limit": 10, "rule": "top expressed genes by rank", "truncated_cells": 0, "total_cells": 4, "label_flip_cells": 0, "measurement_basis": "measured_after_vocabulary_mapping", "prespecified_max_truncated_fraction": 0.05, "prespecified_max_label_flip_fraction": 0.01},
+        "truncation": {"sequence_limit": 10, "rule": "top expressed genes by rank", "truncated_cells": 0, "total_cells": 12, "label_flip_cells": 0, "measurement_basis": "measured_after_vocabulary_mapping", "prespecified_max_truncated_fraction": 0.05, "prespecified_max_label_flip_fraction": 0.01,
+                       "count_mass_lost_fraction": 0.0,
+                       "marker_genes_lost_fraction": 0.0},
         "pretraining_overlap": {"status": "evidence_no_overlap", "corpus_name": "fixture corpus", "corpus_version": "1", "accessions_checked": ["FIXTURE-ACC-1"], "cutoff_date": "2020-01-01", "checked_by": "fixture checker", "method": "accession list comparison", "overlap_level": "none", "evidence_refs": [{"ref": PRETRAINING_EVIDENCE_REF, "sha256": _sha(PRETRAINING_EVIDENCE_TEXT)}]},
-        "batch": {"batch_by_group": {"b1": {"g1": 1, "g2": 1}, "b2": {"g1": 1, "g2": 1}}, "batch_field": "batch", "group_field": "group", "claim_scope": "cross_batch"},
-        "stability": {"exact_equal": True, "maximum_absolute_difference": 0.0, "label_flip_cells": 0, "replicates": 2, "perturbation": "gene_dropout_resampling", "prespecified_max_flip_rate": 0.01},
-        "artifact": {"kind": "embedding", "shape": [4, 2]},
+        "batch": {"batch_by_group": {"b1": {"g1": 3, "g2": 3}, "b2": {"g1": 3, "g2": 3}}, "batch_by_label": {"b1": {"A": 3, "B": 3}, "b2": {"A": 3, "B": 3}}, "batch_by_donor": {"b1": {"d1": 2, "d2": 2, "d3": 2}, "b2": {"d4": 2, "d5": 2, "d6": 2}}, "batch_field": "batch", "group_field": "group", "claim_scope": "cross_batch"},
+        "stability": {"exact_equal": True, "maximum_absolute_difference": 0.0, "label_flip_cells": 0, "replicates": 2, "perturbation": "cell_order_permutation", "prespecified_max_flip_rate": 0.01},
+        "artifact": {"kind": "embedding", "shape": [12, 2]},
         "provenance": {"source_refs": ["fixture-source"]},
         "evidence_refs": [GATE_EVIDENCE_REF],
         "gate_evidence": {name: [GATE_EVIDENCE_REF] for name in ("manifest_completeness", "cell_identity", "gene_vocabulary", "input_scale", "checkpoint", "truncation", "label_compatibility", "label_rejection", "donor_leakage", "pretraining_overlap", "batch_confounders", "stability", "artifact_compatibility")},
@@ -156,7 +161,7 @@ class TransferPreflightTests(unittest.TestCase):
         self.assertEqual(report["overall_disposition"], "UNKNOWN")
 
     def test_duplicate_cell_identity_fails(self):
-        report = self.pair(lambda r, c: c["cells"].update(ids=["c1", "c1", "c3", "c4"]))
+        report = self.pair(lambda r, c: c["cells"].update(ids=["c1", "c1"] + [f"c{i}" for i in range(3, 13)]))
         self.assertEqual(gate(report, "cell_identity")["result"], "FAIL")
 
     def test_vocabulary_namespace_and_order_mismatch_fail(self):
@@ -284,7 +289,7 @@ class TransferPreflightTests(unittest.TestCase):
     def test_one_batch_both_groups_is_unknown_not_perfect_association(self):
         def mutate(r, c):
             for manifest in (r, c):
-                manifest["batch"] = {"batch_by_group": {"b1": {"g1": 2, "g2": 2}}}
+                manifest["batch"]["batch_by_group"] = {"b1": {"g1": 6, "g2": 6}}
         self.assertEqual(gate(self.pair(mutate), "batch_confounders")["result"], "UNKNOWN")
 
 
@@ -294,14 +299,14 @@ class TransferPreflightTests(unittest.TestCase):
         self.assertEqual(gate(self.pair(mutate), "label_compatibility")["result"], "FAIL")
         reference = complete_manifest(); candidate = complete_manifest()
         for manifest in (reference, candidate):
-            manifest["artifact"] = {"kind": "probabilities", "shape": [4, 99]}
+            manifest["artifact"] = {"kind": "probabilities", "shape": [12, 99]}
         with self.assertRaises(ValueError):
             run_preflight(reference, candidate, operation="saved_probability_reuse")
 
     def test_donor_remapping_same_cells_fails(self):
         def mutate(r, c):
-            c["cells"]["donor_ids"] = ["x", "x", "y", "y"]
-            c["cells"]["partitions"] = {"train": {"cell_ids": ["c1", "c2"], "donor_ids": ["x"]}, "test": {"cell_ids": ["c3", "c4"], "donor_ids": ["y"]}}
+            c["cells"]["donor_ids"] = [f"x{i // 2 + 1}" for i in range(12)]
+            c["cells"]["partitions"] = {"train": {"cell_ids": [f"c{i}" for i in range(1, 7)], "donor_ids": ["x1", "x2", "x3"]}, "test": {"cell_ids": [f"c{i}" for i in range(7, 13)], "donor_ids": ["x4", "x5", "x6"]}}
         report = self.pair(mutate)
         self.assertEqual(gate(report, "cell_identity")["result"], "FAIL")
 
@@ -368,7 +373,7 @@ class TransferPreflightTests(unittest.TestCase):
         for mutate in (
             lambda r, c: c["batch"].update(batch_field="other_batch"),
             lambda r, c: c["batch"].update(group_field="other_group"),
-            lambda r, c: c["batch"].update(batch_by_group={"b1": {"h1": 1, "h2": 1}, "b2": {"h1": 1, "h2": 1}}),
+            lambda r, c: c["batch"].update(batch_by_group={"b1": {"h1": 3, "h2": 3}, "b2": {"h1": 3, "h2": 3}}),
         ):
             report = self.pair(mutate)
             self.assertEqual(gate(report, "batch_confounders")["result"], "UNKNOWN")
@@ -414,11 +419,11 @@ class TransferPreflightTests(unittest.TestCase):
             return mutate
         cases = (
             # I55. Empty train and test, all cells in validation.
-            partitions([], [], [], [], {"validation": {"cell_ids": ["c1", "c2", "c3", "c4"], "donor_ids": ["d1", "d2"]}}),
+            partitions([], [], [], [], {"validation": {"cell_ids": [f"c{i}" for i in range(1, 13)], "donor_ids": [f"d{i}" for i in range(1, 7)]}}),
             # I56. Empty test, all cells in train.
-            partitions(["c1", "c2", "c3", "c4"], ["d1", "d2"], [], []),
+            partitions([f"c{i}" for i in range(1, 13)], [f"d{i}" for i in range(1, 7)], [], []),
             # Empty train, all cells in test.
-            partitions([], [], ["c1", "c2", "c3", "c4"], ["d1", "d2"]),
+            partitions([], [], [f"c{i}" for i in range(1, 13)], [f"d{i}" for i in range(1, 7)]),
         )
         for mutate in cases:
             report = self.pair(mutate)
@@ -438,6 +443,8 @@ class TransferPreflightTests(unittest.TestCase):
             def mutate(r, c, left=reference_organism, right=candidate_organism):
                 r["dataset"]["organism"] = left
                 c["dataset"]["organism"] = right
+                r["dataset"].pop("taxon_id")
+                c["dataset"].pop("taxon_id")
             report = self.pair(mutate)
             manifest_gate = gate(report, "manifest_completeness")
             self.assertEqual(manifest_gate["result"], "UNKNOWN")
@@ -445,6 +452,9 @@ class TransferPreflightTests(unittest.TestCase):
             self.assertIn("dataset.organism_alias_compatibility",
                           manifest_gate["missing_information"])
             self.assertEqual(validate_report(report), [])
+        # A shared taxon identifier resolves the alias.
+        report = self.pair(lambda r, c: c["dataset"].update(organism="Homo sapiens"))
+        self.assertEqual(gate(report, "manifest_completeness")["result"], "PASS")
         # The alias rule is narrow. A different organism still fails and
         # identical recorded names still pass.
         report = self.pair(lambda r, c: c["dataset"].update(organism="mouse"))

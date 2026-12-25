@@ -97,7 +97,7 @@ is safe: nothing is uploaded.
    `cellboundary kit --out-dir first-run-out`,
    `cellboundary tutorial --out-dir tutorial-out` and
    `cellboundary schemas` from outside the checkout, with no
-   `scripts/` directory available. The kit must end 10/10.
+   `scripts/` directory available. The kit must end 18/18.
 6. Commit the version bump, tag it `vX.Y.Z` exactly matching the
    package version, and push the tag. `publish.yml` verifies the tag against `pyproject.toml`
    and fails on mismatch. Do not tag a PyPI release before the owner setup above is done.

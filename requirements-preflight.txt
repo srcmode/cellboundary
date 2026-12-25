@@ -3,9 +3,9 @@
 # standard library, so a core install needs no requirements file at all.
 # Validation of saved artifacts needs numpy and pandas.
 # pandas companions are pinned to locally proven versions where known.
+# six is not listed. Modern pandas does not need that Python 2 era shim.
 numpy==1.26.4
 pandas==2.1.4
 python-dateutil==2.8.2
-six==1.16.0
 pytz==2024.1
 tzdata>=2022.1

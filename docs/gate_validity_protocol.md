@@ -9,11 +9,29 @@ that would test whether they do, family by family.
 Companion files:
 
 - `docs/gate_validity_pairs_template.json` is the synthetic registry
-  template. Its hashes and dates are invented examples.
+  template. Its hashes and dates are invented examples. It holds
+  three synthetic pairs, including one synthetic overall PASS pair
+  that shows the PASS stratum is constructible in the schema. It is
+  not a real pair and no real artifact pair has earned a truthful
+  overall PASS yet.
+- `docs/gate_validity_frame_template.json` is the synthetic frame
+  template that matches the registry template. It shows the frame
+  file format and the stratum quota arithmetic. It is not the study
+  frame. Sampling cannot start until a real frame of candidate
+  cohorts and artifacts replaces it and is frozen and registered.
+- `scripts/gate_validity_outcome.py` is the executable outcome
+  script. Section 6.2 states its routes and constants. Its SHA-256
+  is recorded in the registry and every outcome must name that hash.
 - `scripts/gate_validity_registry.py` is the stdlib-only validator.
-  It enforces the fixed threshold, fixed metric, value ranges,
-  minimum donors, exact field sets, family verdicts, and external
-  freeze proof described below.
+  Validation requires the protocol document, the outcome script and
+  the frame file, and checks the registry against all three. A
+  registry that only agrees with itself is refused. Freeze proof
+  hashes are format checked unless a git repository is supplied, in
+  which case each git proof must name a real commit containing the
+  pair freeze hash. Registration and timestamped-store proof hashes
+  remain format checked only. That limit is stated here because the
+  validator cannot check an external registry it cannot reach, and
+  no validation result may be quoted as proof of registration.
 
 ## 1. Question and gate families
 
@@ -74,23 +92,46 @@ it is never pooled with PASS or FAIL.
 
 ## 2. Hypotheses
 
-Primary hypothesis H1, degradation family. Pairs with a frozen
-degradation family FAIL have a higher material failure rate
-(Section 6) than pairs with a frozen degradation family PASS, in
-the degradation analysis population defined in Section 8. This is
-the one governing confirmatory test.
+Primary hypothesis H1, degradation family. Pairs whose only FAILs
+are in the degradation family, with optimism and documentation
+families PASS, a compatible checkpoint and verified evidence, have
+a higher material failure rate (Section 6) than clean overall PASS
+pairs, in the degradation analysis population defined in Section 8.
+This is the one governing confirmatory test. The PASS group is
+overall PASS, not merely degradation family PASS. A pair with
+optimism UNKNOWN, documentation FAIL or an incompatible checkpoint
+is not in either primary group, because calling it PASS would claim
+more than the instrument said.
 
-Secondary hypothesis H2, optimism family. Pairs with a frozen
-optimism family FAIL have a higher material optimism rate
-(Section 6) than pairs with a frozen optimism family PASS.
+Exploratory question E1, optimism family. Pairs with a frozen
+optimism family FAIL have a higher material optimism rate than
+pairs with a frozen optimism family PASS, where material optimism
+is the clean contrast in Section 6.3. Transfer performance on all
+eligible donors is compared with transfer performance on verified
+clean donors only. Beating the logistic reference is not the
+outcome. A weak leaked artifact can trail the reference and a
+strong clean artifact can beat it, so that contrast measures
+artifact strength against logistic strength with leakage as one
+contributor among several. The clean contrast can still be
+confounded by donor difficulty, because clean and overlapping
+donors are different donors. E1 is therefore exploratory, reported
+with exact intervals, and supports no confirmatory claim.
 
-Secondary hypothesis H3, documentation family. Pairs with a frozen
+Exploratory question E2, documentation family. Pairs with a frozen
 documentation family FAIL have a higher reproducibility failure
-rate (Section 6) than pairs with a frozen documentation family
-PASS.
+rate (Section 6.3) than pairs with a frozen documentation family
+PASS, under a blinded rerun from the frozen evidence pack. The
+outcome is partly definitional, because missing documentation both
+causes the FAIL and makes the rerun hard. E2 is exploratory for
+that reason and supports no confirmatory claim.
 
-The null for each hypothesis is no difference in the relevant rate
-between the family FAIL and family PASS groups.
+There is no Holm correction because there is one confirmatory
+test. The two exploratory contrasts are labelled exploratory in
+every report table. Quoting either as a confirmed finding would
+break this protocol.
+
+The null for H1 is no difference in material failure rate between
+the primary groups.
 
 UNKNOWN rates are descriptive only. There is no hypothesis that
 UNKNOWN sits between PASS and FAIL, because that statement could
@@ -110,7 +151,7 @@ task is cell type annotation under the cohort label definition.
 
 A pair is eligible only if all of the following hold before the
 verdict is frozen. Donor identifiers are available to the outcome
-analyst under the privacy rules in Section 11. At least 10 eligible
+analyst under the privacy rules in Section 11. At least 20 eligible
 donors remain after the cell count rule in Section 6. The artifact
 representation or saved probabilities needed for the transfer
 evaluation are available. A within-cohort reference can be trained
@@ -118,13 +159,18 @@ under Section 6.
 
 The same artifact may appear with different cohorts and the same
 cohort with several artifacts, so pairs are not fully independent.
-Sampling caps each cohort hash and each artifact hash at three
-pairs in the registry. Checkpoint families will still repeat,
-because few checkpoint contracts exist. Section 8 prespecifies
-clustering sensitivity analyses and states their limits. Fisher
-p values assume independent pairs and will be too small to an
-unknown degree if clustering is strong. That limit stays attached
-to any claim.
+Sampling caps each cohort hash and each artifact hash at two pairs
+in the registry, and the primary analysis set caps each checkpoint
+contract at 12 pairs per group. Checkpoint families will still
+repeat, because only four checkpoint contracts are named. At
+cluster size 3 and intracluster correlation 0.3 the design effect
+is 1.6, and 46 pairs carry the information of about 29 independent
+pairs. Power at 23 per group does not survive clustering that
+strong. Section 8 prespecifies clustering sensitivity analyses
+over intracluster correlations 0, 0.1 and 0.3 and states their
+limits. Fisher p values assume independent pairs and will be too
+small to an unknown degree if clustering is strong. That limit
+stays attached to any claim.
 
 Planted-defect and synthetic pairs are excluded from all validity
 analyses. They test mechanics, not predictive validity.
@@ -137,34 +183,61 @@ hypotheses. They cannot confirm them.
 
 ## 4. Sampling pairs
 
-### 4.1 Frame and order
+### 4.1 Frame, quotas and order
 
-Enumerate the frame before any verdict is computed. List candidate
-public cohorts meeting prespecified eligibility criteria and
-candidate saved artifacts with a recordable contract. The initial
-checkpoint contracts are `scgpt-blood`, `scgpt-human`,
-`geneformer-v1-10m`, and `geneformer-v2-104m`, extended only by
-amendment. Freeze the frame list, its size, and its hash in the
-registry before sampling. The registry records `frame_hash`,
-`frame_size`, and `frozen_at`.
+Enumerate the frame before any verdict is computed. The frame is a
+file listing every candidate pair. Each entry holds an artifact
+identifier, a cohort identifier, one of the four checkpoint
+contracts `scgpt-blood`, `scgpt-human`, `geneformer-v1-10m` and
+`geneformer-v2-104m`, a tissue recorded as PBMC, non-PBMC, or mixed
+or other, and one of the three operations in Section 3. No other
+checkpoint contract and no other operation may enter a registry
+pair. A new contract or operation enters by amendment before
+further sampling. The frame file stays outside the registry because
+it holds identifiers. The registry holds the frame hash, frame
+size, freeze time and stratum quotas, and the validator recomputes
+the hash and size from the frame file supplied at validation time.
+
+Strata are the 18 combinations of checkpoint family, tissue and
+operation. The registry states a quota for every stratum, including
+strata with a zero quota. Each quota records how many pairs the
+frame holds in that stratum and how many may be sampled. Sample
+quotas sum to `max_sampled_pairs`, the prespecified cap on total
+sampling in the sampling plan. A quota cannot exceed the pairs the
+frame holds in its stratum. These numbers exist before registration
+or sampling does not start. The synthetic frame template shows the
+arithmetic with invented entries. It is not a frame anyone may
+sample from.
 
 Order candidate pairs by the lowercase hex SHA-256 of the UTF-8
 bytes of frame hash, artifact identifier, and cohort identifier
 joined by a single newline with no trailing newline. Identifiers
-are exactly as frozen in the frame. Take pairs in that order
-within prespecified strata. Strata are checkpoint family, tissue
-recorded as PBMC, non-PBMC, or mixed or other, and operation. Each
-sampled pair records its `hash_order_rank`, tissue, checkpoint
-family, and operation, and the validator checks ranks are unique
-and inside the frame size. Hash ordering removes per-pair author
-discretion after the frame is frozen. It is not random sampling
-from all possible pairs, because no such population is enumerable.
+are exactly as frozen in the frame. Sampling walks that global
+hash order and takes a pair while its stratum quota is unfilled.
+Each sampled pair records its global `hash_order_rank` and its
+`stratum_rank` within its stratum. The validator recomputes both
+ranks from the frame file, checks that sampled stratum ranks are a
+prefix with no skipped pair, and checks that the sampled set is
+exactly the hash-order prefix under the quotas up to the last
+sampled rank. Cherry-picked ranks and quietly skipped pairs fail
+validation. Artifact and cohort hashes in the registry are the
+SHA-256 of the word artifact or cohort, a newline, and the frame
+identifier, and the validator checks them against the frame entry
+at the recorded rank. Pair identifiers are sequential in sampling
+order, so a dropped sampled pair leaves a visible gap.
 
-Before registration, an amendment or the registration record must
-state the frame size and the number of pairs to be taken from each
-stratum. Sampling does not start until those numbers exist. If a
-stratum runs out, that shortfall is reported. Pairs are not moved
-between strata after verdicts are seen.
+Hash ordering removes per-pair author discretion after the frame is
+frozen. It is not random sampling from all possible pairs, because
+no such population is enumerable. If a stratum runs out, that
+shortfall is reported. Pairs are not moved between strata after
+verdicts are seen. Quotas protect the sampled mix. They cannot
+protect the primary group mix when one verdict is rare, so the
+primary report states the stratum, tissue, operation and contract
+mix of each primary group beside the governing test. If one
+stratum supplies more than half of one primary group and under a
+quarter of the other, the report flags verdict and stratum as
+confounded in this sample and the stratified sensitivity analysis
+in Section 8 is reported with the primary result, not after it.
 
 ### 4.2 Evidence completion for all pairs or none
 
@@ -185,7 +258,11 @@ completed half. The registry fixes `evidence_policy` to
 
 The as-found overall verdict, computed before completion, is
 recorded as `as_found_overall` so the as-found UNKNOWN rate can
-still be reported. The frozen verdict used in analysis is the
+still be reported. Completion adds missing evidence only. It does
+not remove or alter evidence already present, so an as-found PASS
+stays PASS and an as-found FAIL stays FAIL. Only UNKNOWN may move.
+The validator rejects a settled verdict that flips during
+completion. The frozen verdict used in analysis is the
 post-completion verdict. The UNKNOWN rate after completion
 estimates usability under a complete evidence attempt. It does not
 estimate what a user sees with as-found records. Both rates are
@@ -195,9 +272,12 @@ reported and neither is substituted for the other.
 
 Exclusions after sampling are allowed only for prespecified
 technical reasons. The registry exclusion object records a reason
-from a fixed list, the exclusion time, and whether exclusion
-happened before the verdict or after the verdict and before the
-outcome. An excluded pair has no outcome. Excluding a pair because
+from a fixed list, the exclusion time, whether exclusion happened
+before the verdict or after the verdict and before the outcome,
+and an exclusion hash. A before-verdict exclusion is timestamped
+before the verdict and at or after the frame freeze. An
+after-verdict exclusion is timestamped after the verdict. The
+validator checks both directions. An excluded pair has no outcome. Excluding a pair because
 its verdict or expected outcome is inconvenient is a protocol
 violation and must be reported as such.
 
@@ -212,7 +292,7 @@ exploratory sensitivity analysis only, because external pairs are
 self-selected and contributors know their verdict before deciding
 whether to finish. The pooled number does not govern any claim.
 
-### 4.5 Target numbers and power
+### 4.5 Target numbers, power and the analysis set
 
 Power below is exact enumeration of the two-sided Fisher exact
 test at alpha 0.05 with equal group sizes. It is not a normal
@@ -237,27 +317,47 @@ needed for 0.81.
 
 The 10% and 50% planning rates are assumptions used only to size
 the study for a large effect. No pilot data estimate the material
-failure rate by family verdict, because no real artifact pair has
-yet earned a truthful PASS. The event rate will differ by
+failure rate by verdict, because no real artifact pair has yet
+earned a truthful overall PASS. The clean PASS yield is unknown
+and may be zero in a real frame. The event rate will differ by
 operation and is unknown before sampling. This study is therefore
 powered only for a large separation of about 40 percentage points
-in the degradation family. A smaller true separation will most
-likely land in the inconclusive region in Section 9. That outcome
-licenses no claim that the gates work and no claim that they do
-not.
+in the primary contrast. A smaller true separation will most
+likely land in the inconclusive region in Section 9. At a true
+separation of 20 points, with rates 20% against 50%, about seven
+runs in ten land inconclusive and about three in ten support the
+claim. That outcome licenses no claim that the gates work and no
+claim that they do not.
 
-Stage 1 sampling continues until the degradation analysis
-population contains 23 degradation FAIL pairs and 23 degradation
-PASS pairs with measured outcomes, or the frozen frame is
-exhausted, whichever comes first. Sampling does not stop at a
-fixed total pair count while one group is short. If the frame is
-exhausted first, the result is a feasibility finding and the
-primary test is reported as underpowered with its exact interval.
-UNKNOWN pairs, optimism family pairs, and documentation family
-pairs are recorded as they occur. The optimism and documentation
-contrasts use the same decision regions, but they support a
-confirmatory claim only if their own groups also reach 23 pairs
-each. Otherwise they are secondary estimates with exact intervals.
+Stage 1 sampling continues in hash order until the primary
+analysis set holds 23 clean PASS pairs and 23 degradation-only
+FAIL pairs with measured outcomes, or `max_sampled_pairs` is
+reached, or the frozen frame and quotas are exhausted, whichever
+comes first. The primary analysis set is the first 23 pairs per
+group by global hash order among primary-eligible pairs with
+outcomes, subject to at most 12 pairs per checkpoint contract per
+group and at most two pairs per artifact or cohort hash. One group
+will usually fill first. Pairs sampled after that while waiting
+for the other group are recorded, reported in the flow table, and
+labelled overflow with the reason group full, contract cap or
+artifact and cohort cap. Overflow pairs do not enter the governing
+Fisher test, so the equal group sizes behind the power table are
+the sizes analysed. They enter only the exploratory all-pairs
+sensitivity analysis. Discarding them silently would invite
+selection, so the validator derives analysis set membership and
+overflow reason for every outcome pair and rejects a registry that
+asserts either one differently. UNKNOWN pairs, near-chance and
+too-high reference exclusions, missing outcomes and pairs outside
+the primary population are likewise recorded as they occur, counted
+in the main flow table by verdict, and never capped away.
+
+If the frame, quotas or sampling cap are exhausted before both
+groups reach 23, the result is a feasibility finding. The primary
+test is reported as underpowered with its exact interval, the
+clean PASS yield is reported as a rate with an exact interval, and
+no validity claim is made. The optimism and documentation
+contrasts are exploratory at any size and use the same decision
+regions only as a reporting scale.
 
 Residual bias, stated plainly. The frame is author-enumerated.
 Public cohorts over-represent PBMC, healthy donors, and
@@ -276,11 +376,15 @@ For each pair, in this order.
    inspect outcome data or label and prediction agreement.
 3. Record the verdict in the registry with all 13 gates, the three
    family verdicts, checkpoint compatibility, evidence integrity,
-   report hash, and `recorded_at` with timezone.
+   degradation gate severities and dose band, report hash, and
+   `recorded_at` with timezone.
 4. Compute the freeze hash with
    `scripts/gate_validity_registry.py hash-verdict`. The freeze
-   hash covers the protocol hash, frame hash, pair fields, and
-   verdict fields.
+   hash covers the protocol hash, frame hash, frame size, frame
+   freeze time, stratum quotas, sampling plan, outcome script
+   identity, pair fields including both ranks, and verdict fields.
+   Editing the frame size, a quota or the outcome script after a
+   verdict breaks every freeze hash in the registry.
 5. Commit the registry to version control or an equivalent
    timestamped append-only store before outcome measurement. Record
    the external proof in `freeze_proof` with proof type, proof
@@ -288,18 +392,36 @@ For each pair, in this order.
    A timestamped store proof hash is a SHA-256 hash of the store
    receipt. The validator requires the proof time to be at or
    after `recorded_at` and strictly before the outcome
-   `measured_at`. Self-asserted timestamps alone are not accepted
-   as proof of prospectiveness, and future timestamps are rejected.
-6. Measure the outcome with a frozen outcome script whose hash is
-   recorded in the registry. Where personnel allow, the outcome
-   analyst is not the verdict analyst. Where the same person does
-   both, `same_analyst` is true for that pair.
+   `measured_at`, and future timestamps are rejected. Proof hashes
+   are format checked only unless validation is run with
+   `--git-repo`, in which case a git proof must name a commit that
+   exists in that repository, contains the pair freeze hash, and
+   was committed within a day of the recorded proof time. A
+   format-valid invented proof hash passes without that check.
+   Reports must say which check was run and must not describe
+   format checking as proof of prospectiveness.
+6. Measure the outcome with `scripts/gate_validity_outcome.py`.
+   The registry records the script version, script hash and freeze
+   time before registration, and each outcome records the same
+   hash, the verdict freeze hash it belongs to, donor-level values
+   without donor identifiers, and an outcome hash covering every
+   outcome field. Editing an outcome value after measurement
+   breaks the outcome hash. Exclusions carry an exclusion hash
+   covering the exclusion and the frozen verdict for the same
+   reason. Where personnel allow, the outcome analyst is not the
+   verdict analyst. Where the same person does both,
+   `same_analyst` is true for that pair.
 
 Amending a frozen verdict creates a new registry version with an
 amendment record. The original remains visible. Silent edits
 invalidate the pair for the primary analysis. The registry
 amendments list records each amendment identifier, time, summary
-hash, and whether outcomes had been seen before the amendment.
+hash, whether outcomes had been seen before the amendment, and the
+hash of the preceding amendment, so the list is append only.
+Amendments are recorded in time order, after the frame freeze and
+after registration. An amendment that claims no outcomes had been
+seen while the registry holds an earlier measured outcome fails
+validation.
 
 Registration comes before sampling. The registry registration
 object records status, registration type, registration time, and
@@ -308,10 +430,12 @@ registration proof hash. While status is
 and the validator rejects any pair with a measured outcome. A
 prepared protocol with outcomes recorded under it would not be
 prospective, whatever the timestamps say. The protocol hash in the
-registry must be the SHA-256 of this document as registered. The
-validator rejects an all-zero protocol hash, and validating with
-`--protocol docs/gate_validity_protocol.md` checks the registry
-protocol hash against the document bytes.
+registry must be the SHA-256 of this document as registered.
+Validation requires the protocol document, the outcome script and
+the frame file, and checks all three hashes against the files
+supplied. Registration itself is an external act. This document,
+the templates and the validator do not register anything, and the
+registration proof hash is format checked only.
 
 ## 6. Outcomes and exact metric definition
 
@@ -323,18 +447,28 @@ rejects any other metric string.
 Eligible donors are donors with at least 50 cells in the cohort
 after prespecified quality control. Donors below 50 cells are
 removed before any outcome is computed, and the count removed is
-reported in the study log. At least 10 eligible donors are
-required. The registry records `n_donors` as the number of
-eligible donors evaluated, `min_cells_per_donor` as the smallest
-cell count among evaluated donors, and `n_classes` as the number
-of classes in the frozen cohort label vocabulary. The validator
-rejects fewer than 10 donors, a minimum below 50 cells, or fewer
-than 2 classes.
+recorded per pair. At least 20 eligible donors are required. Ten
+donors leave degradation noise large against the 0.05 floor. With
+a paired per-donor difference standard deviation of 0.10, ten
+donors give a standard error near 0.032, so a pair with true
+degradation 0.03 records material failure about a quarter of the
+time. Twenty donors cut that standard error to about 0.022. The
+registry records `n_donors`, `n_donors_removed_low_cells`,
+`min_cells_per_donor`, `n_cells_total`, and `n_classes`, with
+plausibility ceilings as well as floors. The validator rejects
+fewer than 20 or more than 500 donors, a minimum below 50 cells,
+or fewer than 2 or more than 100 classes. Donor-level reference,
+transfer and majority values are recorded without donor
+identifiers, one value per eligible donor. The validator
+recomputes every reported mean and the bootstrap interval from
+those values, so aggregates cannot be asserted independently of
+the donor-level record.
 
 Evaluation uses donor-grouped five-fold cross-validation. Each
-eligible donor is a held-out test donor in exactly one fold. Fold
-assignment is deterministic from the frozen outcome script and is
-fixed before outcomes are seen. Transfer and reference are
+eligible donor is a held-out test donor in exactly one fold. Donors
+are ordered by the SHA-256 of the fixed fold seed string and donor
+identifier joined by a newline, then dealt round robin into folds.
+The outcome script fixes that rule. Transfer and reference are
 evaluated on identical held-out donors. For every donor, both
 methods produce a prediction for the same cells, so the comparison
 is paired at donor level. The registry records
@@ -347,9 +481,11 @@ in that donor and the labels predicted for that donor by either
 method. Using the union of both methods keeps the label set
 identical for transfer and reference within a donor. For each
 label in that set, F1 is 2TP divided by 2TP plus FP plus FN,
-counted within that donor. A label in the union always has a
-positive denominator, because it appears in truth, in a prediction,
-or in both. A class absent from truth and from both predictions
+counted within that donor. A label predicted only by the other
+method has no true or predicted cells for this method, its
+denominator is zero, and its F1 is defined as 0. That is what
+makes the shared label set penalise both methods for a label
+either one invents. A class absent from truth and from both predictions
 is not in the set and does not enter the average. Per-donor
 macro-F1 is the unweighted mean of F1 over the labels in the set.
 Donor-mean macro-F1 is the unweighted mean of per-donor macro-F1
@@ -358,11 +494,22 @@ over all eligible donors. A donor with 50 cells and a donor with
 donor is the unit that must generalise, and the minimum cell rule
 limits the noise from very small donors.
 
+Worked example, so the estimand is visible before registration.
+One donor has true labels A, A, B. Transfer predicts A, B, B.
+Reference predicts A, A, C. The label set is A, B and C, because C
+is predicted once by the reference even though no cell truly is C.
+Transfer F1 values are 0.67 for A, 0.67 for B and 0 for C, giving
+per-donor macro-F1 of 0.44. Reference F1 values are 1 for A, 0 for
+B and 0 for C, giving 0.33. A rare label predicted once by either
+method enters the average for both. Per-donor label sets of
+different sizes are averaged as if comparable. That is the defined
+estimand. It is not the pooled macro-F1 most readers will assume.
+
 The registry records this rule as
 `label_set_rule: union_true_and_both_predictions_per_donor` and
 the validator rejects any other value.
 
-### 6.2 One reference estimand
+### 6.2 One reference estimand and the frozen outcome script
 
 The reference method is fixed for every pair and every stratum. It
 is multinomial logistic regression trained within the cohort on
@@ -374,54 +521,94 @@ representation fixed and measures head transfer only. Probe
 references are not pooled into this protocol. If a probe study is
 wanted, it needs its own protocol.
 
-Reference training uses training donors only in each fold. Feature
-selection, scaling, and any other fitted preprocessing are fitted
-on training donors only and then applied to held-out donors.
-Fitting preprocessing on all donors would leak held-out
-information into the reference and shrink degradation. The exact
-feature set, regularisation, and solver settings live in the
-frozen outcome script, whose hash is recorded per pair. They are
-fixed before the first outcome and changed only by amendment
-before further outcomes are measured.
+`scripts/gate_validity_outcome.py` is the outcome script. It takes
+one row per cell with donor identifier, label, a verified-clean
+donor flag, cohort feature columns starting with `x_`, and the
+transfer inputs for the operation. The reference uses exactly the
+`x_` columns sorted by name, with no feature selection.
+Standardisation uses training-donor mean and standard deviation
+only. Training is full-batch gradient descent for 300 steps at
+learning rate 0.5 with L2 coefficient 0.01 on the weights and no
+penalty on intercepts. Classes are sorted label order and ties go
+to the sorted-first label. Reference training uses training donors
+only in each fold, so no fitted preprocessing sees held-out donors.
 
-Transfer performance is the saved artifact applied as-is to the
-same held-out donors. No fitting, thresholding, or label mapping
-decision for a pair may use held-out donors. Any label mapping is
-frozen before outcome measurement.
+Transfer routes are fixed per operation, because the route is part
+of the estimand. For `saved_probability_reuse` and
+`bounded_pipeline_comparison`, the script reads saved predictions,
+or saved label probabilities taking the largest with ties broken
+by sorted label. No fitting happens in the script for those
+routes. For `direct_embedding_comparison`, something must turn
+embeddings into label predictions, and the protocol names it. The
+script L2-normalises each cell embedding, builds one centroid per
+label from training donors only, and predicts the label whose
+centroid has the largest cosine similarity, ties broken by sorted
+label. A logistic probe head on the same embeddings would be a
+different estimand and is not interchangeable with the centroid
+route. No fitting, thresholding, or label mapping decision for a
+pair may use held-out donors. Any label mapping is frozen before
+outcome measurement.
 
 Degradation is reference donor-mean macro-F1 minus transfer
 donor-mean macro-F1. Positive degradation means reuse lost
 performance against what the cohort itself supports. Negative
-degradation means transfer beat the within-cohort reference.
+degradation means transfer beat the within-cohort reference. That
+negative direction is recorded as transfer advantage and is
+descriptive only.
 
 A donor bootstrap interval for degradation is recorded per pair as
 `degradation_ci_low` and `degradation_ci_high`. Donors are
-resampled with replacement, transfer and reference stay paired
-within each resampled donor, and the interval is the percentile
-interval from at least 10000 resamples with the seed fixed in the
-outcome script. The interval is reported so a degradation of 0.051
-from 10 donors is not presented as equal in precision to 0.051
-from 47 donors. The primary test stays binary.
+resampled with replacement 10000 times with seed 20261225,
+transfer and reference stay paired within each resampled donor,
+and the percentile interval is expanded to include the point
+estimate. The validator recomputes the interval from the recorded
+donor-level values with the same algorithm and rejects an interval
+that does not match, does not contain the estimate, or claims
+precision the donor count cannot support. The primary test stays
+binary. Pairs whose interval crosses the 0.05 threshold are
+counted by primary group in the main report, because binary
+classification at a noisy floor attenuates the risk difference. If
+more than a third of primary pairs have intervals crossing the
+threshold, the report states that classification noise is large
+enough to weaken any supported claim.
 
 ### 6.3 Material failure, material optimism, reproducibility failure
 
-Material failure is degradation of at least 0.05. Material
-optimism is degradation of at most minus 0.05, meaning transfer
-beat the paired within-cohort reference by at least five points.
-Material optimism is a signal outcome, not proof of leakage. A
-genuinely strong artifact can beat a logistic reference. The
-optimism hypothesis is that this happens more often when the
-optimism family fails than when it passes.
+Material failure is degradation of at least 0.05.
 
-Reproducibility failure is true when an independent rerun from the
-frozen evidence pack alone fails to reproduce the overall verdict
-and all 13 gate results exactly, or an evidence hash does not
-match, or the label mapping or cell identity needed to define the
-comparison cannot be established from the pack. This outcome is
-partly definitional for documentation gates, because missing
-documentation both causes the FAIL and makes rerun hard. It
-measures reproducibility. It does not measure performance validity
-and must not be quoted as if it did.
+Material optimism is the clean contrast. It is transfer
+performance on all eligible donors minus transfer performance on
+verified clean donors only, where a clean donor is verified
+disjoint from every fit, pretraining and selection scope that
+could leak into the artifact. Material optimism is a gap of at
+least 0.05. At least 10 clean donors are required. With fewer, or
+with no clean donor records, the clean contrast fields are null
+and material optimism is null, never false. Missing clean evidence
+is not a negative result. The registry records clean transfer
+performance, clean donor count, overlap donor fraction and the
+gap, and the validator checks their arithmetic. Leakage inflates
+performance on overlapping donors relative to clean donors. It
+does not guarantee beating a logistic reference, so the earlier
+reference contrast is retired as an outcome and kept only as
+descriptive transfer advantage. The clean contrast still compares
+different donors, so donor difficulty can move it without leakage
+and leakage can hide inside an easy clean subset. That is why E1
+is exploratory.
+
+Reproducibility failure is derived from a blinded rerun record,
+not asserted as a bare boolean. An analyst who has not seen the
+frozen verdict reruns the comparison from the frozen evidence pack
+alone under a recorded procedure. The registry records the rerun
+overall verdict, whether all 13 gate results matched, whether
+evidence hashes matched, the rerun report hash and the procedure
+hash. Reproducibility failure is true when the rerun overall
+differs from the frozen overall, any gate differs, or an evidence
+hash does not match. The validator derives the flag from those
+fields. This outcome is partly definitional for documentation
+gates, because missing documentation both causes the FAIL and
+makes rerun hard. It measures reproducibility. It does not measure
+performance validity and must not be quoted as if it did. That is
+why E2 is exploratory.
 
 ### 6.4 The 0.05 threshold
 
@@ -453,39 +640,55 @@ planning rates are not derived from CB-024-R1.
 
 The threshold is absolute while headroom depends on the reference
 level. A pair with reference macro-F1 of 0.98 has little room to
-fall. A pair with reference of 0.60 has much more. Reference level
-and class count are recorded per pair. A descriptive split by
-reference level below 0.80 versus at least 0.80 is reported as
-exploratory. It does not change the governing threshold.
-Sensitivity thresholds at 0.02 and 0.10 are exploratory only. If
-conclusions flip across thresholds, that fragility is reported.
-The governing result is always the 0.05 result.
+fall. A pair with reference of 0.60 has much more, for reasons
+unrelated to verdict. The primary population therefore also
+requires a reference at or below 0.95, recorded as
+`reference_too_high` when it exceeds that ceiling, and a reference
+at least 0.10 above the majority baseline under Section 6.5. The
+eligible reference window is where a five point loss can occur
+without transfer collapsing to majority level and without the
+ceiling deciding the answer. Reference level and class count are
+recorded per pair. A descriptive split by reference level below
+0.80 versus at least 0.80 is reported as exploratory. It does not
+change the governing threshold. Sensitivity thresholds at 0.02 and
+0.10 are exploratory only. If conclusions flip across thresholds,
+that fragility is reported. The governing result is always the
+0.05 result in the eligible reference window, with excluded pairs
+counted by verdict in the main table.
 
-### 6.5 Near-chance references and missing outcomes
+### 6.5 Near-chance references, ceiling references and missing outcomes
 
 A majority baseline is computed per pair. In each fold it predicts
 the most frequent training-donor class for every held-out cell,
-and its donor-mean macro-F1 uses the same label set rule. The
-registry records `majority_baseline_macro_f1`. A pair is flagged
-`reference_near_chance` when reference donor-mean macro-F1 is at
-most the majority baseline plus 0.05. The validator recomputes the
-flag from the recorded numbers. A fixed 1 divided by classes rule
-is not used, because chance macro-F1 depends on class prevalence.
+ties broken by sorted label, and its donor-mean macro-F1 uses the
+same label set rule. The registry records
+`majority_baseline_macro_f1` and the donor-level majority values,
+so the baseline cannot be asserted as zero to evade exclusion. A
+pair is flagged `reference_near_chance` when reference donor-mean
+macro-F1 is at most the majority baseline plus 0.10. The margin is
+twice the materiality threshold, so a pair just above the floor
+can record material failure while transfer stays above majority
+level. A fixed 1 divided by classes rule is not used, because
+chance macro-F1 depends on class prevalence. A pair is flagged
+`reference_too_high` when the reference exceeds 0.95. The validator
+recomputes both flags from the recorded numbers.
 
-Near-chance pairs are excluded from the degradation and optimism
-populations, because degradation is uninterpretable when the
-reference has nothing to lose. They stay in the documentation
-population. Excluded and missing-outcome pairs are reported by
-family verdict in the main results table, not in a footnote,
-because exclusion decided from outcome data can bias the contrast
-if it removes one group more than the other. A tipping point
-sensitivity analysis is prespecified. Missing or excluded
-degradation PASS pairs count as material failures and missing or
-excluded degradation FAIL pairs count as successes, then the
-reverse. If the decision region changes under either assignment,
-the primary result is reported as fragile to missingness.
+Near-chance and too-high pairs are excluded from the primary
+population, because degradation is uninterpretable when the
+reference has nothing to lose or almost no room to fall. They stay
+in the documentation population. Excluded and missing-outcome
+pairs are reported by family verdict in the main results table,
+not in a footnote, because exclusion decided from outcome data can
+bias the contrast if it removes one group more than the other. A
+tipping point sensitivity analysis is part of the primary result,
+reported beside the governing test rather than as an afterthought.
+Missing or excluded clean PASS pairs count as material failures
+and missing or excluded degradation-only FAIL pairs count as
+successes, then the reverse. If the decision region changes under
+either assignment, the primary result is reported as fragile to
+missingness in the same sentence as the region.
 
-## 7. Secondary and descriptive outcomes
+## 7. Exploratory and descriptive outcomes
 
 UNKNOWN rate has one denominator. It is the number of sampled
 pairs with a frozen verdict that were not excluded before the
@@ -508,61 +711,118 @@ changed after completion.
 Analysis populations are recorded per pair in
 `analysis_populations` and recomputed by the validator.
 
-- Degradation population. Not synthetic, not excluded, reference
-  not near chance, degradation family PASS or FAIL, optimism
-  family not FAIL, and neither `label_compatibility` nor
-  `cell_identity` FAIL. Optimism FAIL pairs are kept out because
-  leakage masks degradation. Label and cell identity FAIL pairs
-  are kept out because the outcome comparison is not defined.
-- Optimism population. Not synthetic, not excluded, reference not
-  near chance, optimism family PASS or FAIL, degradation family
-  not FAIL, and neither `label_compatibility` nor `cell_identity`
-  FAIL. Degradation FAIL pairs are kept out because a real
-  performance loss can mask optimism.
-- Documentation population. Not synthetic, not excluded, and
-  documentation family PASS or FAIL. Near-chance status does not
-  remove a pair, because reproducibility does not depend on
-  reference performance.
+- Degradation population, the primary population. Not synthetic,
+  not excluded, reference inside the eligible window, and either
+  clean overall PASS or degradation family FAIL with optimism and
+  documentation families PASS, checkpoint COMPATIBLE and evidence
+  VERIFIED. Optimism UNKNOWN, documentation FAIL, manifest or
+  checkpoint FAIL and checkpoint INCOMPATIBLE all keep a pair out
+  of both primary groups. The PASS group is pairs the instrument
+  approved outright. The FAIL group is pairs whose only problem is
+  in the degradation family. The licensed claim in Section 9 is
+  worded for exactly those groups.
+- Optimism population, exploratory. Not synthetic, not excluded,
+  optimism family PASS or FAIL, a measured clean contrast, neither
+  `label_compatibility` nor `cell_identity` FAIL, and checkpoint
+  COMPATIBLE. It does not condition on the degradation family,
+  because transfer against clean transfer is not masked by a
+  degradation loss. Conditioning on a correlated family verdict
+  would select a subset whose contrast is not the frame contrast.
+- Documentation population, exploratory. Not synthetic, not
+  excluded, and documentation family PASS or FAIL. Near-chance
+  status does not remove a pair, because reproducibility does not
+  depend on reference performance.
 
-Pairs are analysed by frozen family verdict regardless of later
+Excluding contaminated pairs from the primary population also
+conditions on other family outcomes. If hard cohorts produce FAILs
+in several families, the retained pairs are a selected subset and
+the primary contrast is the clean contrast, not the frame
+contrast. The direction of any remaining selection bias is unknown.
+The flow table therefore reports how many sampled pairs each
+exclusion removed, by family verdict, and an exploratory
+sensitivity analysis repeats the contrast in the wider family
+population that admits optimism UNKNOWN and documentation FAIL.
+That sensitivity cannot upgrade or replace the governing result.
+
+Degradation FAIL has a dose. The verdict records a severity in
+(0, 1] for each failing degradation gate, 0 for each passing gate
+and null for each unknown gate, plus a derived dose band. Severity
+is the recorded magnitude of the defect on a common scale. Gene
+vocabulary severity is the fraction of required vocabulary
+missing or unmatched. Input scale severity is 1 for a scale
+mismatch, because the defect is categorical. Truncation severity
+is the larger of the truncated cell fraction and the label flip
+fraction. Batch confounders severity is the recorded confounding
+strength, such as Cramer's V, capped at 1. Stability severity is
+the observed label flip rate, with missing replicate evidence
+recorded as UNKNOWN rather than a dose. Artifact compatibility
+severity is the fraction of the named operation the artifact
+cannot support, with a wholly impossible operation at 1 and its
+missing outcome handled by the tipping point analysis. Label
+rejection severity is the fraction of cohort cells carrying labels
+the artifact cannot reject or support. Dose bands are single gate
+low below 0.5, single gate high at 0.5 or more, and multi gate for
+two or more failing degradation gates. The primary test pools
+degradation FAIL pairs across bands, because the design cannot
+power band-level tests. Material failure rates by dose band and by
+failing gate are reported descriptively, and a dose trend is
+exploratory. A pooled result credits or blames all seven gates for
+the behaviour of whichever is common, so no per-gate claim is
+licensed. Per-gate rates are shown only for gates with at least
+five FAIL pairs in the primary FAIL group. Below that, counts are
+shown without rates.
+
+Pairs are analysed by frozen verdict regardless of later
 amendments. Amended pairs are also shown in a sensitivity analysis.
 
 The governing primary analysis is one test. It is the two-sided
-Fisher exact test at alpha 0.05 on material failure by degradation
-family FAIL versus PASS in the degradation population, with the
-risk difference and its Newcombe score interval, and each group
-rate with a Clopper-Pearson exact interval. The decision regions
-in Section 9 are applied to this analysis.
+Fisher exact test at alpha 0.05 on material failure by
+degradation-only FAIL versus clean PASS in the primary analysis
+set of Section 4.5, with the risk difference and its Newcombe
+score interval, and each group rate with a Clopper-Pearson exact
+interval. The decision regions in Section 9 are applied to this
+analysis. The tipping point analysis and the interval-crossing
+count are reported with it.
 
-The secondary family contains exactly two tests. They are the
-optimism contrast and the documentation contrast, each a two-sided
-Fisher exact test with risk difference and Newcombe interval. Holm
-correction is applied across these two tests. No other test is in
-a confirmatory family.
+The optimism and documentation contrasts are exploratory. Each is
+reported as a two-sided Fisher exact test with risk difference and
+Newcombe interval, labelled exploratory wherever it appears. No
+Holm correction is applied because neither contrast is in a
+confirmatory family, and neither may be quoted as confirmed.
 
 Everything else is exploratory and labelled exploratory in the
-report itself. That includes continuous degradation, per-gate
-contrasts, sensitivity thresholds, Stage 2 pooling, excluding
-same-analyst pairs, reference level splits, and clustering
-sensitivities. Barnard test results are not reported beside Fisher
-results, because reporting both invites quoting the smaller p
-value. Per-gate contrasts compare gate FAIL pairs against overall
-PASS pairs descriptively. Gate attribution needs more pairs than
-this design has, and per-gate results are hypothesis-generating.
+report itself. That includes continuous degradation, dose bands,
+per-gate contrasts, sensitivity thresholds, the wider family
+population, overflow pairs, Stage 2 pooling, excluding same-analyst
+pairs, reference level splits, and clustering sensitivities.
+Barnard test results are not reported beside Fisher results,
+because reporting both invites quoting the smaller p value.
 
 Clustering sensitivity repeats the primary comparison using one
 pair per artifact and one pair per cohort, first by hash order,
-and reports an intracluster sensitivity over a stated correlation
-range. These analyses throw away data and cannot confirm
-magnitude. If they disagree in direction with the primary result,
-that disagreement is reported as a limit on the claim. It does not
-replace the governing result after the fact.
+and reports a cluster bootstrap resampling checkpoint contracts,
+artifacts and cohorts, with design effects stated at intracluster
+correlations 0, 0.1 and 0.3. These analyses throw away data and
+cannot confirm magnitude. If they disagree in direction with the
+primary result, that disagreement is reported as a limit on the
+claim. It does not replace the governing result after the fact.
 
-There are no interim efficacy looks. One feasibility check after
-12 sampled pairs may examine aggregate UNKNOWN rate, exclusion
-rate, and evidence completion burden only. It may not examine
-failure rates by verdict. It is a rough guardrail, not a decision
-rule with controlled error rates.
+There are no interim efficacy looks. Feasibility checks after 12
+sampled pairs and every 24 sampled pairs after that may examine
+aggregate UNKNOWN rate, exclusion rate, evidence completion
+burden, clean PASS yield and degradation-only FAIL yield. They may
+not examine failure rates by verdict. The yield check projects
+whether the target is reachable. At each check, the projected
+pairs needed for 23 clean PASS pairs is 23 divided by the observed
+clean PASS rate among sampled pairs with verdicts, with the same
+projection for the FAIL group, each with an exact interval on the
+rate. If the lower projection bound already exceeds the remaining
+sampling cap or the remaining quota in strata that can yield the
+group, sampling stops for amendment and the shortfall is reported
+as a feasibility finding before the frame is burned. If no clean
+PASS pair has appeared in the first 24 sampled pairs, the
+projection is reported as unbounded at the observed rate and the
+amendment decision is taken then, not after the cap is spent.
 
 ## 9. Support, falsification, and inconclusive regions
 
@@ -575,13 +835,17 @@ to be attainable at the target size before sampling starts.
 
 Supported. Risk difference at least 0.30, Fisher p below 0.05, and
 the PASS unsafe rule below not triggered. Example at 23 per group.
-Two material failures in 23 degradation PASS pairs and nine in 23
-degradation FAIL pairs give a risk difference of 0.30 and p of
-about 0.035. The licensed claim is narrow. In this frame, under a
-complete evidence attempt, degradation family FAIL pairs failed
-materially at a rate at least 30 points higher than degradation
-family PASS pairs, at the 0.05 threshold, for frozen-artifact
-reuse of the kind sampled. Nothing broader is licensed.
+Two material failures in 23 clean PASS pairs and nine in 23
+degradation-only FAIL pairs give a risk difference of 0.30 and p
+of about 0.035. The licensed claim is narrow. In this frame, under
+a complete evidence attempt, pairs whose only FAILs were in the
+degradation family failed materially at a rate at least 30 points
+higher than clean overall PASS pairs, at the 0.05 threshold, in
+the eligible reference window, for frozen-artifact reuse of the
+kind sampled. Nothing broader is licensed. In particular, no claim
+is licensed about any single gate, about pairs with contamination
+from other families, or about the optimism and documentation
+families.
 
 Not supported. Any one of the following holds.
 
@@ -597,10 +861,15 @@ Not supported. Any one of the following holds.
   give a risk difference of 0 and an upper bound of about 0.19.
 - The risk difference is at most minus 0.15. The separation runs
   in the wrong direction by a material amount.
-- PASS is unsafe. The Clopper-Pearson lower bound for the family
-  PASS outcome rate exceeds 0.10. At 23 PASS pairs this needs at
-  least six material failures, an observed rate of 26%, whose
-  lower bound is about 0.10. If this triggers while the supported
+- PASS is unsafe. The Clopper-Pearson lower bound for the clean
+  PASS material failure rate exceeds 0.10. At 23 PASS pairs this
+  needs at least six material failures, an observed rate of 26%,
+  whose lower bound is about 0.10. The rule is weak and the report
+  must say so. If the true clean PASS failure rate is 20%, double
+  the planning rate, the rule fires only about 31% of the time at
+  23 pairs. PASS can be unsafe and the rule usually stays silent.
+  A silent rule is not evidence that PASS is safe. If this
+  triggers while the supported
   criteria also hold, the report states both findings. Separation
   was observed and PASS is still not safe enough to trust. The
   overall claim is not supported until PASS criteria tighten or
@@ -625,20 +894,25 @@ seeing it violates the protocol.
 
 ## 10. Stopping rules
 
-Stage 1 sampling stops when the degradation population holds 23
-degradation FAIL and 23 degradation PASS pairs with outcomes, or
-when the frozen frame is exhausted. Frame exhaustion before target
-is a feasibility result. It is not remedied by hand-picking pairs
-outside the frame without an amendment made before further
-verdicts are computed.
+Stage 1 sampling stops when the primary analysis set holds 23
+clean PASS and 23 degradation-only FAIL pairs with outcomes, when
+`max_sampled_pairs` is reached, or when the frozen frame and
+stratum quotas are exhausted. Overflow pairs sampled while one
+group was already full are already recorded under Section 4.5 and
+do not extend sampling. Exhaustion before target is a feasibility
+result with the clean PASS yield stated. It is not remedied by
+hand-picking pairs outside the frame without an amendment made
+before further verdicts are computed.
 
-Sampling stops for amendment before continuing if the feasibility
+Sampling stops for amendment before continuing if a feasibility
 check finds a post-completion UNKNOWN rate above 80%, outcome
 measurement is impossible for more than one third of sampled
-pairs, or a privacy or licence problem is found. There is no
-stopping early for a promising or unpromising primary result.
-External recruitment stops at 20 pairs or 12 months after Stage 1
-analysis, whichever comes first. Shortfall is reported.
+pairs, the yield projection in Section 8 shows a primary group
+cannot reach 23 inside the remaining cap and quotas, or a privacy
+or licence problem is found. There is no stopping early for a
+promising or unpromising primary result. External recruitment
+stops at 20 pairs or 12 months after Stage 1 analysis, whichever
+comes first. Shortfall is reported.
 
 ## 11. Data, privacy, and limitations
 
@@ -667,10 +941,18 @@ Limitations, stated in advance.
 - One reference estimand. Degradation is measured against a
   within-cohort logistic reference. A different reference asks a
   different question and could give a different answer.
-- Material optimism is a signal, not proof of leakage. Strong
-  artifacts can beat the reference honestly.
+- Material optimism is the clean contrast, and clean and
+  overlapping donors are different donors. Donor difficulty can
+  move the gap without leakage. The optimism contrast is
+  exploratory.
 - Documentation outcome is partly definitional, as stated in
-  Section 6.3.
+  Section 6.3. The documentation contrast is exploratory.
+- Clean PASS may not exist in the frame at usable yield. No real
+  pair has earned overall PASS yet. The yield projection can stop
+  the study as a feasibility finding, and that is a result, not a
+  failure to report.
+- Degradation FAIL pools seven gates at recorded doses. A pooled
+  result does not show which gate carries the signal.
 - Preprint dependence. Some gate rationales rest on 2026 preprints
   and stay provisional until peer review and replication.
 - Label truth. Labels are the task definition, not biological
@@ -682,8 +964,13 @@ Limitations, stated in advance.
   Exploratory thresholds bound that arbitrariness. They do not
   remove it.
 - Non-independence of pairs sharing artifacts, cohorts, and
-  checkpoint families. Caps and sensitivity analyses limit this.
-  They do not remove it, and Fisher p values do not account for it.
+  checkpoint contracts. Caps and sensitivity analyses limit this.
+  They do not remove it, Fisher p values do not account for it,
+  and power does not survive strong clustering.
+- Proof hashes are format checked unless git proof verification
+  is run against a supplied repository. Registration proof is
+  format checked only. Validation is consistency and provenance
+  against supplied files, not proof of registration.
 - Complete evidence attempt. Results estimate validity after the
   same completion effort for every pair. They do not estimate
   validity under as-found documentation.
@@ -692,36 +979,53 @@ Limitations, stated in advance.
 
 Root fields are schema version, protocol identifier, protocol
 hash, materiality threshold fixed at 0.05, evidence policy fixed
-to complete all pairs, registration object, frame object,
-amendments list, and a non-empty pairs list. Unknown root fields
-are rejected.
+to complete all pairs, registration object, frame object with
+stratum quotas for all 18 strata, sampling plan with the target,
+sampling cap and caps, outcome script object with version, hash
+and freeze time, amendments list with a hash chain, and a
+non-empty pairs list. Unknown root fields are rejected. Duplicate
+JSON keys are rejected at load, so a repeated threshold cannot
+hide behind the last value.
 
-Pair fields are pair identifier, stratum, operation, task fixed to
-cell type annotation, checkpoint contract identifier, checkpoint
-family, tissue, artifact hash, cohort hash, hash order rank,
-evidence completion fixed to true, as-found overall verdict,
-same-analyst flag, exclusion object or null, verdict object, and
-outcome object or null. Unknown pair fields are rejected, so an
-exclusion cannot be hidden in an invented field.
+Pair fields are sequential pair identifier, stratum, operation
+from the three named operations, task fixed to cell type
+annotation, checkpoint contract from the four named contracts,
+checkpoint family, tissue, artifact hash, cohort hash, global hash
+order rank, stratum rank, evidence completion fixed to true,
+as-found overall verdict, same-analyst flag, exclusion object or
+null, verdict object, and outcome object or null. Unknown pair
+fields are rejected, so an exclusion cannot be hidden in an
+invented field.
 
 Verdict fields are recorded time, overall disposition, evidence
 integrity, checkpoint compatibility, the 13 gates, the three
-family verdicts, report hash, freeze hash, and external freeze
-proof. Unknown verdict fields are rejected.
+family verdicts, degradation severities, dose band, report hash,
+freeze hash, and external freeze proof. Unknown verdict fields are
+rejected.
 
 Outcome fields are measured time, metric fixed to donor-mean
 macro-F1, reference method fixed to the logistic reference, label
 set rule fixed to the union rule, paired held-out donors fixed to
-true, five folds, donor count at least 10, minimum cells per donor
-at least 50, class count at least 2, reference performance,
-transfer performance, degradation, degradation interval, material
-failure flag, material optimism flag, majority baseline, near
-chance flag, reproducibility failure flag, outcome script hash,
-and analysis populations. Performance values must lie in range.
-Reference and transfer performance and the majority baseline lie
-between 0 and 1. Degradation and its interval lie between minus 1
-and 1. Flags must match the recorded numbers. Unknown outcome
-fields are rejected.
+true, five folds, donor counts and cell counts inside their floors
+and ceilings, class count, reference performance, transfer
+performance, degradation, degradation interval, donor-level
+reference, transfer and majority values, material failure flag,
+transfer advantage, clean contrast fields, majority baseline,
+near-chance and too-high flags, reproducibility flag with its
+rerun record, outcome script hash and version, verdict freeze
+hash, analysis populations, primary analysis set membership with
+overflow reason, and outcome hash. Performance values must lie in
+range. Flags, means, the interval and population membership must
+match recomputation. Unknown outcome fields are rejected.
+
+Validation requires the protocol document, outcome script and
+frame file. The validator checks the protocol hash, outcome script
+hash, frame hash, frame size, quota counts, both ranks, identity
+hashes and the sampling prefix against those files. With
+`--git-repo` it also checks git freeze proofs against real
+commits. Without that flag, and for registration and
+timestamped-store proofs in all cases, proof hashes are format
+checked only.
 
 ## 13. Amendments and reporting
 

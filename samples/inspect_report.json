@@ -1,13 +1,380 @@
 {
+  "checkpoint_compatibility": {
+    "candidate_vocabulary": {
+      "duplicate_gene_count": 0,
+      "duplicate_genes": [],
+      "duplicate_normalized_count": 0,
+      "duplicate_normalized_genes": [],
+      "empty_entries": 0,
+      "entries": 1838,
+      "gene_entries": 1838,
+      "invalid_for_namespace": [],
+      "invalid_for_namespace_count": 0,
+      "namespace": "symbol",
+      "namespace_recorded": "symbol",
+      "normalized_genes_sha256": "redacted_e2c43eeb78313fa11a737ad3f25d7285",
+      "special_tokens": 0,
+      "unique_genes": 1838,
+      "unique_normalized_genes": 1838
+    },
+    "checkpoint_id": "scgpt-blood",
+    "checkpoint_vocabulary": null,
+    "checks": [
+      {
+        "check": "vocabulary_availability",
+        "corrective_actions": [
+          "Supply the local checkpoint vocabulary file for exact overlap."
+        ],
+        "critical": true,
+        "details": {
+          "contract_vocabulary_sha256_present": true,
+          "contract_vocabulary_size": 36574,
+          "contract_vocabulary_version": "perturblab/scgpt-blood vocab.json revision f750d986"
+        },
+        "findings": [
+          "No checkpoint vocabulary list is available. Vocabulary size, version, or hash metadata alone does not establish gene compatibility."
+        ],
+        "missing_information": [
+          "checkpoint_vocabulary_list"
+        ],
+        "outcome": "UNKNOWN",
+        "reason_codes": [
+          "VOCABULARY_LIST_UNAVAILABLE"
+        ]
+      },
+      {
+        "check": "gene_namespace",
+        "corrective_actions": [],
+        "critical": true,
+        "details": {
+          "namespace": "symbol",
+          "normalization": "Ensembl version suffix removed. Human symbols upper cased."
+        },
+        "findings": [
+          "Candidate and checkpoint gene namespaces match after namespace normalization."
+        ],
+        "missing_information": [],
+        "outcome": "COMPATIBLE",
+        "reason_codes": [
+          "GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION"
+        ]
+      },
+      {
+        "check": "vocabulary_duplicates",
+        "corrective_actions": [],
+        "critical": true,
+        "details": {
+          "candidate": {
+            "duplicate_gene_count": 0,
+            "duplicate_genes": [],
+            "duplicate_normalized_count": 0,
+            "duplicate_normalized_genes": [],
+            "empty_entries": 0,
+            "entries": 1838,
+            "gene_entries": 1838,
+            "invalid_for_namespace": [],
+            "invalid_for_namespace_count": 0,
+            "namespace": "symbol",
+            "namespace_recorded": "symbol",
+            "normalized_genes_sha256": "redacted_e2c43eeb78313fa11a737ad3f25d7285",
+            "special_tokens": 0,
+            "unique_genes": 1838,
+            "unique_normalized_genes": 1838
+          }
+        },
+        "findings": [
+          "Duplicate gene identifiers cannot be ruled out without both gene lists."
+        ],
+        "missing_information": [
+          "checkpoint_vocabulary_list"
+        ],
+        "outcome": "UNKNOWN",
+        "reason_codes": [
+          "DUPLICATE_CHECK_INCOMPLETE"
+        ]
+      },
+      {
+        "check": "vocabulary_version",
+        "corrective_actions": [
+          "Supply the vocabulary version and file digest from the checkpoint source."
+        ],
+        "critical": true,
+        "details": {
+          "contract_vocabulary_size": 36574,
+          "contract_vocabulary_version": "perturblab/scgpt-blood vocab.json revision f750d986",
+          "supplied_vocabulary_entries": null,
+          "supplied_vocabulary_version": null
+        },
+        "findings": [
+          "Vocabulary version compatibility cannot be established from the recorded values."
+        ],
+        "missing_information": [
+          "supplied_vocabulary_version"
+        ],
+        "outcome": "UNKNOWN",
+        "reason_codes": [
+          "VOCABULARY_VERSION_UNESTABLISHED"
+        ]
+      },
+      {
+        "check": "vocabulary_overlap",
+        "corrective_actions": [
+          "Supply candidate gene identifiers and the local checkpoint vocabulary list."
+        ],
+        "critical": true,
+        "findings": [
+          "Exact vocabulary overlap cannot be computed without both gene lists."
+        ],
+        "missing_information": [
+          "checkpoint_vocabulary_list"
+        ],
+        "outcome": "UNKNOWN",
+        "reason_codes": [
+          "VOCABULARY_OVERLAP_UNESTABLISHED"
+        ]
+      },
+      {
+        "check": "architecture_config",
+        "corrective_actions": [
+          "Supply local checkpoint config JSON metadata. Weights and code are not loaded."
+        ],
+        "critical": true,
+        "details": {
+          "architecture_basis": "none",
+          "config_expectations": {
+            "hidden_size": 512,
+            "max_sequence_length": 1200,
+            "vocab_size": 36574
+          },
+          "config_mismatches": {},
+          "config_observed": {
+            "hidden_size": null,
+            "max_sequence_length": null,
+            "vocab_size": null
+          },
+          "contract_architecture": "12 transformer layers, 8 heads, embedding 512, feedforward 512, vocab 36574, max length 1200",
+          "observed_architecture": null
+        },
+        "findings": [
+          "Architecture compatibility cannot be established from contract metadata alone.",
+          "No observed checkpoint config metadata was supplied."
+        ],
+        "missing_information": [
+          "observed_checkpoint_architecture",
+          "observed_checkpoint_config"
+        ],
+        "outcome": "UNKNOWN",
+        "reason_codes": [
+          "ARCHITECTURE_UNVERIFIED",
+          "CHECKPOINT_CONFIG_UNAVAILABLE"
+        ]
+      },
+      {
+        "check": "dimensionality",
+        "corrective_actions": [
+          "Supply checkpoint config metadata or the declared embedding dimension from source evidence."
+        ],
+        "critical": true,
+        "details": {
+          "contract_dimension": 512,
+          "observed_dimension": null
+        },
+        "findings": [
+          "Dimensionality compatibility cannot be established from contract metadata alone."
+        ],
+        "missing_information": [
+          "observed_embedding_dimension"
+        ],
+        "outcome": "UNKNOWN",
+        "reason_codes": [
+          "EMBEDDING_DIMENSION_UNESTABLISHED"
+        ]
+      },
+      {
+        "check": "preprocessing",
+        "corrective_actions": [
+          "Record candidate input scale and preprocessing steps from source evidence."
+        ],
+        "critical": true,
+        "details": {
+          "candidate_input_scale": null,
+          "expected_input_scale": "quantile_binned_log1p"
+        },
+        "findings": [
+          "Preprocessing compatibility cannot be established. Input scale is never inferred from count values."
+        ],
+        "missing_information": [
+          "candidate.input_scale",
+          "candidate.preprocessing_steps"
+        ],
+        "outcome": "UNKNOWN",
+        "reason_codes": [
+          "PREPROCESSING_CONTRACT_UNESTABLISHED"
+        ]
+      },
+      {
+        "check": "checkpoint_identity",
+        "corrective_actions": [
+          "Supply a local checkpoint file to hash or a pinned checkpoint digest and version from source evidence."
+        ],
+        "critical": true,
+        "details": {
+          "contract_checkpoint_sha256": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+          "contract_model_version": "perturblab/scgpt-blood revision f750d986",
+          "identity_basis": "none",
+          "observed_checkpoint_sha256": null,
+          "observed_model_version": null
+        },
+        "findings": [
+          "Checkpoint identity cannot be established from a model name alone."
+        ],
+        "missing_information": [
+          "observed_checkpoint_sha256",
+          "observed_model_version"
+        ],
+        "outcome": "UNKNOWN",
+        "reason_codes": [
+          "CHECKPOINT_IDENTITY_UNESTABLISHED",
+          "CHECKPOINT_VERSION_UNESTABLISHED"
+        ]
+      }
+    ],
+    "comparison_basis": "observed_checkpoint_metadata",
+    "corrective_actions": [
+      "Supply the local checkpoint vocabulary file for exact overlap.",
+      "Supply the vocabulary version and file digest from the checkpoint source.",
+      "Supply candidate gene identifiers and the local checkpoint vocabulary list.",
+      "Supply local checkpoint config JSON metadata. Weights and code are not loaded.",
+      "Supply checkpoint config metadata or the declared embedding dimension from source evidence.",
+      "Record candidate input scale and preprocessing steps from source evidence.",
+      "Supply a local checkpoint file to hash or a pinned checkpoint digest and version from source evidence."
+    ],
+    "downloads_used": false,
+    "meaning": "COMPATIBLE requires every critical metadata check to pass on comparable values. Metadata existing alone is UNKNOWN.",
+    "metadata_only": true,
+    "missing_information": [
+      "candidate.input_scale",
+      "candidate.preprocessing_steps",
+      "checkpoint_vocabulary_list",
+      "observed_checkpoint_architecture",
+      "observed_checkpoint_config",
+      "observed_checkpoint_sha256",
+      "observed_embedding_dimension",
+      "observed_model_version",
+      "supplied_vocabulary_version"
+    ],
+    "outcome": "UNKNOWN",
+    "reason_codes": [
+      "ARCHITECTURE_UNVERIFIED",
+      "CHECKPOINT_CONFIG_UNAVAILABLE",
+      "CHECKPOINT_IDENTITY_UNESTABLISHED",
+      "CHECKPOINT_VERSION_UNESTABLISHED",
+      "DUPLICATE_CHECK_INCOMPLETE",
+      "EMBEDDING_DIMENSION_UNESTABLISHED",
+      "GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION",
+      "PREPROCESSING_CONTRACT_UNESTABLISHED",
+      "VOCABULARY_LIST_UNAVAILABLE",
+      "VOCABULARY_OVERLAP_UNESTABLISHED",
+      "VOCABULARY_VERSION_UNESTABLISHED"
+    ],
+    "schema_version": "1.0",
+    "status": "UNKNOWN",
+    "untrusted_code_executed": false,
+    "vocabulary_overlap": {},
+    "weights_loaded": false
+  },
+  "evidence_integrity": {
+    "corrective_actions": [],
+    "counts": {
+      "INVALID": 0,
+      "MISSING": 0,
+      "UNVERIFIED": 0,
+      "VERIFIED": 2
+    },
+    "digest_meaning": "SHA-256 proves integrity against the recorded digest, not truth of the contents.",
+    "independently_verified": true,
+    "items": [
+      {
+        "corrective_actions": [],
+        "expected_sha256": "9b3ad7670389d2c5e9087a5077ae66ada8622d3c5c227a82f967b20e5376d4f7",
+        "missing_provenance_fields": [],
+        "observed_sha256": "9b3ad7670389d2c5e9087a5077ae66ada8622d3c5c227a82f967b20e5376d4f7",
+        "provenance": {
+          "checkpoint_id": "scgpt-blood",
+          "created_at": "2026-12-25T05:05:41.971225Z",
+          "dataset_id": "local-cohort:redacted_8687a27bbf69ed2f4a35f3c4aff3acdc",
+          "digest_origin": "computed_by_framework",
+          "ref": "candidate_manifest.json",
+          "schema_version": "1.0",
+          "sha256": "9b3ad7670389d2c5e9087a5077ae66ada8622d3c5c227a82f967b20e5376d4f7",
+          "software_name": "cellboundary.inspect",
+          "software_version": "1.1",
+          "source_identity": "cellboundary inspect metadata only"
+        },
+        "reason_codes": [
+          "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES"
+        ],
+        "ref": "candidate_manifest.json",
+        "status": "VERIFIED",
+        "verification_basis": "independent_recomputation"
+      },
+      {
+        "corrective_actions": [],
+        "expected_sha256": "b073cbe8e8440bead4c626352b019dfc150f15b97ed518ed9eed6d03473cddd8",
+        "missing_provenance_fields": [],
+        "observed_sha256": "b073cbe8e8440bead4c626352b019dfc150f15b97ed518ed9eed6d03473cddd8",
+        "provenance": {
+          "checkpoint_id": "scgpt-blood",
+          "created_at": "2026-12-25T05:05:41.971225Z",
+          "dataset_id": "local-cohort:redacted_8687a27bbf69ed2f4a35f3c4aff3acdc",
+          "digest_origin": "computed_by_framework",
+          "ref": "checkpoint_contract_manifest.json",
+          "schema_version": "1.0",
+          "sha256": "b073cbe8e8440bead4c626352b019dfc150f15b97ed518ed9eed6d03473cddd8",
+          "software_name": "cellboundary.inspect",
+          "software_version": "1.1",
+          "source_identity": "cellboundary inspect metadata only"
+        },
+        "reason_codes": [
+          "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES"
+        ],
+        "ref": "checkpoint_contract_manifest.json",
+        "status": "VERIFIED",
+        "verification_basis": "independent_recomputation"
+      }
+    ],
+    "reason_codes": [
+      "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES"
+    ],
+    "schema_version": "1.0",
+    "self_reported": false,
+    "status": "VERIFIED",
+    "verification_basis": "independent_recomputation"
+  },
+  "framework": {
+    "name": "cellboundary.transfer_preflight",
+    "version": "1.3"
+  },
   "gates": [
     {
       "corrective_actions": [
         "Supply the missing fields from source evidence before claiming compatibility."
       ],
-      "evidence_refs": [],
+      "critical": true,
+      "details": {
+        "operation_kind": "checkpoint_to_cohort"
+      },
+      "evidence_refs": [
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
+      ],
       "evidence_refs_by_side": {
-        "candidate": [],
-        "reference": []
+        "candidate": [
+          "candidate_manifest.json"
+        ],
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
       },
       "findings": [
         "Required provenance fields are missing and remain UNKNOWN."
@@ -15,62 +382,92 @@
       "gate": "manifest_completeness",
       "missing_information": [
         "candidate.cells.donor_ids",
+        "candidate.dataset.assay",
+        "candidate.dataset.chemistry",
+        "candidate.dataset.genome_build",
         "candidate.dataset.id",
         "candidate.dataset.organism",
         "candidate.dataset.provenance",
+        "candidate.dataset.taxon_id",
+        "candidate.dataset.tissue",
         "candidate.dataset.version",
         "candidate.genes.vocabulary_version",
         "candidate.labels.definitions",
         "candidate.labels.vocabulary",
         "candidate.preprocessing.input_scale",
         "candidate.preprocessing.steps",
-        "reference.cells.donor_ids",
-        "reference.dataset.id",
-        "reference.dataset.organism",
-        "reference.dataset.provenance",
-        "reference.dataset.version",
-        "reference.genes.ids",
-        "reference.labels.definitions",
-        "reference.labels.vocabulary"
+        "reference.dataset.genome_build",
+        "reference.dataset.taxon_id",
+        "reference.genes.ids"
+      ],
+      "reason_codes": [
+        "CRITICAL_INFORMATION_MISSING",
+        "MANIFEST_COMPLETENESS_UNKNOWN"
       ],
       "result": "UNKNOWN"
     },
     {
-      "corrective_actions": [],
-      "evidence_refs": [],
+      "corrective_actions": [
+        "Record verified cell and donor identifiers for both artifacts and align artifacts by that identity before reuse."
+      ],
+      "critical": true,
+      "evidence_refs": [
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
+      ],
       "evidence_refs_by_side": {
-        "candidate": [],
-        "reference": []
+        "candidate": [
+          "candidate_manifest.json"
+        ],
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
       },
       "findings": [
         "Cell identity cannot be established."
       ],
       "gate": "cell_identity",
       "missing_information": [
-        "candidate.cells.donor_ids",
-        "reference.cells.donor_ids"
+        "candidate.cells.donor_ids"
+      ],
+      "reason_codes": [
+        "CELL_IDENTITY_UNKNOWN",
+        "CRITICAL_INFORMATION_MISSING"
       ],
       "result": "UNKNOWN"
     },
     {
       "corrective_actions": [
-        "Record namespace, vocabulary version and explicit gene identifiers with mapping provenance."
+        "Record namespace, vocabulary version, panel provenance and recorded coverage bound from source evidence."
       ],
-      "details": {},
-      "evidence_refs": [],
+      "critical": true,
+      "details": {
+        "operation_kind": "checkpoint_to_cohort"
+      },
+      "evidence_refs": [
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
+      ],
       "evidence_refs_by_side": {
-        "candidate": [],
-        "reference": []
+        "candidate": [
+          "candidate_manifest.json"
+        ],
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
       },
       "findings": [
-        "Gene identity or vocabulary evidence is incomplete."
+        "Gene identity, panel provenance or measured coverage evidence is incomplete. A subset panel alone is not a failure."
       ],
       "gate": "gene_vocabulary",
       "missing_information": [
         "candidate.genes.unresolved_mappings",
         "candidate.genes.vocabulary_version",
-        "reference.genes.ids",
-        "reference.genes.unresolved_mappings"
+        "reference.genes.ids"
+      ],
+      "reason_codes": [
+        "CRITICAL_INFORMATION_MISSING",
+        "GENE_VOCABULARY_UNKNOWN"
       ],
       "result": "UNKNOWN"
     },
@@ -78,16 +475,24 @@
       "corrective_actions": [
         "Record the exact input scale and preprocessing steps from source evidence."
       ],
+      "critical": true,
       "details": {
         "values": {
           "candidate": null,
           "reference": "quantile_binned_log1p"
         }
       },
-      "evidence_refs": [],
+      "evidence_refs": [
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
+      ],
       "evidence_refs_by_side": {
-        "candidate": [],
-        "reference": []
+        "candidate": [
+          "candidate_manifest.json"
+        ],
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
       },
       "findings": [
         "Input scale is missing or not a recognised documented scale. No transformation was inferred."
@@ -96,211 +501,322 @@
       "missing_information": [
         "candidate.preprocessing.input_scale"
       ],
-      "result": "UNKNOWN"
-    },
-    {
-      "corrective_actions": [],
-      "evidence_refs": [],
-      "evidence_refs_by_side": {
-        "candidate": [],
-        "reference": []
-      },
-      "findings": [
-        "Checkpoint identity cannot be established from model names alone."
-      ],
-      "gate": "checkpoint",
-      "missing_information": [
-        "candidate.preprocessing.steps"
+      "reason_codes": [
+        "CRITICAL_INFORMATION_MISSING",
+        "INPUT_SCALE_UNKNOWN"
       ],
       "result": "UNKNOWN"
     },
     {
       "corrective_actions": [
-        "Report truncation burden and stability, use a validated longer context route, or restrict conclusions."
+        "Record the full checkpoint contract from source evidence and use the same verified checkpoint contract for direct comparison or state a bounded pipeline comparison."
       ],
+      "critical": true,
       "details": {
-        "candidate": {
-          "rule": "detected genes per cell above sequence limit from selected metadata column",
-          "sequence_limit": 1199,
-          "total_cells": 2638,
-          "truncated_cells": 240
-        },
-        "reference": {
-          "label_flip_cells": 0,
-          "rule": "detected genes per cell above sequence limit from selected metadata column",
-          "sequence_limit": 1199,
-          "total_cells": 2638,
-          "truncated_cells": 0
-        }
+        "operation_kind": "checkpoint_to_cohort"
       },
       "evidence_refs": [
-        "inspect_record.json"
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
       ],
       "evidence_refs_by_side": {
         "candidate": [
-          "inspect_record.json"
+          "candidate_manifest.json"
         ],
-        "reference": []
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
       },
       "findings": [
-        "candidate records 240 truncated cells.",
-        "Truncation information loss is present and must bound reuse."
+        "Checkpoint contract identity cannot be established from model names alone."
+      ],
+      "gate": "checkpoint",
+      "missing_information": [
+        "candidate.preprocessing.parameters",
+        "candidate.preprocessing.steps",
+        "reference.model.label_vocabulary",
+        "reference.preprocessing.parameters"
+      ],
+      "reason_codes": [
+        "CHECKPOINT_UNKNOWN",
+        "CRITICAL_INFORMATION_MISSING"
+      ],
+      "result": "UNKNOWN"
+    },
+    {
+      "corrective_actions": [
+        "Record sequence limit, truncation rule, truncated cells, total cells and label flip cells from source evidence, or restrict conclusions for truncation burden."
+      ],
+      "critical": true,
+      "details": {
+        "candidate": {
+          "measurement_basis": "upper_bound_pre_vocabulary",
+          "rule": "detected genes per cell above sequence limit from selected metadata column",
+          "sequence_limit": 1199,
+          "total_cells": 2638,
+          "truncated_cells": 240,
+          "truncated_fraction": 0.09097801364670205
+        },
+        "operation_kind": "checkpoint_to_cohort",
+        "reference": {
+          "sequence_limit": 1199
+        }
+      },
+      "evidence_refs": [
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
+      ],
+      "evidence_refs_by_side": {
+        "candidate": [
+          "candidate_manifest.json"
+        ],
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
+      },
+      "findings": [
+        "candidate truncation exposure is 240 of 2638 cells above the sequence limit before vocabulary mapping. That is an upper bound on exposure, not measured truncation, so it caps at UNKNOWN. Recorded label flips, if any, are judged as measured harm."
       ],
       "gate": "truncation",
       "missing_information": [
-        "candidate.truncation.label_flip_cells"
+        "candidate.truncation.label_flip_cells",
+        "candidate.truncation.measured_after_vocabulary_mapping"
       ],
-      "result": "FAIL"
+      "reason_codes": [
+        "CRITICAL_INFORMATION_MISSING",
+        "TRUNCATION_UNKNOWN"
+      ],
+      "result": "UNKNOWN"
     },
     {
-      "corrective_actions": [],
+      "corrective_actions": [
+        "Record label vocabulary, definitions, mapping version, excluded and unlisted labels, and use a versioned complete label map."
+      ],
+      "critical": true,
       "details": {
         "candidate": {
+          "counts": null,
           "excluded_labels": [],
           "unlisted_labels": [],
           "vocabulary_size": null
         },
-        "reference": {
-          "excluded_labels": [],
-          "unlisted_labels": [],
-          "vocabulary_size": null
-        }
+        "operation_kind": "checkpoint_to_cohort"
       },
-      "evidence_refs": [],
+      "evidence_refs": [
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
+      ],
       "evidence_refs_by_side": {
-        "candidate": [],
-        "reference": []
+        "candidate": [
+          "candidate_manifest.json"
+        ],
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
       },
       "findings": [
-        "Label semantics cannot be established from names alone."
+        "Label semantics cannot be established from names alone. Ontology identifiers, annotation provenance and per label counts are required."
       ],
       "gate": "label_compatibility",
       "missing_information": [
+        "candidate.labels.annotation_provenance",
+        "candidate.labels.counts",
         "candidate.labels.definitions",
         "candidate.labels.excluded",
         "candidate.labels.mapping_version",
+        "candidate.labels.ontology_ids",
         "candidate.labels.unlisted",
         "candidate.labels.vocabulary",
-        "reference.labels.definitions",
-        "reference.labels.excluded",
-        "reference.labels.mapping_version",
-        "reference.labels.unlisted",
-        "reference.labels.vocabulary"
+        "reference.model.label_vocabulary"
+      ],
+      "reason_codes": [
+        "CRITICAL_INFORMATION_MISSING",
+        "LABEL_COMPATIBILITY_UNKNOWN"
       ],
       "result": "UNKNOWN"
     },
     {
-      "corrective_actions": [],
-      "evidence_refs": [],
+      "corrective_actions": [
+        "Record whether rejection or abstention is supported and the method used, or state that novel and unsupported states are forced into known classes."
+      ],
+      "critical": true,
+      "evidence_refs": [
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
+      ],
       "evidence_refs_by_side": {
-        "candidate": [],
-        "reference": []
+        "candidate": [
+          "candidate_manifest.json"
+        ],
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
       },
       "findings": [
-        "Rejection behaviour cannot be established."
+        "Rejection behaviour cannot be established from a method name. Measured coverage and accepted error against recorded bounds with materiality floors are required."
       ],
       "gate": "label_rejection",
       "missing_information": [
-        "candidate.labels.rejection.supported",
-        "reference.labels.rejection.supported"
+        "candidate.labels.rejection.supported"
+      ],
+      "reason_codes": [
+        "CRITICAL_INFORMATION_MISSING",
+        "LABEL_REJECTION_UNKNOWN"
       ],
       "result": "UNKNOWN"
     },
     {
-      "corrective_actions": [],
-      "details": {},
-      "evidence_refs": [],
+      "corrective_actions": [
+        "Record cell, donor and train and test partition identifiers and rebuild partitions with donor separation before claiming held out evaluation."
+      ],
+      "critical": true,
+      "details": {
+        "operation_kind": "checkpoint_to_cohort"
+      },
+      "evidence_refs": [
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
+      ],
       "evidence_refs_by_side": {
-        "candidate": [],
-        "reference": []
+        "candidate": [
+          "candidate_manifest.json"
+        ],
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
       },
       "findings": [
-        "Donor separation is unverified, not confirmed absent leakage."
+        "Donor separation and fit scope are unverified, not confirmed absent leakage."
       ],
       "gate": "donor_leakage",
       "missing_information": [
+        "candidate.cells.donor_identity_basis",
+        "candidate.cells.donor_identity_namespace",
         "candidate.cells.donor_ids",
-        "candidate.cells.partitions.train_and_test",
-        "reference.cells.donor_ids",
-        "reference.cells.partitions.train_and_test"
+        "candidate.cells.fit_scope"
+      ],
+      "reason_codes": [
+        "CRITICAL_INFORMATION_MISSING",
+        "DONOR_LEAKAGE_UNKNOWN"
       ],
       "result": "UNKNOWN"
     },
     {
-      "corrective_actions": [],
+      "corrective_actions": [
+        "Record pretraining overlap status with evidence files inside the evidence base and matching digests, or do not present the result as clean unseen cohort generalisation."
+      ],
+      "critical": true,
       "details": {
         "candidate": {
+          "corpus_name": null,
+          "corpus_version": null,
           "evidence_refs": [],
+          "overlap_level": null,
           "status": "unknown"
         },
-        "reference": {
-          "evidence_refs": [],
-          "status": "unknown"
-        }
+        "operation_kind": "checkpoint_to_cohort"
       },
-      "evidence_refs": [],
+      "evidence_refs": [
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
+      ],
       "evidence_refs_by_side": {
-        "candidate": [],
-        "reference": []
+        "candidate": [
+          "candidate_manifest.json"
+        ],
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
       },
       "findings": [
-        "Pretraining overlap is potential or UNKNOWN. Missing documentation is not evidence of absence."
+        "Pretraining overlap is potential or UNKNOWN. A hashed file alone is not structured corpus evidence, and missing documentation is not evidence of absence."
       ],
       "gate": "pretraining_overlap",
       "missing_information": [
-        "candidate.pretraining_overlap.status",
-        "reference.pretraining_overlap.status"
+        "candidate.pretraining_overlap.status"
+      ],
+      "reason_codes": [
+        "CRITICAL_INFORMATION_MISSING",
+        "PRETRAINING_OVERLAP_UNKNOWN"
       ],
       "result": "UNKNOWN"
     },
     {
-      "corrective_actions": [],
+      "corrective_actions": [
+        "Record batch and group fields with crossed batch by group counts, or restrict claims to descriptive association."
+      ],
+      "critical": true,
       "details": {
         "candidate": {},
-        "reference": {}
+        "operation_kind": "checkpoint_to_cohort"
       },
-      "evidence_refs": [],
+      "evidence_refs": [
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
+      ],
       "evidence_refs_by_side": {
-        "candidate": [],
-        "reference": []
+        "candidate": [
+          "candidate_manifest.json"
+        ],
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
       },
       "findings": [
-        "Batch and confounder structure is not fully crossed in recorded counts."
+        "Batch and confounder structure is not fully crossed in recorded counts for the stated claim scope."
       ],
       "gate": "batch_confounders",
       "missing_information": [
+        "candidate.batch.batch_by_donor",
         "candidate.batch.batch_by_group",
+        "candidate.batch.batch_by_label",
         "candidate.batch.batch_field",
-        "candidate.batch.group_field",
-        "reference.batch.batch_by_group",
-        "reference.batch.batch_field",
-        "reference.batch.group_field"
+        "candidate.batch.claim_scope",
+        "candidate.batch.group_field"
+      ],
+      "reason_codes": [
+        "BATCH_CONFOUNDERS_UNKNOWN",
+        "CRITICAL_INFORMATION_MISSING"
       ],
       "result": "UNKNOWN"
     },
     {
-      "corrective_actions": [],
+      "corrective_actions": [
+        "Record repeat stability evidence across at least two replicates with exact equality or a recorded tolerance and basis, and report instability."
+      ],
+      "critical": true,
       "details": {
         "candidate": {},
-        "reference": {}
+        "operation_kind": "checkpoint_to_cohort"
       },
-      "evidence_refs": [],
+      "evidence_refs": [
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
+      ],
       "evidence_refs_by_side": {
-        "candidate": [],
-        "reference": []
+        "candidate": [
+          "candidate_manifest.json"
+        ],
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
       },
       "findings": [
-        "Prediction or embedding stability cannot be established. No tolerance was invented."
+        "Prediction or embedding stability cannot be established. A recognised perturbation, recorded flip bound with a materiality cap and bounded tolerance are required. Exact determinism alone is a software check."
       ],
       "gate": "stability",
       "missing_information": [
-        "candidate.stability",
-        "reference.stability"
+        "candidate.stability"
+      ],
+      "reason_codes": [
+        "CRITICAL_INFORMATION_MISSING",
+        "STABILITY_UNKNOWN"
       ],
       "result": "UNKNOWN"
     },
     {
       "corrective_actions": [],
+      "critical": true,
       "details": {
         "candidate": {
           "kind": "expression_matrix",
@@ -309,101 +825,350 @@
             1838
           ]
         },
-        "reference": {
-          "kind": "embedding",
-          "shape": [
-            2638,
-            512
-          ]
-        }
+        "operation_kind": "checkpoint_to_cohort",
+        "reference": {}
       },
       "evidence_refs": [
-        "inspect_record.json"
+        "candidate_manifest.json",
+        "checkpoint_contract_manifest.json"
       ],
       "evidence_refs_by_side": {
         "candidate": [
-          "inspect_record.json"
+          "candidate_manifest.json"
         ],
-        "reference": []
+        "reference": [
+          "checkpoint_contract_manifest.json"
+        ]
       },
       "findings": [
-        "Recorded artifact kind and shape are compatible with the named operation.",
-        "Gate evidence is not recorded for both artifacts, so PASS is blocked. Evidence from one artifact does not cover the other."
+        "Recorded artifact kind and shape are compatible with the named operation."
       ],
       "gate": "artifact_compatibility",
-      "missing_information": [
-        "reference.gate_evidence.artifact_compatibility"
+      "missing_information": [],
+      "reason_codes": [
+        "ARTIFACT_COMPATIBILITY_PASS"
       ],
-      "result": "UNKNOWN"
+      "result": "PASS"
     }
   ],
+  "generated_at": "2026-12-25T05:05:41.971225Z",
+  "identities": {
+    "candidate": {
+      "artifact_id": "redacted_61bf4ad874fc3e406bd6a4c2923e99c1",
+      "checkpoint_id": null,
+      "checkpoint_sha256": null,
+      "checkpoint_version": null,
+      "dataset_id": null,
+      "dataset_version": null,
+      "manifest_schema_version": "1.1",
+      "organism": null
+    },
+    "reference": {
+      "artifact_id": "scgpt-blood-contract",
+      "checkpoint_id": "scgpt-blood",
+      "checkpoint_sha256": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+      "checkpoint_version": "perturblab/scgpt-blood revision f750d986",
+      "dataset_id": null,
+      "dataset_version": null,
+      "manifest_schema_version": "1.1",
+      "organism": "human"
+    }
+  },
   "inputs": {
-    "candidate_artifact_id": "pbmc3k_cellxgene_example",
+    "candidate_artifact_id": "redacted_61bf4ad874fc3e406bd6a4c2923e99c1",
     "input_hashes": {
-      "candidate_manifest": "b5b7b38ac41b07665e64778b0fae9af15f375b311ba201116383708e7043c7e4",
-      "reference_manifest": "428620a9ad0f009d0eabfdf6a9f73d26f9899a300e26a954131892474c438c8e"
+      "candidate_manifest": "9b3ad7670389d2c5e9087a5077ae66ada8622d3c5c227a82f967b20e5376d4f7",
+      "reference_manifest": "b073cbe8e8440bead4c626352b019dfc150f15b97ed518ed9eed6d03473cddd8"
     },
     "reference_artifact_id": "scgpt-blood-contract"
   },
   "missing_information": [
+    "candidate.batch.batch_by_donor",
     "candidate.batch.batch_by_group",
+    "candidate.batch.batch_by_label",
     "candidate.batch.batch_field",
+    "candidate.batch.claim_scope",
     "candidate.batch.group_field",
+    "candidate.cells.donor_identity_basis",
+    "candidate.cells.donor_identity_namespace",
     "candidate.cells.donor_ids",
-    "candidate.cells.partitions.train_and_test",
+    "candidate.cells.fit_scope",
+    "candidate.dataset.assay",
+    "candidate.dataset.chemistry",
+    "candidate.dataset.genome_build",
     "candidate.dataset.id",
     "candidate.dataset.organism",
     "candidate.dataset.provenance",
+    "candidate.dataset.taxon_id",
+    "candidate.dataset.tissue",
     "candidate.dataset.version",
     "candidate.genes.unresolved_mappings",
     "candidate.genes.vocabulary_version",
+    "candidate.labels.annotation_provenance",
+    "candidate.labels.counts",
     "candidate.labels.definitions",
     "candidate.labels.excluded",
     "candidate.labels.mapping_version",
+    "candidate.labels.ontology_ids",
     "candidate.labels.rejection.supported",
     "candidate.labels.unlisted",
     "candidate.labels.vocabulary",
     "candidate.preprocessing.input_scale",
+    "candidate.preprocessing.parameters",
     "candidate.preprocessing.steps",
     "candidate.pretraining_overlap.status",
     "candidate.stability",
     "candidate.truncation.label_flip_cells",
-    "reference.batch.batch_by_group",
-    "reference.batch.batch_field",
-    "reference.batch.group_field",
-    "reference.cells.donor_ids",
-    "reference.cells.partitions.train_and_test",
-    "reference.dataset.id",
-    "reference.dataset.organism",
-    "reference.dataset.provenance",
-    "reference.dataset.version",
-    "reference.gate_evidence.artifact_compatibility",
+    "candidate.truncation.measured_after_vocabulary_mapping",
+    "reference.dataset.genome_build",
+    "reference.dataset.taxon_id",
     "reference.genes.ids",
-    "reference.genes.unresolved_mappings",
-    "reference.labels.definitions",
-    "reference.labels.excluded",
-    "reference.labels.mapping_version",
-    "reference.labels.rejection.supported",
-    "reference.labels.unlisted",
-    "reference.labels.vocabulary",
-    "reference.pretraining_overlap.status",
-    "reference.stability"
+    "reference.model.label_vocabulary",
+    "reference.preprocessing.parameters"
   ],
-  "operation": "bounded_pipeline_comparison",
-  "overall_disposition": "FAIL",
-  "reproducibility": {
-    "deterministic_run_id": "sha256 of canonical manifests, operation, input hashes, engine and schema versions and resolved pretraining evidence content hashes",
-    "engine": "cellboundary.transfer_preflight",
-    "engine_version": "1.2",
-    "foundation_inference_run": false,
-    "network_used": false,
-    "schema_version": "1.2"
+  "operation": "checkpoint_to_cohort",
+  "overall_disposition": "UNKNOWN",
+  "reason_codes": [
+    "ARCHITECTURE_UNVERIFIED",
+    "ARTIFACT_COMPATIBILITY_PASS",
+    "BATCH_CONFOUNDERS_UNKNOWN",
+    "CELL_IDENTITY_UNKNOWN",
+    "CHECKPOINT_CONFIG_UNAVAILABLE",
+    "CHECKPOINT_IDENTITY_UNESTABLISHED",
+    "CHECKPOINT_UNKNOWN",
+    "CHECKPOINT_VERSION_UNESTABLISHED",
+    "CRITICAL_INFORMATION_MISSING",
+    "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES",
+    "DONOR_LEAKAGE_UNKNOWN",
+    "DUPLICATE_CHECK_INCOMPLETE",
+    "EMBEDDING_DIMENSION_UNESTABLISHED",
+    "GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION",
+    "GENE_VOCABULARY_UNKNOWN",
+    "INPUT_SCALE_UNKNOWN",
+    "LABEL_COMPATIBILITY_UNKNOWN",
+    "LABEL_REJECTION_UNKNOWN",
+    "MANIFEST_COMPLETENESS_UNKNOWN",
+    "OVERALL_UNKNOWN",
+    "PREPROCESSING_CONTRACT_UNESTABLISHED",
+    "PRETRAINING_OVERLAP_UNKNOWN",
+    "STABILITY_UNKNOWN",
+    "TRUNCATION_UNKNOWN",
+    "VOCABULARY_LIST_UNAVAILABLE",
+    "VOCABULARY_OVERLAP_UNESTABLISHED",
+    "VOCABULARY_VERSION_UNESTABLISHED"
+  ],
+  "report_quality": {
+    "checkpoint_compatibility_status": "UNKNOWN",
+    "checkpoint_identities": {
+      "candidate": {
+        "checkpoint_id": null,
+        "checkpoint_sha256": null,
+        "checkpoint_version": null
+      },
+      "reference": {
+        "checkpoint_id": "scgpt-blood",
+        "checkpoint_sha256": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+        "checkpoint_version": "perturblab/scgpt-blood revision f750d986"
+      }
+    },
+    "corrective_actions": [
+      "Supply the missing fields from source evidence before claiming compatibility.",
+      "Record verified cell and donor identifiers for both artifacts and align artifacts by that identity before reuse.",
+      "Record namespace, vocabulary version, panel provenance and recorded coverage bound from source evidence.",
+      "Record the exact input scale and preprocessing steps from source evidence.",
+      "Record the full checkpoint contract from source evidence and use the same verified checkpoint contract for direct comparison or state a bounded pipeline comparison.",
+      "Record sequence limit, truncation rule, truncated cells, total cells and label flip cells from source evidence, or restrict conclusions for truncation burden.",
+      "Record label vocabulary, definitions, mapping version, excluded and unlisted labels, and use a versioned complete label map.",
+      "Record whether rejection or abstention is supported and the method used, or state that novel and unsupported states are forced into known classes.",
+      "Record cell, donor and train and test partition identifiers and rebuild partitions with donor separation before claiming held out evaluation.",
+      "Record pretraining overlap status with evidence files inside the evidence base and matching digests, or do not present the result as clean unseen cohort generalisation.",
+      "Record batch and group fields with crossed batch by group counts, or restrict claims to descriptive association.",
+      "Record repeat stability evidence across at least two replicates with exact equality or a recorded tolerance and basis, and report instability.",
+      "Supply the local checkpoint vocabulary file for exact overlap.",
+      "Supply the vocabulary version and file digest from the checkpoint source.",
+      "Supply candidate gene identifiers and the local checkpoint vocabulary list.",
+      "Supply local checkpoint config JSON metadata. Weights and code are not loaded.",
+      "Supply checkpoint config metadata or the declared embedding dimension from source evidence.",
+      "Record candidate input scale and preprocessing steps from source evidence.",
+      "Supply a local checkpoint file to hash or a pinned checkpoint digest and version from source evidence."
+    ],
+    "critical_failed_gates": [],
+    "critical_gates": [
+      "manifest_completeness",
+      "cell_identity",
+      "gene_vocabulary",
+      "input_scale",
+      "checkpoint",
+      "truncation",
+      "label_compatibility",
+      "label_rejection",
+      "donor_leakage",
+      "pretraining_overlap",
+      "batch_confounders",
+      "stability",
+      "artifact_compatibility"
+    ],
+    "critical_unknown_gates": [
+      "manifest_completeness",
+      "cell_identity",
+      "gene_vocabulary",
+      "input_scale",
+      "checkpoint",
+      "truncation",
+      "label_compatibility",
+      "label_rejection",
+      "donor_leakage",
+      "pretraining_overlap",
+      "batch_confounders",
+      "stability"
+    ],
+    "dataset_identities": {
+      "candidate": {
+        "dataset_id": null,
+        "dataset_version": null,
+        "organism": null
+      },
+      "reference": {
+        "dataset_id": null,
+        "dataset_version": null,
+        "organism": "human"
+      }
+    },
+    "evidence_status": "VERIFIED",
+    "evidence_verification_basis": "independent_recomputation",
+    "framework_name": "cellboundary.transfer_preflight",
+    "framework_version": "1.3",
+    "gate_counts": {
+      "FAIL": 0,
+      "PASS": 1,
+      "UNKNOWN": 12
+    },
+    "generated_at": "2026-12-25T05:05:41.971225Z",
+    "migration": {
+      "current_report_schema_version": "1.3",
+      "legacy_report_schema_versions_supported": [
+        "1.0",
+        "1.1",
+        "1.2"
+      ],
+      "manifest_schema_versions_supported": [
+        "1.0",
+        "1.1"
+      ],
+      "migrated_from": null
+    },
+    "missing_critical_information": [
+      "candidate.batch.batch_by_donor",
+      "candidate.batch.batch_by_group",
+      "candidate.batch.batch_by_label",
+      "candidate.batch.batch_field",
+      "candidate.batch.claim_scope",
+      "candidate.batch.group_field",
+      "candidate.cells.donor_identity_basis",
+      "candidate.cells.donor_identity_namespace",
+      "candidate.cells.donor_ids",
+      "candidate.cells.fit_scope",
+      "candidate.dataset.assay",
+      "candidate.dataset.chemistry",
+      "candidate.dataset.genome_build",
+      "candidate.dataset.id",
+      "candidate.dataset.organism",
+      "candidate.dataset.provenance",
+      "candidate.dataset.taxon_id",
+      "candidate.dataset.tissue",
+      "candidate.dataset.version",
+      "candidate.genes.unresolved_mappings",
+      "candidate.genes.vocabulary_version",
+      "candidate.labels.annotation_provenance",
+      "candidate.labels.counts",
+      "candidate.labels.definitions",
+      "candidate.labels.excluded",
+      "candidate.labels.mapping_version",
+      "candidate.labels.ontology_ids",
+      "candidate.labels.rejection.supported",
+      "candidate.labels.unlisted",
+      "candidate.labels.vocabulary",
+      "candidate.preprocessing.input_scale",
+      "candidate.preprocessing.parameters",
+      "candidate.preprocessing.steps",
+      "candidate.pretraining_overlap.status",
+      "candidate.stability",
+      "candidate.truncation.label_flip_cells",
+      "candidate.truncation.measured_after_vocabulary_mapping",
+      "checkpoint.candidate.input_scale",
+      "checkpoint.candidate.preprocessing_steps",
+      "checkpoint.checkpoint_vocabulary_list",
+      "checkpoint.observed_checkpoint_architecture",
+      "checkpoint.observed_checkpoint_config",
+      "checkpoint.observed_checkpoint_sha256",
+      "checkpoint.observed_embedding_dimension",
+      "checkpoint.observed_model_version",
+      "checkpoint.supplied_vocabulary_version",
+      "reference.dataset.genome_build",
+      "reference.dataset.taxon_id",
+      "reference.genes.ids",
+      "reference.model.label_vocabulary",
+      "reference.preprocessing.parameters"
+    ],
+    "overall_disposition": "UNKNOWN",
+    "reason_codes": [
+      "ARCHITECTURE_UNVERIFIED",
+      "ARTIFACT_COMPATIBILITY_PASS",
+      "BATCH_CONFOUNDERS_UNKNOWN",
+      "CELL_IDENTITY_UNKNOWN",
+      "CHECKPOINT_CONFIG_UNAVAILABLE",
+      "CHECKPOINT_IDENTITY_UNESTABLISHED",
+      "CHECKPOINT_UNKNOWN",
+      "CHECKPOINT_VERSION_UNESTABLISHED",
+      "CRITICAL_INFORMATION_MISSING",
+      "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES",
+      "DONOR_LEAKAGE_UNKNOWN",
+      "DUPLICATE_CHECK_INCOMPLETE",
+      "EMBEDDING_DIMENSION_UNESTABLISHED",
+      "GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION",
+      "GENE_VOCABULARY_UNKNOWN",
+      "INPUT_SCALE_UNKNOWN",
+      "LABEL_COMPATIBILITY_UNKNOWN",
+      "LABEL_REJECTION_UNKNOWN",
+      "MANIFEST_COMPLETENESS_UNKNOWN",
+      "OVERALL_UNKNOWN",
+      "PREPROCESSING_CONTRACT_UNESTABLISHED",
+      "PRETRAINING_OVERLAP_UNKNOWN",
+      "STABILITY_UNKNOWN",
+      "TRUNCATION_UNKNOWN",
+      "VOCABULARY_LIST_UNAVAILABLE",
+      "VOCABULARY_OVERLAP_UNESTABLISHED",
+      "VOCABULARY_VERSION_UNESTABLISHED"
+    ],
+    "report_schema_version": "1.3",
+    "reproducibility_status": "PARTIALLY_REPRODUCIBLE",
+    "schema_version": "1.0",
+    "warnings": [
+      "Overall disposition does not conceal individual FAIL or UNKNOWN gates.",
+      "Compatibility on recorded fields is not proof of biological validity.",
+      "No numerical trust score is produced.",
+      "SHA-256 proves integrity against the recorded digest, not truth of the contents.",
+      "Checkpoint compatibility is UNKNOWN."
+    ]
   },
-  "run_id": "32b0a13a3029f5991ca51df55c4ed5c29bd5c25bc3998628dcf9972b3a14f26a",
-  "schema_version": "1.2",
+  "reproducibility": {
+    "deterministic_run_id": "sha256 of canonical manifests, operation, input hashes, engine and schema versions, resolved pretraining evidence content hashes, evidence status and digests, checkpoint status and reason codes, and overall disposition. Generated timestamp is excluded.",
+    "engine": "cellboundary.transfer_preflight",
+    "engine_version": "1.3",
+    "foundation_inference_run": false,
+    "framework_version": "1.3",
+    "generated_at": "2026-12-25T05:05:41.971225Z",
+    "network_used": false,
+    "schema_version": "1.3",
+    "status": "PARTIALLY_REPRODUCIBLE"
+  },
+  "run_id": "f5f295d8af96608855f94ec3ac2e5891c008be3b660c2e3e4ea9bda3e33fcf82",
+  "schema_version": "1.3",
   "warnings": [
     "Overall disposition does not conceal individual FAIL or UNKNOWN gates.",
     "Compatibility on recorded fields is not proof of biological validity.",
-    "No numerical trust score is produced."
+    "No numerical trust score is produced.",
+    "SHA-256 proves integrity against the recorded digest, not truth of the contents.",
+    "Checkpoint compatibility is UNKNOWN."
   ]
 }

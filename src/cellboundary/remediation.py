@@ -9,6 +9,8 @@ report into a grouped, concrete next-step list.
 Only gate names, missing-information field names, and corrective
 actions from the report are shown. Findings, details, and evidence
 references are not echoed, so a redacted report stays redacted.
+Disposition fields come from a sidecar the caller supplies, and
+those fields are shown back to the caller.
 """
 
 from __future__ import annotations
@@ -284,7 +286,7 @@ GATE_RISK: dict[str, dict[str, str]] = {
     "gene_vocabulary": {
         "decision_risk": "Genes outside the checkpoint vocabulary may be silently dropped, so the comparison may not cover the biology claimed.",
         "resolution_source": "evidence file",
-        "priority_action": "Supply the checkpoint vocabulary file.",
+        "priority_action": "Supply the checkpoint vocabulary file from your own copy of the model.",
     },
     "input_scale": {
         "decision_risk": "The artifact may receive inputs on a scale it was not built for, so outputs may be distorted before any comparison starts.",
@@ -400,51 +402,140 @@ def gate_owners(gate: str, missing: list[str]) -> list[dict[str, Any]]:
 
 
 def owner_summary(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """UNKNOWN missing field counts by owner across all gates."""
+    """UNKNOWN missing field counts by owner across all gates.
+
+    The same field can block several gates. missing_fields counts
+    each field once per owner so the queue size is honest.
+    field_mentions keeps the raw per gate total for anyone who
+    wants to see how often fields repeat.
+    """
     counts: dict[str, dict[str, Any]] = {}
+    seen: dict[str, set[str]] = {}
     for item in items:
         for entry in item["owners"]:
             summary = counts.setdefault(entry["owner"], {
                 "owner": entry["owner"],
                 "missing_fields": 0,
+                "unique_missing_fields": 0,
+                "field_mentions": 0,
                 "gates": [],
                 "resolvability": entry["resolvability"],
             })
-            summary["missing_fields"] += len(entry["missing"])
+            fields = seen.setdefault(entry["owner"], set())
+            fields.update(entry["missing"])
+            summary["missing_fields"] = len(fields)
+            summary["unique_missing_fields"] = len(fields)
+            summary["field_mentions"] += len(entry["missing"])
             if item["gate"] not in summary["gates"]:
                 summary["gates"].append(item["gate"])
     return [counts[owner] for owner in OWNER_ORDER if owner in counts]
 
 
-def unknown_disposition(gate: str, dispositions: Any = None,
-                        today: date | None = None) -> dict[str, Any]:
-    """Owner, waiver and expiry for one UNKNOWN gate.
+def _clean_text(value: Any) -> str | None:
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    return None
 
-    A waiver never turns UNKNOWN into PASS. It records who accepted
-    the gap, why, and until when. An expired or undated waiver does
+
+# Fields an approved waiver record must carry. The record binds the
+# acceptance to one artifact, one cohort, one operation and one
+# report, and it separates the person asking from the person
+# approving. Anything missing leaves the gate blocking.
+WAIVER_RECORD_FIELDS = (
+    "owner", "requester", "approver", "waiver_reason", "decided_on",
+    "expiry", "artifact_id", "cohort_id", "operation",
+    "report_run_id",
+)
+
+
+def unknown_disposition(gate: str, dispositions: Any = None,
+                        today: date | None = None,
+                        report: Mapping[str, Any] | None = None,
+                        ) -> dict[str, Any]:
+    """Governance record for one UNKNOWN gate.
+
+    A waiver never turns UNKNOWN into PASS and never changes the
+    exit code. It records who asked to accept the gap, who approved
+    that, why, when, and until when, for one named artifact, cohort,
+    operation and report. The requester and approver must differ.
+    An incomplete, self approved, expired or undated record does
     not cover the gate. Default is unassigned, no waiver, blocking.
+
+    This is a sidecar record, not part of the report schema. It is
+    not hashed into evidence integrity and it is not signed. The
+    names are free text the caller supplies. Nothing here verifies
+    who those people are.
     """
     record = {}
     if isinstance(dispositions, Mapping):
         value = dispositions.get(gate)
         if isinstance(value, Mapping):
             record = value
-    owner = record.get("owner")
-    waiver_status = record.get("waiver_status") or "none"
-    expiry = record.get("expiry")
+    fields = {name: _clean_text(record.get(name))
+              for name in WAIVER_RECORD_FIELDS}
+    waiver_status = _clean_text(record.get("waiver_status")) or "none"
+    current = today or date.today()
+    errors: list[str] = []
     expired = False
-    if expiry is not None:
+    expiry_date = None
+    if fields["expiry"] is not None:
         try:
-            expired = date.fromisoformat(str(expiry)) < (today or date.today())
+            expiry_date = date.fromisoformat(fields["expiry"])
+            expired = expiry_date < current
         except ValueError:
             expired = True
             waiver_status = "invalid_expiry"
-    waived = waiver_status == "approved" and bool(owner) and expiry is not None and not expired
+    if waiver_status in ("approved", "invalid_expiry"):
+        for name in WAIVER_RECORD_FIELDS:
+            if fields[name] is None:
+                errors.append(f"missing {name}")
+        requester = fields["requester"]
+        approver = fields["approver"]
+        if requester and approver and \
+                requester.casefold() == approver.casefold():
+            errors.append("requester and approver must differ")
+        decided = None
+        if fields["decided_on"] is not None:
+            try:
+                decided = date.fromisoformat(fields["decided_on"])
+            except ValueError:
+                errors.append("decided_on must be an ISO date")
+        if decided is not None and decided > current:
+            errors.append("decided_on is in the future")
+        if fields["expiry"] is not None and expiry_date is None:
+            errors.append("expiry must be an ISO date")
+        if decided is not None and expiry_date is not None and \
+                expiry_date < decided:
+            errors.append("expiry is before decided_on")
+        if expired and expiry_date is not None:
+            errors.append("waiver has expired")
+        if report is not None:
+            inputs = report.get("inputs")
+            inputs = inputs if isinstance(inputs, Mapping) else {}
+            expected = {
+                "artifact_id": inputs.get("reference_artifact_id"),
+                "cohort_id": inputs.get("candidate_artifact_id"),
+                "operation": report.get("operation"),
+                "report_run_id": report.get("run_id"),
+            }
+            for name, wanted in expected.items():
+                if wanted is not None and fields[name] is not None \
+                        and fields[name] != str(wanted):
+                    errors.append(f"{name} does not match the report")
+    waived = waiver_status == "approved" and not errors
     return {
-        "owner": owner if isinstance(owner, str) and owner.strip() else "unassigned",
+        "owner": fields["owner"] or "unassigned",
+        "requester": fields["requester"],
+        "approver": fields["approver"],
         "waiver_status": waiver_status,
-        "waiver_reason": record.get("waiver_reason"),
-        "expiry": expiry,
+        "waiver_reason": fields["waiver_reason"],
+        "decided_on": fields["decided_on"],
+        "expiry": fields["expiry"],
+        "artifact_id": fields["artifact_id"],
+        "cohort_id": fields["cohort_id"],
+        "operation": fields["operation"],
+        "report_run_id": fields["report_run_id"],
+        "waiver_errors": errors,
         "expired": expired,
         "waived": waived,
         "blocking": not waived,
@@ -456,8 +547,11 @@ def remediation_items(report: Mapping[str, Any],
     """Grouped UNKNOWN remediation items from a report, in fixed order.
 
     Dispositions may be passed explicitly or recorded in the report
-    under unknown_dispositions, keyed by gate name with owner,
-    waiver_status, waiver_reason and expiry.
+    under unknown_dispositions, keyed by gate name. An approved
+    waiver record carries owner, requester, approver, waiver_status,
+    waiver_reason, decided_on, expiry, artifact_id, cohort_id,
+    operation and report_run_id. The requester and approver must
+    differ, and the scope fields must match this report.
     """
     if dispositions is None:
         dispositions = report.get("unknown_dispositions")
@@ -497,7 +591,8 @@ def remediation_items(report: Mapping[str, Any],
             "priority_action": GATE_RISK.get(name, {}).get(
                 "priority_action",
                 "Supply the named evidence and re-run."),
-            "disposition": unknown_disposition(name, dispositions),
+            "disposition": unknown_disposition(
+                name, dispositions, report=report),
             "owners": gate_owners(
                 name,
                 [str(item) for item in
@@ -602,6 +697,17 @@ def immediate_decision(report):
                           "validated longer context route.")
         if action not in actions:
             actions.append(action)
+    # One owner per action. The full queue below still groups every
+    # missing field by owner, but the three actions a person acts on
+    # first must not name two owners for one job. The owner here is
+    # who can take that action. Supplying the checkpoint vocabulary
+    # file, for example, is yours to do from your own copy of the
+    # model even though reference side vocabulary fields also sit in
+    # the queue under the reference side holder.
+    action_owners = {
+        "pretraining_overlap": OWNER_THIRD_PARTY,
+        "stability": OWNER_PRODUCER,
+    }
     ranked = sorted(items, key=lambda item: (
         PRIORITY_ORDER.index(item["gate"])
         if item["gate"] in PRIORITY_ORDER else len(PRIORITY_ORDER),
@@ -609,9 +715,8 @@ def immediate_decision(report):
     for item in ranked:
         if len(actions) >= 3:
             break
-        owners = ", ".join(entry["owner"]
-                           for entry in item["owners"])
-        action = f"{item['priority_action']} Owner: {owners}."
+        owner = action_owners.get(item["gate"], OWNER_YOU)
+        action = f"{item['priority_action']} Owner: {owner}."
         if action not in actions:
             actions.append(action)
     actions = actions[:3]
@@ -719,25 +824,26 @@ def render_remediation(report: Mapping[str, Any],
     lines.append("Who owns the missing evidence:")
     for entry in owner_summary(items):
         lines.append(
-            f"- {entry['owner']}: {entry['missing_fields']} missing "
-            f"field(s) across {len(entry['gates'])} gate(s). "
+            f"- {entry['owner']}: {entry['missing_fields']} unique "
+            f"missing field(s) across {len(entry['gates'])} gate(s). "
             f"Resolvability: {entry['resolvability']}.")
     lines.append(
-        "Reference side and third party items are not fixable from "
-        "your cohort file. They stay UNKNOWN until that owner "
-        "supplies the record, and some may stay UNKNOWN "
-        "permanently if no source record exists.")
+        "Fields repeat across gates, so the counts above count each "
+        "field once per owner. Reference side and third party items "
+        "are not fixable from your cohort file. They stay UNKNOWN "
+        "until that owner supplies the record, and some may stay "
+        "UNKNOWN permanently if no source record exists.")
+    lines.append(
+        "If this report used a built in checkpoint contract, the "
+        "reference side fields are a known limit of that contract "
+        "today. The maintainer has not supplied them and no date is "
+        "promised, so treat them as permanent until the contract is "
+        "updated. They are not yours to fill from your cohort file.")
     lines.append("")
-    lines.append("Highest-priority actions:")
-    seen: set[str] = set()
-    number = 0
-    for item in items:
-        action = item["priority_action"]
-        if action in seen:
-            continue
-        seen.add(action)
-        number += 1
-        lines.append(f"{number}. {action}")
+    lines.append(
+        "The three actions to do first are ranked in the immediate "
+        "decision at the top of this output. The full queue below "
+        "is grouped by evidence type. It is not a second ranking.")
     lines.append("")
     current = None
     for item in items:
@@ -762,10 +868,23 @@ def render_remediation(report: Mapping[str, Any],
         lines.append(f"  Next action: {item['next_action']}")
         disposition = item["disposition"]
         lines.append(
-            f"  Disposition: owner {disposition['owner']}, "
+            f"  Waiver disposition: waiver owner "
+            f"{disposition['owner']}, "
+            f"requester {disposition['requester'] or 'none'}, "
+            f"approver {disposition['approver'] or 'none'}, "
             f"waiver {disposition['waiver_status']}, "
             f"expiry {disposition['expiry'] or 'none'}, "
-            f"{'waived until expiry, still UNKNOWN' if disposition['waived'] else 'blocking'}")
+            f"{'waived until expiry, still UNKNOWN' if disposition['waived'] else 'blocking'}. "
+            "The evidence owner above is who can supply the proof. "
+            "A waiver owner is a person who accepts the gap, and "
+            "unassigned means nobody has.")
+        if disposition["waiver_reason"]:
+            lines.append(
+                f"  Waiver reason: {disposition['waiver_reason']}")
+        if disposition["waiver_errors"]:
+            lines.append(
+                "  Waiver record does not cover this gate: "
+                + ", ".join(disposition["waiver_errors"]) + ".")
         for action in item["corrective_actions"]:
             lines.append(f"  Report corrective action: {action}")
         lines.append("")

@@ -39,6 +39,26 @@
         },
         "tissue": {
           "type": "string"
+        },
+        "accession": {
+          "type": "string",
+          "minLength": 1
+        },
+        "study_accession": {
+          "type": "string",
+          "minLength": 1
+        },
+        "taxon_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "genome_build": {
+          "type": "string",
+          "minLength": 1
+        },
+        "median_genes_per_cell": {
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       },
       "additionalProperties": false
@@ -87,6 +107,17 @@
         },
         "donor_identity_basis": {
           "type": "string"
+        },
+        "fit_scope_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "donor_identity_namespace": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "additionalProperties": false
@@ -140,6 +171,16 @@
         },
         "unmatched_policy": {
           "type": "string"
+        },
+        "min_marker_coverage_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "min_expressed_coverage_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       },
       "additionalProperties": false
@@ -227,6 +268,13 @@
         },
         "excluded_scope": {
           "type": "string"
+        },
+        "label_mapping": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "additionalProperties": false
@@ -245,6 +293,16 @@
           "items": {
             "type": "string",
             "pattern": "\\S"
+          }
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
           }
         }
       },
@@ -272,6 +330,13 @@
         "input_dimension": {
           "type": "integer",
           "minimum": 1
+        },
+        "label_vocabulary": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "additionalProperties": false
@@ -420,6 +485,26 @@
         },
         "claim_scope": {
           "type": "string"
+        },
+        "batch_by_label": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "batch_by_donor": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         }
       },
       "additionalProperties": false
@@ -465,6 +550,21 @@
           "maximum": 1
         },
         "prespecified_max_tolerance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "flip_counts_by_label": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "tolerance_basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cosine_threshold": {
           "type": "number",
           "minimum": 0
         }

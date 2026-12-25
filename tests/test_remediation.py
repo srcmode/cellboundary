@@ -48,7 +48,14 @@ class RemediationTests(unittest.TestCase):
         text = render_remediation(report)
         self.assertIn("UNKNOWN is the work queue", text)
         self.assertIn(f"UNKNOWN gates: {len(items)}", text)
-        self.assertIn("Highest-priority actions:", text)
+        # One ranked list only. The immediate decision ranks the
+        # three actions, the queue below is grouped, not reranked.
+        self.assertNotIn("Highest-priority actions:", text)
+        self.assertIn("not a second ranking", text)
+        self.assertIn("unique missing field", text)
+        self.assertIn("known limit of that contract", text)
+        self.assertIn("Waiver disposition: waiver owner unassigned",
+                      text)
         self.assertIn("1. ", text)
         self.assertIn("Decision risk:", text)
         self.assertIn("Resolvable from:", text)
@@ -142,8 +149,9 @@ class RemediationTests(unittest.TestCase):
                 [sys.executable, "-m", "cellboundary", "explain",
                  str(path)], cwd=ROOT, env=ENV, text=True,
                 capture_output=True, check=False, timeout=120)
-            # Sample pilot report is FAIL overall.
-            self.assertEqual(result.returncode, 10, result.stderr)
+            # Sample pilot report is UNKNOWN overall, one gate
+            # passing, none failing, twelve unknown.
+            self.assertEqual(result.returncode, 11, result.stderr)
             self.assertIn("How to resolve UNKNOWN", result.stdout)
             bad = Path(tmp) / "bad.json"
             bad.write_text("{}")
@@ -202,6 +210,22 @@ class RemediationTests(unittest.TestCase):
             payload["immediate_decision"]["unknown_owners"])
         decision = immediate_decision(sample_report())
         self.assertIn("Owner:", decision["next_actions"][1])
+        # Each top action names exactly one owner, and the first
+        # action is not a truncation instruction resting on an
+        # upper bound.
+        for action in decision["next_actions"]:
+            self.assertEqual(action.count("Owner:"), 1, action)
+            self.assertNotIn("reference side holder", action)
+        self.assertIn("checkpoint vocabulary",
+                      decision["next_actions"][0])
+        self.assertNotIn("Reduce or separately process",
+                         " ".join(decision["next_actions"]))
+        # Owner counts deduplicate fields that repeat across gates.
+        for entry in summary:
+            self.assertEqual(entry["missing_fields"],
+                             entry["unique_missing_fields"])
+            self.assertGreaterEqual(entry["field_mentions"],
+                                    entry["missing_fields"])
 
     def test_sample_report_markdown_matches_current_renderer(self):
         from cellboundary.transfer_preflight import render_markdown
@@ -212,11 +236,22 @@ class RemediationTests(unittest.TestCase):
             sample.endswith(render_markdown(sample_report())))
         self.assertLess(sample.index("## Immediate decision"),
                         sample.index("## Executive summary"))
-        for phrase in ("package version\n0.1.0",
-                       "upper bound on truncation exposure",
+        for phrase in ("schema 1.3",
+                       "Overall UNKNOWN, 1 gates passing, 0",
+                       "upper bound\non truncation exposure",
                        "Who owns the missing evidence:",
-                       "bounded_pipeline_comparison means"):
+                       "checkpoint_to_cohort means",
+                       "Supply the checkpoint vocabulary file from "
+                       "your own copy of the model. Owner: you"):
             self.assertIn(phrase, sample)
+        report = sample_report()
+        self.assertEqual(report["overall_disposition"], "UNKNOWN")
+        self.assertEqual(report["operation"], "checkpoint_to_cohort")
+        results = [gate["result"] for gate in report["gates"]]
+        self.assertEqual(results.count("PASS"), 1)
+        self.assertEqual(results.count("FAIL"), 0)
+        self.assertEqual(results.count("UNKNOWN"), 12)
+        self.assertNotIn("Details {}", sample)
 
 
 if __name__ == "__main__":

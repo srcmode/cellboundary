@@ -1,0 +1,508 @@
+{
+  "frame_entries": [
+    {
+      "artifact_id": "synthetic-artifact-001",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-001",
+      "operation": "direct_embedding_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-002",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-002",
+      "operation": "direct_embedding_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-003",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-003",
+      "operation": "direct_embedding_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-004",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-004",
+      "operation": "direct_embedding_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-005",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-005",
+      "operation": "saved_probability_reuse",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-006",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-006",
+      "operation": "saved_probability_reuse",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-007",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-007",
+      "operation": "saved_probability_reuse",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-008",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-008",
+      "operation": "saved_probability_reuse",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-009",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-009",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-010",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-010",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-011",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-011",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-012",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-012",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-013",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-013",
+      "operation": "direct_embedding_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-014",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-014",
+      "operation": "direct_embedding_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-015",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-015",
+      "operation": "direct_embedding_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-016",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-016",
+      "operation": "direct_embedding_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-017",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-017",
+      "operation": "saved_probability_reuse",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-018",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-018",
+      "operation": "saved_probability_reuse",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-019",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-019",
+      "operation": "saved_probability_reuse",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-020",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-020",
+      "operation": "saved_probability_reuse",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-021",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-021",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-022",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-022",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-023",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-023",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-024",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-024",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-025",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-025",
+      "operation": "direct_embedding_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-026",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-026",
+      "operation": "direct_embedding_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-027",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-027",
+      "operation": "direct_embedding_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-028",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-028",
+      "operation": "direct_embedding_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-029",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-029",
+      "operation": "saved_probability_reuse",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-030",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-030",
+      "operation": "saved_probability_reuse",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-031",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-031",
+      "operation": "saved_probability_reuse",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-032",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-032",
+      "operation": "saved_probability_reuse",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-033",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-033",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-034",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-034",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-035",
+      "checkpoint_contract_id": "scgpt-blood",
+      "cohort_id": "synthetic-cohort-035",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-036",
+      "checkpoint_contract_id": "scgpt-human",
+      "cohort_id": "synthetic-cohort-036",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-037",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-037",
+      "operation": "direct_embedding_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-038",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-038",
+      "operation": "direct_embedding_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-039",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-039",
+      "operation": "direct_embedding_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-040",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-040",
+      "operation": "direct_embedding_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-041",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-041",
+      "operation": "saved_probability_reuse",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-042",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-042",
+      "operation": "saved_probability_reuse",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-043",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-043",
+      "operation": "saved_probability_reuse",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-044",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-044",
+      "operation": "saved_probability_reuse",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-045",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-045",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-046",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-046",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-047",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-047",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-048",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-048",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-049",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-049",
+      "operation": "direct_embedding_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-050",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-050",
+      "operation": "direct_embedding_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-051",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-051",
+      "operation": "direct_embedding_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-052",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-052",
+      "operation": "direct_embedding_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-053",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-053",
+      "operation": "saved_probability_reuse",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-054",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-054",
+      "operation": "saved_probability_reuse",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-055",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-055",
+      "operation": "saved_probability_reuse",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-056",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-056",
+      "operation": "saved_probability_reuse",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-057",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-057",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-058",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-058",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-059",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-059",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-060",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-060",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "non_pbmc"
+    },
+    {
+      "artifact_id": "synthetic-artifact-061",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-061",
+      "operation": "direct_embedding_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-062",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-062",
+      "operation": "direct_embedding_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-063",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-063",
+      "operation": "direct_embedding_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-064",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-064",
+      "operation": "direct_embedding_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-065",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-065",
+      "operation": "saved_probability_reuse",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-066",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-066",
+      "operation": "saved_probability_reuse",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-067",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-067",
+      "operation": "saved_probability_reuse",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-068",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-068",
+      "operation": "saved_probability_reuse",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-069",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-069",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-070",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-070",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-071",
+      "checkpoint_contract_id": "geneformer-v1-10m",
+      "cohort_id": "synthetic-cohort-071",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "mixed_or_other"
+    },
+    {
+      "artifact_id": "synthetic-artifact-072",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "cohort_id": "synthetic-cohort-072",
+      "operation": "bounded_pipeline_comparison",
+      "tissue": "mixed_or_other"
+    }
+  ]
+}

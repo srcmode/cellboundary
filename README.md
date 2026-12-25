@@ -5,12 +5,16 @@
 Can this saved artifact be reused for this named operation on this
 new cohort, and what evidence supports that decision?
 
-CellBoundary is a transfer readiness and evidence gate for
-biomedical AI and omics artifacts, with single cell as the initial
-technical beachhead. It checks a saved model, embedding, classifier
-or cohort artifact against a new cohort before downstream analysis
-spends time on an unsupported comparison. It builds the manifests
-for you. You do not need to write JSON by hand.
+CellBoundary is a transfer readiness and evidence gate for single
+cell artifacts. That is the coverage today. Four checkpoint
+contracts are built in, two scGPT and two Geneformer, and wider
+biomedical AI or omics coverage is not claimed. It checks a saved
+model, embedding, classifier or cohort artifact against a new
+cohort before downstream analysis spends time on an unsupported
+comparison. It builds the manifests for you from artifact metadata.
+Evidence that is not in the artifact, such as fit scope, panel
+coverage and stability records, is supplied through builder options
+or a JSON sidecar. Anything not supplied stays UNKNOWN.
 
 Each of thirteen gates comes back PASS, FAIL or UNKNOWN.
 UNKNOWN is the work queue. It tells you exactly what evidence must be
@@ -29,11 +33,20 @@ not prove a model beats a baseline, and does not replace expert
 review. Inspect
 against a built in checkpoint contract will usually end UNKNOWN or
 FAIL today, because reference side and pretraining evidence often
-does not exist in the cohort file. The PBMC3k pilot report is FAIL
-overall, 0 gates passing, 1 failing, 12 unknown. That is the
-honest shape of a first real run, not a defect to hide. See the
+does not exist in the cohort file. The PBMC3k pilot report is
+UNKNOWN overall, 1 gate passing, 0 failing, 12 unknown. The one
+passing gate is artifact compatibility. An earlier sample
+headlined FAIL on a truncation upper bound counted before
+vocabulary mapping. That headline was wrong and has been
+replaced. UNKNOWN is the honest shape of a first real run, not a
+defect to hide. See the
 [sample report](samples/inspect_report.md), output format only,
-not gate validation.
+not gate validation, and the
+[real cohort run](docs/real_cohort_run.md) for how to rerun it.
+There is no PyPI package and no tagged release yet, and CI today
+is one Ubuntu Python 3.12 job. A wider CI matrix and the PyPI
+publish workflow are prepared for the owner to activate. They
+are not active, so other platforms and Pythons are unproven.
 
 ## Five minute first run
 
@@ -45,7 +58,7 @@ dependencies. You need no cohort and no research archive.
 git clone --depth 1 --filter=blob:none --sparse \
   https://github.com/srcmode/cellboundary.git
 cd cellboundary
-git sparse-checkout set src docs samples schemas tests scripts configs
+git sparse-checkout set src docs samples schemas tests scripts configs .github
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install .
@@ -58,11 +71,14 @@ instead. Everything after that is the same.
 A good first run ends with this line and exit code 0.
 
 ```text
-Synthetic planted fixtures matched expected: 10/10
+Synthetic planted fixtures matched expected: 18/18
 ```
 
-The kit and tutorial are installed commands, so a wheel install
-carries the whole first run with no checkout. The checkout scripts
+The kit and tutorial are installed commands, so the package is
+ready for a wheel release that carries the whole first run with
+no checkout. That wheel is not published yet, so today you still
+build from this checkout. Readiness is not a user benefit until
+the owner publishes it. The checkout scripts
 `scripts/external_validation_kit.py` and
 `scripts/tutorial_anndata.py` run the same package code.
 
@@ -76,9 +92,21 @@ data.
 
 Then pick one next step.
 
-- **Learn the report.** `cellboundary tutorial --out-dir tutorial-out`
-  works without a cohort, on labelled synthetic fixtures, and the
-  [AnnData tutorial](docs/tutorial_anndata.md) explains the gates.
+- **Learn the report.** Install the h5ad extra first, then run
+  the tutorial. That is the same path the tutorial page
+  describes, and the first tutorial run touches a tiny synthetic
+  h5ad file instead of falling back to manifest pairs.
+
+  ```bash
+  python3 -m pip install ".[h5ad]"
+  cellboundary tutorial --out-dir tutorial-out
+  ```
+
+  It works without a cohort, on labelled synthetic fixtures, and
+  the [AnnData tutorial](docs/tutorial_anndata.md) explains the
+  gates. Without h5py the tutorial still runs a labelled
+  synthetic fallback and says so, but that is not the AnnData
+  lesson.
 - **Check your own cohort.** See
   [inspect your own cohort](#inspect-your-own-cohort) below.
 - **Gate a pipeline.** Use the exit codes in CI, 0 PASS, 10 FAIL,
@@ -149,6 +177,15 @@ cellboundary schemas
 cellboundary --version
 ```
 
+Reports are unsigned. `verify-report` recomputes evidence digests
+against the digests recorded in the report. A forged report with
+matching fake evidence passes those internal checks, so consistency
+alone is reported as CONSISTENT_UNAUTHENTICATED with exit 12. For a
+VERIFIED verdict with exit 0, supply `--expected-report-sha256` with
+a trusted digest of the report file obtained out of band. The
+`--consistency-only` flag exits 0 on internal consistency alone and
+still does not claim the report is authentic.
+
 `auto` defaults to bounded pipeline comparison, which checks a
 candidate against a reference contract. `preflight` defaults to
 direct embedding comparison. `explain` prints the immediate
@@ -164,20 +201,33 @@ separate extras you only install for research work.
 
 ## Who this is for
 
-The first user is a single cell researcher checking their own
-cohort against a checkpoint before reuse. The commercial
-hypothesis, untested, is narrower than a list of segments. The
-party who feels the pain when reuse goes wrong is usually the
-receiving side, a client side scientist accepting a deliverable,
-a diligence reviewer, or a governance owner who can stop a
-promotion. The proposed offer for that buyer is one fixed scope
-[independent reuse audit](docs/reuse_audit.md), one artifact, one
-cohort, one operation, with a signed disposition. It has no
-customers and no published price. Synthetic worked examples for a
-CRO deliverable, a platform promotion and a biobank handoff are in
-[docs/use_cases.md](docs/use_cases.md), labelled synthetic. No
-organization is claimed as a user today. Academia is an
-adoption and validation audience, not the primary paying market.
+The free tool is for a single cell researcher checking their own
+cohort against a checkpoint before reuse. That is a user, not a
+buyer, and the distinction matters.
+
+The commercial hypothesis, untested, has one buyer. A client side
+scientist accepting a contested CRO deliverable that reuses a saved
+artifact on a new cohort. The buyable pilot for that buyer is one
+fixed scope [independent reuse audit](docs/reuse_audit.md). One
+artifact, one cohort, one operation, a report, the explain output
+and a written disposition, for a fixed fee of 2,500 dollars as a
+test ask. It has no customers, no revenue and no paid pilot yet.
+
+Independent there means the auditor is not the producer, is not
+paid by the producer, and is not paid more for a PASS. Signed means
+a named person signs the disposition and stands behind it. It is
+not a cryptographic signature, not a certification, and there is no
+institution or track record behind it yet. PASS is never sold and
+gate validity is still unproven. The audit page states the full
+terms and limits.
+
+Synthetic worked examples for a CRO deliverable, a platform
+promotion and a biobank handoff are in
+[docs/use_cases.md](docs/use_cases.md), labelled synthetic. They
+show free tool workflows on the producer side and make no
+commercial claim. No organization is claimed as a user today.
+Academia is an adoption and validation audience, not the primary
+paying market.
 
 ## Start here
 
@@ -188,17 +238,20 @@ it. You do not need the second to use the first.
   [docs index](docs/README.md) and the
   [Transfer Preflight guide](docs/transfer_preflight/guide.md).
 - **Review the evidence.** [Why we built it](#why-we-built-it),
-  the [experiment index](experiments/README.md), and
+  the [experiment index](https://github.com/srcmode/cellboundary/blob/main/experiments/README.md), and
   [CONTRIBUTING.md](CONTRIBUTING.md) for where a change belongs.
   Negative and flawed results are kept and labelled.
-- **Reproduce the research.** [Reproduce](#reproduce) and
+- **Reproduce the research.** [Reproduce](#repository-layout-and-reproduce) and
   [installation](docs/installation.md). Experiment runners live in
   `scripts/`.
 
 A full clone carries `experiments/` and `results/`. The sparse
-checkout above is a few megabytes rather than a few hundred, and
-links into the archive work on GitHub but not inside it. To add
-the research record later, run `git sparse-checkout disable`.
+checkout above is a few megabytes rather than a few hundred. It
+does include `.github`, so the issue templates and the active CI
+workflow are in the checkout you were told to make. Links into
+the experiment archive point at GitHub because the archive is
+not in the sparse checkout. To add the research record later,
+run `git sparse-checkout disable`.
 
 ## Why we built it
 
@@ -220,7 +273,7 @@ need the evidence about genes, labels, checkpoint, preprocessing,
 truncation, donor splits and pretraining overlap. Transfer
 Preflight is where we put that check. The full experiment record,
 including negative, flawed and incomplete results with their
-warnings, is in the [experiment index](experiments/README.md) and
+warnings, is in the [experiment index](https://github.com/srcmode/cellboundary/blob/main/experiments/README.md) and
 the [docs index](docs/README.md). It is not repeated here.
 
 ## Repository layout and reproduce

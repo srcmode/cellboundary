@@ -8,13 +8,22 @@ provenance is therefore never VERIFIED.
 
 Only local regular files under an explicit evidence base directory are
 read. Nothing is downloaded and no referenced code is executed.
+Confinement is by resolved path. A hard link placed inside the base
+by someone with write access to that directory is treated as inside
+it, because its origin cannot be told from the inode alone. Status
+and reason codes also reveal whether a guessed reference is missing,
+outside the base, or present with a matching or mismatching digest.
+That existence signal is inherent in reporting the result. The
+observed digest of a mismatching file is never disclosed.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import stat as stat_module
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -59,14 +68,33 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def sha256_file(path: str | Path) -> str:
-    """Hash a local regular file in chunks without loading it whole."""
+def sha256_file(path: str | Path, *, max_bytes: int | None = None) -> str:
+    """Hash a local regular file in chunks without loading it whole.
+
+    The file is opened without blocking and checked as a regular
+    file through the open descriptor, so a FIFO or device swapped in
+    after a path check cannot block the hash or stream without end.
+    Hashing time still grows with file size. A checkpoint file can
+    legitimately be large, so there is no default size cap. Callers
+    that only expect small evidence can pass max_bytes.
+    """
     source = Path(path)
-    if not source.is_file():
-        raise FileNotFoundError("evidence file not found")
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+    try:
+        fd = os.open(source, flags)
+    except FileNotFoundError as error:
+        raise FileNotFoundError("evidence file not found") from error
+    except OSError as error:
+        raise OSError("evidence file could not be read") from error
     digest = hashlib.sha256()
-    with source.open("rb") as handle:
+    total = 0
+    with os.fdopen(fd, "rb") as handle:
+        if not stat_module.S_ISREG(os.fstat(handle.fileno()).st_mode):
+            raise ValueError("evidence path is not a regular file")
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            total += len(chunk)
+            if max_bytes is not None and total > max_bytes:
+                raise ValueError("evidence file exceeds the size cap")
             digest.update(chunk)
     return digest.hexdigest()
 
@@ -288,30 +316,47 @@ def assess_evidence(
         # for one ref are invalid no matter which record is shown.
         record = sorted(group, key=lambda item: len(validate_provenance_record(item)))[0]
         codes = validate_provenance_record(record)
-        # A malformed duplicate record for the same ref cannot be
-        # hidden behind a complete one. Structural defects in any
-        # record for the ref make the ref INVALID.
+        # A malformed or incomplete duplicate record for the same ref
+        # cannot be hidden behind a complete one. Every record for
+        # the ref must be complete. Records from different recorders
+        # may legitimately name different software or dataset context
+        # for the same file, so identity fields are not required to
+        # agree across duplicates. The digest must agree, below.
         for duplicate in group:
-            codes.extend(
-                code for code in validate_provenance_record(duplicate)
-                if not code.startswith("MISSING_PROVENANCE_"))
+            codes.extend(validate_provenance_record(duplicate))
+        missing_set = {
+            field for duplicate in group
+            for field in provenance_missing_fields(duplicate)}
+        # The item records the displayed provenance missing fields,
+        # so the report contract stays consistent. Incompleteness
+        # in any duplicate still blocks VERIFIED below.
         missing_fields = provenance_missing_fields(record)
+        any_missing_fields = [
+            field for field in REQUIRED_PROVENANCE_FIELDS
+            if field in missing_set]
+        if any_missing_fields and not missing_fields:
+            codes.append("DUPLICATE_PROVENANCE_INCOMPLETE")
         provenance = {field: record.get(field) for field in sorted(RECORD_FIELDS) if field in record}
         expected = str(record["sha256"]).strip().lower() if _clean_string(record.get("sha256")) else None
         observed: str | None = None
         status: str
         basis = "self_reported"
-        structural = [code for code in codes if not code.startswith("MISSING_PROVENANCE_")]
+        structural = [
+            code for code in codes
+            if not code.startswith("MISSING_PROVENANCE_")
+            and code != "DUPLICATE_PROVENANCE_INCOMPLETE"]
         if len(digests) > 1:
             codes.append("CONFLICTING_PROVENANCE_DIGESTS_FOR_REF")
             structural.append("CONFLICTING_PROVENANCE_DIGESTS_FOR_REF")
-        created = _parse_timestamp(record.get("created_at"))
-        if created is not None and reference_time is not None and created > reference_time:
-            codes.append("PROVENANCE_CREATED_AT_IN_FUTURE")
-            structural.append("PROVENANCE_CREATED_AT_IN_FUTURE")
+        for duplicate in group:
+            created = _parse_timestamp(duplicate.get("created_at"))
+            if created is not None and reference_time is not None and created > reference_time:
+                codes.append("PROVENANCE_CREATED_AT_IN_FUTURE")
+                structural.append("PROVENANCE_CREATED_AT_IN_FUTURE")
+                break
         if structural:
             status = "INVALID"
-        elif not bases and trust_framework_computed_digests and not missing_fields and record.get("digest_origin") == "computed_by_framework":
+        elif not bases and trust_framework_computed_digests and not any_missing_fields and record.get("digest_origin") == "computed_by_framework":
             status = "VERIFIED"
             basis = "independent_recomputation"
             observed = expected
@@ -324,25 +369,42 @@ def assess_evidence(
                 resolved for base in bases
                 if (resolved := _resolve_under_base(ref, base)) is not None
             ]
-            resolved = next((path for path in resolved_candidates if path.is_file()), None)
+            existing = []
+            for path in resolved_candidates:
+                if path.is_file() and path not in existing:
+                    existing.append(path)
             if not resolved_candidates:
                 status = "INVALID"
                 codes.append("UNSAFE_EVIDENCE_REF_OUTSIDE_EVIDENCE_BASE")
-            elif resolved is None:
+            elif not existing:
                 status = "MISSING"
                 codes.append("EVIDENCE_FILE_MISSING")
             else:
-                observed = sha256_file(resolved)
+                # The same name in two bases with different bytes is
+                # ambiguous and must not verify against whichever
+                # base happened to be listed first.
+                try:
+                    observed_digests = {sha256_file(path) for path in existing}
+                except (OSError, ValueError):
+                    observed_digests = set()
                 basis = "independent_recomputation"
-                if expected is None or observed != expected:
+                if len(observed_digests) > 1:
+                    status = "INVALID"
+                    codes.append("AMBIGUOUS_EVIDENCE_BASE_MATCH")
+                elif not observed_digests:
+                    status = "INVALID"
+                    codes.append("EVIDENCE_FILE_NOT_REGULAR_OR_UNREADABLE")
+                elif expected is None or next(iter(observed_digests)) != expected:
                     status = "INVALID"
                     codes.append("EVIDENCE_DIGEST_MISMATCH_MODIFIED_OR_WRONG_FILE")
-                elif missing_fields:
-                    status = "UNVERIFIED"
-                    codes.append("DIGEST_MATCHES_BUT_PROVENANCE_INCOMPLETE")
                 else:
-                    status = "VERIFIED"
-                    codes.append("DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES")
+                    observed = expected
+                    if any_missing_fields:
+                        status = "UNVERIFIED"
+                        codes.append("DIGEST_MATCHES_BUT_PROVENANCE_INCOMPLETE")
+                    else:
+                        status = "VERIFIED"
+                        codes.append("DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES")
         codes = sorted(set(codes))
         items.append({
             "ref": ref,
@@ -370,7 +432,14 @@ def assess_evidence(
             "expected_sha256": None,
             "observed_sha256": None,
             "missing_provenance_fields": list(REQUIRED_PROVENANCE_FIELDS),
-            "provenance": dict(record) if isinstance(record, Mapping) else None,
+            # Unknown fields are never echoed. A hostile record must
+            # not be able to copy arbitrary strings into a result a
+            # caller may export.
+            "provenance": (
+                {field: record.get(field) for field in sorted(RECORD_FIELDS)
+                 if field in record
+                 and isinstance(record.get(field), (str, type(None)))}
+                if isinstance(record, Mapping) else None),
             "corrective_actions": _corrective_actions(codes),
         })
 
@@ -534,6 +603,38 @@ def verify_report_evidence(
             else:
                 records.append(item)
     claimed, crosscheck_codes = _claimed_evidence_refs(report) if isinstance(report, Mapping) else (set(), [])
+    # Cross-check provenance identities against report identities
+    # where the record names a side and the report records a plain
+    # identity for that side. Redacted tokens and absent identities
+    # cannot be compared and are not treated as mismatches. This
+    # catches a record copied from another dataset or checkpoint. It
+    # cannot catch a forger who edits every field together, because
+    # the report is unsigned.
+    identities = report.get("identities") if isinstance(report, Mapping) else None
+    if isinstance(identities, Mapping):
+        for record in records:
+            if not isinstance(record, Mapping):
+                continue
+            side = record.get("side")
+            if side not in ("reference", "candidate"):
+                continue
+            identity = identities.get(side)
+            if not isinstance(identity, Mapping):
+                continue
+            for record_field, identity_field in (
+                    ("dataset_id", "dataset_id"),
+                    ("checkpoint_id", "checkpoint_id")):
+                recorded = record.get(record_field)
+                expected_identity = identity.get(identity_field)
+                if (
+                    _clean_string(recorded)
+                    and _clean_string(expected_identity)
+                    and not str(recorded).startswith("redacted_")
+                    and not str(expected_identity).startswith("redacted_")
+                    and str(recorded).strip() != str(expected_identity).strip()
+                ):
+                    crosscheck_codes.append(
+                        "REPORT_PROVENANCE_IDENTITY_MISMATCH")
     if len(item_refs) != len(set(item_refs)):
         crosscheck_codes.append("REPORT_EVIDENCE_ITEM_DUPLICATE_REF")
     missing_claims = claimed - set(item_refs)
@@ -571,6 +672,8 @@ def verify_report_evidence(
     result["claimed_evidence_refs"] = sorted(claimed)
     result["item_evidence_refs"] = sorted(set(item_refs))
     result["report_signed"] = False
+    result["report_authenticated"] = False
+    result["authentication"] = "unauthenticated_unsigned_report"
     result["verification_scope"] = (
         "Evidence bytes were recomputed against the digests recorded "
         "in this unsigned report. Verification does not authenticate "

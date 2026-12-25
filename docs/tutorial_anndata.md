@@ -17,7 +17,7 @@ must be supplied before the artifact can be approved for reuse.
 git clone --depth 1 --filter=blob:none --sparse \
   https://github.com/srcmode/cellboundary.git
 cd cellboundary
-git sparse-checkout set src docs samples schemas tests scripts configs
+git sparse-checkout set src docs samples schemas tests scripts configs .github
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install ".[h5ad]"
@@ -26,6 +26,9 @@ python3 -m pip install ".[h5ad]"
 New here? Run the five minute first run in the README before this
 tutorial. It proves the install with the synthetic validation kit
 and needs no cohort. This tutorial is the next step after that.
+The README next step installs the h5ad extra before the tutorial,
+exactly as the install block above does, so both pages describe
+one journey and the first tutorial run touches an h5ad file.
 
 The `h5ad` extra adds h5py, which is how inspect reads h5ad metadata.
 AnnData itself is optional: if your cohort already exists as an
@@ -160,10 +163,12 @@ whenever a report has UNKNOWN gates, and `explain` exits with the
 report contract code (0 PASS, 10 FAIL, 11 UNKNOWN, 2 invalid), so
 CI can use it directly.
 
-A FAIL is also information. Truncation FAIL on a cohort whose cells
-exceed the checkpoint gene-token limit means reuse conclusions are
-bounded, whatever the embedding quality looks like. Donor-leakage
-FAIL means the evaluation design, not the model, needs rebuilding.
+A FAIL is also information. Truncation FAIL needs measured
+truncation after vocabulary mapping above a prespecified bound.
+Cells above the token limit counted before vocabulary mapping are
+an upper bound on exposure and give UNKNOWN, not FAIL.
+Donor-leakage FAIL means the evaluation design, not the model,
+needs rebuilding.
 
 ## 4. Gate a pipeline on the result
 
