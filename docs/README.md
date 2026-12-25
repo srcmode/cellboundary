@@ -57,8 +57,14 @@ using CellBoundary does not require reading the research record first.
 
 ## Review the research
 
+The experiment archive, preregistrations, literature notes and
+provenance records live in the repository only. They are not in
+the source distribution, which carries the documents linked
+below and prunes the archive on purpose.
+
 - [Experiment index](../experiments/README.md), one line per
   experiment, including negative, flawed and corrected results.
+  Repository only.
 - [Research program](research_program.md)
 - [Scientific reproducibility audit](scientific_reproducibility_audit.md)
 - [Provenance reconciliation](provenance_reconciliation.md), hash

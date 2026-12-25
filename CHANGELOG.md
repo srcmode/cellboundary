@@ -16,6 +16,18 @@ them and a matrix run is green.
 
 ### Added
 
+- The source distribution now carries every document the README
+  and the documentation index link to, including the provenance
+  reconciliation, acceptance test report, research program,
+  reproducibility audit, defect register, foundation model
+  feasibility, CB-010 pretraining overlap and unseen cohort
+  candidates pages. Before this, unpacking the sdist and
+  following those links hit missing files. The experiment
+  archive, preregistrations, literature notes and provenance
+  records stay repository only, and the documentation index now
+  says so plainly. A packaging test guards the list. This is
+  release readiness only. No PyPI package or tagged release
+  exists yet.
 - Gate-validity protocol revision, still prepared and not
   registered, with no pair sampled and no outcome measured. The
   reference feature route is fixed as log1p normalisation, 2000
