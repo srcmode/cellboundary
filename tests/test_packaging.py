@@ -8,6 +8,7 @@ pinned requirements files agree with those extras.
 import contextlib
 import io
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -374,6 +375,32 @@ class DistributionTests(unittest.TestCase):
             if (ROOT / ".github/workflows/publish.yml").exists():
                 self.assertIn(".github/workflows/publish.yml", joined)
             self.assertNotIn("/experiments/", joined)
+            # Every relative link in a shipped markdown file must
+            # resolve inside the sdist. The experiment archive is
+            # pruned on purpose, so links to it must be absolute
+            # repository links, never relative paths that break
+            # for a reader who unpacked the sdist.
+            shipped = {name.split("/", 1)[1] for name in names
+                       if "/" in name}
+            archive = tarfile.open(sdist)
+            for name in names:
+                if not name.endswith(".md") or "/" not in name:
+                    continue
+                relative = name.split("/", 1)[1]
+                text = archive.extractfile(name).read().decode(
+                    "utf-8", "ignore")
+                for link in re.findall(r"\]\(([^)]+)\)", text):
+                    link = link.split("#", 1)[0].strip("<>")
+                    if (not link or "://" in link
+                            or link.startswith("mailto:")):
+                        continue
+                    target = posixpath.normpath(posixpath.join(
+                        posixpath.dirname(relative), link))
+                    self.assertTrue(
+                        target in shipped or any(
+                            item.startswith(target + "/")
+                            for item in shipped),
+                        f"{relative} links to missing {link}")
 
     def test_wheel_clean_install_runs_kit_and_tutorial(self):
         # Build the wheel, install it alone into a clean venv

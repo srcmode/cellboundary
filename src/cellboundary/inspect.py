@@ -13,6 +13,7 @@ import hashlib
 import json
 import secrets
 import statistics
+import unicodedata
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -57,10 +58,21 @@ TOTAL_COLUMNS = ("total_counts", "n_counts", "total_count", "library_size", "n_u
 SCALE_UNS_KEYS = ("input_scale", "expression_scale", "preprocessing_input_scale", "scale")
 
 
+def _display_text(value: Any) -> str:
+    """Untrusted name made safe for one terminal line."""
+    text = unicodedata.normalize("NFKC", str(value))
+    text = "".join(
+        char for char in text
+        if unicodedata.category(char) not in {"Cc", "Cf", "Cs"}
+        or char in "\n\t")
+    return " ".join(text.split())
+
+
 def _pick(columns: Sequence[str], explicit: str | None, candidates: Sequence[str]) -> str | None:
     if explicit:
         if explicit not in columns:
-            raise ManifestBuildError(f"obs column not found {explicit}")
+            raise ManifestBuildError(
+                f"obs column not found {_display_text(explicit)}")
         return explicit
     lowered = {name.casefold(): name for name in columns}
     return next((lowered[name] for name in candidates if name in lowered), None)
@@ -846,7 +858,7 @@ def inspect_summary_lines(report: Mapping[str, Any], record: Mapping[str, Any], 
     overlap = record["vocabulary_overlap"]
     truncation = record["truncation"]
     lines = [
-        f"CellBoundary inspect {record['source_file']} against {contract['display_name']}.",
+        f"CellBoundary inspect {_display_text(record['source_file'])} against {contract['display_name']}.",
         "Metadata only. X count values were not read. No network. No telemetry.",
     ]
     if overlap["status"] == "UNKNOWN":
@@ -881,5 +893,5 @@ def inspect_summary_lines(report: Mapping[str, Any], record: Mapping[str, Any], 
     lines.append(PASS_SCOPE)
     lines.append(VERIFIED_SCOPE)
     lines.append(COMPATIBLE_SCOPE)
-    lines.append(f"Wrote candidate_manifest.json checkpoint_contract_manifest.json inspect_record.json report.json report.md evidence_integrity.json to {out}.")
+    lines.append(f"Wrote candidate_manifest.json checkpoint_contract_manifest.json inspect_record.json report.json report.md evidence_integrity.json to {_display_text(out)}.")
     return lines

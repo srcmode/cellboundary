@@ -189,16 +189,18 @@ def _reject_constant(value: str) -> Any:
 
 
 def _collect_duplicate_keys(value: Any, found: list[str]) -> None:
-    if isinstance(value, _ParsedObject):
-        found.extend(value.duplicate_keys)
-        for item in value.values():
-            _collect_duplicate_keys(item, found)
-    elif isinstance(value, dict):
-        for item in value.values():
-            _collect_duplicate_keys(item, found)
-    elif isinstance(value, list):
-        for item in value:
-            _collect_duplicate_keys(item, found)
+    # Iterative. Deeply nested checkpoint metadata must not exhaust
+    # the Python call stack while duplicate keys are collected.
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, _ParsedObject):
+            found.extend(item.duplicate_keys)
+            stack.extend(item.values())
+        elif isinstance(item, dict):
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
 
 
 def load_vocabulary_metadata(path: str | Path) -> dict[str, Any]:
@@ -224,9 +226,9 @@ def load_vocabulary_metadata(path: str | Path) -> dict[str, Any]:
         if json_shaped:
             raise ValueError(
                 "checkpoint vocabulary file looks like JSON but "
-                f"its name ends in {suffix or 'no suffix'}, not "
-                ".json. Rename it to end in .json, or supply a "
-                "plain text list with one gene per line.")
+                "its name does not end in .json. Rename it to end "
+                "in .json, or supply a plain text list with one "
+                "gene per line.")
     genes: list[str] = []
     duplicate_keys: list[str] = []
     if suffix == ".json":

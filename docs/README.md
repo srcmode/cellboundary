@@ -25,6 +25,12 @@ using CellBoundary does not require reading the research record first.
   tester protocol built on a real PBMC3k run and own cohort runs.
   The synthetic kit is a secondary mechanics check only. It is
   not biological proof.
+- [External evaluator feedback template](external_evaluator_feedback.md),
+  the questions a tester answers when returning a run. The same
+  fields are in the GitHub issue template.
+- [Ecosystem readiness drafts](ecosystem_readiness.md), the conda
+  recipe draft and scverse listing text. Neither has been
+  submitted and there is no PyPI package yet.
 - [PBMC3k pilot inspect report](../samples/inspect_report.md), output format only, not gate validation, what a report
   looks like before you run anything. The sample supports explain
   only. Its evidence manifests are not shipped beside it, so
@@ -62,7 +68,7 @@ provenance records live in the repository only. They are not in
 the source distribution, which carries the documents linked
 below and prunes the archive on purpose.
 
-- [Experiment index](../experiments/README.md), one line per
+- [Experiment index](https://github.com/srcmode/cellboundary/blob/main/experiments/README.md), one line per
   experiment, including negative, flawed and corrected results.
   Repository only.
 - [Research program](research_program.md)

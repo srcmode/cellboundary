@@ -15,10 +15,12 @@ Companion files:
   not a real pair and no real artifact pair has earned a truthful
   overall PASS yet.
 - `docs/gate_validity_frame_template.json` is the synthetic frame
-  template that matches the registry template. It shows the frame
-  file format and the stratum quota arithmetic. It is not the study
-  frame. Sampling cannot start until a real frame of candidate
-  cohorts and artifacts replaces it and is frozen and registered.
+  template that matches the registry template. It carries a
+  synthetic notice inside the file and every entry identifier
+  starts with synthetic. It shows the frame file format and the
+  stratum quota arithmetic. It is not the study frame. Sampling
+  cannot start until a real frame of candidate cohorts and
+  artifacts replaces it and is frozen and registered.
 - `scripts/gate_validity_outcome.py` is the executable outcome
   script. Section 6.2 states its routes and constants. It needs
   numpy and scipy for the vectorised reference trainer. Its SHA-256

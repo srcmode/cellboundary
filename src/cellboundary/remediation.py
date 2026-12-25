@@ -988,7 +988,7 @@ def _escape_rendered(value: Any, markdown: bool) -> str:
     text = unicodedata.normalize("NFKC", text)
     text = "".join(
         char for char in text
-        if unicodedata.category(char) not in {"Cc", "Cf"}
+        if unicodedata.category(char) not in {"Cc", "Cf", "Cs"}
         or char in "\n\t")
     text = " ".join(text.split())
     if markdown:
@@ -1064,7 +1064,9 @@ def render_remediation(report: Mapping[str, Any],
     if invalid_records:
         lines.append(
             "Invalid disposition records were supplied and do not "
-            "cover any gate. " + "; ".join(invalid_records) + ".")
+            "cover any gate. "
+            + "; ".join(esc(record) for record in invalid_records)
+            + ".")
         lines.append("")
     lines.append(
         "If this report used a built in checkpoint contract, the "
@@ -1098,35 +1100,38 @@ def render_remediation(report: Mapping[str, Any],
                     field_owner[field] = entry["owner"]
         for field in sorted(field_gates):
             lines.append(
-                f"- {field}. Blocks "
-                f"{', '.join(field_gates[field])}. "
-                f"Owner: {field_owner[field]}.")
+                f"- {esc(field)}. Blocks "
+                f"{', '.join(esc(gate) for gate in field_gates[field])}. "
+                f"Owner: {esc(field_owner[field])}.")
         lines.append("")
         lines.append("Gate queue:")
         for item in items:
             lines.append(
-                f"- {item['gate']}: UNKNOWN, "
+                f"- {esc(item['gate'])}: UNKNOWN, "
                 f"{len(item['missing'])} missing field(s) named "
-                f"above. Next: {item['priority_action']}")
+                f"above. Next: {esc(item['priority_action'])}")
             disposition = item["disposition"]
             if disposition["waived"] or disposition["waiver_errors"] \
                     or disposition["waiver_status"] != "none":
                 lines.append(
                     f"  Waiver disposition: waiver owner "
-                    f"{disposition['owner']}, requester "
-                    f"{disposition['requester'] or 'none'}, approver "
-                    f"{disposition['approver'] or 'none'}, waiver "
-                    f"{disposition['waiver_status']}, expiry "
-                    f"{disposition['expiry'] or 'none'}, "
+                    f"{esc(disposition['owner'])}, requester "
+                    f"{esc(disposition['requester'] or 'none')}, approver "
+                    f"{esc(disposition['approver'] or 'none')}, waiver "
+                    f"{esc(disposition['waiver_status'])}, expiry "
+                    f"{esc(disposition['expiry'] or 'none')}, "
                     f"{'waived until expiry, still UNKNOWN' if disposition['waived'] else 'blocking'}.")
             if disposition["waiver_reason"]:
                 lines.append(
                     f"  Waiver reason: "
-                    f"{disposition['waiver_reason']}")
+                    f"{esc(disposition['waiver_reason'])}")
             if disposition["waiver_errors"]:
                 lines.append(
                     "  Waiver record does not cover this gate: "
-                    + ", ".join(disposition["waiver_errors"]) + ".")
+                    + ", ".join(
+                        esc(error)
+                        for error in disposition["waiver_errors"])
+                    + ".")
         lines.append("")
         lines.append(
             "Full per gate rationale, decision risk, evidence "

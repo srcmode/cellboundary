@@ -15,6 +15,7 @@ import json
 import os
 import re
 import stat
+import unicodedata
 from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -4584,10 +4585,17 @@ def run_preflight(
 
 
 def _contains_key(value: Any, key: str) -> bool:
-    if isinstance(value, Mapping):
-        return key in value or any(_contains_key(item, key) for item in value.values())
-    if isinstance(value, list):
-        return any(_contains_key(item, key) for item in value)
+    # Iterative. A deeply nested untrusted report must not exhaust
+    # the Python call stack during validation.
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, Mapping):
+            if key in item:
+                return True
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
     return False
 
 
@@ -5134,11 +5142,30 @@ def migrate_report(report: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _markdown_text(value: Any) -> str:
-    """Render an untrusted string as plain Markdown text on one line."""
-    text = " ".join(str(value).split())
-    for char in ("\\", "`", "*", "_", "[", "]", "<", ">", "|"):
+    """Render an untrusted string as plain Markdown text on one line.
+
+    Control, format and surrogate characters are stripped, so a
+    recorded string cannot carry a terminal escape sequence or a
+    bidi override into a rendered report. Newlines collapse and
+    Markdown punctuation is escaped.
+    """
+    text = unicodedata.normalize("NFKC", str(value))
+    text = "".join(
+        char for char in text
+        if unicodedata.category(char) not in {"Cc", "Cf", "Cs"}
+        or char in "\n\t")
+    text = " ".join(text.split())
+    for char in ("\\", "`", "*", "_", "[", "]", "<", ">", "|", "#"):
         text = text.replace(char, "\\" + char)
     return text
+
+
+def _markdown_code(value: Any) -> str:
+    """Machine code rendered plainly, anything else escaped as text."""
+    text = str(value)
+    if re.fullmatch(r"[A-Za-z0-9_]+", text):
+        return text
+    return _markdown_text(text)
 
 
 def render_markdown(report: Mapping[str, Any]) -> str:
@@ -5166,22 +5193,22 @@ def render_markdown(report: Mapping[str, Any]) -> str:
             f"Checkpoint compatibility {quality['checkpoint_compatibility_status']}.",
             f"Reproducibility status {quality['reproducibility_status']}.",
             f"Framework {_markdown_text(quality['framework_name'])} version {_markdown_text(quality['framework_version'])}. Generated at {_markdown_text(quality['generated_at'] or 'UNKNOWN legacy timestamp')}.",
-            "Reason codes " + ", ".join(quality["reason_codes"]) + ".",
+            "Reason codes " + ", ".join(
+                _markdown_code(code) for code in quality["reason_codes"]) + ".",
         ])
     # The top level report keys are a fixed schema contract, so
     # there is no top level pass_scope field. It rides inside
     # evidence_integrity in the JSON, and every rendered report
     # prints the qualifier section here so a PASS token never
     # travels without its scope.
-    evidence_section = report.get("evidence_integrity")
-    pass_scope = (
-        evidence_section.get("pass_scope")
-        if isinstance(evidence_section, Mapping) else None)
+    # The scope text is a fixed qualifier, never report supplied
+    # text. Rendering a recorded pass_scope would let a crafted
+    # report inject its own heading or markup into the export.
     lines.extend([
         "",
         "## Scope of PASS, VERIFIED, and COMPATIBLE",
         "",
-        f"- {pass_scope or PASS_SCOPE}",
+        f"- {PASS_SCOPE}",
         f"- {VERIFIED_SCOPE}",
         f"- {COMPATIBLE_SCOPE}",
         "",
@@ -5223,7 +5250,8 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         for missing in gate["missing_information"]:
             lines.append(f"- Missing {_markdown_text(missing)}")
         if gate.get("reason_codes"):
-            lines.append("- Reason codes " + ", ".join(gate["reason_codes"]))
+            lines.append("- Reason codes " + ", ".join(
+                _markdown_code(code) for code in gate["reason_codes"]))
         if gate.get("details"):
             lines.append(f"- Details {_markdown_text(json.dumps(gate['details'], sort_keys=True, default=str))}")
         lines.append("")
@@ -5242,7 +5270,8 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         for item in evidence.get("items", []):
             lines.append(
                 f"- {_markdown_text(item.get('ref') or 'UNKNOWN')} {item['status']} "
-                f"{item['verification_basis']} " + ", ".join(item["reason_codes"])
+                f"{item['verification_basis']} " + ", ".join(
+                    _markdown_code(code) for code in item["reason_codes"])
             )
     checkpoint = report.get("checkpoint_compatibility") if isinstance(report.get("checkpoint_compatibility"), Mapping) else None
     if checkpoint is not None:
@@ -5250,13 +5279,22 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         lines.append(f"Status {checkpoint['status']}. Comparison basis {_markdown_text(checkpoint.get('comparison_basis') or 'UNKNOWN')}.")
         lines.append("Metadata existing alone is UNKNOWN. No downloads, untrusted code, or weights were used.")
         for check in checkpoint.get("checks", []):
-            lines.append(f"- {check['check']} {check['outcome']} " + ", ".join(check["reason_codes"]))
+            lines.append(
+                f"- {_markdown_code(check['check'])} {check['outcome']} "
+                + ", ".join(
+                    _markdown_code(code) for code in check["reason_codes"]))
             for finding in check["findings"]:
                 lines.append(f"  - {_markdown_text(finding)}")
     if quality is not None:
         lines.extend(["", "## Report quality", ""])
-        lines.append(f"Critical failed gates {', '.join(quality['critical_failed_gates']) or 'none'}.")
-        lines.append(f"Critical unknown gates {', '.join(quality['critical_unknown_gates']) or 'none'}.")
+        lines.append("Critical failed gates " + (
+            ", ".join(_markdown_code(gate)
+                      for gate in quality['critical_failed_gates'])
+            or 'none') + ".")
+        lines.append("Critical unknown gates " + (
+            ", ".join(_markdown_code(gate)
+                      for gate in quality['critical_unknown_gates'])
+            or 'none') + ".")
         lines.append("Missing critical information " + (", ".join(_markdown_text(item) for item in quality["missing_critical_information"]) or "none") + ".")
         for warning in quality["warnings"]:
             lines.append(f"- Warning {_markdown_text(warning)}")

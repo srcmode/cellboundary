@@ -16,6 +16,29 @@ them and a matrix run is green.
 
 ### Added
 
+- Redacted manifests and reports no longer carry supplied free
+  text in fields that should hold known values, crafted reports
+  cannot inject markup or terminal escapes into the markdown
+  report, explain and verify output is safe for one terminal
+  line, and malformed evidence references and deeply nested
+  inputs fail closed with a plain message instead of a crash.
+- The external evaluator package is complete on paper. A feedback
+  template and matching issue template ask the nine questions the
+  success criteria need, and the protocol now covers prerequisites,
+  reading UNKNOWN, reproducing a run, limitations and contact.
+  No tester has run it yet.
+- Prepared CI and publish workflows now fail loudly when an
+  optional stack is missing instead of passing on skips, use
+  current action versions, and the publish build runs tests and
+  checks the built files before any upload. Neither workflow is
+  active. Draft 0.1.0 release notes state plainly that no
+  release, tag or PyPI package exists yet.
+- The experiment index links in the contributing guide and the
+  documentation index now point at the repository copy. The
+  archive is pruned from the source distribution, so the old
+  relative links broke for a reader who unpacked it. A packaging
+  test now checks that every relative link in a shipped markdown
+  file resolves inside the source distribution.
 - The source distribution now carries every document the README
   and the documentation index link to, including the provenance
   reconciliation, acceptance test report, research program,

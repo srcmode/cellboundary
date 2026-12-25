@@ -16,6 +16,7 @@ prune .venv
 prune .git
 include CHANGELOG.md docs/release_checklist.md
 include docs/tutorial_anndata.md docs/external_validation.md docs/use_cases.md docs/reuse_audit.md
+include docs/external_evaluator_feedback.md docs/ecosystem_readiness.md
 include docs/provenance_reconciliation.md docs/acceptance_test_report.md docs/research_program.md
 include docs/scientific_reproducibility_audit.md docs/defect_register.md
 include docs/foundation_model_feasibility.md docs/cb010_pretraining_overlap.md

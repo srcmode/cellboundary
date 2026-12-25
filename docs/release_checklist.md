@@ -27,9 +27,20 @@ the repository, an issue, or a chat.
 1. Copy `docs/prepared_workflows/publish.yml` to
    `.github/workflows/publish.yml` and
    `docs/prepared_workflows/ci.yml` to `.github/workflows/ci.yml`,
-   replacing the current CI file. Add both workflow files to the
-   `MANIFEST.in` workflow include line. Confirm the first matrix
-   run is green before claiming CI coverage on any Python or OS.
+   replacing the current CI file. Add
+   `.github/workflows/publish.yml` to the `MANIFEST.in` workflow
+   include line, which today names the active CI file and both
+   prepared copies but not the active publish file. Keep the
+   prepared copies in step with the active files until the tests
+   that read them are updated, or the two will drift apart.
+   Recheck the action versions in both files on the day they are
+   copied. Prepared files age while they wait, and the versions
+   named today were checked on 2026-12-25. Confirm the first
+   matrix run is green before claiming CI coverage on any Python
+   or OS. Green has to include the import assertion steps in the
+   science, h5ad and parquet jobs. Without those steps a missing
+   optional dependency turns its tests into skips and the job
+   still passes with nothing proven.
    Only then restore the Python 3.11 and 3.13 classifiers in
    `pyproject.toml`, which today name only the CI-proven 3.12.
 2. Create a PyPI account if needed and enable two-factor
@@ -54,9 +65,11 @@ the repository, an issue, or a chat.
    job only), a stored token is unnecessary attack surface.
 
 A pending publisher creates the PyPI project on first successful
-publication. Until steps 1 and 4 are done, publishing a GitHub Release
-will build successfully and fail at the publish step. That failure
-is safe: nothing is uploaded.
+publication. If step 1 is not done, no publish workflow exists and
+publishing a GitHub Release uploads nothing and builds nothing.
+If step 1 is done but step 4 is not, publishing a release builds
+the distributions and then fails at the publish step. That failure
+is safe. Nothing is uploaded.
 
 ## Cutting a release
 
@@ -78,10 +91,18 @@ is safe: nothing is uploaded.
    parquet job. D15 is resolved locally, CI confirmation pending.
    After the owner adds the wider workflow files, this step also
    covers the core matrix (Ubuntu and macOS, Python 3.11 to 3.13),
-   the science job, the h5ad job and the parquet job. When the
-   parquet job passes, record that run in
-   `docs/defect_register.md`. Do not claim CI coverage before the
-   run is green.
+   the science job, the h5ad job and the parquet job. Read what
+   each job proves before claiming it. The core matrix builds the
+   wheel, installs it alone and runs the kit, the tutorial and a
+   named unit subset on each Python and OS. It does not run the
+   whole suite on each cell. The science, h5ad and parquet jobs
+   run on Ubuntu with Python 3.12 only. The science job installs
+   no pyarrow and no foundation stack, so it proves neither the
+   parquet path nor the torch encoder path. When the parquet job
+   passes with its pyarrow import assertion in the log, record
+   that run in `docs/defect_register.md` and only then call D15
+   CI confirmed. Do not claim CI coverage before the run is
+   green.
 5. Build locally and inspect the artifacts before tagging:
 
    ```bash
@@ -108,7 +129,15 @@ is safe: nothing is uploaded.
    package version, and push the tag. `publish.yml` verifies the tag against `pyproject.toml`
    and fails on mismatch. Do not tag a PyPI release before the owner setup above is done.
 7. Create a GitHub Release from that tag, with notes taken from
-   the changelog entry. Publishing the release is the action that triggers PyPI publication.
+   the changelog entry. A draft for the first release is at
+   `docs/release_notes_0.1.0.md`. It is a draft, not a release.
+   Update its status lines on the day, and remove any line that
+   the finished setup has made untrue, before posting it.
+   Publishing the release is the action that triggers PyPI
+   publication. The publish workflow first checks the tag
+   against the package version and runs the release readiness
+   and packaging tests. A red check there stops the build and
+   nothing is uploaded.
    Approve the `pypi` environment deployment if required
    reviewers are configured.
 8. After publication, verify from a clean environment:

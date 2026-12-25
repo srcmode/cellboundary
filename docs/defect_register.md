@@ -15,6 +15,18 @@ parquet job in GitHub CI is still pending the owner adding the
 wider workflow file, so no CI parquet claim is made yet. The
 original D15 record below is kept as history.
 
+Verification note added 2026-12-25. Every named test in this
+register was run again on Python 3.12.3 with h5py 3.16.0 and
+pyarrow 27.0.0 present, so no privacy test skipped. D01 to D16
+all pass locally. The count is sixteen fixed, none open, and
+one item still awaiting CI confirmation, which is D15. Ten
+observations at the end of this file remain documented
+behaviour rather than defects, and none of them is counted as
+fixed. Local verification is not CI confirmation. D15 stays
+unconfirmed in CI until the owner activates the prepared
+workflow and its parquet job passes with the pyarrow import
+assertion in the log.
+
 Legacy disposition preservation was removed. Missing or unverified
 evidence now caps overall disposition at UNKNOWN for every manifest
 schema version. Legacy schema 1.0 manifests still parse and report
