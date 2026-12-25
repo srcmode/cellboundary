@@ -355,6 +355,19 @@ class DistributionTests(unittest.TestCase):
                            "docs/gate_validity_protocol.md",
                            "docs/gate_validity_pairs_template.json",
                            "docs/gate_validity_frame_template.json",
+                           # Every document the README and the docs
+                           # index link to ships in the sdist, so a
+                           # reader who unpacks it does not hit a
+                           # missing file. The experiment archive
+                           # stays out on purpose.
+                           "docs/provenance_reconciliation.md",
+                           "docs/acceptance_test_report.md",
+                           "docs/research_program.md",
+                           "docs/scientific_reproducibility_audit.md",
+                           "docs/defect_register.md",
+                           "docs/foundation_model_feasibility.md",
+                           "docs/cb010_pretraining_overlap.md",
+                           "docs/unseen_cohort_candidates.md",
                            ".gitignore",
                            "CITATION.cff"):
                 self.assertIn(needle, joined)
