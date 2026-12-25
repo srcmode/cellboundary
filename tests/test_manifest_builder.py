@@ -85,7 +85,7 @@ class ManifestBuilderTests(unittest.TestCase):
             gates = {gate["gate"]: gate["result"] for gate in report["gates"]}
             self.assertEqual(gates["cell_identity"], "FAIL")
             self.assertEqual(gates["donor_leakage"], "FAIL")
-            self.assertEqual(gates["batch_confounders"], "PASS")
+            self.assertEqual(gates["batch_confounders"], "UNKNOWN")  # no claim scope recorded
             self.assertEqual(validate_report(report), [])
 
     def test_gene_mapping_counts_and_unknowns_block_pass(self):

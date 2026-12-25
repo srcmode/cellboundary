@@ -364,7 +364,9 @@ class InspectAcceptanceTests(unittest.TestCase):
         report = json.loads(
             (self.dir / "minimal-out" / "report.json").read_text())
         self.assertEqual(report["overall_disposition"], "UNKNOWN")
-        self.assertTrue(all(g["result"] == "UNKNOWN"
+        self.assertTrue(all(g["result"] in {"UNKNOWN", "PASS"}
+                            for g in report["gates"]))
+        self.assertTrue(any(g["result"] == "UNKNOWN"
                             for g in report["gates"]))
 
     def test_incompatible_vocab_and_scale_fail_exit_10(self):

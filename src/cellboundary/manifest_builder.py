@@ -380,11 +380,14 @@ class _H5Metadata:
         current = self.root
         for part in parts:
             getlink = getattr(current, "getlink", None)
-            if not callable(getlink):
+            get = getattr(current, "get", None)
+            if not callable(getlink) and not callable(get):
                 raise ManifestBuildError(
                     "HDF5 link types cannot be verified for this file")
             try:
-                link = getlink(part)
+                # h5py groups expose link objects through
+                # get(name, getlink=True), not a getlink method.
+                link = getlink(part) if callable(getlink) else get(part, getlink=True)
             except Exception as error:
                 raise ManifestBuildError(
                     "HDF5 metadata link could not be inspected") from error
