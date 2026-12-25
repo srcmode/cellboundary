@@ -11,7 +11,10 @@ Cell embedding: mean of last-hidden states over non-pad tokens
 (upstream EmbExtractor embeddings_mode="cell", V1 branch).
 """
 import hashlib
+import numbers
+import os
 import pickle
+import stat
 from pathlib import Path
 
 import numpy as np
@@ -46,8 +49,20 @@ def _load_pinned_dictionary(path, expected_sha256):
     """
     path = Path(path)
     try:
-        with path.open("rb") as handle:
+        # Open without blocking and require a regular file, so a
+        # FIFO or device at a dictionary path cannot hang the load
+        # or stream without end.
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    except OSError as error:
+        raise ValueError(f"Geneformer dictionary could not be read: {path.name}") from error
+    try:
+        with os.fdopen(fd, "rb") as handle:
+            if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                raise ValueError(
+                    f"Geneformer dictionary is not a regular file: {path.name}")
             data = handle.read(_MAX_DICTIONARY_BYTES + 1)
+    except ValueError:
+        raise
     except OSError as error:
         raise ValueError(f"Geneformer dictionary could not be read: {path.name}") from error
     if len(data) > _MAX_DICTIONARY_BYTES:
@@ -71,6 +86,25 @@ def load_dictionaries(model_dir):
         name: _load_pinned_dictionary(model_dir / name, digest)
         for name, digest in PINNED_DICTIONARY_SHA256.items()
     }
+    # The pin is the trust decision. Type checks after loading only
+    # stop a wrong shaped dictionary from failing later in a less
+    # clear place. They do not make an unpinned pickle safe.
+    validators = {
+        "geneformer_gene_dictionaries_30m_token_dictionary_gc30M.pkl":
+            lambda value: isinstance(value, numbers.Integral)
+            and not isinstance(value, bool),
+        "geneformer_gene_dictionaries_30m_gene_median_dictionary_gc30M.pkl":
+            lambda value: isinstance(value, numbers.Real)
+            and not isinstance(value, bool),
+        "geneformer_gene_dictionaries_30m_ensembl_mapping_dict_gc30M.pkl":
+            lambda value: isinstance(value, str),
+    }
+    for name, dictionary in loaded.items():
+        if not isinstance(dictionary, dict) or not all(
+                isinstance(key_name, str) and validators[name](value)
+                for key_name, value in dictionary.items()):
+            raise ValueError(
+                f"Geneformer dictionary has unexpected types: {name}")
     token = loaded["geneformer_gene_dictionaries_30m_token_dictionary_gc30M.pkl"]
     median = loaded["geneformer_gene_dictionaries_30m_gene_median_dictionary_gc30M.pkl"]
     mapping = loaded["geneformer_gene_dictionaries_30m_ensembl_mapping_dict_gc30M.pkl"]

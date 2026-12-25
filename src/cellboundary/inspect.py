@@ -16,7 +16,7 @@ import statistics
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from ._safe_output import check_output_paths, safe_write_bytes, safe_write_text
+from ._safe_output import check_output_paths, ensure_output_dir, safe_write_bytes, safe_write_text
 from .checkpoint_registry import REGISTRY_VERSION, get_checkpoint, validate_registry
 from .checkpoint_verification import (
     hash_checkpoint_file,
@@ -156,11 +156,12 @@ def _distribution(values: Sequence[float]) -> dict[str, float] | None:
 _SCRUB_LIST_FIELDS = {
     "duplicate_genes", "duplicate_normalized_genes",
     "invalid_for_namespace", "duplicate_json_keys",
-    "expected_steps", "candidate_steps",
+    "expected_steps", "candidate_steps", "architectures",
 }
 _SCRUB_STRING_FIELDS = {
     "normalized_genes_sha256", "observed_architecture",
     "supplied_vocabulary_version", "observed_model_version",
+    "architecture", "model_type",
 }
 
 
@@ -237,6 +238,8 @@ def inspect_cohort(
         Path(checkpoint_file) if checkpoint_file else None,
     ]
     try:
+        if output_dir.is_symlink():
+            raise ValueError("refusing symlinked output directory")
         check_output_paths(
             [output_dir / name for name in output_names], input_paths)
     except ValueError as error:
@@ -556,8 +559,7 @@ def inspect_cohort(
         overlap = _scrub_gene_lists(overlap, run_key)
         checkpoint_result = _scrub_gene_lists(checkpoint_result, run_key)
 
-    out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
+    out = ensure_output_dir(Path(out_dir))
     candidate_bytes = (json.dumps(candidate, indent=2, sort_keys=True) + "\n").encode()
     reference_bytes = (json.dumps(reference, indent=2, sort_keys=True) + "\n").encode()
 

@@ -1,6 +1,7 @@
 """Software fixture tests only. These are not biological evidence."""
 
 import copy
+import hashlib
 import json
 import tempfile
 import unittest
@@ -295,8 +296,18 @@ class ReportQualityTests(unittest.TestCase):
             self.assertEqual(report["checkpoint_compatibility"]["status"], "UNKNOWN")
             self.assertEqual(record["evidence_verification_after_write"]["status"], "VERIFIED")
             self.assertTrue((out / "evidence_integrity.json").is_file())
+            # Unsigned consistency alone exits 12. A trusted report
+            # digest obtained out of band is what earns VERIFIED.
             self.assertEqual(
                 cli_main(["verify-report", str(out / "report.json"), "--evidence-base", str(out)]),
+                12,
+            )
+            trusted = hashlib.sha256(
+                (out / "report.json").read_bytes()).hexdigest()
+            self.assertEqual(
+                cli_main(["verify-report", str(out / "report.json"),
+                          "--evidence-base", str(out),
+                          "--expected-report-sha256", trusted]),
                 0,
             )
             candidate = out / "candidate_manifest.json"

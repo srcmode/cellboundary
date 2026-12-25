@@ -17,6 +17,8 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
+import stat
 from pathlib import Path
 
 import numpy as np
@@ -151,10 +153,60 @@ class ScGPTEncoder(nn.Module):
         return self.transformer_encoder(total, src_key_padding_mask=padding_mask)
 
 
+_MAX_SCGPT_JSON_BYTES = 10 * 1024 * 1024
+
+
+def _load_capped_json(path: Path):
+    """Load a small JSON file under a cap, refusing duplicates.
+
+    The checkpoint itself is loaded with weights_only=True and has
+    no hash pin. That limit stays. These JSON files at least cannot
+    force an unbounded allocation or hide a duplicate key.
+    """
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    except OSError as error:
+        raise ValueError(f"scGPT metadata could not be read: {path.name}") from error
+    with os.fdopen(fd, "rb") as handle:
+        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+            raise ValueError(f"scGPT metadata is not a regular file: {path.name}")
+        raw = handle.read(_MAX_SCGPT_JSON_BYTES + 1)
+    if len(raw) > _MAX_SCGPT_JSON_BYTES:
+        raise ValueError(f"scGPT metadata exceeds the size cap: {path.name}")
+
+    def reject_duplicates(pairs):
+        data = {}
+        for key, value in pairs:
+            if key in data:
+                raise ValueError(f"duplicate JSON key in {path.name}")
+            data[key] = value
+        return data
+
+    def reject_constant(value):
+        raise ValueError(f"non standard JSON constant in {path.name}")
+
+    try:
+        return json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=reject_duplicates,
+            parse_constant=reject_constant)
+    except RecursionError as error:
+        raise ValueError(f"scGPT metadata JSON is nested too deeply: {path.name}") from error
+    except (ValueError, UnicodeDecodeError) as error:
+        raise ValueError(f"scGPT metadata JSON could not be parsed: {path.name}") from error
+
+
 def load_scgpt(model_dir: Path):
     model_dir = Path(model_dir)
-    config = json.loads((model_dir / "args.json").read_text(encoding="utf-8"))
-    vocab = json.loads((model_dir / "vocab.json").read_text(encoding="utf-8"))
+    config = _load_capped_json(model_dir / "args.json")
+    vocab = _load_capped_json(model_dir / "vocab.json")
+    if not isinstance(config, dict):
+        raise ValueError("scGPT args.json must be a JSON object")
+    if not isinstance(vocab, dict) or not all(
+            isinstance(key, str)
+            and isinstance(value, int) and not isinstance(value, bool)
+            for key, value in vocab.items()):
+        raise ValueError("scGPT vocab.json must map gene names to integer token ids")
     model = ScGPTEncoder(config, vocab)
     state = torch.load(
         model_dir / "best_model.pt", map_location="cpu", weights_only=True

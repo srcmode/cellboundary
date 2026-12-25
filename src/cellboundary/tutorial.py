@@ -45,6 +45,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ._safe_output import check_output_paths, ensure_output_dir, safe_write_text
 from .transfer_preflight import GATE_NAMES, render_markdown, run_preflight
 
 CHECKPOINTS = ("scgpt-blood", "scgpt-human",
@@ -127,6 +128,8 @@ def write_synthetic_h5ad(path: Path) -> None:
     import h5py
     import numpy as np
 
+    if Path(path).is_symlink():
+        raise ValueError("refusing to write synthetic cohort through a symlink")
     with h5py.File(path, "w") as root:
         obs = root.create_group("obs")
         obs.attrs["_index"] = "_index"
@@ -159,10 +162,13 @@ def write_synthetic_h5ad(path: Path) -> None:
             "input_scale",
             data=np.array("quantile_binned_log1p", dtype="S"))
         root.create_dataset("X", data=np.zeros((4, 3)))
+    os.chmod(path, 0o600)
 
 
 def run_inspect(cohort: Path, checkpoint: str, out_dir: Path) -> dict | None:
     inspect_dir = out_dir / "inspect"
+    if inspect_dir.is_symlink() or (inspect_dir / "report.json").is_symlink():
+        raise ValueError("refusing symlinked inspect output")
     command = [
         sys.executable, "-m", "cellboundary", "inspect", str(cohort),
         "--checkpoint", checkpoint, "--redacted",
@@ -189,7 +195,13 @@ def run_inspect(cohort: Path, checkpoint: str, out_dir: Path) -> dict | None:
           "(0 PASS, 10 FAIL, 11 UNKNOWN, 2 invalid). "
           "The tutorial continues either way, reading this result "
           "is the exercise.")
-    return json.loads(report_path.read_text())
+    if report_path.is_symlink():
+        raise ValueError("refusing symlinked inspect report")
+    with report_path.open("rb") as handle:
+        raw_report = handle.read(128 * 1024 * 1024 + 1)
+    if len(raw_report) > 128 * 1024 * 1024:
+        raise ValueError("inspect report exceeds the size cap")
+    return json.loads(raw_report.decode("utf-8"))
 
 
 # Synthetic manifest pair fallback, for machines without h5py.
@@ -222,18 +234,21 @@ def _complete_manifest() -> dict:
         "dataset": {"id": "tutorial-fixture", "version": "1",
                     "organism": "human", "provenance": "tutorial fixture",
                     "assay": "scRNA-seq", "chemistry": "3prime",
-                    "tissue": "blood"},
+                    "tissue": "blood", "accession": "FIXTURE-ACC-1",
+                    "taxon_id": "NCBITaxon:9606", "genome_build": "GRCh38",
+                    "median_genes_per_cell": 2000},
         "cells": {
-            "ids": ["c1", "c2", "c3", "c4"],
-            "donor_ids": ["d1", "d1", "d2", "d2"],
+            "ids": [f"c{i}" for i in range(1, 13)],
+            "donor_ids": [f"d{i // 2 + 1}" for i in range(12)],
             "partitions": {
-                "train": {"cell_ids": ["c1", "c2"], "donor_ids": ["d1"]},
-                "test": {"cell_ids": ["c3", "c4"], "donor_ids": ["d2"]},
+                "train": {"cell_ids": [f"c{i}" for i in range(1, 7)], "donor_ids": ["d1", "d2", "d3"]},
+                "test": {"cell_ids": [f"c{i}" for i in range(7, 13)], "donor_ids": ["d4", "d5", "d6"]},
             },
             "fit_scope": {name: "train_only" for name in (
                 "preprocessing", "feature_selection", "integration",
                 "clustering", "labels", "head", "calibration", "thresholds")},
             "donor_identity_basis": "recorded donor identifier column",
+            "donor_identity_namespace": "fixture-donor-namespace",
         },
         "genes": {"namespace": "ensembl", "vocabulary_version": "tutorial-v1",
                   "ids": ["ENSG1", "ENSG2"], "unresolved_mappings": [],
@@ -251,7 +266,7 @@ def _complete_manifest() -> dict:
             "unlisted": [],
             "ontology_ids": {"A": "CL:0000001", "B": "CL:0000002"},
             "annotation_provenance": "fixture marker gating record",
-            "counts": {"A": 2, "B": 2},
+            "counts": {"A": 6, "B": 6},
             "rejection": {"supported": True, "method": "fixture threshold",
                           "threshold": 0.5, "coverage_fraction": 0.95,
                           "accepted_error_rate": 0.01,
@@ -259,19 +274,22 @@ def _complete_manifest() -> dict:
                           "prespecified_min_coverage_fraction": 0.9},
         },
         "preprocessing": {"input_scale": "raw_counts",
-                          "steps": ["fixture raw counts"]},
+                          "steps": ["fixture raw counts"],
+                          "parameters": {"normalisation": "none", "feature_selection": "all_genes"}},
         "model": {"id": "tutorial-fixture-model", "version": "1",
                   "architecture": "fixture",
                   "checkpoint_sha256": "a" * 64,
                   "training_vocabulary": "tutorial-v1",
-                  "input_dimension": 2},
+                  "input_dimension": 2, "label_vocabulary": ["A", "B"]},
         "truncation": {"sequence_limit": 10,
                        "rule": "top expressed genes by rank",
-                       "truncated_cells": 0, "total_cells": 4,
+                       "truncated_cells": 0, "total_cells": 12,
                        "label_flip_cells": 0,
                        "measurement_basis": "measured_after_vocabulary_mapping",
                        "prespecified_max_truncated_fraction": 0.05,
-                       "prespecified_max_label_flip_fraction": 0.01},
+                       "prespecified_max_label_flip_fraction": 0.01,
+                       "count_mass_lost_fraction": 0.0,
+                       "marker_genes_lost_fraction": 0.0},
         "pretraining_overlap": {
             "status": "evidence_no_overlap",
             "corpus_name": "fixture corpus", "corpus_version": "1",
@@ -281,16 +299,20 @@ def _complete_manifest() -> dict:
             "evidence_refs": [{"ref": _PRETRAINING_REF,
                                "sha256": _EVIDENCE_SHA}],
         },
-        "batch": {"batch_by_group": {"b1": {"g1": 1, "g2": 1},
-                                     "b2": {"g1": 1, "g2": 1}},
+        "batch": {"batch_by_group": {"b1": {"g1": 3, "g2": 3},
+                                     "b2": {"g1": 3, "g2": 3}},
+                  "batch_by_label": {"b1": {"A": 3, "B": 3},
+                                     "b2": {"A": 3, "B": 3}},
+                  "batch_by_donor": {"b1": {"d1": 2, "d2": 2, "d3": 2},
+                                     "b2": {"d4": 2, "d5": 2, "d6": 2}},
                   "batch_field": "batch", "group_field": "group",
                   "claim_scope": "cross_batch"},
         "stability": {"exact_equal": True,
                       "maximum_absolute_difference": 0.0,
                       "label_flip_cells": 0, "replicates": 2,
-                      "perturbation": "gene_dropout_resampling",
+                      "perturbation": "cell_order_permutation",
                       "prespecified_max_flip_rate": 0.01},
-        "artifact": {"kind": "embedding", "shape": [4, 2]},
+        "artifact": {"kind": "embedding", "shape": [12, 2]},
         "provenance": {"source_refs": ["tutorial-fixture-source"]},
         "evidence_refs": [_GATE_REF],
         "gate_evidence": {name: [_GATE_REF] for name in GATE_NAMES},
@@ -321,26 +343,29 @@ def mark_synthetic(report: dict) -> dict:
     return marked
 
 
-def write_root_report(out_dir: Path, report: dict, synthetic: bool) -> Path:
+def write_root_report(out_dir: Path, report: dict, synthetic: bool, inputs=()) -> Path:
     """Write the documented report.json and report.md at out_dir root."""
     payload = mark_synthetic(report) if synthetic else report
     json_path = out_dir / "report.json"
-    json_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    safe_write_text(
+        json_path, json.dumps(payload, indent=2, sort_keys=True) + "\n",
+        inputs=inputs)
     markdown = render_markdown(payload)
     if synthetic:
         markdown = ("# Synthetic tutorial report. Mechanics only, "
                     "not a biological cohort verdict.\n\n" + markdown)
-    (out_dir / "report.md").write_text(markdown)
+    safe_write_text(out_dir / "report.md", markdown, inputs=inputs)
     return json_path
 
 
-def run_synthetic_pair_fixtures(out_dir: Path) -> list[dict]:
+def run_synthetic_pair_fixtures(out_dir: Path, inputs=()) -> list[dict]:
     print("\nSynthetic manifest-pair fixture check (labelled synthetic, "
           "software mechanics only, not biological evidence).")
     fixture_dir = out_dir / "synthetic_pair"
-    fixture_dir.mkdir(parents=True, exist_ok=True)
-    (fixture_dir / _GATE_REF).write_text(_EVIDENCE_TEXT)
-    (fixture_dir / _PRETRAINING_REF).write_text(_EVIDENCE_TEXT)
+    ensure_output_dir(fixture_dir)
+    safe_write_text(fixture_dir / _GATE_REF, _EVIDENCE_TEXT, inputs=inputs)
+    safe_write_text(
+        fixture_dir / _PRETRAINING_REF, _EVIDENCE_TEXT, inputs=inputs)
     reports = []
     for name, mutate in (
         ("clean pair", None),
@@ -363,11 +388,15 @@ def run_synthetic_pair_fixtures(out_dir: Path) -> list[dict]:
     names = ("clean_pair_report", "planted_donor_leakage_report")
     for name, item in zip(names, reports):
         marked = mark_synthetic(item)
-        (fixture_dir / f"{name}.json").write_text(
-            json.dumps(marked, indent=2, sort_keys=True) + "\n")
-        (fixture_dir / f"{name}.md").write_text(
+        safe_write_text(
+            fixture_dir / f"{name}.json",
+            json.dumps(marked, indent=2, sort_keys=True) + "\n",
+            inputs=inputs)
+        safe_write_text(
+            fixture_dir / f"{name}.md",
             "# Synthetic tutorial report. Mechanics only, not a "
-            "biological cohort verdict.\n\n" + render_markdown(marked))
+            "biological cohort verdict.\n\n" + render_markdown(marked),
+            inputs=inputs)
     return reports
 
 
@@ -385,20 +414,57 @@ def main(argv: list[str] | None = None) -> int:
                         help="Reuse --out-dir even if a tutorial summary "
                              "already exists there.")
     args = parser.parse_args(argv)
+    try:
+        return _run(parser, args)
+    except (ValueError, RecursionError) as error:
+        print(f"tutorial failed. {error}", file=sys.stderr)
+        return 2
+
+
+def _run(parser, args) -> int:
 
     if args.cohort is not None and not args.cohort.is_file():
         parser.error(f"cohort file not found: {args.cohort}")
     summary_path = args.out_dir / "tutorial_summary.md"
+    inputs = [args.cohort] if args.cohort is not None else []
+    # Refuse planted symlinks, including dangling ones, before any
+    # inspect subprocess or file writing.
+    try:
+        if args.out_dir.is_symlink():
+            raise ValueError("refusing symlinked output directory")
+        check_output_paths(
+            [summary_path, args.out_dir / "report.json",
+             args.out_dir / "report.md",
+             args.out_dir / "synthetic_cohort.h5ad"], inputs)
+        for name in ("inspect", "synthetic_pair"):
+            if (args.out_dir / name).is_symlink():
+                raise ValueError("refusing symlinked tutorial output directory")
+    except ValueError as error:
+        parser.error(str(error))
     if summary_path.exists() and not args.force:
         parser.error(f"{summary_path} already exists, choose a new "
                      "--out-dir or pass --force")
-    args.out_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        ensure_output_dir(args.out_dir)
+    except ValueError as error:
+        parser.error(str(error))
 
     have_h5py = importlib.util.find_spec("h5py") is not None
     have_anndata = importlib.util.find_spec("anndata") is not None
     print("CellBoundary AnnData tutorial")
-    print(f"h5py available: {have_h5py}, anndata available: {have_anndata} "
-          "(anndata is optional, inspect reads h5ad metadata via h5py).")
+    if have_h5py:
+        print("h5py is installed, so this run touches a real h5ad "
+              "file. AnnData itself is optional because inspect "
+              "reads h5ad metadata through h5py.")
+    else:
+        print("h5py is not installed yet, so this run cannot touch "
+              "an h5ad file. For the AnnData lesson the tutorial "
+              "page describes, install the h5ad extra first with "
+              "python3 -m pip install \".[h5ad]\" and run the "
+              "tutorial again. AnnData itself is optional because "
+              "inspect reads h5ad metadata through h5py. The "
+              "synthetic fallback below still teaches the report "
+              "shape.")
 
     mode = None
     report = None
@@ -427,7 +493,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Falling back to the manifest-pair preflight path, which "
               "needs only the standard library.")
         mode = "synthetic manifest-pair fallback (h5py unavailable)"
-        reports = run_synthetic_pair_fixtures(args.out_dir)
+        reports = run_synthetic_pair_fixtures(args.out_dir, inputs=inputs)
         report = reports[-1]
         summary_overall = (
             "synthetic clean pair PASS, synthetic planted donor "
@@ -438,10 +504,49 @@ def main(argv: list[str] | None = None) -> int:
     root_report = None
     if report is not None:
         synthetic = mode.startswith("synthetic")
-        root_report = write_root_report(args.out_dir, report, synthetic)
+        root_report = write_root_report(args.out_dir, report, synthetic, inputs=inputs)
         print(f"\nWrote {root_report} and {args.out_dir / 'report.md'}"
               + (" (synthetic, mechanics only)." if synthetic else "."))
 
+    unknown_count = 0
+    if report is not None:
+        unknown_count = sum(
+            1 for gate in report.get("gates", [])
+            if gate.get("result") == "UNKNOWN")
+    if mode.startswith("synthetic manifest-pair"):
+        next_step = (
+            "Next, compare the two synthetic outcomes. The clean "
+            "PASS pair is in "
+            "`tutorial-out/synthetic_pair/clean_pair_report.md` "
+            "and the planted donor leakage FAIL is the headline "
+            "`tutorial-out/report.md`. That FAIL report has no "
+            "UNKNOWN queue, so explaining it teaches little about "
+            "UNKNOWN. To learn the UNKNOWN queue, run "
+            "`cellboundary explain samples/inspect_report.json` "
+            "from a checkout, or inspect your own cohort after "
+            "installing the h5ad extra and explain that report. "
+            "Explain exits with the report code, 0 PASS, 10 FAIL, "
+            "11 UNKNOWN, 2 invalid, so gate a pipeline on inspect "
+            "or preflight directly, not on the tutorial. The "
+            "tutorial itself exits 0 when it completes.")
+    elif unknown_count:
+        next_step = (
+            "Next, explain the UNKNOWN gates in this report with "
+            "`cellboundary explain tutorial-out/report.json`. It "
+            "prints the immediate decision first, then who owns "
+            "each missing field. Its exit code follows the "
+            "report, 0 PASS, 10 FAIL, 11 UNKNOWN, 2 invalid, so "
+            "gate a pipeline on inspect or preflight directly, "
+            "not on the tutorial. The tutorial itself exits 0 "
+            "when it completes, even when the report disposition "
+            "is FAIL or UNKNOWN.")
+    else:
+        next_step = (
+            "Next, inspect your own cohort and explain that "
+            "report, because this report has no UNKNOWN queue to "
+            "learn from. Explain exits with the report code, "
+            "0 PASS, 10 FAIL, 11 UNKNOWN, 2 invalid. The tutorial "
+            "itself exits 0 when it completes.")
     lines = [
         "# CellBoundary tutorial summary",
         "",
@@ -462,16 +567,10 @@ def main(argv: list[str] | None = None) -> int:
         "metadata only, X count values are never read and weights are "
         "never loaded.",
         "",
-        "Next: explain UNKNOWN gates with "
-        "`cellboundary explain tutorial-out/report.json`. Its exit "
-        "code follows the report (0 PASS, 10 FAIL, 11 UNKNOWN, "
-        "2 invalid), so gate a pipeline on inspect or preflight "
-        "directly, not on the tutorial. The "
-        "tutorial itself exits 0 when it completes, even when the "
-        "report disposition is FAIL or UNKNOWN.",
+        next_step,
         "",
     ]
-    summary_path.write_text("\n".join(lines))
+    safe_write_text(summary_path, "\n".join(lines), inputs=inputs)
     print(f"\nWrote {summary_path}")
     print("Tutorial complete. The disposition above is the lesson, "
           "whatever it says.")

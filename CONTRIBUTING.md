@@ -24,7 +24,7 @@ You do not need the experiment archive to work on the tool.
 git clone --depth 1 --filter=blob:none --sparse \
   https://github.com/srcmode/cellboundary.git
 cd cellboundary
-git sparse-checkout set src docs samples schemas tests scripts configs
+git sparse-checkout set src docs samples schemas tests scripts configs .github
 ```
 
 Run `git sparse-checkout disable` in the same checkout if you later

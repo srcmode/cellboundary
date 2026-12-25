@@ -7,6 +7,7 @@ pinned requirements files agree with those extras.
 
 import contextlib
 import io
+import os
 import re
 import subprocess
 import sys
@@ -149,9 +150,10 @@ class RequirementsFilesTest(unittest.TestCase):
         self.assertIn("+cpu", pinned("requirements-foundation.txt")["torch"])
 
     def test_parquet_range_matches_extra(self):
-        self.assertEqual(requirement_lines("requirements-parquet.txt"), ["pyarrow>=14"])
+        self.assertEqual(requirement_lines("requirements-parquet.txt"),
+                         ["pyarrow>=14,<28"])
         extras = load_pyproject()["project"]["optional-dependencies"]
-        self.assertEqual(extras["parquet"], ["pyarrow>=14"])
+        self.assertEqual(extras["parquet"], ["pyarrow>=14,<28"])
 
     def test_dev_requirements_cover_build_tools(self):
         names = {
@@ -311,6 +313,8 @@ class DistributionTests(unittest.TestCase):
                            "docs/reuse_audit.md",
                            "docs/prepared_workflows/ci.yml",
                            "docs/prepared_workflows/publish.yml",
+                           "docs/real_cohort_run.md",
+                           "configs/cb001.json",
                            "tests/test_packaging.py",
                            "scripts/tutorial_anndata.py",
                            "scripts/external_validation_kit.py"):
@@ -318,6 +322,65 @@ class DistributionTests(unittest.TestCase):
             if (ROOT / ".github/workflows/publish.yml").exists():
                 self.assertIn(".github/workflows/publish.yml", joined)
             self.assertNotIn("/experiments/", joined)
+
+    def test_wheel_clean_install_runs_kit_and_tutorial(self):
+        # Build the wheel, install it alone into a clean venv
+        # outside any checkout, and run the first run there. This
+        # is the proof behind the wheel readiness claim. It does
+        # not prove a published package exists. None does yet.
+        # Strip VIRTUAL_ENV and PYTHONPATH from every step. An
+        # inherited VIRTUAL_ENV pointing at the outer environment
+        # makes pip install into that environment instead of the
+        # clean venv, and the clean venv then has no cellboundary.
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("VIRTUAL_ENV", "PYTHONPATH")}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            result = subprocess.run(
+                [sys.executable, "-m", "pip", "wheel", str(ROOT),
+                 "--no-deps", "--no-build-isolation", "-w", str(out)],
+                env=env, text=True, capture_output=True, check=False,
+                timeout=600)
+            self.assertEqual(result.returncode, 0,
+                             result.stderr[-2000:])
+            wheel = next(out.glob("*.whl"))
+            venv = out / "venv"
+            result = subprocess.run(
+                [sys.executable, "-m", "venv", str(venv)],
+                env=env, text=True, capture_output=True, check=False,
+                timeout=600)
+            self.assertEqual(result.returncode, 0,
+                             result.stderr[-2000:])
+            python = venv / "bin" / "python"
+            if not python.exists():
+                python = venv / "Scripts" / "python.exe"
+            result = subprocess.run(
+                [str(python), "-m", "pip", "install", "--no-index",
+                 "--no-deps", str(wheel)],
+                env=env, text=True, capture_output=True, check=False,
+                timeout=600)
+            self.assertEqual(result.returncode, 0,
+                             result.stderr[-2000:])
+            work = out / "work"
+            work.mkdir()
+            for argv, needle in (
+                    (["kit", "--out-dir", "kit-out"],
+                     "Synthetic planted fixtures matched "
+                     "expected: 18/18"),
+                    (["tutorial", "--out-dir", "tutorial-out"],
+                     "Tutorial complete")):
+                result = subprocess.run(
+                    [str(python), "-m", "cellboundary", *argv],
+                    cwd=work, env=env, text=True,
+                    capture_output=True, check=False, timeout=600)
+                self.assertEqual(result.returncode, 0,
+                                 result.stderr[-2000:])
+                self.assertIn(needle, result.stdout)
+            self.assertTrue(
+                (work / "kit-out" / "tester_report.md").is_file())
+            self.assertTrue(
+                (work / "tutorial-out"
+                 / "tutorial_summary.md").is_file())
 
 
 if __name__ == "__main__":

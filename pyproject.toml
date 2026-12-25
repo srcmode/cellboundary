@@ -34,7 +34,9 @@ Changelog = "https://github.com/srcmode/cellboundary/blob/main/CHANGELOG.md"
 # builder. X values are never read.
 h5ad = ["h5py>=3.8,<4"]
 # Reading parquet artifact schema, row count and selected metadata columns.
-parquet = ["pyarrow>=14"]
+# Capped below 28 because 27.0.0 is the newest version verified locally.
+# Raise the cap only after the parquet path is run on the new major.
+parquet = ["pyarrow>=14,<28"]
 # Scientific analysis stack used by the experiment modules and runners.
 # Modules that read h5ad files also need the h5ad extra.
 science = [

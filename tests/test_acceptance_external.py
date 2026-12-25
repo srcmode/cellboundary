@@ -220,7 +220,17 @@ class ManifestPairAcceptanceTests(unittest.TestCase):
         command = [sys.executable, "-m", "cellboundary", "verify-report",
                    str(self.dir / "report.json"),
                    "--evidence-base", str(self.dir)]
+        # The report is unsigned. Consistency alone is not VERIFIED
+        # and does not exit 0.
         result = run(command, cwd=self.dir)
+        self.assertEqual(result.returncode, 12,
+                         result.stdout + result.stderr)
+        self.assertIn("CONSISTENT_UNAUTHENTICATED", result.stdout)
+        trusted = hashlib.sha256(
+            (self.dir / "report.json").read_bytes()).hexdigest()
+        result = run(
+            command + ["--expected-report-sha256", trusted],
+            cwd=self.dir)
         self.assertEqual(result.returncode, 0,
                          result.stdout + result.stderr)
         self.assertIn("Evidence integrity VERIFIED", result.stdout)

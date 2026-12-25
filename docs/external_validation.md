@@ -13,7 +13,7 @@ be redefined afterwards to match whatever happens.
 
 Status on 2026-12-25. External evaluation is prepared, not done.
 No external tester has run the kit yet. Internal runs, including
-the synthetic fixtures matching ten of ten, are not external
+the synthetic fixtures matching eighteen of eighteen, are not external
 validation and must not be described as such.
 
 ## Who we need
@@ -43,7 +43,7 @@ strings from a real cohort.
    git clone --depth 1 --filter=blob:none --sparse \
      https://github.com/srcmode/cellboundary.git
    cd cellboundary
-   git sparse-checkout set src docs samples schemas tests scripts configs
+   git sparse-checkout set src docs samples schemas tests scripts configs .github
    python3 -m venv .venv
    . .venv/bin/activate
    python3 -m pip install .
@@ -60,11 +60,19 @@ strings from a real cohort.
    ```
 
    A good run ends with
-   `Synthetic planted fixtures matched expected: 10/10` and exit
-   code 0. Ten synthetic manifest fixture pairs carry known expected outcomes. Matching them is not biological proof: one
-   clean PASS, seven single-gate FAILs, missing genes (UNKNOWN), and
-   tampered evidence (UNKNOWN, because overall PASS requires VERIFIED
-   evidence).
+   `Synthetic planted fixtures matched expected: 18/18` and exit
+   code 0. Eighteen synthetic manifest fixture pairs carry known
+   expected outcomes. Matching them is not biological proof. The
+   kit is a determinism and gate-behaviour check only. It covers a
+   planted FAIL for each of the 13 gates, one clean PASS, one benign
+   identical pair, one graded-severity truncation scenario, missing
+   genes (UNKNOWN), and tampered evidence (UNKNOWN, because overall
+   PASS requires VERIFIED evidence). Expectations were verified
+   against the engine before shipping, so a full match says the
+   software behaves as recorded on your machine. It says nothing
+   about sensitivity, specificity, or whether gate verdicts predict
+   transfer failure. That needs the prospective gate-validity
+   protocol, which is prepared and not registered.
 3. If you have a cohort, install the h5ad extra and run the kit
    again with it:
 
@@ -81,8 +89,12 @@ strings from a real cohort.
    This runs `cellboundary inspect --redacted` locally and records
    only the exit code, overall disposition and per-gate results.
 4. Answer the five feedback questions in `tester_report.md` and return
-   the report through the external-validation issue template. Do not
-   attach raw patient data.
+   the report through the external-validation issue template at
+   https://github.com/srcmode/cellboundary/issues/new?template=external-validation.yml
+   The sparse checkout above includes `.github`, so the template
+   is also in your checkout. Do not attach raw patient data.
+   Feedback is only for returning testers. If you ran the kit to
+   learn the tool, skip it and run your own cohort instead.
 
 ## Success criteria, recorded in advance
 

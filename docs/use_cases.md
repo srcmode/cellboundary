@@ -1,13 +1,20 @@
 # Use cases
 
-These are synthetic worked examples. They show the intended workflow
-for three kinds of team. No organization named by type here has used
-CellBoundary, and no customer, user or adoption claim is made. There
-are no external users yet, and gate validity is still unproven.
-They are illustrations, not three markets. The single proposed
-commercial offer is the receiving side
-[independent reuse audit](reuse_audit.md). It has no customers
-and no published price.
+These are synthetic worked examples of the free tool. They show
+producer side workflows, where a team checks its own artifact,
+promotion or handoff before someone else relies on it. No
+organization named by type here has used CellBoundary, and no
+customer, user or adoption claim is made. There are no external
+users yet, and gate validity is still unproven.
+
+These examples are not the commercial offer and they are not three
+markets. The single buyable pilot is the
+[independent reuse audit](reuse_audit.md), for one buyer, a client
+side scientist accepting a contested CRO deliverable. It has no
+customers, no revenue and no paid pilot yet, and its fixed fee is a
+test ask. A producer running the free tool on its own work is a
+different thing from that buyer paying for an independent
+disposition. The examples below make no commercial claim.
 
 The decision in each example is the same. Can this saved artifact be
 reused for this named operation on this new cohort, and what
@@ -21,6 +28,8 @@ blocks approval until the named evidence is supplied from source
 records.
 
 ## Example A. CRO client deliverable
+
+Free tool workflow, producer side. No commercial claim.
 
 Synthetic example. A CRO receives a saved embedding from an earlier
 study and a new client cohort, and is asked whether the embedding
@@ -46,7 +55,11 @@ partition evidence are missing, so reuse is not approved.
 Why it matters. The report attaches to the client deliverable as
 the evidence record for the reuse decision. It separates missing
 evidence from evidence of incompatibility, so the conversation with
-the client is about specific records, not opinion.
+the client is about specific records, not opinion. It does not make
+the report independent. The CRO produced the deliverable and ran
+the check. A client who does not want to take that on trust is the
+pilot buyer described in the audit page, and the pilot is not sold
+to the CRO as a way to obtain a PASS.
 
 When the result is UNKNOWN, `explain` lists the highest priority
 actions first, for example supply the checkpoint vocabulary file and
@@ -57,6 +70,8 @@ the honest answer to give the client, with the exact evidence that
 would change it.
 
 ## Example B. Biotech platform promotion
+
+Free tool workflow, producer side. No commercial claim.
 
 Synthetic example. A platform team wants to promote a checkpoint or
 embedding for reuse across disease programs. Promotion is a named
@@ -91,6 +106,8 @@ why the decision was made.
 
 ## Example C. Research infrastructure or biobank
 
+Free tool workflow, producer side. No commercial claim.
+
 Synthetic example. A biobank or atlas team distributes a cohort or a
 derived artifact to downstream groups. Each receiving group needs to
 know whether reuse on its own cohort is admissible, without the
@@ -123,5 +140,6 @@ CellBoundary does not prove biological truth or clinical validity.
 It does not prove a model is generally better than a baseline, does
 not automatically resolve missing provenance, does not establish
 absence of pretraining overlap without evidence, and does not
-replace expert scientific review. Single cell is the initial
-technical beachhead. Wider biomedical AI coverage is not claimed.
+replace expert scientific review. Coverage today is single cell,
+with four built in checkpoint contracts. Wider biomedical AI or
+omics coverage is not claimed.

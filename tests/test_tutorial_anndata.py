@@ -48,8 +48,13 @@ class TutorialTests(unittest.TestCase):
         # anndata itself is optional. Inspect reads h5ad metadata
         # through h5py, so the tutorial must complete and report
         # availability honestly whether anndata is present or not.
-        self.assertIn(f"anndata available: {HAVE_ANNDATA}", result.stdout)
-        self.assertIn("anndata is optional", result.stdout)
+        # Plain first lines. AnnData is optional either way, and
+        # without h5py the output names the h5ad extra install
+        # that makes the first run touch an h5ad file.
+        self.assertIn("AnnData itself is optional", result.stdout)
+        if not HAVE_H5PY:
+            self.assertIn('python3 -m pip install ".[h5ad]"',
+                          result.stdout)
         # Documented output contract on every path.
         root_report = json.loads((self.out / "report.json").read_text())
         self.assertEqual(len(root_report["gates"]), 13)
@@ -96,6 +101,10 @@ class TutorialTests(unittest.TestCase):
             self.assertEqual(clean["overall_disposition"], "PASS")
             self.assertTrue(any("Synthetic tutorial fixture" in w
                                 for w in clean["warnings"]))
+            # Summary points at the clean PASS and at a report
+            # with an UNKNOWN queue, not at explaining the FAIL.
+            self.assertIn("clean_pair_report.md", summary)
+            self.assertIn("samples/inspect_report.json", summary)
 
     def test_missing_cohort_is_invalid_input(self):
         result = run_tutorial(

@@ -118,7 +118,7 @@ class PreflightCiSummaryTests(unittest.TestCase):
         # Markdown went to the file, not duplicated on stdout.
         self.assertNotIn("## CellBoundary preflight", result.stdout)
 
-    def test_sample_inspect_report_exits_10(self):
+    def test_sample_inspect_report_exits_11(self):
         result = subprocess.run(
             [sys.executable,
              str(ROOT / "scripts" / "preflight_ci_summary.py"),
@@ -126,9 +126,9 @@ class PreflightCiSummaryTests(unittest.TestCase):
             cwd=ROOT, env={k: v for k, v in os.environ.items()
                            if k != "GITHUB_STEP_SUMMARY"},
             text=True, capture_output=True, check=False, timeout=60)
-        self.assertEqual(result.returncode, 10, result.stderr)
-        self.assertIn("overall: FAIL", result.stdout)
-        self.assertIn("truncation: FAIL", result.stdout)
+        self.assertEqual(result.returncode, 11, result.stderr)
+        self.assertIn("overall: UNKNOWN", result.stdout)
+        self.assertIn("truncation: UNKNOWN", result.stdout)
 
 
 if __name__ == "__main__":

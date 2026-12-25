@@ -9,6 +9,8 @@ the packaged JSON schemas. Kit and tutorial live in the package, so
 a wheel install carries the whole first run with no checkout.
 
 Exit codes. PASS 0, FAIL 10, UNKNOWN 11, invalid input 2.
+verify-report also uses 12 for a consistent but unauthenticated
+unsigned report. See --expected-report-sha256.
 """
 
 from __future__ import annotations
@@ -24,7 +26,7 @@ from pathlib import Path
 from . import __version__
 from .checkpoint_registry import CHECKPOINTS
 from .evidence_integrity import make_provenance_record, utc_now_iso, verify_report_evidence
-from ._safe_output import check_output_paths, safe_write_bytes, safe_write_text
+from ._safe_output import check_output_paths, ensure_output_dir, safe_write_bytes, safe_write_text
 from .inspect import inspect_cohort, inspect_summary_lines
 from .remediation import render_remediation
 from .manifest_builder import (
@@ -37,8 +39,11 @@ from .manifest_builder import (
 )
 from .transfer_preflight import (
     OPERATIONS,
-    load_manifest,
+    load_manifest_bytes,
     load_report,
+    load_report_bytes,
+    read_manifest_bytes,
+    read_report_bytes,
     migrate_report,
     render_markdown,
     run_preflight,
@@ -70,11 +75,14 @@ def run_preflight_pair(args: argparse.Namespace) -> int:
     paths = [args.reference, args.candidate, args.json_out, args.markdown_out]
     if not _distinct_paths(paths):
         raise ValueError("input and output paths must be distinct")
-    input_bytes = {}
-    for path in (args.reference, args.candidate):
-        input_bytes[path] = path.read_bytes()
-    reference = load_manifest(args.reference)
-    candidate = load_manifest(args.candidate)
+    # Read each manifest once, under the size cap, and hash and parse
+    # the same bytes. Reading whole files first would bypass the cap
+    # and could hash different bytes from the ones judged.
+    input_bytes = {
+        path: read_manifest_bytes(path)
+        for path in (args.reference, args.candidate)}
+    reference = load_manifest_bytes(input_bytes[args.reference])
+    candidate = load_manifest_bytes(input_bytes[args.candidate])
     report = run_preflight(
         reference,
         candidate,
@@ -128,20 +136,29 @@ def run_preflight_pair(args: argparse.Namespace) -> int:
 def run_auto_pair(args: argparse.Namespace) -> int:
     """Build manifests from local files and run preflight in one command."""
     if args.redacted:
+        if args.identity_mode == "raw":
+            raise ValueError(
+                "--redacted cannot be combined with --identity-mode raw. "
+                "Raw mode writes real cell, donor and batch identifiers.")
         args.redact_genes_and_labels = True
         args.redact_source_identity = True
     out = args.out_dir
     record_name = "auto_manifest_build_record.json"
+    # A redacted run writes only the redacted report. Writing the
+    # unredacted report beside it would make sharing the bundle
+    # share the unredacted report.
     output_names = [
         "reference_manifest.json", "candidate_manifest.json", record_name,
-        "report.json", "report.md",
-        "report.redacted.json", "report.redacted.md",
-    ]
+    ] + (
+        ["report.redacted.json", "report.redacted.md"]
+        if args.redacted else ["report.json", "report.md"])
     input_paths = [
         args.reference, args.candidate, args.gene_mapping,
         args.label_definitions, args.checkpoint_file,
         args.pretraining_evidence,
     ]
+    if out.is_symlink():
+        raise ValueError("refusing symlinked output directory")
     # Refuse symlinked outputs and input collisions before building,
     # so a planted name in the output directory cannot destroy an
     # input or redirect a report outside the directory.
@@ -152,7 +169,7 @@ def run_auto_pair(args: argparse.Namespace) -> int:
         args.reference, options_from_args(args, evidence_ref=record_name, hash_key=key))
     candidate, candidate_record = build_manifest(
         args.candidate, options_from_args(args, evidence_ref=record_name, hash_key=key))
-    out.mkdir(parents=True, exist_ok=True)
+    ensure_output_dir(out)
     reference_bytes = (json.dumps(reference, indent=2, sort_keys=True) + "\n").encode()
     candidate_bytes = (json.dumps(candidate, indent=2, sort_keys=True) + "\n").encode()
     safe_write_bytes(out / "reference_manifest.json", reference_bytes, inputs=input_paths)
@@ -194,10 +211,6 @@ def run_auto_pair(args: argparse.Namespace) -> int:
     errors = validate_report(report)
     if errors:
         raise ValueError("invalid report. " + "; ".join(errors))
-    safe_write_text(
-        out / "report.json",
-        json.dumps(report, indent=2, sort_keys=True) + "\n", inputs=input_paths)
-    safe_write_text(out / "report.md", render_markdown(report), inputs=input_paths)
     if args.redacted:
         redacted = redact_report(report, hash_key=key)
         safe_write_text(
@@ -207,6 +220,13 @@ def run_auto_pair(args: argparse.Namespace) -> int:
         safe_write_text(
             out / "report.redacted.md", render_markdown(redacted),
             inputs=input_paths)
+    else:
+        safe_write_text(
+            out / "report.json",
+            json.dumps(report, indent=2, sort_keys=True) + "\n",
+            inputs=input_paths)
+        safe_write_text(
+            out / "report.md", render_markdown(report), inputs=input_paths)
     print("\n".join(gate_summary_lines(report)))
     print(f"Wrote manifests build record and reports to {out}. No raw counts were read and no network was used.")
     return EXIT_CODES[report["overall_disposition"]]
@@ -256,12 +276,56 @@ def run_schemas(args: argparse.Namespace) -> int:
         print("\n".join(names))
         return 0
     check_output_paths([args.out_dir / name for name in names])
-    args.out_dir.mkdir(parents=True, exist_ok=True)
+    ensure_output_dir(args.out_dir)
     base = resources.files("cellboundary").joinpath("schemas")
     for name in names:
         safe_write_bytes(args.out_dir / name, base.joinpath(name).read_bytes())
     print(f"Wrote {len(names)} schemas to {args.out_dir}.")
     return 0
+
+
+_MAX_DISPOSITIONS_BYTES = 10 * 1024 * 1024
+
+
+def _load_dispositions(path: Path) -> dict:
+    """Load dispositions JSON under a size cap with strict parsing."""
+    import os
+    import stat as stat_module
+
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    except OSError as error:
+        raise ValueError("dispositions file could not be read") from error
+    with os.fdopen(fd, "rb") as handle:
+        if not stat_module.S_ISREG(os.fstat(handle.fileno()).st_mode):
+            raise ValueError("dispositions path is not a regular file")
+        raw = handle.read(_MAX_DISPOSITIONS_BYTES + 1)
+    if len(raw) > _MAX_DISPOSITIONS_BYTES:
+        raise ValueError("dispositions file exceeds the size cap")
+
+    def reject_duplicates(pairs):
+        data = {}
+        for key, value in pairs:
+            if key in data:
+                raise ValueError("duplicate JSON key in dispositions file")
+            data[key] = value
+        return data
+
+    def reject_constant(value):
+        raise ValueError("non standard JSON constant in dispositions file")
+
+    try:
+        dispositions = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=reject_duplicates,
+            parse_constant=reject_constant)
+    except RecursionError as error:
+        raise ValueError("dispositions JSON is nested too deeply") from error
+    except (ValueError, UnicodeDecodeError) as error:
+        raise ValueError("dispositions file could not be parsed as JSON") from error
+    if not isinstance(dispositions, dict):
+        raise ValueError("dispositions file must be a JSON object keyed by gate name")
+    return dispositions
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -315,7 +379,7 @@ def build_parser() -> argparse.ArgumentParser:
     auto.add_argument("--candidate", required=True, type=Path, help="Candidate h5ad csv npz or parquet file.")
     auto.add_argument("--out-dir", type=Path, default=Path("preflight-out"), help="Output directory. Default preflight-out.")
     auto.add_argument("--operation", default="cohort_to_cohort", choices=OPERATIONS, help="Named reuse operation. Default cohort_to_cohort. This differs from preflight, which defaults to same_cells.")
-    auto.add_argument("--redacted", action="store_true", help="Also write a redacted report and pseudonymize gene, label, column name and source identity strings with keyed tokens. Pseudonymization is not anonymization.")
+    auto.add_argument("--redacted", action="store_true", help="Write only a redacted report (no unredacted report.json) and and pseudonymize gene, label, column name and source identity strings with keyed tokens. Pseudonymization is not anonymization.")
     add_builder_arguments(auto)
 
     manifest = sub.add_parser(
@@ -343,6 +407,21 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="Directory containing referenced evidence files. Repeat for supplied vocabulary, mapping, config, or checkpoint files.",
     )
+    verify.add_argument(
+        "--expected-report-sha256",
+        help="Trusted SHA-256 of the report file itself, obtained out of band. "
+             "Only with a matching trusted digest does verify-report print "
+             "VERIFIED and exit 0. Without it the report is unsigned, so a "
+             "consistent report is reported as CONSISTENT_UNAUTHENTICATED "
+             "with exit 12, because a forged consistent report would look "
+             "the same.")
+    verify.add_argument(
+        "--consistency-only",
+        action="store_true",
+        help="Exit 0 when evidence is internally consistent, while still "
+             "printing CONSISTENT_UNAUTHENTICATED. This does not "
+             "authenticate the unsigned report. Use only where that limit "
+             "is understood, never as a CI authenticity gate.")
 
     migrate = sub.add_parser(
         "migrate-report", aliases=["migrate"],
@@ -353,11 +432,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     explain = sub.add_parser(
         "explain", aliases=["remediation"],
-        help="Explain UNKNOWN gates in a saved report as a work queue, highest priority actions first, with the exact evidence that resolves each one. UNKNOWN stays blocking.",
+        help="Explain a saved report. Prints the immediate decision first, then the UNKNOWN work queue with the owner and exact evidence for each missing field. UNKNOWN stays blocking and the exit code follows the report.",
     )
     explain.add_argument("report", type=Path, help="Saved Transfer Preflight or inspect report JSON.")
     explain.add_argument("--format", choices=("text", "markdown", "json"), default="text", help="Output format. Default text.")
-    explain.add_argument("--dispositions", type=Path, help="Optional JSON file keyed by gate name with owner, waiver_status, waiver_reason and expiry for UNKNOWN gates. A waiver records acceptance until expiry. It never turns UNKNOWN into PASS.")
+    explain.add_argument("--dispositions", type=Path, help="Optional JSON sidecar keyed by gate name. An approved waiver record needs owner, requester, approver, waiver_status, waiver_reason, decided_on, expiry, artifact_id, cohort_id, operation and report_run_id. Requester and approver must differ and the scope fields must match the report. A waiver records acceptance until expiry. It never turns UNKNOWN into PASS and never changes the exit code.")
 
     kit = sub.add_parser(
         "kit",
@@ -445,9 +524,7 @@ def main(argv: list[str] | None = None) -> int:
             if errors:
                 raise ValueError("invalid report: " + "; ".join(errors))
             if args.dispositions:
-                dispositions = json.loads(args.dispositions.read_text())
-                if not isinstance(dispositions, dict):
-                    raise ValueError("dispositions file must be a JSON object keyed by gate name")
+                dispositions = _load_dispositions(args.dispositions)
                 report = {**report, "unknown_dispositions": dispositions}
             print(render_remediation(report, args.format), end="")
             return EXIT_CODES[report["overall_disposition"]]
@@ -471,15 +548,53 @@ def main(argv: list[str] | None = None) -> int:
         if command == "schemas":
             return run_schemas(args)
         if command in ("verify-report", "verify"):
-            report = load_report(args.report)
+            # Hash and parse the same capped bytes, so the trusted
+            # digest covers exactly the report that was checked.
+            report_bytes = read_report_bytes(args.report)
+            report_digest = hashlib.sha256(report_bytes).hexdigest()
+            report = load_report_bytes(report_bytes)
             result = verify_report_evidence(report, args.evidence_base)
-            print(f"Evidence integrity {result['status']}. Verification basis {result['verification_basis']}.")
+            expected = (args.expected_report_sha256 or "").strip().lower()
+            if expected and (
+                    len(expected) != 64
+                    or any(char not in "0123456789abcdef" for char in expected)):
+                raise ValueError(
+                    "--expected-report-sha256 must be 64 hexadecimal characters")
+            authenticated = bool(expected) and expected == report_digest
+            if expected and not authenticated:
+                print("Evidence integrity INVALID. Report digest does not "
+                      "match the trusted digest supplied out of band.")
+                print("Reason codes REPORT_DIGEST_MISMATCH_TRUSTED_DIGEST.")
+                print(result["verification_scope"])
+                return 10
+            if result["status"] == "VERIFIED" and authenticated:
+                verdict = "VERIFIED"
+                exit_code = 0
+            elif result["status"] == "VERIFIED":
+                # Evidence bytes match digests recorded in an unsigned
+                # report. A fully forged consistent report with fake
+                # evidence passes the same checks, so this must not
+                # be called VERIFIED or exit 0 by default.
+                verdict = "CONSISTENT_UNAUTHENTICATED"
+                exit_code = 0 if args.consistency_only else 12
+            else:
+                verdict = result["status"]
+                exit_code = {"INVALID": 10, "MISSING": 11,
+                             "UNVERIFIED": 11}[result["status"]]
+            print(f"Evidence integrity {verdict}. Verification basis {result['verification_basis']}.")
             print("Reason codes " + ", ".join(result["reason_codes"]) + ".")
             for item in result["items"]:
                 print(f"{item.get('ref') or 'UNKNOWN'} {item['status']} " + ", ".join(item["reason_codes"]))
             print("SHA-256 proves integrity against the recorded digest, not truth of the contents.")
             print(result["verification_scope"])
-            return {"VERIFIED": 0, "INVALID": 10, "MISSING": 11, "UNVERIFIED": 11}[result["status"]]
+            if verdict == "CONSISTENT_UNAUTHENTICATED":
+                print(
+                    "The report is unsigned and was not authenticated. "
+                    "Supply --expected-report-sha256 with a trusted digest "
+                    "obtained out of band for a VERIFIED verdict, or pass "
+                    "--consistency-only to accept internal consistency "
+                    "alone with exit 0.")
+            return exit_code
         if command in ("migrate-report", "migrate"):
             check_output_paths([args.out], [args.report])
             migrated = migrate_report(load_report(args.report))

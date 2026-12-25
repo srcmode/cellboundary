@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Regenerate samples/inspect_report.md from the recorded JSON.
+"""Regenerate the PBMC3k sample report with the current engine.
 
-The JSON is the recorded PBMC3k pilot inspect output and is not
-rewritten. The Markdown is rendered with current code so the sample
-a stranger opens first matches what the tool prints today, decision
-first, with UNKNOWN owners named. Run after any report rendering
-change. tests/test_remediation.py fails if the sample goes stale.
+With --cohort, this reruns inspect on the public PBMC3k file in
+redacted mode and replaces samples/inspect_report.json with the
+fresh report, schema and verdicts included. Without --cohort it
+only re-renders the Markdown from the recorded JSON, which is the
+right step after a rendering change and the wrong step after a
+verdict change. The header counts are read from the report itself
+so the header cannot drift from the verdicts below it.
+
+The cohort file is not in this repository. docs/real_cohort_run.md
+gives the download command and the SHA-256 to check before use.
 """
 
+import argparse
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,42 +33,73 @@ h5ad against scgpt-blood. Metadata only. No raw counts and no raw
 cell or donor identifiers are included.
 
 The JSON beside this file, samples/inspect_report.json, is the
-recorded report, schema 1.2. This Markdown was regenerated from
-that JSON with the current report renderer in package version
-{version}, so it matches what explain and report markdown print
-today. Regenerate it with scripts/regenerate_sample_report.py
-after any rendering change. The recorded verdicts did not change.
-Overall FAIL, 0 gates passing, 1 failing, 12 unknown. That is
-output format only, not gate validation, and no external user
-result is claimed.
+recorded report, schema {schema}. It was produced by the current
+engine in package version {version}, not re-rendered from an older
+verdict. Overall {overall}, {passing} gates passing, {failing}
+failing, {unknown} unknown. That is output format only, not gate
+validation, and no external user result is claimed. Regenerate the
+verdicts with scripts/regenerate_sample_report.py --cohort
+pbmc3k.h5ad after any engine change, and the Markdown alone with
+no arguments after a rendering change.
 
-Operation bounded_pipeline_comparison means the cohort was checked
-as a candidate against the built in scgpt-blood checkpoint
-contract, which is the reference side below. Reference side
-missing fields are therefore the checkpoint publisher or
-maintainer side of the queue, not fields the cohort holder can
-supply from their file. The explain section names the owner of
-every missing field.
+Operation checkpoint_to_cohort means the cohort was checked
+against the built in scgpt-blood checkpoint contract, which is
+the reference side below. The older sample used
+bounded_pipeline_comparison, which meant cohort to cohort and
+asked the checkpoint contract for cohort evidence it cannot have.
+Reference side missing fields are therefore the checkpoint
+publisher or maintainer side of the queue, not fields the cohort
+holder can supply from their file. The explain section names the
+owner of every missing field.
 
-Read the truncation FAIL with its caveat. Gene vocabulary overlap
-is UNKNOWN here because no checkpoint vocabulary file was
+Read the truncation UNKNOWN with its caveat. Gene vocabulary
+overlap is UNKNOWN here because no checkpoint vocabulary file was
 supplied, so the 240 cells above the token limit are counted on
-detected genes. That is an upper bound on truncation exposure,
-not proof that 240 cells lose vocabulary genes. Supplying the
+detected genes before vocabulary mapping. That is an upper bound
+on truncation exposure, not proof that 240 cells lose vocabulary
+genes, and an upper bound cannot support FAIL. Supplying the
 vocabulary file from your own copy of the model is what bounds
-it exactly.
+it exactly. An earlier sample headlined FAIL on that upper bound.
+That headline was wrong and this sample replaces it.
 
 """
 
 
+def header(report):
+    gates = report["gates"]
+    counts = {result: sum(1 for gate in gates
+                           if gate["result"] == result)
+              for result in ("PASS", "FAIL", "UNKNOWN")}
+    return HEADER.format(
+        schema=report["schema_version"], version=__version__,
+        overall=report["overall_disposition"],
+        passing=counts["PASS"], failing=counts["FAIL"],
+        unknown=counts["UNKNOWN"])
+
+
 def main() -> int:
-    report = json.loads(
-        (ROOT / "samples" / "inspect_report.json").read_text())
-    text = HEADER.format(version=__version__) + render_markdown(report)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--cohort", type=Path,
+        help="Public PBMC3k h5ad file. Reruns inspect and "
+             "replaces the recorded JSON verdicts.")
+    args = parser.parse_args()
+    json_path = ROOT / "samples" / "inspect_report.json"
+    if args.cohort is not None:
+        from cellboundary.inspect import inspect_cohort
+        with tempfile.TemporaryDirectory() as tmp:
+            report, _record, _out = inspect_cohort(
+                args.cohort, "scgpt-blood", Path(tmp) / "inspect",
+                redacted=True)
+        json_path.write_text(
+            json.dumps(report, indent=2, sort_keys=True) + "\n")
+        print(f"Wrote {json_path} from a fresh inspect run.")
+    report = json.loads(json_path.read_text())
+    text = header(report) + render_markdown(report)
     out = ROOT / "samples" / "inspect_report.md"
     out.write_text(text)
-    print(f"Wrote {out} from recorded JSON with current renderer, "
-          f"package version {__version__}.")
+    print(f"Wrote {out} from recorded JSON, package version "
+          f"{__version__}, overall {report['overall_disposition']}.")
     return 0
 
 

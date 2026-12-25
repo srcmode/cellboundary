@@ -6,58 +6,67 @@ h5ad against scgpt-blood. Metadata only. No raw counts and no raw
 cell or donor identifiers are included.
 
 The JSON beside this file, samples/inspect_report.json, is the
-recorded report, schema 1.2. This Markdown was regenerated from
-that JSON with the current report renderer in package version
-0.1.0, so it matches what explain and report markdown print
-today. Regenerate it with scripts/regenerate_sample_report.py
-after any rendering change. The recorded verdicts did not change.
-Overall FAIL, 0 gates passing, 1 failing, 12 unknown. That is
-output format only, not gate validation, and no external user
-result is claimed.
+recorded report, schema 1.3. It was produced by the current
+engine in package version 0.1.0, not re-rendered from an older
+verdict. Overall UNKNOWN, 1 gates passing, 0
+failing, 12 unknown. That is output format only, not gate
+validation, and no external user result is claimed. Regenerate the
+verdicts with scripts/regenerate_sample_report.py --cohort
+pbmc3k.h5ad after any engine change, and the Markdown alone with
+no arguments after a rendering change.
 
-Operation bounded_pipeline_comparison means the cohort was checked
-as a candidate against the built in scgpt-blood checkpoint
-contract, which is the reference side below. Reference side
-missing fields are therefore the checkpoint publisher or
-maintainer side of the queue, not fields the cohort holder can
-supply from their file. The explain section names the owner of
-every missing field.
+Operation checkpoint_to_cohort means the cohort was checked
+against the built in scgpt-blood checkpoint contract, which is
+the reference side below. The older sample used
+bounded_pipeline_comparison, which meant cohort to cohort and
+asked the checkpoint contract for cohort evidence it cannot have.
+Reference side missing fields are therefore the checkpoint
+publisher or maintainer side of the queue, not fields the cohort
+holder can supply from their file. The explain section names the
+owner of every missing field.
 
-Read the truncation FAIL with its caveat. Gene vocabulary overlap
-is UNKNOWN here because no checkpoint vocabulary file was
+Read the truncation UNKNOWN with its caveat. Gene vocabulary
+overlap is UNKNOWN here because no checkpoint vocabulary file was
 supplied, so the 240 cells above the token limit are counted on
-detected genes. That is an upper bound on truncation exposure,
-not proof that 240 cells lose vocabulary genes. Supplying the
+detected genes before vocabulary mapping. That is an upper bound
+on truncation exposure, not proof that 240 cells lose vocabulary
+genes, and an upper bound cannot support FAIL. Supplying the
 vocabulary file from your own copy of the model is what bounds
-it exactly.
+it exactly. An earlier sample headlined FAIL on that upper bound.
+That headline was wrong and this sample replaces it.
 
 # CellBoundary Transfer Preflight report
 
 ## Immediate decision
 
-BLOCKED: 240 of 2638 cells exceed the checkpoint token limit of 1199 detected genes.
+NOT APPROVED. Proof is missing. UNKNOWN is not a soft pass, so reuse is not approved yet.
 
 Do these three things next:
-1. Reduce or separately process cells above 1199 detected genes, or use a validated longer context route.
-2. Supply the checkpoint vocabulary file. Owner: you, the candidate cohort or artifact holder, the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract.
-3. Record the cohort input scale from preprocessing provenance. Owner: you, the candidate cohort or artifact holder.
+1. Supply the checkpoint vocabulary file from your own copy of the model. Owner: you, the candidate cohort or artifact holder.
+2. Record the cohort input scale from preprocessing provenance. Owner: you, the candidate cohort or artifact holder.
+3. Add checkpoint identity evidence from your own copy of the model. Owner: you, the candidate cohort or artifact holder.
 
-Do not claim checkpoint reuse until these are resolved.
-
-The remaining 12 UNKNOWN gates are provenance gaps. They block PASS, but they do not change the immediate blocked decision above.
+12 UNKNOWN gates are provenance gaps. They are the blocker. Supplying the named evidence is what moves this decision.
 
 ## Executive summary
 
-Operation bounded_pipeline_comparison. Overall disposition FAIL.
-Gates PASS 0. FAIL 1. UNKNOWN 12.
+Operation checkpoint_to_cohort. Overall disposition UNKNOWN.
+Gates PASS 1. FAIL 0. UNKNOWN 12.
 No numerical trust score is produced. Individual failures and unknowns remain visible.
+Evidence integrity VERIFIED on a independent_recomputation basis.
+Checkpoint compatibility UNKNOWN.
+Reproducibility status PARTIALLY_REPRODUCIBLE.
+Framework cellboundary.transfer\_preflight version 1.3. Generated at 2026-12-25T05:05:41.971225Z.
+Reason codes ARCHITECTURE_UNVERIFIED, ARTIFACT_COMPATIBILITY_PASS, BATCH_CONFOUNDERS_UNKNOWN, CELL_IDENTITY_UNKNOWN, CHECKPOINT_CONFIG_UNAVAILABLE, CHECKPOINT_IDENTITY_UNESTABLISHED, CHECKPOINT_UNKNOWN, CHECKPOINT_VERSION_UNESTABLISHED, CRITICAL_INFORMATION_MISSING, DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES, DONOR_LEAKAGE_UNKNOWN, DUPLICATE_CHECK_INCOMPLETE, EMBEDDING_DIMENSION_UNESTABLISHED, GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION, GENE_VOCABULARY_UNKNOWN, INPUT_SCALE_UNKNOWN, LABEL_COMPATIBILITY_UNKNOWN, LABEL_REJECTION_UNKNOWN, MANIFEST_COMPLETENESS_UNKNOWN, OVERALL_UNKNOWN, PREPROCESSING_CONTRACT_UNESTABLISHED, PRETRAINING_OVERLAP_UNKNOWN, STABILITY_UNKNOWN, TRUNCATION_UNKNOWN, VOCABULARY_LIST_UNAVAILABLE, VOCABULARY_OVERLAP_UNESTABLISHED, VOCABULARY_VERSION_UNESTABLISHED.
 
 ## Inputs inspected
 
 Reference artifact scgpt-blood-contract.
-Candidate artifact pbmc3k\_cellxgene\_example.
-Input hash candidate\_manifest b5b7b38ac41b07665e64778b0fae9af15f375b311ba201116383708e7043c7e4.
-Input hash reference\_manifest 428620a9ad0f009d0eabfdf6a9f73d26f9899a300e26a954131892474c438c8e.
+Candidate artifact redacted\_61bf4ad874fc3e406bd6a4c2923e99c1.
+Input hash candidate\_manifest 9b3ad7670389d2c5e9087a5077ae66ada8622d3c5c227a82f967b20e5376d4f7.
+Input hash reference\_manifest b073cbe8e8440bead4c626352b019dfc150f15b97ed518ed9eed6d03473cddd8.
+reference dataset UNKNOWN version UNKNOWN. Checkpoint scgpt-blood version perturblab/scgpt-blood revision f750d986.
+candidate dataset UNKNOWN version UNKNOWN. Checkpoint UNKNOWN version UNKNOWN.
 
 ## Why this is more than gene overlap
 
@@ -68,125 +77,159 @@ The thirteen gates also check cell identity, input scale, checkpoint contract, t
 ### manifest_completeness UNKNOWN
 
 - Required provenance fields are missing and remain UNKNOWN.
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
 - Missing candidate.cells.donor\_ids
+- Missing candidate.dataset.assay
+- Missing candidate.dataset.chemistry
+- Missing candidate.dataset.genome\_build
 - Missing candidate.dataset.id
 - Missing candidate.dataset.organism
 - Missing candidate.dataset.provenance
+- Missing candidate.dataset.taxon\_id
+- Missing candidate.dataset.tissue
 - Missing candidate.dataset.version
 - Missing candidate.genes.vocabulary\_version
 - Missing candidate.labels.definitions
 - Missing candidate.labels.vocabulary
 - Missing candidate.preprocessing.input\_scale
 - Missing candidate.preprocessing.steps
-- Missing reference.cells.donor\_ids
-- Missing reference.dataset.id
-- Missing reference.dataset.organism
-- Missing reference.dataset.provenance
-- Missing reference.dataset.version
+- Missing reference.dataset.genome\_build
+- Missing reference.dataset.taxon\_id
 - Missing reference.genes.ids
-- Missing reference.labels.definitions
-- Missing reference.labels.vocabulary
+- Reason codes CRITICAL_INFORMATION_MISSING, MANIFEST_COMPLETENESS_UNKNOWN
+- Details {"operation\_kind": "checkpoint\_to\_cohort"}
 
 ### cell_identity UNKNOWN
 
 - Cell identity cannot be established.
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
 - Missing candidate.cells.donor\_ids
-- Missing reference.cells.donor\_ids
+- Reason codes CELL_IDENTITY_UNKNOWN, CRITICAL_INFORMATION_MISSING
 
 ### gene_vocabulary UNKNOWN
 
-- Gene identity or vocabulary evidence is incomplete.
+- Gene identity, panel provenance or measured coverage evidence is incomplete. A subset panel alone is not a failure.
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
 - Missing candidate.genes.unresolved\_mappings
 - Missing candidate.genes.vocabulary\_version
 - Missing reference.genes.ids
-- Missing reference.genes.unresolved\_mappings
-- Details {}
+- Reason codes CRITICAL_INFORMATION_MISSING, GENE_VOCABULARY_UNKNOWN
+- Details {"operation\_kind": "checkpoint\_to\_cohort"}
 
 ### input_scale UNKNOWN
 
 - Input scale is missing or not a recognised documented scale. No transformation was inferred.
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
 - Missing candidate.preprocessing.input\_scale
+- Reason codes CRITICAL_INFORMATION_MISSING, INPUT_SCALE_UNKNOWN
 - Details {"values": {"candidate": null, "reference": "quantile\_binned\_log1p"}}
 
 ### checkpoint UNKNOWN
 
-- Checkpoint identity cannot be established from model names alone.
+- Checkpoint contract identity cannot be established from model names alone.
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
+- Missing candidate.preprocessing.parameters
 - Missing candidate.preprocessing.steps
+- Missing reference.model.label\_vocabulary
+- Missing reference.preprocessing.parameters
+- Reason codes CHECKPOINT_UNKNOWN, CRITICAL_INFORMATION_MISSING
+- Details {"operation\_kind": "checkpoint\_to\_cohort"}
 
-### truncation FAIL
+### truncation UNKNOWN
 
-- candidate records 240 truncated cells.
-- Truncation information loss is present and must bound reuse.
-- Evidence candidate inspect\_record.json
+- candidate truncation exposure is 240 of 2638 cells above the sequence limit before vocabulary mapping. That is an upper bound on exposure, not measured truncation, so it caps at UNKNOWN. Recorded label flips, if any, are judged as measured harm.
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
 - Missing candidate.truncation.label\_flip\_cells
-- Details {"candidate": {"rule": "detected genes per cell above sequence limit from selected metadata column", "sequence\_limit": 1199, "total\_cells": 2638, "truncated\_cells": 240}, "reference": {"label\_flip\_cells": 0, "rule": "detected genes per cell above sequence limit from selected metadata column", "sequence\_limit": 1199, "total\_cells": 2638, "truncated\_cells": 0}}
+- Missing candidate.truncation.measured\_after\_vocabulary\_mapping
+- Reason codes CRITICAL_INFORMATION_MISSING, TRUNCATION_UNKNOWN
+- Details {"candidate": {"measurement\_basis": "upper\_bound\_pre\_vocabulary", "rule": "detected genes per cell above sequence limit from selected metadata column", "sequence\_limit": 1199, "total\_cells": 2638, "truncated\_cells": 240, "truncated\_fraction": 0.09097801364670205}, "operation\_kind": "checkpoint\_to\_cohort", "reference": {"sequence\_limit": 1199}}
 
 ### label_compatibility UNKNOWN
 
-- Label semantics cannot be established from names alone.
+- Label semantics cannot be established from names alone. Ontology identifiers, annotation provenance and per label counts are required.
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
+- Missing candidate.labels.annotation\_provenance
+- Missing candidate.labels.counts
 - Missing candidate.labels.definitions
 - Missing candidate.labels.excluded
 - Missing candidate.labels.mapping\_version
+- Missing candidate.labels.ontology\_ids
 - Missing candidate.labels.unlisted
 - Missing candidate.labels.vocabulary
-- Missing reference.labels.definitions
-- Missing reference.labels.excluded
-- Missing reference.labels.mapping\_version
-- Missing reference.labels.unlisted
-- Missing reference.labels.vocabulary
-- Details {"candidate": {"excluded\_labels": \[\], "unlisted\_labels": \[\], "vocabulary\_size": null}, "reference": {"excluded\_labels": \[\], "unlisted\_labels": \[\], "vocabulary\_size": null}}
+- Missing reference.model.label\_vocabulary
+- Reason codes CRITICAL_INFORMATION_MISSING, LABEL_COMPATIBILITY_UNKNOWN
+- Details {"candidate": {"counts": null, "excluded\_labels": \[\], "unlisted\_labels": \[\], "vocabulary\_size": null}, "operation\_kind": "checkpoint\_to\_cohort"}
 
 ### label_rejection UNKNOWN
 
-- Rejection behaviour cannot be established.
+- Rejection behaviour cannot be established from a method name. Measured coverage and accepted error against recorded bounds with materiality floors are required.
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
 - Missing candidate.labels.rejection.supported
-- Missing reference.labels.rejection.supported
+- Reason codes CRITICAL_INFORMATION_MISSING, LABEL_REJECTION_UNKNOWN
 
 ### donor_leakage UNKNOWN
 
-- Donor separation is unverified, not confirmed absent leakage.
+- Donor separation and fit scope are unverified, not confirmed absent leakage.
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
+- Missing candidate.cells.donor\_identity\_basis
+- Missing candidate.cells.donor\_identity\_namespace
 - Missing candidate.cells.donor\_ids
-- Missing candidate.cells.partitions.train\_and\_test
-- Missing reference.cells.donor\_ids
-- Missing reference.cells.partitions.train\_and\_test
-- Details {}
+- Missing candidate.cells.fit\_scope
+- Reason codes CRITICAL_INFORMATION_MISSING, DONOR_LEAKAGE_UNKNOWN
+- Details {"operation\_kind": "checkpoint\_to\_cohort"}
 
 ### pretraining_overlap UNKNOWN
 
-- Pretraining overlap is potential or UNKNOWN. Missing documentation is not evidence of absence.
+- Pretraining overlap is potential or UNKNOWN. A hashed file alone is not structured corpus evidence, and missing documentation is not evidence of absence.
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
 - Missing candidate.pretraining\_overlap.status
-- Missing reference.pretraining\_overlap.status
-- Details {"candidate": {"evidence\_refs": \[\], "status": "unknown"}, "reference": {"evidence\_refs": \[\], "status": "unknown"}}
+- Reason codes CRITICAL_INFORMATION_MISSING, PRETRAINING_OVERLAP_UNKNOWN
+- Details {"candidate": {"corpus\_name": null, "corpus\_version": null, "evidence\_refs": \[\], "overlap\_level": null, "status": "unknown"}, "operation\_kind": "checkpoint\_to\_cohort"}
 
 ### batch_confounders UNKNOWN
 
-- Batch and confounder structure is not fully crossed in recorded counts.
+- Batch and confounder structure is not fully crossed in recorded counts for the stated claim scope.
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
+- Missing candidate.batch.batch\_by\_donor
 - Missing candidate.batch.batch\_by\_group
+- Missing candidate.batch.batch\_by\_label
 - Missing candidate.batch.batch\_field
+- Missing candidate.batch.claim\_scope
 - Missing candidate.batch.group\_field
-- Missing reference.batch.batch\_by\_group
-- Missing reference.batch.batch\_field
-- Missing reference.batch.group\_field
-- Details {"candidate": {}, "reference": {}}
+- Reason codes BATCH_CONFOUNDERS_UNKNOWN, CRITICAL_INFORMATION_MISSING
+- Details {"candidate": {}, "operation\_kind": "checkpoint\_to\_cohort"}
 
 ### stability UNKNOWN
 
-- Prediction or embedding stability cannot be established. No tolerance was invented.
+- Prediction or embedding stability cannot be established. A recognised perturbation, recorded flip bound with a materiality cap and bounded tolerance are required. Exact determinism alone is a software check.
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
 - Missing candidate.stability
-- Missing reference.stability
-- Details {"candidate": {}, "reference": {}}
+- Reason codes CRITICAL_INFORMATION_MISSING, STABILITY_UNKNOWN
+- Details {"candidate": {}, "operation\_kind": "checkpoint\_to\_cohort"}
 
-### artifact_compatibility UNKNOWN
+### artifact_compatibility PASS
 
 - Recorded artifact kind and shape are compatible with the named operation.
-- Gate evidence is not recorded for both artifacts, so PASS is blocked. Evidence from one artifact does not cover the other.
-- Evidence candidate inspect\_record.json
-- Missing reference.gate\_evidence.artifact\_compatibility
-- Details {"candidate": {"kind": "expression\_matrix", "shape": \[2638, 1838\]}, "reference": {"kind": "embedding", "shape": \[2638, 512\]}}
+- Evidence reference checkpoint\_contract\_manifest.json
+- Evidence candidate candidate\_manifest.json
+- Reason codes ARTIFACT_COMPATIBILITY_PASS
+- Details {"candidate": {"kind": "expression\_matrix", "shape": \[2638, 1838\]}, "operation\_kind": "checkpoint\_to\_cohort", "reference": {}}
 
 ## Failed checks
 
-- truncation
+- None.
 
 ## Unknown checks
 
@@ -195,95 +238,129 @@ The thirteen gates also check cell identity, input scale, checkpoint contract, t
 - gene_vocabulary
 - input_scale
 - checkpoint
+- truncation
 - label_compatibility
 - label_rejection
 - donor_leakage
 - pretraining_overlap
 - batch_confounders
 - stability
-- artifact_compatibility
 
 ## Evidence supporting findings
 
-- inspect\_record.json
+- candidate\_manifest.json
+- checkpoint\_contract\_manifest.json
+
+## Evidence integrity
+
+Status VERIFIED. Verification basis independent_recomputation.
+SHA-256 proves integrity against the recorded digest, not truth of the contents.
+- candidate\_manifest.json VERIFIED independent_recomputation DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES
+- checkpoint\_contract\_manifest.json VERIFIED independent_recomputation DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES
+
+## Checkpoint compatibility
+
+Status UNKNOWN. Comparison basis observed\_checkpoint\_metadata.
+Metadata existing alone is UNKNOWN. No downloads, untrusted code, or weights were used.
+- vocabulary_availability UNKNOWN VOCABULARY_LIST_UNAVAILABLE
+  - No checkpoint vocabulary list is available. Vocabulary size, version, or hash metadata alone does not establish gene compatibility.
+- gene_namespace COMPATIBLE GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION
+  - Candidate and checkpoint gene namespaces match after namespace normalization.
+- vocabulary_duplicates UNKNOWN DUPLICATE_CHECK_INCOMPLETE
+  - Duplicate gene identifiers cannot be ruled out without both gene lists.
+- vocabulary_version UNKNOWN VOCABULARY_VERSION_UNESTABLISHED
+  - Vocabulary version compatibility cannot be established from the recorded values.
+- vocabulary_overlap UNKNOWN VOCABULARY_OVERLAP_UNESTABLISHED
+  - Exact vocabulary overlap cannot be computed without both gene lists.
+- architecture_config UNKNOWN ARCHITECTURE_UNVERIFIED, CHECKPOINT_CONFIG_UNAVAILABLE
+  - Architecture compatibility cannot be established from contract metadata alone.
+  - No observed checkpoint config metadata was supplied.
+- dimensionality UNKNOWN EMBEDDING_DIMENSION_UNESTABLISHED
+  - Dimensionality compatibility cannot be established from contract metadata alone.
+- preprocessing UNKNOWN PREPROCESSING_CONTRACT_UNESTABLISHED
+  - Preprocessing compatibility cannot be established. Input scale is never inferred from count values.
+- checkpoint_identity UNKNOWN CHECKPOINT_IDENTITY_UNESTABLISHED, CHECKPOINT_VERSION_UNESTABLISHED
+  - Checkpoint identity cannot be established from a model name alone.
+
+## Report quality
+
+Critical failed gates none.
+Critical unknown gates manifest_completeness, cell_identity, gene_vocabulary, input_scale, checkpoint, truncation, label_compatibility, label_rejection, donor_leakage, pretraining_overlap, batch_confounders, stability.
+Missing critical information candidate.batch.batch\_by\_donor, candidate.batch.batch\_by\_group, candidate.batch.batch\_by\_label, candidate.batch.batch\_field, candidate.batch.claim\_scope, candidate.batch.group\_field, candidate.cells.donor\_identity\_basis, candidate.cells.donor\_identity\_namespace, candidate.cells.donor\_ids, candidate.cells.fit\_scope, candidate.dataset.assay, candidate.dataset.chemistry, candidate.dataset.genome\_build, candidate.dataset.id, candidate.dataset.organism, candidate.dataset.provenance, candidate.dataset.taxon\_id, candidate.dataset.tissue, candidate.dataset.version, candidate.genes.unresolved\_mappings, candidate.genes.vocabulary\_version, candidate.labels.annotation\_provenance, candidate.labels.counts, candidate.labels.definitions, candidate.labels.excluded, candidate.labels.mapping\_version, candidate.labels.ontology\_ids, candidate.labels.rejection.supported, candidate.labels.unlisted, candidate.labels.vocabulary, candidate.preprocessing.input\_scale, candidate.preprocessing.parameters, candidate.preprocessing.steps, candidate.pretraining\_overlap.status, candidate.stability, candidate.truncation.label\_flip\_cells, candidate.truncation.measured\_after\_vocabulary\_mapping, checkpoint.candidate.input\_scale, checkpoint.candidate.preprocessing\_steps, checkpoint.checkpoint\_vocabulary\_list, checkpoint.observed\_checkpoint\_architecture, checkpoint.observed\_checkpoint\_config, checkpoint.observed\_checkpoint\_sha256, checkpoint.observed\_embedding\_dimension, checkpoint.observed\_model\_version, checkpoint.supplied\_vocabulary\_version, reference.dataset.genome\_build, reference.dataset.taxon\_id, reference.genes.ids, reference.model.label\_vocabulary, reference.preprocessing.parameters.
+- Warning Overall disposition does not conceal individual FAIL or UNKNOWN gates.
+- Warning Compatibility on recorded fields is not proof of biological validity.
+- Warning No numerical trust score is produced.
+- Warning SHA-256 proves integrity against the recorded digest, not truth of the contents.
+- Warning Checkpoint compatibility is UNKNOWN.
 
 ## How to resolve UNKNOWN
 
-Overall disposition FAIL. UNKNOWN means the proof is not there. It is not a soft pass, and it blocks PASS until the named evidence is supplied from source records. Nothing below is inferred or auto-filled. UNKNOWN is the work queue. It tells you exactly what evidence must be supplied before the artifact can be approved for reuse.
+Overall disposition UNKNOWN. UNKNOWN means the proof is not there. It is not a soft pass, and it blocks PASS until the named evidence is supplied from source records. Nothing below is inferred or auto-filled. UNKNOWN is the work queue. It tells you exactly what evidence must be supplied before the artifact can be approved for reuse.
 
 UNKNOWN gates: 12
 
 Who owns the missing evidence:
-- you, the candidate cohort or artifact holder: 26 missing field(s) across 9 gate(s). Resolvability: resolvable from your source records.
-- the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract: 23 missing field(s) across 8 gate(s). Resolvability: not fixable from your cohort file.
-- the checkpoint publisher or another third party holding the source record: 2 missing field(s) across 1 gate(s). Resolvability: third party. It may stay UNKNOWN permanently if no training record exists.
-- the artifact producer, and it may need new analysis: 2 missing field(s) across 1 gate(s). Resolvability: resolvable only if replicate evidence exists or is produced.
-Reference side and third party items are not fixable from your cohort file. They stay UNKNOWN until that owner supplies the record, and some may stay UNKNOWN permanently if no source record exists.
+- you, the candidate cohort or artifact holder: 35 unique missing field(s) across 10 gate(s). Resolvability: resolvable from your source records.
+- the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract: 5 unique missing field(s) across 4 gate(s). Resolvability: not fixable from your cohort file.
+- the checkpoint publisher or another third party holding the source record: 1 unique missing field(s) across 1 gate(s). Resolvability: third party. It may stay UNKNOWN permanently if no training record exists.
+- the artifact producer, and it may need new analysis: 1 unique missing field(s) across 1 gate(s). Resolvability: resolvable only if replicate evidence exists or is produced.
+Fields repeat across gates, so the counts above count each field once per owner. Reference side and third party items are not fixable from your cohort file. They stay UNKNOWN until that owner supplies the record, and some may stay UNKNOWN permanently if no source record exists.
+If this report used a built in checkpoint contract, the reference side fields are a known limit of that contract today. The maintainer has not supplied them and no date is promised, so treat them as permanent until the contract is updated. They are not yours to fill from your cohort file.
 
-Highest-priority actions:
-1. Record cell identifiers for both artifacts, hashed if needed.
-2. Complete the named manifest fields from source records.
-3. Add checkpoint identity evidence from your own copy of the model.
-4. Supply the checkpoint vocabulary file.
-5. Record the cohort input scale from preprocessing provenance.
-6. Record label definitions and mapping version for both sides.
-7. Record the label rejection behaviour from the artifact record.
-8. Add donor separated train and test partitions.
-9. Record batch and group structure before correction.
-10. Record replicate stability evidence for the saved artifact.
-11. Supply pretraining overlap evidence with provenance.
-12. Record artifact kind and shape and confirm the named operation.
+The three actions to do first are ranked in the immediate decision at the top of this output. The full queue below is grouped by evidence type. It is not a second ranking.
 
 ### Cohort metadata
 
 - Gate `cell_identity` is UNKNOWN.
-  Missing: candidate.cells.donor_ids, reference.cells.donor_ids
+  Missing: candidate.cells.donor_ids
   Owner: you, the candidate cohort or artifact holder (candidate.cells.donor_ids). Resolvability: resolvable from your source records.
-  Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.cells.donor_ids). Resolvability: not fixable from your cohort file.
   Why not inferred: Cell identity cannot be inferred from cell counts or row order. Two artifacts with the same shape may hold different cells.
   Decision risk: Rows may be compared across different cells, so agreement or disagreement may be an artifact of misalignment.
   Evidence needed: Recorded cell identifiers for both artifacts in the manifest `cells.ids` field. Hashed identifiers are fine.
   Resolvable from: metadata
   Next action: Record cell identifiers from the source artifacts (hashed if needed) and re-run preflight.
-  Disposition: owner unassigned, waiver none, expiry none, blocking
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Report corrective action: Record verified cell and donor identifiers for both artifacts and align artifacts by that identity before reuse.
 
 - Gate `manifest_completeness` is UNKNOWN.
-  Missing: candidate.cells.donor_ids, candidate.dataset.id, candidate.dataset.organism, candidate.dataset.provenance, candidate.dataset.version, candidate.genes.vocabulary_version, candidate.labels.definitions, candidate.labels.vocabulary, candidate.preprocessing.input_scale, candidate.preprocessing.steps, reference.cells.donor_ids, reference.dataset.id, reference.dataset.organism, reference.dataset.provenance, reference.dataset.version, reference.genes.ids, reference.labels.definitions, reference.labels.vocabulary
-  Owner: you, the candidate cohort or artifact holder (candidate.cells.donor_ids, candidate.dataset.id, candidate.dataset.organism, candidate.dataset.provenance, candidate.dataset.version, candidate.genes.vocabulary_version, candidate.labels.definitions, candidate.labels.vocabulary, candidate.preprocessing.input_scale, candidate.preprocessing.steps). Resolvability: resolvable from your source records.
-  Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.cells.donor_ids, reference.dataset.id, reference.dataset.organism, reference.dataset.provenance, reference.dataset.version, reference.genes.ids, reference.labels.definitions, reference.labels.vocabulary). Resolvability: not fixable from your cohort file.
+  Missing: candidate.cells.donor_ids, candidate.dataset.assay, candidate.dataset.chemistry, candidate.dataset.genome_build, candidate.dataset.id, candidate.dataset.organism, candidate.dataset.provenance, candidate.dataset.taxon_id, candidate.dataset.tissue, candidate.dataset.version, candidate.genes.vocabulary_version, candidate.labels.definitions, candidate.labels.vocabulary, candidate.preprocessing.input_scale, candidate.preprocessing.steps, reference.dataset.genome_build, reference.dataset.taxon_id, reference.genes.ids
+  Owner: you, the candidate cohort or artifact holder (candidate.cells.donor_ids, candidate.dataset.assay, candidate.dataset.chemistry, candidate.dataset.genome_build, candidate.dataset.id, candidate.dataset.organism, candidate.dataset.provenance, candidate.dataset.taxon_id, candidate.dataset.tissue, candidate.dataset.version, candidate.genes.vocabulary_version, candidate.labels.definitions, candidate.labels.vocabulary, candidate.preprocessing.input_scale, candidate.preprocessing.steps). Resolvability: resolvable from your source records.
+  Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.dataset.genome_build, reference.dataset.taxon_id, reference.genes.ids). Resolvability: not fixable from your cohort file.
   Why not inferred: A missing manifest field is missing provenance. Guessing it would manufacture the record the gate exists to check.
   Decision risk: The reuse decision would rest on an incomplete record, so a reviewer cannot tell what artifact was approved for what cohort.
   Evidence needed: The missing fields named below, recorded in the manifest from source records (dataset, organism, provenance, artifact identity).
   Resolvable from: source manifest
   Next action: Fill the named fields from source records, rebuild the manifest with `cellboundary manifest` or `cellboundary auto`, then re-run preflight.
-  Disposition: owner unassigned, waiver none, expiry none, blocking
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
   Report corrective action: Supply the missing fields from source evidence before claiming compatibility.
 
 ### Checkpoint identity
 
 - Gate `checkpoint` is UNKNOWN.
-  Missing: candidate.preprocessing.steps
-  Owner: you, the candidate cohort or artifact holder (candidate.preprocessing.steps). Resolvability: resolvable from your source records.
+  Missing: candidate.preprocessing.parameters, candidate.preprocessing.steps, reference.model.label_vocabulary, reference.preprocessing.parameters
+  Owner: you, the candidate cohort or artifact holder (candidate.preprocessing.parameters, candidate.preprocessing.steps). Resolvability: resolvable from your source records.
+  Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.model.label_vocabulary, reference.preprocessing.parameters). Resolvability: not fixable from your cohort file.
   Why not inferred: Agreement between two recorded manifests does not prove the actual checkpoint is the one named. Identity needs checkpoint evidence, not a matching label.
   Decision risk: The team may approve reuse of a different checkpoint than the one named in the record.
   Evidence needed: Checkpoint config, vocabulary, or file evidence from your own copy of the model. Files are hashed as bytes, weights and code are never loaded.
   Resolvable from: evidence file
   Next action: Re-run inspect with `--checkpoint-config config.json`, `--checkpoint-vocab vocab.json`, or `--checkpoint-file <local checkpoint file>` as available, then re-check this gate.
-  Disposition: owner unassigned, waiver none, expiry none, blocking
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Report corrective action: Record the full checkpoint contract from source evidence and use the same verified checkpoint contract for direct comparison or state a bounded pipeline comparison.
 
 ### Gene vocabulary
 
 - Gate `gene_vocabulary` is UNKNOWN.
-  Missing: candidate.genes.unresolved_mappings, candidate.genes.vocabulary_version, reference.genes.ids, reference.genes.unresolved_mappings
+  Missing: candidate.genes.unresolved_mappings, candidate.genes.vocabulary_version, reference.genes.ids
   Owner: you, the candidate cohort or artifact holder (candidate.genes.unresolved_mappings, candidate.genes.vocabulary_version). Resolvability: resolvable from your source records.
-  Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.genes.ids, reference.genes.unresolved_mappings). Resolvability: not fixable from your cohort file.
+  Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.genes.ids). Resolvability: not fixable from your cohort file.
   Why not inferred: Exact gene overlap needs the checkpoint vocabulary. No vocabulary list is bundled or invented, and symbol similarity is not overlap proof.
   Decision risk: Genes outside the checkpoint vocabulary may be silently dropped, so the comparison may not cover the biology claimed.
   Evidence needed: The checkpoint vocabulary file from your own copy of the model, plus the cohort gene identifiers and namespace in the manifest `genes` fields.
   Resolvable from: evidence file
   Next action: Re-run inspect with `--checkpoint-vocab vocab.json` (add `--vocabulary-version` and `--checkpoint-vocab-complete` only when source evidence supports them), or record both vocabularies in the manifests and re-run preflight.
-  Disposition: owner unassigned, waiver none, expiry none, blocking
-  Report corrective action: Record namespace, vocabulary version and explicit gene identifiers with mapping provenance.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Report corrective action: Record namespace, vocabulary version, panel provenance and recorded coverage bound from source evidence.
 
 ### Preprocessing and input scale
 
@@ -295,94 +372,96 @@ Highest-priority actions:
   Evidence needed: The documented cohort input scale from preprocessing records, in the manifest `preprocessing.input_scale` field.
   Resolvable from: source manifest
   Next action: Re-run inspect with `--input-scale <documented scale>` and `--preprocessing-step` for each recorded step, or record them in the manifest and re-run preflight.
-  Disposition: owner unassigned, waiver none, expiry none, blocking
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
   Report corrective action: Record the exact input scale and preprocessing steps from source evidence.
+
+- Gate `truncation` is UNKNOWN.
+  Missing: candidate.truncation.label_flip_cells, candidate.truncation.measured_after_vocabulary_mapping
+  Owner: you, the candidate cohort or artifact holder (candidate.truncation.label_flip_cells, candidate.truncation.measured_after_vocabulary_mapping). Resolvability: resolvable from your source records.
+  Why not inferred: Truncation exposure depends on detected genes per cell against the checkpoint token limit. It cannot be read off the embedding shape.
+  Decision risk: Cells above the token limit may lose genes before embedding, so part of the cohort may be represented by truncated inputs.
+  Evidence needed: Detected genes per cell metadata, the checkpoint sequence limit, truncated cell count, and label-flip evidence in the manifest `truncation` fields.
+  Resolvable from: metadata
+  Next action: Record a detected-genes column (inspect auto-detects common names, or pass `--genes-per-cell-column`) and the truncation record, then re-run.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Report corrective action: Record sequence limit, truncation rule, truncated cells, total cells and label flip cells from source evidence, or restrict conclusions for truncation burden.
 
 ### Labels and label definitions
 
 - Gate `label_compatibility` is UNKNOWN.
-  Missing: candidate.labels.definitions, candidate.labels.excluded, candidate.labels.mapping_version, candidate.labels.unlisted, candidate.labels.vocabulary, reference.labels.definitions, reference.labels.excluded, reference.labels.mapping_version, reference.labels.unlisted, reference.labels.vocabulary
-  Owner: you, the candidate cohort or artifact holder (candidate.labels.definitions, candidate.labels.excluded, candidate.labels.mapping_version, candidate.labels.unlisted, candidate.labels.vocabulary). Resolvability: resolvable from your source records.
-  Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.labels.definitions, reference.labels.excluded, reference.labels.mapping_version, reference.labels.unlisted, reference.labels.vocabulary). Resolvability: not fixable from your cohort file.
+  Missing: candidate.labels.annotation_provenance, candidate.labels.counts, candidate.labels.definitions, candidate.labels.excluded, candidate.labels.mapping_version, candidate.labels.ontology_ids, candidate.labels.unlisted, candidate.labels.vocabulary, reference.model.label_vocabulary
+  Owner: you, the candidate cohort or artifact holder (candidate.labels.annotation_provenance, candidate.labels.counts, candidate.labels.definitions, candidate.labels.excluded, candidate.labels.mapping_version, candidate.labels.ontology_ids, candidate.labels.unlisted, candidate.labels.vocabulary). Resolvability: resolvable from your source records.
+  Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.model.label_vocabulary). Resolvability: not fixable from your cohort file.
   Why not inferred: Matching label names do not prove matching biological meanings. Definitions and mapping versions are the evidence, not the strings.
   Decision risk: Same named labels may mean different biology on each side, so label agreement may be a naming coincidence.
   Evidence needed: Label vocabulary, definitions, and mapping version for both sides in the manifest `labels` fields.
   Resolvable from: source manifest
   Next action: Record label definitions and the mapping version from source annotation records for both artifacts, then re-run preflight.
-  Disposition: owner unassigned, waiver none, expiry none, blocking
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Report corrective action: Record label vocabulary, definitions, mapping version, excluded and unlisted labels, and use a versioned complete label map.
 
 - Gate `label_rejection` is UNKNOWN.
-  Missing: candidate.labels.rejection.supported, reference.labels.rejection.supported
+  Missing: candidate.labels.rejection.supported
   Owner: you, the candidate cohort or artifact holder (candidate.labels.rejection.supported). Resolvability: resolvable from your source records.
-  Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.labels.rejection.supported). Resolvability: not fixable from your cohort file.
   Why not inferred: Whether unlisted labels are rejected, and how, is a property of the saved artifact. It is not assumed from the label vocabulary.
   Decision risk: Unlisted labels may be forced into known classes instead of rejected, hiding cohort differences.
   Evidence needed: The rejection record in the manifest `labels.rejection` fields: supported or not, and the method.
   Resolvable from: source manifest
   Next action: Record the rejection behaviour from the artifact documentation or evaluation record, then re-run preflight.
-  Disposition: owner unassigned, waiver none, expiry none, blocking
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Report corrective action: Record whether rejection or abstention is supported and the method used, or state that novel and unsupported states are forced into known classes.
 
 ### Donor partitions
 
 - Gate `donor_leakage` is UNKNOWN.
-  Missing: candidate.cells.donor_ids, candidate.cells.partitions.train_and_test, reference.cells.donor_ids, reference.cells.partitions.train_and_test
-  Owner: you, the candidate cohort or artifact holder (candidate.cells.donor_ids, candidate.cells.partitions.train_and_test). Resolvability: resolvable from your source records.
-  Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.cells.donor_ids, reference.cells.partitions.train_and_test). Resolvability: not fixable from your cohort file.
+  Missing: candidate.cells.donor_identity_basis, candidate.cells.donor_identity_namespace, candidate.cells.donor_ids, candidate.cells.fit_scope
+  Owner: you, the candidate cohort or artifact holder (candidate.cells.donor_identity_basis, candidate.cells.donor_identity_namespace, candidate.cells.donor_ids, candidate.cells.fit_scope). Resolvability: resolvable from your source records.
   Why not inferred: Donor overlap cannot be inferred from cell counts or split names. It needs donor identifiers per partition.
   Decision risk: The same donor may sit on both sides of an evaluation, so performance may reflect donor recognition, not transfer.
   Evidence needed: Donor identifiers and train/test partitions in the manifest `cells.donor_ids` and `cells.partitions` fields. Hashed identifiers are fine.
   Resolvable from: metadata
   Next action: Record donor and partition columns (inspect auto-detects common names, or pass `--donor-column` and `--partition-column`), then re-run.
-  Disposition: owner unassigned, waiver none, expiry none, blocking
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Report corrective action: Record cell, donor and train and test partition identifiers and rebuild partitions with donor separation before claiming held out evaluation.
 
 ### Batch structure
 
 - Gate `batch_confounders` is UNKNOWN.
-  Missing: candidate.batch.batch_by_group, candidate.batch.batch_field, candidate.batch.group_field, reference.batch.batch_by_group, reference.batch.batch_field, reference.batch.group_field
-  Owner: you, the candidate cohort or artifact holder (candidate.batch.batch_by_group, candidate.batch.batch_field, candidate.batch.group_field). Resolvability: resolvable from your source records.
-  Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.batch.batch_by_group, reference.batch.batch_field, reference.batch.group_field). Resolvability: not fixable from your cohort file.
+  Missing: candidate.batch.batch_by_donor, candidate.batch.batch_by_group, candidate.batch.batch_by_label, candidate.batch.batch_field, candidate.batch.claim_scope, candidate.batch.group_field
+  Owner: you, the candidate cohort or artifact holder (candidate.batch.batch_by_donor, candidate.batch.batch_by_group, candidate.batch.batch_by_label, candidate.batch.batch_field, candidate.batch.claim_scope, candidate.batch.group_field). Resolvability: resolvable from your source records.
   Why not inferred: Batch confounding needs the batch-by-group structure. Correction applied before recording it obscures the very signal this gate checks.
   Decision risk: Batch structure may line up with the groups being compared, so a technical effect may read as biology.
   Evidence needed: Batch and group structure in the manifest `batch` fields, recorded before correction.
   Resolvable from: metadata
   Next action: Record the batch column (inspect auto-detects common names, or pass `--batch-column`) and group structure, then re-run.
-  Disposition: owner unassigned, waiver none, expiry none, blocking
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Report corrective action: Record batch and group fields with crossed batch by group counts, or restrict claims to descriptive association.
 
 ### Stability evidence
 
 - Gate `stability` is UNKNOWN.
-  Missing: candidate.stability, reference.stability
-  Owner: the artifact producer, and it may need new analysis (candidate.stability, reference.stability). Resolvability: resolvable only if replicate evidence exists or is produced.
+  Missing: candidate.stability
+  Owner: the artifact producer, and it may need new analysis (candidate.stability). Resolvability: resolvable only if replicate evidence exists or is produced.
   Why not inferred: Stability of a saved artifact is measured, not assumed. One run cannot prove replicate behaviour.
   Decision risk: The saved artifact may not reproduce itself, so the decision may rest on one unstable run.
   Evidence needed: Replicate or stability evidence in the manifest `stability` fields: exact equality, maximum absolute difference, label flips, replicate count.
   Resolvable from: new analysis
   Next action: Record stability evidence from replicate runs of the saved artifact, then re-run preflight.
-  Disposition: owner unassigned, waiver none, expiry none, blocking
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Report corrective action: Record repeat stability evidence across at least two replicates with exact equality or a recorded tolerance and basis, and report instability.
 
 ### Pretraining-overlap evidence
 
 - Gate `pretraining_overlap` is UNKNOWN.
-  Missing: candidate.pretraining_overlap.status, reference.pretraining_overlap.status
-  Owner: the checkpoint publisher or another third party holding the source record (candidate.pretraining_overlap.status, reference.pretraining_overlap.status). Resolvability: third party. It may stay UNKNOWN permanently if no training record exists.
+  Missing: candidate.pretraining_overlap.status
+  Owner: the checkpoint publisher or another third party holding the source record (candidate.pretraining_overlap.status). Resolvability: third party. It may stay UNKNOWN permanently if no training record exists.
   Why not inferred: A checkpoint trained on public atlases may already contain this cohort. Absence of a record is not evidence of absence.
   Decision risk: The checkpoint may already have seen this cohort in pretraining, so results may not show transfer to unseen data.
   Evidence needed: Cohort-specific pretraining-overlap evidence with a provenance record, in the manifest `pretraining_overlap` fields.
   Resolvable from: evidence file
   Next action: Supply overlap evidence from the checkpoint training record or a documented cohort check. Without it, this gate stays UNKNOWN and blocks PASS.
-  Disposition: owner unassigned, waiver none, expiry none, blocking
-
-### Artifact compatibility
-
-- Gate `artifact_compatibility` is UNKNOWN.
-  Missing: reference.gate_evidence.artifact_compatibility
-  Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.gate_evidence.artifact_compatibility). Resolvability: not fixable from your cohort file.
-  Why not inferred: Compatibility is for the named operation. Shape alone does not prove the artifact kind supports it.
-  Decision risk: The artifact kind may not support the named operation, so the reuse may be invalid before evidence quality matters.
-  Evidence needed: Artifact kind, shape, and the named operation in the manifest `artifact` fields and the preflight `--operation` choice.
-  Resolvable from: source manifest
-  Next action: Record artifact kind and shape from the saved artifact and confirm the `--operation` names the reuse you actually intend, then re-run preflight.
-  Disposition: owner unassigned, waiver none, expiry none, blocking
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Report corrective action: Record pretraining overlap status with evidence files inside the evidence base and matching digests, or do not present the result as clean unseen cohort generalisation.
 
 After supplying evidence, re-run inspect or preflight and check the new report. Supplying a value you cannot source does not resolve UNKNOWN honestly.
 
@@ -397,17 +476,32 @@ After supplying evidence, re-run inspect or preflight and check the new report. 
 ## Recommended corrective actions
 
 - Supply the missing fields from source evidence before claiming compatibility.
-- Record namespace, vocabulary version and explicit gene identifiers with mapping provenance.
+- Record verified cell and donor identifiers for both artifacts and align artifacts by that identity before reuse.
+- Record namespace, vocabulary version, panel provenance and recorded coverage bound from source evidence.
 - Record the exact input scale and preprocessing steps from source evidence.
-- Report truncation burden and stability, use a validated longer context route, or restrict conclusions.
+- Record the full checkpoint contract from source evidence and use the same verified checkpoint contract for direct comparison or state a bounded pipeline comparison.
+- Record sequence limit, truncation rule, truncated cells, total cells and label flip cells from source evidence, or restrict conclusions for truncation burden.
+- Record label vocabulary, definitions, mapping version, excluded and unlisted labels, and use a versioned complete label map.
+- Record whether rejection or abstention is supported and the method used, or state that novel and unsupported states are forced into known classes.
+- Record cell, donor and train and test partition identifiers and rebuild partitions with donor separation before claiming held out evaluation.
+- Record pretraining overlap status with evidence files inside the evidence base and matching digests, or do not present the result as clean unseen cohort generalisation.
+- Record batch and group fields with crossed batch by group counts, or restrict claims to descriptive association.
+- Record repeat stability evidence across at least two replicates with exact equality or a recorded tolerance and basis, and report instability.
+- Supply the local checkpoint vocabulary file for exact overlap.
+- Supply the vocabulary version and file digest from the checkpoint source.
+- Supply candidate gene identifiers and the local checkpoint vocabulary list.
+- Supply local checkpoint config JSON metadata. Weights and code are not loaded.
+- Supply checkpoint config metadata or the declared embedding dimension from source evidence.
+- Record candidate input scale and preprocessing steps from source evidence.
+- Supply a local checkpoint file to hash or a pinned checkpoint digest and version from source evidence.
 
 ## Reproducibility information
 
-Run identifier 32b0a13a3029f5991ca51df55c4ed5c29bd5c25bc3998628dcf9972b3a14f26a.
-Schema version 1.2.
-Reproducibility status legacy not recorded.
+Run identifier f5f295d8af96608855f94ec3ac2e5891c008be3b660c2e3e4ea9bda3e33fcf82.
+Schema version 1.3.
+Reproducibility status PARTIALLY\_REPRODUCIBLE.
 No foundation model inference was run and no network was used.
 
 ## Final disposition
 
-FAIL.
+UNKNOWN.

@@ -66,10 +66,26 @@ versions proven together on CPython 3.12, for reproducing experiment runs.
 `requirements-preflight.txt` is the light set for validating saved
 artifacts with numpy and pandas. It is not needed for a core install.
 The `parquet` extra and `requirements-parquet.txt` carry the same
-lower bound, `pyarrow>=14`. Parquet privacy was verified locally on
-2026-12-25 with pyarrow 27.0.0 on Python 3.12.3. That is a tested
-version, not a pin, and GitHub CI confirmation waits on the wider
-workflow file.
+range, `pyarrow>=14,<28`. Parquet privacy was verified locally on
+2026-12-25 with pyarrow 27.0.0 on Python 3.12.3. The cap stops at
+the newest major actually run. Raise it only after the parquet
+path passes on the new major. GitHub CI confirmation waits on the
+wider workflow file.
+
+Known skew in the optional stacks, stated plainly. The
+`foundation` extra resolves torch from PyPI, while
+`requirements-foundation.txt` pins the CPU build from the PyTorch
+CPU index. Same name, two different torch builds, so record which
+route a run used. The `science` extra repeats the h5py pin from
+the `h5ad` extra on purpose, so science alone can read h5ad. The
+`all` extra is a self reference that combines the other extras.
+The pinned requirements files record versions used together on
+CPython 3.12. They were not re-verified in a clean environment
+for every release, so treat a resolution failure there as a
+finding to report, not as a surprise to hide. CI today is one
+Ubuntu Python 3.12 job. The classifiers name Python 3.11 to 3.13
+as supported, but only 3.12 on Ubuntu is proven by CI until the
+owner activates the prepared matrix workflow.
 
 ## Building distributions
 
@@ -80,10 +96,14 @@ workflow file.
 
 That writes a wheel and a source distribution to `dist/`. The wheel holds
 the `cellboundary` package, including the `kit` and `tutorial`
-commands and the packaged schemas, so the first run works from a
-wheel install with no checkout. The source distribution also holds the
-README, licence, citation file, requirements files, this guide, schemas,
-samples and tests. Experiment outputs, results and raw data stay out.
+commands and the packaged schemas. Kit and tutorial need no data
+files beyond the packaged schemas, their fixtures are built in
+code, so a clean wheel install runs the whole first run with no
+checkout. That is readiness only. No wheel is published yet, so
+today the wheel exists only if you build it. The source
+distribution also holds the README, licence, citation file,
+requirements files, this guide, schemas, samples, configs and
+tests. Experiment outputs, results and raw data stay out.
 
 With setuptools and wheel already installed, both distributions build
 with no network access.
@@ -102,7 +122,7 @@ install and finishes in seconds.
 cellboundary kit --out-dir first-run-out
 ```
 
-A good run ends with `Synthetic planted fixtures matched expected: 10/10`
+A good run ends with `Synthetic planted fixtures matched expected: 18/18`
 and exit code 0. Those fixtures are synthetic software checks. They
 prove the install and gate behaviour on your machine, not any
 biological claim. The full first run, with the three next steps

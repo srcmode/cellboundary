@@ -1,5 +1,5 @@
 """Shared Geneformer embedding extraction with on-disk checkpointing."""
-import hashlib, json, os, tempfile, time
+import hashlib, json, os, stat, tempfile, time
 from pathlib import Path
 import numpy as np
 
@@ -124,7 +124,14 @@ def load_embeddingsedding_cache(artifact_pathath, key, rows):
     miss so the caller recomputes instead of trusting bad evidence.
     """
     try:
-        with np.load(artifact_pathath) as z:
+        # Bound the cache file by the embedding it claims to hold,
+        # and never unpickle cache contents.
+        cache_path = Path(artifact_pathath)
+        if cache_path.is_symlink() or not cache_path.is_file():
+            return None
+        if cache_path.stat().st_size > rows * EMBEDDING_WIDTH * 8 + 10 * 1024 * 1024:
+            return None
+        with np.load(artifact_pathath, allow_pickle=False) as z:
             if str(z["cache_key"]) != key:
                 return None
             return _validated_embeddings(z["emb"], rows)

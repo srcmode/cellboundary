@@ -8,12 +8,14 @@ using CellBoundary does not require reading the research record first.
 - [Installation](installation.md), extras, pinned requirements, and
   building distributions. The core install has no third-party
   dependencies.
-- [Use cases](use_cases.md), synthetic worked examples for a CRO
-  deliverable, a biotech platform promotion gate, and a biobank or
-  atlas handoff. Examples only, no organization is claimed as a user.
-- [Independent reuse audit](reuse_audit.md), the single proposed
-  receiving side offer. No customers, no published price, gate
-  validity unproven.
+- [Use cases](use_cases.md), synthetic free tool workflows on the
+  producer side for a CRO deliverable, a biotech platform promotion
+  gate, and a biobank or atlas handoff. Examples only, no
+  organization is claimed as a user and no commercial claim is made.
+- [Independent reuse audit](reuse_audit.md), the single buyable
+  pilot, for a client side scientist accepting a contested CRO
+  deliverable. Fixed fee of 2,500 dollars as a test ask. No
+  customers, no revenue, no paid pilot, gate validity unproven.
 - [Transfer Preflight guide](transfer_preflight/guide.md), the full
   guide to comparing two saved artifacts.
 - [AnnData tutorial](tutorial_anndata.md), inspect a cohort and read
@@ -25,7 +27,7 @@ using CellBoundary does not require reading the research record first.
   looks like before you run anything.
 - [Real cohort run](real_cohort_run.md), current inspect, preflight,
   explain and verify on the public PBMC3k file, truncation exposure
-  UNKNOWN as an unmapped upper bound, thirteen UNKNOWN gates, and
+  UNKNOWN as an unmapped upper bound, twelve UNKNOWN gates and one passing gate, and
   what supplied evidence changed.
 - [Main README](../README.md#start-here), quickstart, the thirteen
   gates, checkpoint registry, and the sparse checkout that skips the

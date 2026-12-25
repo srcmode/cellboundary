@@ -1,42 +1,186 @@
 {
-  "_template_notice": "SYNTHETIC TEMPLATE. DO NOT SUBMIT. Hashes and dates are invented examples. The protocol is prepared, not registered, so outcomes are null. Replace every value with a real frozen pair before use.",
+  "_template_notice": "SYNTHETIC TEMPLATE. DO NOT SUBMIT. Hashes, dates, frame entries and pairs are invented examples, including the synthetic overall PASS pair. The protocol is prepared, not registered, so outcomes are null. Replace the frame, quotas and every pair with real frozen material before use.",
   "amendments": [],
   "evidence_policy": "complete_all_pairs",
   "frame": {
-    "frame_hash": "sha256:e9891b46fd9ad6eae6cd59ec118c9cce2bc1adb531c424bb7e9ca7e572513920",
-    "frame_size": 120,
-    "frozen_at": "2026-12-20T00:00:00+00:00"
+    "frame_hash": "sha256:2bbd902d6f868de22942e2b566d4d2d9f7ca7b7b3ccfdd118646444f7c22a109",
+    "frame_size": 72,
+    "frozen_at": "2026-12-20T00:00:00+00:00",
+    "quotas": [
+      {
+        "checkpoint_family": "geneformer",
+        "frame_pairs": 4,
+        "operation": "bounded_pipeline_comparison",
+        "sample_quota": 4,
+        "tissue": "mixed_or_other"
+      },
+      {
+        "checkpoint_family": "geneformer",
+        "frame_pairs": 4,
+        "operation": "direct_embedding_comparison",
+        "sample_quota": 4,
+        "tissue": "mixed_or_other"
+      },
+      {
+        "checkpoint_family": "geneformer",
+        "frame_pairs": 4,
+        "operation": "saved_probability_reuse",
+        "sample_quota": 4,
+        "tissue": "mixed_or_other"
+      },
+      {
+        "checkpoint_family": "geneformer",
+        "frame_pairs": 4,
+        "operation": "bounded_pipeline_comparison",
+        "sample_quota": 4,
+        "tissue": "non_pbmc"
+      },
+      {
+        "checkpoint_family": "geneformer",
+        "frame_pairs": 4,
+        "operation": "direct_embedding_comparison",
+        "sample_quota": 4,
+        "tissue": "non_pbmc"
+      },
+      {
+        "checkpoint_family": "geneformer",
+        "frame_pairs": 4,
+        "operation": "saved_probability_reuse",
+        "sample_quota": 4,
+        "tissue": "non_pbmc"
+      },
+      {
+        "checkpoint_family": "geneformer",
+        "frame_pairs": 4,
+        "operation": "bounded_pipeline_comparison",
+        "sample_quota": 4,
+        "tissue": "pbmc"
+      },
+      {
+        "checkpoint_family": "geneformer",
+        "frame_pairs": 4,
+        "operation": "direct_embedding_comparison",
+        "sample_quota": 4,
+        "tissue": "pbmc"
+      },
+      {
+        "checkpoint_family": "geneformer",
+        "frame_pairs": 4,
+        "operation": "saved_probability_reuse",
+        "sample_quota": 4,
+        "tissue": "pbmc"
+      },
+      {
+        "checkpoint_family": "scgpt",
+        "frame_pairs": 4,
+        "operation": "bounded_pipeline_comparison",
+        "sample_quota": 4,
+        "tissue": "mixed_or_other"
+      },
+      {
+        "checkpoint_family": "scgpt",
+        "frame_pairs": 4,
+        "operation": "direct_embedding_comparison",
+        "sample_quota": 4,
+        "tissue": "mixed_or_other"
+      },
+      {
+        "checkpoint_family": "scgpt",
+        "frame_pairs": 4,
+        "operation": "saved_probability_reuse",
+        "sample_quota": 4,
+        "tissue": "mixed_or_other"
+      },
+      {
+        "checkpoint_family": "scgpt",
+        "frame_pairs": 4,
+        "operation": "bounded_pipeline_comparison",
+        "sample_quota": 4,
+        "tissue": "non_pbmc"
+      },
+      {
+        "checkpoint_family": "scgpt",
+        "frame_pairs": 4,
+        "operation": "direct_embedding_comparison",
+        "sample_quota": 4,
+        "tissue": "non_pbmc"
+      },
+      {
+        "checkpoint_family": "scgpt",
+        "frame_pairs": 4,
+        "operation": "saved_probability_reuse",
+        "sample_quota": 4,
+        "tissue": "non_pbmc"
+      },
+      {
+        "checkpoint_family": "scgpt",
+        "frame_pairs": 4,
+        "operation": "bounded_pipeline_comparison",
+        "sample_quota": 4,
+        "tissue": "pbmc"
+      },
+      {
+        "checkpoint_family": "scgpt",
+        "frame_pairs": 4,
+        "operation": "direct_embedding_comparison",
+        "sample_quota": 4,
+        "tissue": "pbmc"
+      },
+      {
+        "checkpoint_family": "scgpt",
+        "frame_pairs": 4,
+        "operation": "saved_probability_reuse",
+        "sample_quota": 4,
+        "tissue": "pbmc"
+      }
+    ]
   },
   "materiality_threshold": 0.05,
+  "outcome_script": {
+    "frozen_at": "2026-12-20T00:00:00+00:00",
+    "script_hash": "sha256:3d7174642e21e24065d21a1f6b9625e38498ccf1167ce2dc003d63326bf2bc8b",
+    "script_version": "gate_validity_outcome_v1"
+  },
   "pairs": [
     {
-      "artifact_hash": "sha256:c320343063e2680a3acb7fd2b49ae12b6d45d77f23c491df0272fb1a8a70c5e7",
+      "artifact_hash": "sha256:da953fe346ffdc62f3dbc18f54684dcac532352f9e79da96dd7aa0dab4f4bce8",
       "as_found_overall": "UNKNOWN",
-      "checkpoint_contract_id": "scgpt-blood",
+      "checkpoint_contract_id": "scgpt-human",
       "checkpoint_family": "scgpt",
-      "cohort_hash": "sha256:1516d9a44065f2cd5b50f10546661d99762d668911e87f016d5eb96a457c8858",
+      "cohort_hash": "sha256:45efa6ba3304434beb0b3f999f13bad72ace79187acc987d1a670f00855271bb",
       "evidence_completion": true,
       "exclusion": null,
       "hash_order_rank": 1,
-      "operation": "saved_probability_reuse",
+      "operation": "direct_embedding_comparison",
       "outcome": null,
       "pair_id": "GV-0001",
       "same_analyst": true,
       "stratum": "public",
+      "stratum_rank": 1,
       "task": "cell_type_annotation",
-      "tissue": "pbmc",
+      "tissue": "non_pbmc",
       "verdict": {
         "checkpoint_compatibility": "UNKNOWN",
+        "degradation_dose_band": "unknown",
+        "degradation_severity": {
+          "artifact_compatibility": 0,
+          "batch_confounders": 0,
+          "gene_vocabulary": null,
+          "input_scale": 0,
+          "label_rejection": 0,
+          "stability": null,
+          "truncation": 0
+        },
         "evidence_integrity": "UNVERIFIED",
         "family_verdicts": {
           "degradation": "UNKNOWN",
           "documentation": "UNKNOWN",
           "optimism": "UNKNOWN"
         },
-        "freeze_hash": "sha256:71c4b68de96a594a00930a37ad1d84f673a438173c45c035588a5ae2346d841a",
+        "freeze_hash": "sha256:d796bb76604b2e1cb15d2b0b755aad04222ba06f1a985dd2c269185d5f09a5e0",
         "freeze_proof": {
           "proof_at": "2026-12-21T01:00:00+00:00",
-          "proof_hash": "49fa6be0516cffa5987cd3013ec78f84a9ca6f30",
+          "proof_hash": "e67acbe8bb95a3caa4c323b03f47c412ad7f851b",
           "proof_type": "git_commit"
         },
         "gates": {
@@ -56,37 +200,48 @@
         },
         "overall": "UNKNOWN",
         "recorded_at": "2026-12-21T00:00:00+00:00",
-        "report_hash": "sha256:b367729fd8cfc95fac3ee901cce12a4c099a0e9f73ad5510ee63e90039a33f78"
+        "report_hash": "sha256:5644242cbca795cb69a66b4420f9066777432a267abcc05d6408385be2aad32e"
       }
     },
     {
-      "artifact_hash": "sha256:a1cf603d47ff8d18b85b4a5db7ff500b884d7fd0b005249c76dea2d2fcec92b0",
+      "artifact_hash": "sha256:58a5e59b3450fe44876c57e6f2f407b27d34ff11e426f3c77a7a43174cd55be1",
       "as_found_overall": "UNKNOWN",
-      "checkpoint_contract_id": "geneformer-v1-10m",
-      "checkpoint_family": "geneformer",
-      "cohort_hash": "sha256:20ce38fd99817ad83aa7ab839a91acec119e3aee6ffe2f4841436d2258619082",
+      "checkpoint_contract_id": "scgpt-blood",
+      "checkpoint_family": "scgpt",
+      "cohort_hash": "sha256:f919ec3c7d1e9602d3022c918c6a7bcad4997cb78d933a8d3bab68dca300978e",
       "evidence_completion": true,
       "exclusion": null,
       "hash_order_rank": 2,
-      "operation": "direct_embedding_comparison",
+      "operation": "bounded_pipeline_comparison",
       "outcome": null,
       "pair_id": "GV-0002",
       "same_analyst": false,
-      "stratum": "external",
+      "stratum": "public",
+      "stratum_rank": 1,
       "task": "cell_type_annotation",
-      "tissue": "non_pbmc",
+      "tissue": "mixed_or_other",
       "verdict": {
         "checkpoint_compatibility": "COMPATIBLE",
+        "degradation_dose_band": "none",
+        "degradation_severity": {
+          "artifact_compatibility": 0,
+          "batch_confounders": 0,
+          "gene_vocabulary": 0,
+          "input_scale": 0,
+          "label_rejection": 0,
+          "stability": 0,
+          "truncation": 0
+        },
         "evidence_integrity": "VERIFIED",
         "family_verdicts": {
           "degradation": "PASS",
           "documentation": "PASS",
           "optimism": "FAIL"
         },
-        "freeze_hash": "sha256:df8a545cea076f0f9dd0867491a4d54014b7f67054d76d0bfb91b091d8805d0e",
+        "freeze_hash": "sha256:837f03bc910c51ef5f1f8d96b1605d3c2bd90dbd3a7354accb8f9df594eece67",
         "freeze_proof": {
           "proof_at": "2026-12-22T01:00:00+00:00",
-          "proof_hash": "sha256:4492c04f8a94cd362fd3c7c429da018a38958a4c752d6e3b58532ac1b9f088da",
+          "proof_hash": "sha256:8b5d62ec22eb03c97e92e0859aec3bfe625c0abe70743f89f8759241ab843c91",
           "proof_type": "timestamped_store"
         },
         "gates": {
@@ -106,17 +261,85 @@
         },
         "overall": "FAIL",
         "recorded_at": "2026-12-22T00:00:00+00:00",
-        "report_hash": "sha256:60e602536c88f0e66023e96e79256c2bd673f044be36617adb8923e7b8065214"
+        "report_hash": "sha256:a489a235f747cd740a14ac4a3f7e78d4ce5efc385865f9a459dac675e5a0e6d1"
+      }
+    },
+    {
+      "artifact_hash": "sha256:ef1b43bbb70270a21b442e0f138f566259375594b8a107eba13a0397a3bf6aa4",
+      "as_found_overall": "UNKNOWN",
+      "checkpoint_contract_id": "geneformer-v2-104m",
+      "checkpoint_family": "geneformer",
+      "cohort_hash": "sha256:da6b96a85f3c738391de273a06fb70ce8ec3b463f71aa283b11892d391f99d54",
+      "evidence_completion": true,
+      "exclusion": null,
+      "hash_order_rank": 3,
+      "operation": "saved_probability_reuse",
+      "outcome": null,
+      "pair_id": "GV-0003",
+      "same_analyst": false,
+      "stratum": "public",
+      "stratum_rank": 1,
+      "task": "cell_type_annotation",
+      "tissue": "pbmc",
+      "verdict": {
+        "checkpoint_compatibility": "COMPATIBLE",
+        "degradation_dose_band": "none",
+        "degradation_severity": {
+          "artifact_compatibility": 0,
+          "batch_confounders": 0,
+          "gene_vocabulary": 0,
+          "input_scale": 0,
+          "label_rejection": 0,
+          "stability": 0,
+          "truncation": 0
+        },
+        "evidence_integrity": "VERIFIED",
+        "family_verdicts": {
+          "degradation": "PASS",
+          "documentation": "PASS",
+          "optimism": "PASS"
+        },
+        "freeze_hash": "sha256:86cc5b3bc4044675bfcd0f5fa43286309efb54a3b03ee1a5ca5396fa993d2ad0",
+        "freeze_proof": {
+          "proof_at": "2026-12-23T01:00:00+00:00",
+          "proof_hash": "9ccadc10efff83311d8cad8776b8511482379dd5",
+          "proof_type": "git_commit"
+        },
+        "gates": {
+          "artifact_compatibility": "PASS",
+          "batch_confounders": "PASS",
+          "cell_identity": "PASS",
+          "checkpoint": "PASS",
+          "donor_leakage": "PASS",
+          "gene_vocabulary": "PASS",
+          "input_scale": "PASS",
+          "label_compatibility": "PASS",
+          "label_rejection": "PASS",
+          "manifest_completeness": "PASS",
+          "pretraining_overlap": "PASS",
+          "stability": "PASS",
+          "truncation": "PASS"
+        },
+        "overall": "PASS",
+        "recorded_at": "2026-12-23T00:00:00+00:00",
+        "report_hash": "sha256:69df98920a42f82ca9c07201da41cea0d5b6258e20b947d9ecc52d0b57a8e374"
       }
     }
   ],
-  "protocol_hash": "sha256:26824283b6d1d43790b7d2b2e23592917e9213d7908246c50d62d4b2a5def93f",
-  "protocol_id": "gate-validity-prospective-v2",
+  "protocol_hash": "sha256:5a78945d160f208118da52ebcaa346b0e552adeb087ccb60efab6e625e801d90",
+  "protocol_id": "gate-validity-prospective-v3",
   "registration": {
     "registered_at": null,
     "registration_proof_hash": null,
     "registration_type": null,
     "status": "prepared_not_registered"
   },
-  "schema_version": "gate_validity_registry_v2"
+  "sampling_plan": {
+    "artifact_cohort_cap": 2,
+    "contract_cap_per_group": 12,
+    "feasibility_check_after": 12,
+    "max_sampled_pairs": 72,
+    "target_per_group": 23
+  },
+  "schema_version": "gate_validity_registry_v3"
 }

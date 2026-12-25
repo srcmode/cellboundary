@@ -25,15 +25,24 @@ are keyed tokens. Pseudonymization is not anonymization.
 ## Commands
 
 Download the exact file used here, then check it against the
-SHA-256 above before running anything.
+SHA-256 above before running anything. Run this inside the
+checkout and virtual environment from the README first run. The
+install line below adds the h5ad extra to that environment. Do
+not run the sequence under `set -e`. Inspect, explain and
+preflight exit 11 on this cohort because the verdict is UNKNOWN.
+That exit code is the result, not a crash, and a shell that stops
+on the first non zero code will stop before you can compare
+anything.
 
 ```bash
 curl -L -o pbmc3k.h5ad https://raw.githubusercontent.com/chanzuckerberg/cellxgene/main/example-dataset/pbmc3k.h5ad
 sha256sum pbmc3k.h5ad
-pip install ".[h5ad]"
+python3 -m pip install ".[h5ad]"
 cellboundary inspect pbmc3k.h5ad --checkpoint scgpt-blood \
   --redacted --out-dir inspect-out
+echo "inspect exit $?"
 cellboundary explain inspect-out/report.json
+echo "explain exit $?"
 cellboundary preflight \
   --reference inspect-out/checkpoint_contract_manifest.json \
   --candidate inspect-out/candidate_manifest.json \
@@ -41,26 +50,69 @@ cellboundary preflight \
   --json-out preflight-report.json \
   --markdown-out preflight-report.md \
   --evidence-base inspect-out
+echo "preflight exit $?"
 cellboundary verify-report inspect-out/report.json \
   --evidence-base inspect-out
+echo "verify exit $?"
 ```
+
+Expected exits, in order. Inspect 11, explain 11, preflight 11,
+verify-report 0. The first lines of `inspect-out/report.md` and
+of the explain output should read like this, so you can compare
+your run against this page without reading the whole report.
+
+```text
+## Immediate decision
+
+NOT APPROVED. Proof is missing. UNKNOWN is not a soft pass, so reuse is not approved yet.
+
+Do these three things next:
+1. Supply the checkpoint vocabulary file from your own copy of the model. Owner: you, the candidate cohort or artifact holder.
+2. Record the cohort input scale from preprocessing provenance. Owner: you, the candidate cohort or artifact holder.
+3. Add checkpoint identity evidence from your own copy of the model. Owner: you, the candidate cohort or artifact holder.
+
+12 UNKNOWN gates are provenance gaps. They are the blocker. Supplying the named evidence is what moves this decision.
+```
+
+The executive summary below it should say operation
+checkpoint_to_cohort, overall UNKNOWN, gates PASS 1, FAIL 0,
+UNKNOWN 12. The recorded sample in `samples/inspect_report.md`
+is this same run, so your report and the sample should agree on
+the verdict and the three actions. Run identifiers, redaction
+tokens and timestamps will differ. Those are per run values, not
+verdicts.
+
+Operation checkpoint_to_cohort is the current name for checking
+one cohort against a checkpoint contract. The older sample used
+bounded_pipeline_comparison, which meant cohort to cohort and
+asked the contract for cohort evidence it cannot have. That name
+change is part of why the old FAIL headline is gone.
 
 ## Result
 
 Overall UNKNOWN, exit code 11 from inspect, preflight and explain.
-Zero gates passed and thirteen gates were UNKNOWN under the current
-operation semantics. An earlier run under the old semantics headlined
-FAIL on truncation. That headline was wrong, for the reason below.
+One gate passed, artifact compatibility, no gate failed, and
+twelve gates were UNKNOWN under the current operation semantics.
+An earlier run under the old semantics headlined FAIL on
+truncation, and an earlier version of this page said thirteen
+UNKNOWN gates. Both were wrong against the current engine. The
+counts here were rerun and match the sample report.
 Evidence integrity was VERIFIED by independent recomputation, and
 verify-report exited 0. Checkpoint compatibility stayed UNKNOWN.
 
 The report and the explain output open with an immediate
 decision section. It states that proof is missing, the three things
 to do next, and that the UNKNOWN gates are provenance gaps that
-block PASS. Each UNKNOWN also carries a disposition in the explain
-output, with owner, waiver status and expiry. The default is
-unassigned, no waiver, blocking. A waiver records acceptance until
-its expiry. It never turns UNKNOWN into PASS.
+block PASS. Each UNKNOWN also carries a waiver disposition in the explain
+output. The evidence owner named above each gate is who can
+supply the proof. The waiver owner is a different thing, a person
+who accepts the gap, and the default is waiver owner unassigned,
+no waiver, blocking. A waiver records acceptance until its
+expiry. It never turns UNKNOWN into PASS. Reference side fields
+on this built in contract are a known limit of the contract
+today. The maintainer has not supplied them and no date is
+promised, so treat them as permanent until the contract is
+updated.
 The full evidence work queue follows below it.
 
 Truncation exposure is UNKNOWN. 240 of 2638 cells record more
@@ -73,10 +125,13 @@ after vocabulary mapping, against a prespecified materiality bound
 for truncated fraction and label flips, is what could fail this
 gate. Neither was supplied.
 
-The thirteen UNKNOWN gates were manifest completeness, cell
-identity, gene vocabulary, input scale, checkpoint, label
-compatibility, label rejection, donor leakage, pretraining
-overlap, batch confounders, truncation, stability and artifact compatibility.
+The twelve UNKNOWN gates were manifest completeness, cell
+identity, gene vocabulary, input scale, checkpoint, truncation,
+label compatibility, label rejection, donor leakage, pretraining
+overlap, batch confounders and stability. Artifact compatibility
+passed because the recorded artifact kind and shape fit the named
+operation. That pass covers shape and kind only. It does not
+approve reuse while twelve gates lack proof.
 Each one names missing proof. Gene vocabulary overlap is UNKNOWN
 because no checkpoint vocabulary file was supplied, and none is
 bundled or invented. Pretraining overlap is UNKNOWN because this
@@ -89,24 +144,25 @@ record it and the tool will not infer it from counts.
 ## Supplying sourced evidence
 
 The explain output names the exact evidence each UNKNOWN needs.
-A second inspect run supplied three sourced items from the file
-and its public record. The label column is `louvain`, the
-detected genes column is `n_genes`, and the organism is
-Homo sapiens.
+A second inspect run supplied two sourced items from the file.
+The label column is `louvain` and the detected genes column is
+`n_genes`.
 
 ```bash
 cellboundary inspect pbmc3k.h5ad --checkpoint scgpt-blood \
   --redacted --label-column louvain \
-  --genes-per-cell-column n_genes \
-  --organism "Homo sapiens" --out-dir inspect-out2
+  --genes-per-cell-column n_genes --out-dir inspect-out2
+echo "inspect exit $?"
 ```
 
-The verdict did not move. Overall stayed UNKNOWN, because the
-remaining proof is still missing and truncation exposure is still
-an unmapped upper bound. What changed is the size of the ask.
-Missing manifest completeness fields fell from 18 to 14, and
-missing label compatibility fields fell from 10 to 8. Supplied
-evidence shrinks the unknown list. It does not buy a PASS.
+Expect exit 11 again. The verdict did not move. Overall stayed
+UNKNOWN, with one gate passing and twelve unknown, because the
+remaining proof is still missing and truncation exposure is
+still an unmapped upper bound. What changed is the size of the
+ask. Missing manifest completeness fields fell from 14 to 13,
+and missing label compatibility fields fell from 8 to 7.
+Supplied evidence shrinks the unknown list. It does not buy a
+PASS.
 
 ## What this does and does not show
 

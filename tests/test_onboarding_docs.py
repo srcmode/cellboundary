@@ -76,7 +76,7 @@ class StartHereTest(unittest.TestCase):
             "python3 -m venv .venv",
             "python3 -m pip install .",
             "cellboundary kit --out-dir first-run-out",
-            "Synthetic planted fixtures matched expected: 10/10",
+            "Synthetic planted fixtures matched expected: 18/18",
             "software mechanics only",
             "not biological",
             "no external tester has run the kit yet",
@@ -97,6 +97,14 @@ class StartHereTest(unittest.TestCase):
         self.assertIn(
             "inspect cohort.h5ad --checkpoint scgpt-blood --redacted",
             readme)
+        # Learn the report installs the h5ad extra before the
+        # tutorial, matching the tutorial page journey.
+        learn = journey.split("Learn the report", 1)[1]
+        self.assertLess(learn.index('pip install ".[h5ad]"'),
+                        learn.index("cellboundary tutorial"))
+        self.assertIn("configs .github", readme)
+        self.assertIn("#repository-layout-and-reproduce", readme)
+        self.assertNotIn("](#reproduce)", readme)
         # One plain star mention, never repeated prompts.
         self.assertEqual(readme.lower().count("star on github"), 1)
 
@@ -111,10 +119,17 @@ class PositioningTest(unittest.TestCase):
     def test_readme_names_buyer_decision_and_limits(self):
         readme = read("README.md")
         for phrase in (
-            "transfer readiness and evidence gate",
-            "receiving side",
+            "transfer readiness and evidence gate for single",
+            "Four checkpoint",
+            "contracts are built in, two scGPT and two Geneformer",
+            "wider\nbiomedical AI or omics coverage is not claimed",
+            "client side\nscientist accepting a contested CRO deliverable",
             "independent reuse audit",
             "docs/reuse_audit.md",
+            "2,500 dollars as a\ntest ask",
+            "no customers, no revenue and no paid pilot yet",
+            "PASS is never sold",
+            "not a cryptographic signature, not a certification",
             "adoption and validation audience",
             "Can this saved artifact be reused",
             "UNKNOWN is the work queue",
@@ -125,16 +140,86 @@ class PositioningTest(unittest.TestCase):
             "cellboundary tutorial",
         ):
             self.assertIn(phrase, readme)
+        # The broad headline claim is gone. Coverage is single cell.
+        self.assertNotIn("evidence gate for\nbiomedical AI", readme)
+        self.assertNotIn("no published price", readme)
 
     def test_use_cases_synthetic_and_no_customer_claim(self):
         text = read("docs/use_cases.md")
-        self.assertIn("synthetic worked examples", text)
+        self.assertIn("synthetic worked examples of the free tool", text)
         self.assertGreaterEqual(text.lower().count("synthetic example"), 3)
-        self.assertIn("No organization named by type here has used", text)
+        self.assertIn("No\norganization named by type here has used", text)
         for phrase in ("CRO client deliverable",
                        "Biotech platform promotion",
                        "Research infrastructure or biobank",
                        "exit code 11", "exit code 10"):
+            self.assertIn(phrase, text)
+        # Producer workflows are free tool examples, not the offer.
+        self.assertEqual(
+            text.count(
+                "Free tool workflow, producer side. "
+                "No commercial claim."),
+            3)
+        self.assertIn("not the commercial offer", text)
+        self.assertIn("not sold\nto the CRO as a way to obtain a PASS",
+                      text)
+        self.assertNotIn("no published price", text)
+
+    def test_reuse_audit_is_one_buyable_pilot_for_one_buyer(self):
+        text = read("docs/reuse_audit.md")
+        for phrase in (
+            "client side\nscientist who must accept a contested CRO "
+            "deliverable",
+            "one artifact, one cohort and one named operation",
+            "fixed fee is 2,500 dollars",
+            "test ask, not\nmarket evidence",
+            "no customers, no revenue and no paid\npilot yet",
+            "10 working days from complete inputs",
+            "clock pauses while waiting for records",
+            "The report.",
+            "The explain output.",
+            "The written disposition.",
+            "Do not put sensitive\ndata in it",
+            "No data moves until written terms are agreed",
+            "PASS is never sold",
+            "Gate validity is unproven",
+            "not a\ncryptographic signature, not a professional "
+            "certification",
+            "no track record of prior audits",
+        ):
+            self.assertIn(phrase, text)
+        # One buyer only. The other receiving side roles are named
+        # as not the pilot buyer, not listed as co-buyers.
+        self.assertIn("they are\nnot the pilot buyer", text)
+        self.assertNotIn("No price is published", text)
+
+    def test_reuse_audit_waiver_record_and_sidecar_limits(self):
+        text = read("docs/reuse_audit.md")
+        for phrase in (
+            '"requester"',
+            '"approver"',
+            '"waiver_reason"',
+            '"decided_on"',
+            '"expiry"',
+            '"artifact_id"',
+            '"cohort_id"',
+            '"operation"',
+            '"report_run_id"',
+            "requester and the approver must differ",
+            "waiver never turns UNKNOWN into PASS",
+            "exit code stays 11",
+            "sidecar file, not part of the report schema",
+            "not hashed\ninto evidence integrity and it is not signed",
+            "names are free\ntext",
+        ):
+            self.assertIn(phrase, text)
+
+    def test_reuse_audit_beside_platforms_no_integration_claimed(self):
+        text = read("docs/reuse_audit.md")
+        for phrase in ("Lamin", "CELLxGENE", "MLflow",
+                       "sits beside those systems",
+                       "No integration with Lamin,\nCELLxGENE or MLflow "
+                       "is built or claimed today"):
             self.assertIn(phrase, text)
 
 

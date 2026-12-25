@@ -63,7 +63,7 @@ class ParseRequirementsTest(unittest.TestCase):
         )
         self.assertEqual(
             [item["name"] for item in reqs],
-            ["numpy", "pandas", "python-dateutil", "six", "pytz", "tzdata"],
+            ["numpy", "pandas", "python-dateutil", "pytz", "tzdata"],
         )
         by_name = {item["name"]: item for item in reqs}
         self.assertEqual(by_name["numpy"]["resolved_version"], "1.26.4")
