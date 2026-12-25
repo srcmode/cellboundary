@@ -72,7 +72,8 @@ def complete_manifest():
         "schema_version": "1.1",
         "artifact_id": "fixture-a",
         "dataset": {"id": "fixture", "version": "1", "organism": "human",
-                    "provenance": "fixture source"},
+                    "provenance": "fixture source", "assay": "scRNA-seq",
+                    "chemistry": "3prime", "tissue": "blood"},
         "cells": {
             "ids": ["c1", "c2", "c3", "c4"],
             "donor_ids": ["d1", "d1", "d2", "d2"],
@@ -80,16 +81,34 @@ def complete_manifest():
                 "train": {"cell_ids": ["c1", "c2"], "donor_ids": ["d1"]},
                 "test": {"cell_ids": ["c3", "c4"], "donor_ids": ["d2"]},
             },
+            "fit_scope": {name: "train_only" for name in (
+                "preprocessing", "feature_selection", "integration",
+                "clustering", "labels", "head", "calibration", "thresholds")},
+            "donor_identity_basis": "recorded donor identifier column",
         },
         "genes": {"namespace": "ensembl", "vocabulary_version": "fixture-v1",
-                  "ids": ["ENSG1", "ENSG2"], "unresolved_mappings": []},
+                  "ids": ["ENSG1", "ENSG2"], "unresolved_mappings": [],
+                  "panel_provenance": "fixture panel record",
+                  "panel_selection_scope": "frozen_external",
+                  "marker_coverage_fraction": 1.0,
+                  "expressed_coverage_fraction": 1.0,
+                  "min_candidate_coverage_fraction": 0.9,
+                  "min_reference_coverage_fraction": 0.5,
+                  "unmatched_policy": "drop unmatched genes and record count"},
         "labels": {
             "vocabulary": ["A", "B"],
             "definitions": {"A": "fixture A", "B": "fixture B"},
             "mapping_version": "fixture-v1",
             "excluded": [],
             "unlisted": [],
-            "rejection": {"supported": True, "method": "fixture threshold"},
+            "ontology_ids": {"A": "CL:0000001", "B": "CL:0000002"},
+            "annotation_provenance": "fixture marker gating record",
+            "counts": {"A": 2, "B": 2},
+            "rejection": {"supported": True, "method": "fixture threshold",
+                          "threshold": 0.5, "coverage_fraction": 0.95,
+                          "accepted_error_rate": 0.01,
+                          "prespecified_max_error_rate": 0.05,
+                          "prespecified_min_coverage_fraction": 0.9},
         },
         "preprocessing": {"input_scale": "raw_counts",
                           "steps": ["fixture raw counts"]},
@@ -98,19 +117,28 @@ def complete_manifest():
             "checkpoint_sha256": "a" * 64, "training_vocabulary": "fixture-v1",
             "input_dimension": 2,
         },
-        "truncation": {"sequence_limit": 10, "rule": "none",
+        "truncation": {"sequence_limit": 10, "rule": "top expressed genes by rank",
                        "truncated_cells": 0, "total_cells": 4,
-                       "label_flip_cells": 0},
+                       "label_flip_cells": 0,
+                       "measurement_basis": "measured_after_vocabulary_mapping",
+                       "prespecified_max_truncated_fraction": 0.05,
+                       "prespecified_max_label_flip_fraction": 0.01},
         "pretraining_overlap": {
             "status": "evidence_no_overlap",
+            "corpus_name": "fixture corpus", "corpus_version": "1",
+            "accessions_checked": ["FIXTURE-ACC-1"],
+            "cutoff_date": "2020-01-01", "checked_by": "fixture checker",
+            "method": "accession list comparison", "overlap_level": "none",
             "evidence_refs": [{"ref": "pretraining-evidence.txt",
                                "sha256": EVIDENCE_SHA}],
         },
         "batch": {"batch_by_group": {"b1": {"g1": 1, "g2": 1},
                                      "b2": {"g1": 1, "g2": 1}},
-                  "batch_field": "batch", "group_field": "group"},
+                  "batch_field": "batch", "group_field": "group", "claim_scope": "cross_batch"},
         "stability": {"exact_equal": True, "maximum_absolute_difference": 0.0,
-                      "label_flip_cells": 0, "replicates": 2},
+                      "label_flip_cells": 0, "replicates": 2,
+                      "perturbation": "gene_dropout_resampling",
+                      "prespecified_max_flip_rate": 0.01},
         "artifact": {"kind": "embedding", "shape": [4, 2]},
         "provenance": {"source_refs": ["fixture-source"]},
         "evidence_refs": [GATE_EVIDENCE_REF],
@@ -416,9 +444,12 @@ class AdversarialGateTests(unittest.TestCase):
         mutate = lambda r, c: c["model"].update(checkpoint_sha256="b" * 64)
         self.assert_scenario(self.pair(mutate), "checkpoint", "FAIL",
                              action_substring="same verified checkpoint")
+        # Bounded pipeline comparison is cohort to cohort semantics.
+        # This fixture pair shares cells and donors, so it is not a
+        # donor disjoint new cohort and donor leakage also fails.
         self.assert_scenario(
             self.pair(mutate, operation="bounded_pipeline_comparison"),
-            "checkpoint", "UNKNOWN")
+            "checkpoint", "UNKNOWN", also_nonpass=("donor_leakage",))
         self.assert_scenario(
             self.pair(mutate, operation="saved_probability_reuse"),
             "checkpoint", "UNKNOWN", also_nonpass=("artifact_compatibility",))
@@ -496,7 +527,6 @@ class AdversarialGateTests(unittest.TestCase):
     def test_label_order_excluded_unlisted_duplicate_fail(self):
         cases = [
             lambda c: c["labels"].update(vocabulary=["B", "A"]),
-            lambda c: c["labels"].update(excluded=["rare state"]),
             lambda c: c["labels"].update(unlisted=["novel state"]),
             lambda c: c["labels"].update(
                 vocabulary=["A", "A"], definitions={"A": "fixture A"}),
@@ -506,6 +536,16 @@ class AdversarialGateTests(unittest.TestCase):
         for mutate in cases:
             report = self.pair(lambda r, c, m=mutate: m(c))
             self.assert_scenario(report, "label_compatibility", "FAIL")
+        # An excluded label with no stated scope is UNKNOWN. With a
+        # stated scope it is a bounded claim, not a failure.
+        report = self.pair(lambda r, c: c["labels"].update(
+            excluded=["rare state"]))
+        self.assert_scenario(report, "label_compatibility", "UNKNOWN",
+                             missing_substring="excluded_scope")
+        report = self.pair(lambda r, c: c["labels"].update(
+            excluded=["rare state"],
+            excluded_scope="rare state out of scope for this comparison"))
+        self.assert_scenario(report, "label_compatibility", "PASS")
 
     def test_label_missing_definitions_unknown(self):
         report = self.pair(lambda r, c: c["labels"].pop("definitions"))
@@ -647,7 +687,7 @@ class AdversarialGateTests(unittest.TestCase):
         def mutate(r, c):
             c["batch"] = {
                 "batch_by_group": {"b1": {"g1": 2}, "b2": {"g2": 2}},
-                "batch_field": "batch", "group_field": "group"}
+                "batch_field": "batch", "group_field": "group", "claim_scope": "cross_batch"}
         self.assert_scenario(self.pair(mutate), "batch_confounders", "FAIL",
                              action_substring="crossed batches")
 
@@ -664,7 +704,7 @@ class AdversarialGateTests(unittest.TestCase):
             for manifest in (r, c):
                 manifest["batch"] = {
                     "batch_by_group": {"b1": {"g1": 2, "g2": 2}},
-                    "batch_field": "batch", "group_field": "group"}
+                    "batch_field": "batch", "group_field": "group", "claim_scope": "cross_batch"}
         self.assert_scenario(self.pair(one_batch), "batch_confounders",
                              "UNKNOWN")
 

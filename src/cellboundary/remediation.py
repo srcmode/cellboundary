@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from datetime import date
 from typing import Any
 
 # Category order is fixed so output is deterministic.
@@ -338,8 +339,128 @@ GATE_RISK: dict[str, dict[str, str]] = {
 }
 
 
-def remediation_items(report: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """Grouped UNKNOWN remediation items from a report, in fixed order."""
+# Who can actually supply the missing evidence. Part of the UNKNOWN
+# queue is not the cohort holder's to fix: reference side fields on a
+# built in checkpoint contract belong to the checkpoint publisher or
+# the maintainer, pretraining overlap belongs to whoever holds the
+# training record, and stability may need new analysis by the
+# artifact producer. Naming the owner stops a user chasing fields
+# they cannot supply, and says plainly when an item may stay
+# UNKNOWN because no source record exists.
+OWNER_YOU = "you, the candidate cohort or artifact holder"
+OWNER_REFERENCE = (
+    "the reference side holder, meaning the checkpoint publisher "
+    "or the maintainer for a built in contract")
+OWNER_THIRD_PARTY = (
+    "the checkpoint publisher or another third party holding "
+    "the source record")
+OWNER_PRODUCER = (
+    "the artifact producer, and it may need new analysis")
+
+OWNER_ORDER = (OWNER_YOU, OWNER_REFERENCE, OWNER_THIRD_PARTY,
+               OWNER_PRODUCER)
+
+
+def owner_for_missing(gate: str, field: str) -> tuple[str, str]:
+    """Owner and resolvability for one missing information field."""
+    if gate == "pretraining_overlap" or "pretraining_overlap" in field:
+        return (OWNER_THIRD_PARTY,
+                "third party. It may stay UNKNOWN permanently if "
+                "no training record exists")
+    if gate == "stability" or field.endswith(".stability"):
+        return (OWNER_PRODUCER,
+                "resolvable only if replicate evidence exists or "
+                "is produced")
+    if "gate_evidence" in field:
+        return (OWNER_REFERENCE,
+                "not fixable from your cohort file")
+    if field.startswith("reference."):
+        return (OWNER_REFERENCE,
+                "not fixable from your cohort file")
+    if field.startswith("candidate."):
+        return (OWNER_YOU, "resolvable from your source records")
+    if gate in ("gene_vocabulary", "checkpoint"):
+        return (OWNER_YOU,
+                "resolvable from your own copy of the model")
+    return (OWNER_YOU, "resolvable from your source records")
+
+
+def gate_owners(gate: str, missing: list[str]) -> list[dict[str, Any]]:
+    """Missing fields grouped by owner, in fixed owner order."""
+    grouped: dict[str, dict[str, Any]] = {}
+    for field in missing or ["not named in report"]:
+        owner, resolvability = owner_for_missing(gate, field)
+        entry = grouped.setdefault(owner, {
+            "owner": owner,
+            "missing": [],
+            "resolvability": resolvability,
+        })
+        entry["missing"].append(field)
+    return [grouped[owner] for owner in OWNER_ORDER if owner in grouped]
+
+
+def owner_summary(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """UNKNOWN missing field counts by owner across all gates."""
+    counts: dict[str, dict[str, Any]] = {}
+    for item in items:
+        for entry in item["owners"]:
+            summary = counts.setdefault(entry["owner"], {
+                "owner": entry["owner"],
+                "missing_fields": 0,
+                "gates": [],
+                "resolvability": entry["resolvability"],
+            })
+            summary["missing_fields"] += len(entry["missing"])
+            if item["gate"] not in summary["gates"]:
+                summary["gates"].append(item["gate"])
+    return [counts[owner] for owner in OWNER_ORDER if owner in counts]
+
+
+def unknown_disposition(gate: str, dispositions: Any = None,
+                        today: date | None = None) -> dict[str, Any]:
+    """Owner, waiver and expiry for one UNKNOWN gate.
+
+    A waiver never turns UNKNOWN into PASS. It records who accepted
+    the gap, why, and until when. An expired or undated waiver does
+    not cover the gate. Default is unassigned, no waiver, blocking.
+    """
+    record = {}
+    if isinstance(dispositions, Mapping):
+        value = dispositions.get(gate)
+        if isinstance(value, Mapping):
+            record = value
+    owner = record.get("owner")
+    waiver_status = record.get("waiver_status") or "none"
+    expiry = record.get("expiry")
+    expired = False
+    if expiry is not None:
+        try:
+            expired = date.fromisoformat(str(expiry)) < (today or date.today())
+        except ValueError:
+            expired = True
+            waiver_status = "invalid_expiry"
+    waived = waiver_status == "approved" and bool(owner) and expiry is not None and not expired
+    return {
+        "owner": owner if isinstance(owner, str) and owner.strip() else "unassigned",
+        "waiver_status": waiver_status,
+        "waiver_reason": record.get("waiver_reason"),
+        "expiry": expiry,
+        "expired": expired,
+        "waived": waived,
+        "blocking": not waived,
+    }
+
+
+def remediation_items(report: Mapping[str, Any],
+                      dispositions: Any = None) -> list[dict[str, Any]]:
+    """Grouped UNKNOWN remediation items from a report, in fixed order.
+
+    Dispositions may be passed explicitly or recorded in the report
+    under unknown_dispositions, keyed by gate name with owner,
+    waiver_status, waiver_reason and expiry.
+    """
+    if dispositions is None:
+        dispositions = report.get("unknown_dispositions")
     gates = report.get("gates")
     if not isinstance(gates, list):
         raise ValueError("report gates must be a list")
@@ -376,6 +497,11 @@ def remediation_items(report: Mapping[str, Any]) -> list[dict[str, Any]]:
             "priority_action": GATE_RISK.get(name, {}).get(
                 "priority_action",
                 "Supply the named evidence and re-run."),
+            "disposition": unknown_disposition(name, dispositions),
+            "owners": gate_owners(
+                name,
+                [str(item) for item in
+                 gate.get("missing_information") or []]),
         })
     items.sort(key=lambda item: (
         CATEGORIES.index(item["category"])
@@ -483,8 +609,11 @@ def immediate_decision(report):
     for item in ranked:
         if len(actions) >= 3:
             break
-        if item["priority_action"] not in actions:
-            actions.append(item["priority_action"])
+        owners = ", ".join(entry["owner"]
+                           for entry in item["owners"])
+        action = f"{item['priority_action']} Owner: {owners}."
+        if action not in actions:
+            actions.append(action)
     actions = actions[:3]
     if failed:
         status = "BLOCKED"
@@ -516,6 +645,7 @@ def immediate_decision(report):
         "headline": headline,
         "next_actions": actions,
         "unknown_gates": [item["gate"] for item in items],
+        "unknown_owners": owner_summary(items),
         "remaining_unknown": remaining,
     }
 
@@ -560,6 +690,7 @@ def render_remediation(report: Mapping[str, Any],
             "overall_disposition": overall,
             "immediate_decision": immediate_decision(report),
             "unknown_blocks_pass": True,
+            "unknown_owners": owner_summary(items),
             "remediation": items,
         }, indent=2, sort_keys=True) + "\n"
     markdown = fmt == "markdown"
@@ -585,6 +716,18 @@ def render_remediation(report: Mapping[str, Any],
         return "\n".join(lines)
     lines.append(f"UNKNOWN gates: {len(items)}")
     lines.append("")
+    lines.append("Who owns the missing evidence:")
+    for entry in owner_summary(items):
+        lines.append(
+            f"- {entry['owner']}: {entry['missing_fields']} missing "
+            f"field(s) across {len(entry['gates'])} gate(s). "
+            f"Resolvability: {entry['resolvability']}.")
+    lines.append(
+        "Reference side and third party items are not fixable from "
+        "your cohort file. They stay UNKNOWN until that owner "
+        "supplies the record, and some may stay UNKNOWN "
+        "permanently if no source record exists.")
+    lines.append("")
     lines.append("Highest-priority actions:")
     seen: set[str] = set()
     number = 0
@@ -606,12 +749,23 @@ def render_remediation(report: Mapping[str, Any],
                      if markdown else f"  {item['gate']}: UNKNOWN")
         missing = ", ".join(item["missing"]) or "not named in report"
         lines.append(f"  Missing: {missing}")
+        for entry in item["owners"]:
+            lines.append(
+                f"  Owner: {entry['owner']} "
+                f"({', '.join(entry['missing'])}). "
+                f"Resolvability: {entry['resolvability']}.")
         lines.append(f"  Why not inferred: {item['why_not_inferred']}")
         lines.append(f"  Decision risk: {item['decision_risk']}")
         lines.append(f"  Evidence needed: {item['evidence_input']}")
         lines.append(
             f"  Resolvable from: {item['resolution_source']}")
         lines.append(f"  Next action: {item['next_action']}")
+        disposition = item["disposition"]
+        lines.append(
+            f"  Disposition: owner {disposition['owner']}, "
+            f"waiver {disposition['waiver_status']}, "
+            f"expiry {disposition['expiry'] or 'none'}, "
+            f"{'waived until expiry, still UNKNOWN' if disposition['waived'] else 'blocking'}")
         for action in item["corrective_actions"]:
             lines.append(f"  Report corrective action: {action}")
         lines.append("")

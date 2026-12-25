@@ -37,7 +37,7 @@ cellboundary explain inspect-out/report.json
 cellboundary preflight \
   --reference inspect-out/checkpoint_contract_manifest.json \
   --candidate inspect-out/candidate_manifest.json \
-  --operation bounded_pipeline_comparison \
+  --operation checkpoint_to_cohort \
   --json-out preflight-report.json \
   --markdown-out preflight-report.md \
   --evidence-base inspect-out
@@ -47,26 +47,36 @@ cellboundary verify-report inspect-out/report.json \
 
 ## Result
 
-Overall FAIL, exit code 10 from inspect, preflight and explain.
-Zero gates passed. One gate failed. Twelve gates were UNKNOWN.
+Overall UNKNOWN, exit code 11 from inspect, preflight and explain.
+Zero gates passed and thirteen gates were UNKNOWN under the current
+operation semantics. An earlier run under the old semantics headlined
+FAIL on truncation. That headline was wrong, for the reason below.
 Evidence integrity was VERIFIED by independent recomputation, and
 verify-report exited 0. Checkpoint compatibility stayed UNKNOWN.
 
 The report and the explain output open with an immediate
-decision section. It states the blocked reason, the three things
-to do next, and that the remaining UNKNOWN gates are provenance
-gaps that block PASS without changing the immediate decision.
+decision section. It states that proof is missing, the three things
+to do next, and that the UNKNOWN gates are provenance gaps that
+block PASS. Each UNKNOWN also carries a disposition in the explain
+output, with owner, waiver status and expiry. The default is
+unassigned, no waiver, blocking. A waiver records acceptance until
+its expiry. It never turns UNKNOWN into PASS.
 The full evidence work queue follows below it.
 
-The failing gate was truncation. 240 of 2638 cells record more
+Truncation exposure is UNKNOWN. 240 of 2638 cells record more
 detected genes than the 1199 gene token limit in the scGPT blood
-contract, so reuse conclusions on this cohort are bounded before
-any embedding quality question starts.
+contract, counted in the 1838 gene cohort panel before vocabulary
+mapping. Genes outside the checkpoint vocabulary never enter the
+sequence, so that count is an upper bound on exposure, not measured
+truncation. An upper bound cannot support FAIL. Measured truncation
+after vocabulary mapping, against a prespecified materiality bound
+for truncated fraction and label flips, is what could fail this
+gate. Neither was supplied.
 
-The twelve UNKNOWN gates were manifest completeness, cell
+The thirteen UNKNOWN gates were manifest completeness, cell
 identity, gene vocabulary, input scale, checkpoint, label
 compatibility, label rejection, donor leakage, pretraining
-overlap, batch confounders, stability and artifact compatibility.
+overlap, batch confounders, truncation, stability and artifact compatibility.
 Each one names missing proof. Gene vocabulary overlap is UNKNOWN
 because no checkpoint vocabulary file was supplied, and none is
 bundled or invented. Pretraining overlap is UNKNOWN because this
@@ -91,9 +101,9 @@ cellboundary inspect pbmc3k.h5ad --checkpoint scgpt-blood \
   --organism "Homo sapiens" --out-dir inspect-out2
 ```
 
-The verdict did not move. Overall stayed FAIL with twelve
-UNKNOWN gates, because truncation still fails and the remaining
-proof is still missing. What changed is the size of the ask.
+The verdict did not move. Overall stayed UNKNOWN, because the
+remaining proof is still missing and truncation exposure is still
+an unmapped upper bound. What changed is the size of the ask.
 Missing manifest completeness fields fell from 18 to 14, and
 missing label compatibility fields fell from 10 to 8. Supplied
 evidence shrinks the unknown list. It does not buy a PASS.
@@ -114,4 +124,4 @@ vocabulary file from a local copy of the model, recorded input
 scale and preprocessing steps, donor and partition records, label
 definitions with a mapping version, and pretraining overlap
 evidence for this cohort. Until those exist, UNKNOWN is the
-honest answer and FAIL stands on truncation.
+honest answer, including for truncation exposure.

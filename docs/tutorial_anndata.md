@@ -32,7 +32,7 @@ AnnData itself is optional: if your cohort already exists as an
 `.h5ad` file, you do not need AnnData installed to inspect it. The
 core package has no third-party dependencies.
 
-No h5py? The tutorial script still runs. It says so clearly and
+No h5py? The tutorial still runs. It says so clearly and
 runs the manifest-pair preflight path on synthetic fixtures
 instead. Synthetic means synthetic: mechanics only, not biological
 evidence, and not a verdict on any real cohort.
@@ -42,7 +42,7 @@ evidence, and not a verdict on any real cohort.
 With your own cohort:
 
 ```bash
-python3 scripts/tutorial_anndata.py \
+cellboundary tutorial \
   --cohort your-cohort.h5ad \
   --checkpoint scgpt-blood \
   --out-dir tutorial-out
@@ -53,7 +53,7 @@ recording 1500 detected genes so truncation has something to say) is
 created and inspected, so the flow runs end to end:
 
 ```bash
-python3 scripts/tutorial_anndata.py --out-dir tutorial-out
+cellboundary tutorial --out-dir tutorial-out
 ```
 
 Known checkpoint contracts are `scgpt-blood`, `scgpt-human`,
@@ -150,8 +150,10 @@ It groups UNKNOWN gates by evidence category (cohort metadata,
 checkpoint identity, gene vocabulary, preprocessing and input
 scale, labels, donor partitions, batch structure, stability,
 pretraining overlap, artifact compatibility). For each gate it
-names what is missing, why the tool will not infer it, the exact
-file, CLI option, or manifest field needed, and the next action.
+names what is missing, who owns supplying it, why the tool will
+not infer it, the exact file, CLI option, or manifest field
+needed, and the next action. Reference side and third party items
+are not fixable from your cohort file, and explain says so.
 UNKNOWN stays blocking. Nothing is auto-filled from counts,
 memory, or heuristics. The same section appears in `report.md`
 whenever a report has UNKNOWN gates, and `explain` exits with the
@@ -170,7 +172,12 @@ python3 scripts/preflight_ci_summary.py tutorial-out/report.json
 echo $?
 ```
 
-One line per gate, a markdown table for the GitHub Actions step
+That summary script is a checkout script, not an installed
+command. From an installed package alone, gate on the exit code of
+`cellboundary inspect` or `cellboundary preflight` directly, or
+run `cellboundary explain tutorial-out/report.json`, which exits
+with the report code. The summary script prints one line per
+gate, a markdown table for the GitHub Actions step
 summary (`$GITHUB_STEP_SUMMARY` when set), and the contract exit
 code: 0 PASS, 10 FAIL, 11 UNKNOWN, 2 invalid. UNKNOWN blocks with
 its own code so CI can distinguish "evidence missing" from

@@ -9,6 +9,64 @@ issues and preregistrations, not here.
 
 ### Added
 
+- `cellboundary kit` and `cellboundary tutorial` installed
+  commands. The external validation kit and AnnData tutorial now
+  live in the package, so a wheel install carries the whole first
+  run with no checkout. The checkout scripts run the same code.
+- UNKNOWN owners in `explain` and report markdown. Every missing
+  field names who can supply it, you, the reference side holder,
+  a third party, or the artifact producer, and whether it is
+  fixable from your cohort file at all.
+- Prepared CI matrix and PyPI publish workflows at
+  `docs/prepared_workflows/` for the owner to copy into
+  `.github/workflows/`. They are not active, no CI matrix is
+  claimed, and no PyPI package has been published yet.
+- Single receiving side audit offer at `docs/reuse_audit.md`.
+  Proposed only. No customers, no published price.
+
+- Operation specific gate semantics. `same_cells`,
+  `checkpoint_to_cohort` and `cohort_to_cohort` replace one
+  strict comparison for every use, so a genuinely new donor
+  disjoint cohort with a subset panel can PASS on complete
+  evidence. Legacy operation names keep their meaning.
+- UNKNOWN disposition records in `explain`. Owner, waiver
+  status, reason and expiry per gate. A waiver never turns
+  UNKNOWN into PASS.
+- Gate validity protocol rebuilt. Degradation, optimism and
+  documentation families are never pooled, power is exact
+  Fisher, and the registry validator rejects mutated
+  registries. Prepared, not registered, not run.
+
+### Fixed
+
+- Security review findings. Geneformer dictionaries are hash
+  checked before unpickling, h5ad metadata reads refuse soft
+  and external links and path injection, evidence digests are
+  no longer disclosed on mismatch, `verify-report` cross
+  checks gate evidence claims, outputs refuse symlinks and
+  input collisions at 0600, redaction scrubs short identifiers
+  and unknown fields, parser caps and clean errors, NPZ
+  duplicate and header checks, type tagged identifier hashes.
+- Truncation exposure counted before vocabulary mapping is
+  UNKNOWN, not FAIL. FAIL needs measured material burden or
+  label flips above a prespecified bound.
+- Gates check risk, not paperwork. Batch confounding by
+  proportions, pretraining PASS needs structured corpus
+  evidence, donor fit scope, label ontology and provenance,
+  stability needs a named perturbation and bounded flips.
+  Absent tractable fields stay UNKNOWN.
+
+### Changed
+
+- Sample PBMC3k report markdown regenerated from the recorded
+  JSON with the current renderer, decision first, UNKNOWN owners
+  named, truncation caveat stated. Recorded verdicts unchanged.
+- README trimmed. Decision, first run, output and limits first,
+  buyer positioning below the run, limits stated once, redacted
+  mode in the shareable inspect example.
+
+### Added
+
 - Immediate decision section at the top of the report markdown
   and the `explain` output. Blocked reason first, at most three
   next actions, then what the remaining UNKNOWN gates mean.

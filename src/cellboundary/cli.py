@@ -3,7 +3,10 @@
 Installed subcommands cover every documented flow without a repository
 checkout. inspect, preflight, auto, manifest, verify-report and
 migrate-report, with verify and migrate as short aliases, explain
-for UNKNOWN remediation, plus schemas to list or export the packaged JSON schemas.
+for UNKNOWN remediation, kit for the external validation kit,
+tutorial for the AnnData tutorial, plus schemas to list or export
+the packaged JSON schemas. Kit and tutorial live in the package, so
+a wheel install carries the whole first run with no checkout.
 
 Exit codes. PASS 0, FAIL 10, UNKNOWN 11, invalid input 2.
 """
@@ -13,16 +16,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import secrets
 import sys
-import tempfile
 from importlib import metadata, resources
 from pathlib import Path
 
 from . import __version__
 from .checkpoint_registry import CHECKPOINTS
 from .evidence_integrity import make_provenance_record, utc_now_iso, verify_report_evidence
+from ._safe_output import check_output_paths, safe_write_bytes, safe_write_text
 from .inspect import inspect_cohort, inspect_summary_lines
 from .remediation import render_remediation
 from .manifest_builder import (
@@ -109,27 +111,16 @@ def run_preflight_pair(args: argparse.Namespace) -> int:
                  else args.evidence_base / ref_path).resolve())
     if {args.json_out.resolve(), args.markdown_out.resolve()} & evidence_paths:
         raise ValueError("output paths must not overwrite evidence")
-    if args.json_out.is_dir() or args.markdown_out.is_dir():
-        raise ValueError("output paths must be files")
-    args.json_out.parent.mkdir(parents=True, exist_ok=True)
-    args.markdown_out.parent.mkdir(parents=True, exist_ok=True)
-    payloads = [
-        (args.json_out, json.dumps(report, indent=2, sort_keys=True) + "\n"),
-        (args.markdown_out, render_markdown(report)),
-    ]
-    temps = []
-    try:
-        for target, payload in payloads:
-            fd, temp_name = tempfile.mkstemp(dir=target.parent, prefix=".transfer-preflight-")
-            temps.append((Path(temp_name), target))
-            with os.fdopen(fd, "w") as handle:
-                handle.write(payload)
-        for temp, target in temps:
-            os.replace(temp, target)
-    finally:
-        for temp, _ in temps:
-            if temp.exists():
-                temp.unlink()
+    check_output_paths(
+        [args.json_out, args.markdown_out],
+        [args.reference, args.candidate, *sorted(evidence_paths)])
+    safe_write_text(
+        args.json_out,
+        json.dumps(report, indent=2, sort_keys=True) + "\n",
+        inputs=[args.reference, args.candidate, *sorted(evidence_paths)])
+    safe_write_text(
+        args.markdown_out, render_markdown(report),
+        inputs=[args.reference, args.candidate, *sorted(evidence_paths)])
     print(report["overall_disposition"])
     return EXIT_CODES[report["overall_disposition"]]
 
@@ -141,6 +132,20 @@ def run_auto_pair(args: argparse.Namespace) -> int:
         args.redact_source_identity = True
     out = args.out_dir
     record_name = "auto_manifest_build_record.json"
+    output_names = [
+        "reference_manifest.json", "candidate_manifest.json", record_name,
+        "report.json", "report.md",
+        "report.redacted.json", "report.redacted.md",
+    ]
+    input_paths = [
+        args.reference, args.candidate, args.gene_mapping,
+        args.label_definitions, args.checkpoint_file,
+        args.pretraining_evidence,
+    ]
+    # Refuse symlinked outputs and input collisions before building,
+    # so a planted name in the output directory cannot destroy an
+    # input or redirect a report outside the directory.
+    check_output_paths([out / name for name in output_names], input_paths)
     key = secrets.token_bytes(32)
     # Build before creating outputs so a missing artifact writes no report.
     reference, reference_record = build_manifest(
@@ -150,8 +155,8 @@ def run_auto_pair(args: argparse.Namespace) -> int:
     out.mkdir(parents=True, exist_ok=True)
     reference_bytes = (json.dumps(reference, indent=2, sort_keys=True) + "\n").encode()
     candidate_bytes = (json.dumps(candidate, indent=2, sort_keys=True) + "\n").encode()
-    (out / "reference_manifest.json").write_bytes(reference_bytes)
-    (out / "candidate_manifest.json").write_bytes(candidate_bytes)
+    safe_write_bytes(out / "reference_manifest.json", reference_bytes, inputs=input_paths)
+    safe_write_bytes(out / "candidate_manifest.json", candidate_bytes, inputs=input_paths)
     build_record = {
         "local_only": True,
         "network_used": False,
@@ -162,7 +167,7 @@ def run_auto_pair(args: argparse.Namespace) -> int:
         "candidate": candidate_record,
     }
     build_record_bytes = (json.dumps(build_record, indent=2, sort_keys=True) + "\n").encode()
-    (out / record_name).write_bytes(build_record_bytes)
+    safe_write_bytes(out / record_name, build_record_bytes, inputs=input_paths)
     provenance = reference.get("provenance", {})
     evidence_record = make_provenance_record(
         record_name,
@@ -189,13 +194,19 @@ def run_auto_pair(args: argparse.Namespace) -> int:
     errors = validate_report(report)
     if errors:
         raise ValueError("invalid report. " + "; ".join(errors))
-    (out / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    (out / "report.md").write_text(render_markdown(report))
+    safe_write_text(
+        out / "report.json",
+        json.dumps(report, indent=2, sort_keys=True) + "\n", inputs=input_paths)
+    safe_write_text(out / "report.md", render_markdown(report), inputs=input_paths)
     if args.redacted:
         redacted = redact_report(report, hash_key=key)
-        (out / "report.redacted.json").write_text(
-            json.dumps(redacted, indent=2, sort_keys=True) + "\n")
-        (out / "report.redacted.md").write_text(render_markdown(redacted))
+        safe_write_text(
+            out / "report.redacted.json",
+            json.dumps(redacted, indent=2, sort_keys=True) + "\n",
+            inputs=input_paths)
+        safe_write_text(
+            out / "report.redacted.md", render_markdown(redacted),
+            inputs=input_paths)
     print("\n".join(gate_summary_lines(report)))
     print(f"Wrote manifests build record and reports to {out}. No raw counts were read and no network was used.")
     return EXIT_CODES[report["overall_disposition"]]
@@ -203,8 +214,11 @@ def run_auto_pair(args: argparse.Namespace) -> int:
 
 def run_build_manifest(args: argparse.Namespace) -> int:
     """Build one manifest from local artifact metadata."""
-    if not _distinct_paths([args.input, args.out, args.record_out]):
-        raise ValueError("input, manifest and build record paths must differ")
+    manifest_inputs = [
+        args.input, args.gene_mapping, args.label_definitions,
+        args.checkpoint_file, args.pretraining_evidence,
+    ]
+    check_output_paths([args.out, args.record_out], manifest_inputs)
     manifest, record = build_manifest(
         args.input,
         options_from_args(
@@ -216,10 +230,12 @@ def run_build_manifest(args: argparse.Namespace) -> int:
             evidence_ref=args.record_out.name,
         ),
     )
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.record_out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
-    args.record_out.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
+    safe_write_text(
+        args.out, json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+        inputs=manifest_inputs)
+    safe_write_text(
+        args.record_out, json.dumps(record, indent=2, sort_keys=True) + "\n",
+        inputs=manifest_inputs)
     print(f"Wrote {args.out} and {args.record_out}. No raw counts were read and no network was used.")
     return 0
 
@@ -239,10 +255,11 @@ def run_schemas(args: argparse.Namespace) -> int:
     if args.out_dir is None:
         print("\n".join(names))
         return 0
+    check_output_paths([args.out_dir / name for name in names])
     args.out_dir.mkdir(parents=True, exist_ok=True)
     base = resources.files("cellboundary").joinpath("schemas")
     for name in names:
-        (args.out_dir / name).write_bytes(base.joinpath(name).read_bytes())
+        safe_write_bytes(args.out_dir / name, base.joinpath(name).read_bytes())
     print(f"Wrote {len(names)} schemas to {args.out_dir}.")
     return 0
 
@@ -285,7 +302,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     preflight.add_argument("--reference", required=True, type=Path, help="Reference manifest JSON.")
     preflight.add_argument("--candidate", required=True, type=Path, help="Candidate manifest JSON.")
-    preflight.add_argument("--operation", default="direct_embedding_comparison", choices=OPERATIONS, help="Named reuse operation. Default direct_embedding_comparison.")
+    preflight.add_argument("--operation", default="same_cells", choices=OPERATIONS, help="Named reuse operation. same_cells, checkpoint_to_cohort or cohort_to_cohort. Legacy direct_embedding_comparison and saved_probability_reuse mean same_cells, bounded_pipeline_comparison means cohort_to_cohort. Default same_cells.")
     preflight.add_argument("--json-out", required=True, type=Path, help="Where to write the JSON report.")
     preflight.add_argument("--markdown-out", required=True, type=Path, help="Where to write the Markdown report.")
     preflight.add_argument("--evidence-base", type=Path, default=Path.cwd(), help="Directory evidence paths are resolved under. Default current directory.")
@@ -297,7 +314,7 @@ def build_parser() -> argparse.ArgumentParser:
     auto.add_argument("--reference", required=True, type=Path, help="Reference h5ad csv npz or parquet file.")
     auto.add_argument("--candidate", required=True, type=Path, help="Candidate h5ad csv npz or parquet file.")
     auto.add_argument("--out-dir", type=Path, default=Path("preflight-out"), help="Output directory. Default preflight-out.")
-    auto.add_argument("--operation", default="bounded_pipeline_comparison", choices=OPERATIONS, help="Named reuse operation. Default bounded_pipeline_comparison. This differs from preflight, which defaults to direct embedding comparison.")
+    auto.add_argument("--operation", default="cohort_to_cohort", choices=OPERATIONS, help="Named reuse operation. Default cohort_to_cohort. This differs from preflight, which defaults to same_cells.")
     auto.add_argument("--redacted", action="store_true", help="Also write a redacted report and pseudonymize gene, label, column name and source identity strings with keyed tokens. Pseudonymization is not anonymization.")
     add_builder_arguments(auto)
 
@@ -340,12 +357,48 @@ def build_parser() -> argparse.ArgumentParser:
     )
     explain.add_argument("report", type=Path, help="Saved Transfer Preflight or inspect report JSON.")
     explain.add_argument("--format", choices=("text", "markdown", "json"), default="text", help="Output format. Default text.")
+    explain.add_argument("--dispositions", type=Path, help="Optional JSON file keyed by gate name with owner, waiver_status, waiver_reason and expiry for UNKNOWN gates. A waiver records acceptance until expiry. It never turns UNKNOWN into PASS.")
+
+    kit = sub.add_parser(
+        "kit",
+        help="Run the external validation kit. Synthetic planted "
+             "fixtures, plus optional redacted inspect of your own "
+             "cohort.",
+    )
+    kit.add_argument("--out-dir", type=Path,
+                     default=Path("external-validation-out"),
+                     help="Output directory. Default external-validation-out.")
+    kit.add_argument("--cohort", type=Path,
+                     help="Optional local h5ad cohort to inspect, redacted.")
+    kit.add_argument("--checkpoint",
+                     help="Known checkpoint for --cohort, for example "
+                          "scgpt-blood. Required with --cohort.")
+
+    tutorial = sub.add_parser(
+        "tutorial",
+        help="Run the AnnData tutorial. Inspect a cohort, or a "
+             "labelled synthetic one, and read the gates.",
+    )
+    tutorial.add_argument("--out-dir", type=Path,
+                          default=Path("tutorial-out"),
+                          help="Output directory. Default tutorial-out.")
+    tutorial.add_argument("--cohort", type=Path,
+                          help="Your local h5ad cohort. Omit to use a "
+                               "tiny synthetic cohort when h5py is "
+                               "available.")
+    tutorial.add_argument("--checkpoint", default="scgpt-blood",
+                          choices=sorted(CHECKPOINTS),
+                          help="Known checkpoint contract to inspect "
+                               "against. Default scgpt-blood.")
+    tutorial.add_argument("--force", action="store_true",
+                          help="Reuse --out-dir even if a tutorial "
+                               "summary already exists there.")
 
     schemas = sub.add_parser(
         "schemas",
         help="List packaged JSON schemas, or export them with --out-dir.",
     )
-    schemas.add_argument("--out-dir", type=Path, help="Directory to write packaged schema files into. Existing files with the same names are overwritten.")
+    schemas.add_argument("--out-dir", type=Path, help="Directory to write packaged schema files into. Existing regular files with the same names are overwritten. Symlinks are refused.")
     return parser
 
 
@@ -391,8 +444,30 @@ def main(argv: list[str] | None = None) -> int:
             errors = validate_report(report)
             if errors:
                 raise ValueError("invalid report: " + "; ".join(errors))
+            if args.dispositions:
+                dispositions = json.loads(args.dispositions.read_text())
+                if not isinstance(dispositions, dict):
+                    raise ValueError("dispositions file must be a JSON object keyed by gate name")
+                report = {**report, "unknown_dispositions": dispositions}
             print(render_remediation(report, args.format), end="")
             return EXIT_CODES[report["overall_disposition"]]
+        if command == "kit":
+            from .validation_kit import main as kit_main
+            kit_argv = ["--out-dir", str(args.out_dir)]
+            if args.cohort is not None:
+                kit_argv += ["--cohort", str(args.cohort)]
+            if args.checkpoint:
+                kit_argv += ["--checkpoint", args.checkpoint]
+            return kit_main(kit_argv)
+        if command == "tutorial":
+            from .tutorial import main as tutorial_main
+            tutorial_argv = ["--out-dir", str(args.out_dir),
+                             "--checkpoint", args.checkpoint]
+            if args.cohort is not None:
+                tutorial_argv += ["--cohort", str(args.cohort)]
+            if args.force:
+                tutorial_argv.append("--force")
+            return tutorial_main(tutorial_argv)
         if command == "schemas":
             return run_schemas(args)
         if command in ("verify-report", "verify"):
@@ -403,13 +478,15 @@ def main(argv: list[str] | None = None) -> int:
             for item in result["items"]:
                 print(f"{item.get('ref') or 'UNKNOWN'} {item['status']} " + ", ".join(item["reason_codes"]))
             print("SHA-256 proves integrity against the recorded digest, not truth of the contents.")
+            print(result["verification_scope"])
             return {"VERIFIED": 0, "INVALID": 10, "MISSING": 11, "UNVERIFIED": 11}[result["status"]]
         if command in ("migrate-report", "migrate"):
-            if args.out.resolve() == args.report.resolve():
-                raise ValueError("output path must differ from input report path")
+            check_output_paths([args.out], [args.report])
             migrated = migrate_report(load_report(args.report))
-            args.out.parent.mkdir(parents=True, exist_ok=True)
-            args.out.write_text(json.dumps(migrated, indent=2, sort_keys=True) + "\n")
+            safe_write_text(
+                args.out,
+                json.dumps(migrated, indent=2, sort_keys=True) + "\n",
+                inputs=[args.report])
             print(
                 f"Migrated report to schema {migrated['schema_version']}. "
                 f"Overall {migrated['overall_disposition']}. "

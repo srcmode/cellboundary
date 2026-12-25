@@ -30,6 +30,15 @@
         },
         "provenance": {
           "type": "string"
+        },
+        "assay": {
+          "type": "string"
+        },
+        "chemistry": {
+          "type": "string"
+        },
+        "tissue": {
+          "type": "string"
         }
       },
       "additionalProperties": false
@@ -69,6 +78,15 @@
             },
             "additionalProperties": false
           }
+        },
+        "fit_scope": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "donor_identity_basis": {
+          "type": "string"
         }
       },
       "additionalProperties": false
@@ -93,6 +111,35 @@
           "items": {
             "type": "string"
           }
+        },
+        "panel_provenance": {
+          "type": "string"
+        },
+        "panel_selection_scope": {
+          "type": "string"
+        },
+        "marker_coverage_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "expressed_coverage_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "min_candidate_coverage_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "min_reference_coverage_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "unmatched_policy": {
+          "type": "string"
         }
       },
       "additionalProperties": false
@@ -135,9 +182,51 @@
             },
             "method": {
               "type": "string"
+            },
+            "threshold": {
+              "type": "number"
+            },
+            "coverage_fraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "accepted_error_rate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "prespecified_max_error_rate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "prespecified_min_coverage_fraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
             }
           },
           "additionalProperties": false
+        },
+        "ontology_ids": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "annotation_provenance": {
+          "type": "string"
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "excluded_scope": {
+          "type": "string"
         }
       },
       "additionalProperties": false
@@ -208,6 +297,38 @@
         "label_flip_cells": {
           "type": "integer",
           "minimum": 0
+        },
+        "measurement_basis": {
+          "enum": [
+            "measured_after_vocabulary_mapping",
+            "upper_bound_pre_vocabulary",
+            "exposure_only",
+            "no_truncation_possible"
+          ]
+        },
+        "prespecified_max_truncated_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "prespecified_max_label_flip_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "excess_genes_median": {
+          "type": "number",
+          "minimum": 0
+        },
+        "count_mass_lost_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "marker_genes_lost_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       },
       "additionalProperties": false
@@ -242,6 +363,38 @@
             },
             "additionalProperties": false
           }
+        },
+        "corpus_name": {
+          "type": "string"
+        },
+        "corpus_version": {
+          "type": "string"
+        },
+        "accessions_checked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cutoff_date": {
+          "type": "string"
+        },
+        "checked_by": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "overlap_level": {
+          "enum": [
+            "none",
+            "same_cells",
+            "same_donor",
+            "same_study",
+            "same_consortium_tissue",
+            "near_duplicate_library",
+            "unknown"
+          ]
         }
       },
       "additionalProperties": false
@@ -263,6 +416,9 @@
           "type": "string"
         },
         "group_field": {
+          "type": "string"
+        },
+        "claim_scope": {
           "type": "string"
         }
       },
@@ -297,6 +453,18 @@
           "type": "number"
         },
         "any_replicate_flip_rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "perturbation": {
+          "type": "string"
+        },
+        "prespecified_max_flip_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "prespecified_max_tolerance": {
           "type": "number",
           "minimum": 0
         }

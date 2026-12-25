@@ -76,7 +76,17 @@ class InspectTests(unittest.TestCase):
                 self.assertNotIn(secret, combined)
             gates = {gate["gate"]: gate["result"] for gate in report["gates"]}
             self.assertEqual(gates["gene_vocabulary"], "UNKNOWN")
-            self.assertEqual(gates["truncation"], "FAIL")
+            # Upper bound exposure before vocabulary mapping caps at
+            # UNKNOWN. It is not measured truncation and cannot FAIL.
+            self.assertEqual(gates["truncation"], "UNKNOWN")
+            self.assertEqual(report["operation"], "checkpoint_to_cohort")
+            reference = json.loads(
+                (out / "checkpoint_contract_manifest.json").read_text())
+            # The contract is not cloned from the candidate.
+            self.assertNotIn("cells", reference)
+            self.assertNotIn("labels", reference)
+            self.assertNotIn("batch", reference)
+            self.assertNotIn("truncated_cells", reference["truncation"])
 
     def test_inspect_exact_overlap_with_supplied_vocab_and_mapping(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -96,7 +106,10 @@ class InspectTests(unittest.TestCase):
             self.assertEqual(overlap["unmatched_candidate_genes"], 1)
             self.assertEqual(record["hgnc_alias_mapping"]["ambiguous"], 1)
             gates = {gate["gate"]: gate["result"] for gate in report["gates"]}
-            self.assertEqual(gates["gene_vocabulary"], "FAIL")
+            # A subset panel with one unmatched gene is not a failure.
+            # Without panel provenance and a prespecified coverage
+            # bound it is UNKNOWN.
+            self.assertEqual(gates["gene_vocabulary"], "UNKNOWN")
 
     def test_supplied_preprocessing_steps_survive_into_candidate_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,13 +1,17 @@
 # Release checklist
 
 For the repository owner. Nothing here publishes automatically.
-The wider CI workflow is not on main yet. It still needs the
-repository owner to add that workflow file. Until then CI is one
-Ubuntu job on Python 3.12, with no macOS matrix and no parquet
-job. D15 is resolved locally with pyarrow present.
+The wider CI workflow is prepared at
+`docs/prepared_workflows/ci.yml`. It is not active. It still needs
+the repository owner to copy it to `.github/workflows/ci.yml`,
+replacing the current file, because workflow files cannot be
+pushed through the GitHub App. Until then CI is one Ubuntu job on
+Python 3.12, with no macOS matrix and no parquet job, and
+no CI matrix is claimed. D15 is resolved locally with pyarrow present.
 CI confirmation of D15 is still pending. The PyPI publish workflow
-`.github/workflows/publish.yml` is prepared locally and still needs
-the repository owner to add that workflow file to the repository.
+is prepared at `docs/prepared_workflows/publish.yml` and still
+needs the repository owner to copy it to
+`.github/workflows/publish.yml`.
 Once added, it runs only when a GitHub Release is published, verifies the release
 tag matches the package version, builds before publishing, and
 uses OIDC Trusted Publishing with no stored PyPI token. It cannot
@@ -20,8 +24,12 @@ These steps need the owner's PyPI and GitHub accounts. They cannot
 be done from a checkout, and no token should ever be pasted into
 the repository, an issue, or a chat.
 
-1. Add the prepared `.github/workflows/publish.yml` file to the
-   repository and add it to the `MANIFEST.in` workflow include line.
+1. Copy `docs/prepared_workflows/publish.yml` to
+   `.github/workflows/publish.yml` and
+   `docs/prepared_workflows/ci.yml` to `.github/workflows/ci.yml`,
+   replacing the current CI file. Add both workflow files to the
+   `MANIFEST.in` workflow include line. Confirm the first matrix
+   run is green before claiming CI coverage on any Python or OS.
 2. Create a PyPI account if needed and enable two-factor
    authentication.
 3. Check that the project name `cellboundary` is available on PyPI.
@@ -78,13 +86,18 @@ is safe: nothing is uploaded.
    ls dist/
    ```
 
-   The wheel holds only the `cellboundary` package. The sdist
+   The wheel holds the `cellboundary` package, including the
+   `kit` and `tutorial` commands and the packaged schemas, so the
+   first run needs no checkout. The sdist
    also holds README, licence, citation, changelog,
    requirements files, installation and release docs, schemas,
    samples and tests. Experiments, results and raw data stay out
    (`MANIFEST.in` prunes them). Install the wheel into a fresh
-   virtual environment and run `cellboundary --help` and
-   `cellboundary schemas` from outside the checkout.
+   virtual environment and run `cellboundary --help`,
+   `cellboundary kit --out-dir first-run-out`,
+   `cellboundary tutorial --out-dir tutorial-out` and
+   `cellboundary schemas` from outside the checkout, with no
+   `scripts/` directory available. The kit must end 10/10.
 6. Commit the version bump, tag it `vX.Y.Z` exactly matching the
    package version, and push the tag. `publish.yml` verifies the tag against `pyproject.toml`
    and fails on mismatch. Do not tag a PyPI release before the owner setup above is done.
@@ -93,9 +106,13 @@ is safe: nothing is uploaded.
    Approve the `pypi` environment deployment if required
    reviewers are configured.
 8. After publication, verify from a clean environment:
-   `pip install cellboundary`, `cellboundary --version`, and the
-   sample flow from the README. Record the PyPI version and date
-   in the changelog if anything differed from the plan.
+   `pip install cellboundary`, `cellboundary --version`,
+   `cellboundary kit --out-dir first-run-out` and
+   `cellboundary tutorial --out-dir tutorial-out`, from outside
+   any checkout. Only then update the README and installation
+   docs, which today say there is no PyPI package yet. Record
+   the PyPI version and date in the changelog if anything
+   differed from the plan.
 
 Never re-upload a version that already exists on PyPI, and never
 delete and recreate a tag that a release was published from. Fix

@@ -104,11 +104,11 @@ The core command line tool needs only Python 3.11 or newer standard library, wit
 
 ## Command
 
-The installed command covers inspect, preflight, auto, manifest, verify-report, migrate-report and schemas. Performance evidence, the tutorial, the external validation kit, the CI summary and the gate validity registry remain scripts in a checkout.
+The installed command covers inspect, preflight, auto, manifest, explain, verify-report, migrate-report, kit, tutorial and schemas. The kit and tutorial live in the package, so a wheel install carries them with no checkout. Performance evidence, the CI summary and the gate validity registry remain scripts in a checkout.
 
 ```bash
 cellboundary inspect cohort.h5ad --checkpoint scgpt-blood
-cellboundary preflight --reference reference.json --candidate candidate.json --operation direct_embedding_comparison --json-out report.json --markdown-out report.md --evidence-base evidence
+cellboundary preflight --reference reference.json --candidate candidate.json --operation same_cells --json-out report.json --markdown-out report.md --evidence-base evidence
 cellboundary auto --reference reference.h5ad --candidate candidate.h5ad --out-dir preflight-out
 cellboundary manifest --input artifact.h5ad --out manifest.json --record-out build_record.json
 cellboundary verify-report report.json --evidence-base evidence
@@ -120,7 +120,11 @@ cellboundary --version
 
 The `verify` and `migrate` short names work as aliases for `verify-report` and `migrate-report`. Checkout scripts such as `scripts/transfer_preflight.py`, `scripts/transfer_preflight_auto.py` and `scripts/build_preflight_manifest.py` are thin wrappers over the same implementation.
 
-The preflight command defaults to direct embedding comparison. The auto command defaults to bounded pipeline comparison. Recognised operations are direct_embedding_comparison, saved_probability_reuse and bounded_pipeline_comparison. Unknown operations are rejected. Checkpoint differences produce UNKNOWN for bounded operations rather than an assumed pass. Direct embedding comparison fails when checkpoint contract, input scale or embedding shape differs. Exit code is 0 for PASS, 10 for FAIL, 11 for UNKNOWN and 2 for invalid input. Input and output paths must be distinct. Outputs must not overwrite inputs or evidence files.
+The preflight command defaults to same_cells. The auto command defaults to cohort_to_cohort. Inspect uses checkpoint_to_cohort. The three operations have different gate semantics. same_cells compares two artifacts on the same cells, so cell identity, gene set and order must match. checkpoint_to_cohort checks one candidate cohort against a checkpoint contract, so the reference carries no cohort cells, labels or batches of its own and a subset gene panel is normal. cohort_to_cohort checks transfer to a genuinely new cohort, so different cells, donors, dataset identity and batch identifiers are normal and donor overlap with the reference is leakage. Legacy operation names still work. direct_embedding_comparison and saved_probability_reuse mean same_cells, and bounded_pipeline_comparison means cohort_to_cohort. Unknown operations are rejected.
+
+FAIL requires measured incompatibility. Missing evidence is UNKNOWN and blocks PASS. Truncation counted before vocabulary mapping is exposure, an upper bound that caps at UNKNOWN. Measured truncation fails only above a prespecified bound for truncated fraction or label flips. Batch confounding is measured in proportions, so near total confounding fails even when token cells cross the table. Pretraining PASS needs structured corpus evidence with corpus name and version, accessions checked, cutoff date, checker, method and overlap level, not any hashed file. Donor PASS needs fit scope for preprocessing, feature selection, integration, clustering, labels, head, calibration and thresholds. Label PASS needs ontology identifiers, annotation provenance and per label counts. Stability PASS needs a named perturbation and a prespecified flip bound. Assay, chemistry and tissue are recorded manifest fields, and absent fields are UNKNOWN.
+
+Exit code is 0 for PASS, 10 for FAIL, 11 for UNKNOWN and 2 for invalid input. Input and output paths must be distinct. Outputs must not overwrite inputs or evidence files.
 
 ## Outputs
 

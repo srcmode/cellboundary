@@ -56,8 +56,7 @@ strings from a real cohort.
 2. Run the planted-defect kit:
 
    ```bash
-   python3 scripts/external_validation_kit.py \
-     --out-dir external-validation-out
+   cellboundary kit --out-dir external-validation-out
    ```
 
    A good run ends with
@@ -74,8 +73,7 @@ strings from a real cohort.
    ```
 
    ```bash
-   python3 scripts/external_validation_kit.py \
-     --out-dir external-validation-own \
+   cellboundary kit --out-dir external-validation-own \
      --cohort your-cohort.h5ad \
      --checkpoint scgpt-blood
    ```

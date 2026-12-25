@@ -225,6 +225,26 @@ class CliHelpTest(unittest.TestCase):
         self.assertIn("--checkpoint", text)
         self.assertIn("cohort", text)
 
+    def test_kit_and_tutorial_are_installed_commands(self):
+        text = self.run_help(["--help"])
+        self.assertIn("kit", text)
+        self.assertIn("tutorial", text)
+        self.assertIn("--out-dir", self.run_help(["kit", "--help"]))
+        self.assertIn("--cohort",
+                      self.run_help(["tutorial", "--help"]))
+        # Package modules, not checkout scripts, hold the logic,
+        # so setuptools packages.find ships them in the wheel.
+        for module in ("validation_kit.py", "tutorial.py"):
+            self.assertTrue(
+                (ROOT / "src" / "cellboundary" / module).is_file(),
+                module)
+        for wrapper, target in (
+                ("external_validation_kit.py",
+                 "cellboundary.validation_kit"),
+                ("tutorial_anndata.py", "cellboundary.tutorial")):
+            text = (ROOT / "scripts" / wrapper).read_text()
+            self.assertIn(f"from {target} import main", text)
+
 
 
 class MetadataTests(unittest.TestCase):
@@ -267,6 +287,10 @@ class DistributionTests(unittest.TestCase):
             names = zipfile.ZipFile(wheel).namelist()
             self.assertIn("cellboundary/cli.py", names)
             self.assertIn("cellboundary/remediation.py", names)
+            # The wheel carries the whole first run. A pip user
+            # with no checkout can run kit and tutorial.
+            self.assertIn("cellboundary/validation_kit.py", names)
+            self.assertIn("cellboundary/tutorial.py", names)
             self.assertTrue(any(n.startswith("cellboundary/schemas/")
                                 and n.endswith(".json") for n in names))
             self.assertFalse(any(n.startswith(("experiments/",
@@ -284,8 +308,12 @@ class DistributionTests(unittest.TestCase):
             joined = "\n".join(names)
             for needle in ("docs/installation.md",
                            "docs/tutorial_anndata.md",
+                           "docs/reuse_audit.md",
+                           "docs/prepared_workflows/ci.yml",
+                           "docs/prepared_workflows/publish.yml",
                            "tests/test_packaging.py",
-                           "scripts/tutorial_anndata.py"):
+                           "scripts/tutorial_anndata.py",
+                           "scripts/external_validation_kit.py"):
                 self.assertIn(needle, joined)
             if (ROOT / ".github/workflows/publish.yml").exists():
                 self.assertIn(".github/workflows/publish.yml", joined)
