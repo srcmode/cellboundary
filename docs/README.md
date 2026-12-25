@@ -12,9 +12,9 @@ using CellBoundary does not require reading the research record first.
   audit decision for a client side scientist accepting a
   contested CRO deliverable. Hypothetical, no invented outcome,
   no organization claimed as a user and no customer claim made.
-- [Independent reuse audit](reuse_audit.md), the single buyable
+- [Independent reuse audit](reuse_audit.md), the single fixed fee
   pilot, for a client side scientist accepting a contested CRO
-  deliverable. Fixed fee of 2,500 dollars as a test ask. No
+  deliverable. Fixed fee of 2,500 dollars as a first price. No
   customers, no revenue, no paid pilot, gate validity unproven.
 - [Transfer Preflight guide](transfer_preflight/guide.md), the full
   guide to comparing two saved artifacts.

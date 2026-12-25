@@ -239,7 +239,7 @@ them and a matrix run is green.
   buyer, a client side scientist accepting a contested CRO
   deliverable. One artifact, one cohort, one operation, report,
   explain output and written disposition, 10 working days from
-  complete inputs, fixed fee of 2,500 dollars as a test ask. No
+  complete inputs, fixed fee of 2,500 dollars as a first price. No
   customers, no revenue, no paid pilot yet.
 
 - Operation specific gate semantics. `same_cells`,
@@ -296,7 +296,7 @@ them and a matrix run is green.
   with private email first contact, signatory named in written
   terms before data moves, and payment and contracting route
   stated in those terms. No customers, no revenue, no paid
-  pilot. The 2,500 dollar figure is a published test ask.
+  pilot. The 2,500 dollar figure is a published first price.
 - Gate validity protocol rebuilt. Degradation, optimism and
   documentation families are never pooled, power is exact
   Fisher, and the registry validator rejects mutated
@@ -353,7 +353,7 @@ them and a matrix run is green.
 
 ### Fixed
 
-- Fourth review, random inputs lane. The CI summary script now
+- Random inputs. The CI summary script now
   applies the same strict report contract as explain and
   verify-report, so a tampered report no longer prints an all
   PASS gate table in CI. The real cohort run page now expects
@@ -368,7 +368,7 @@ them and a matrix run is green.
   with no errno text or descriptor number. The kit validates the
   checkpoint name before running synthetic fixtures, so a bad
   name no longer prints a synthetic PASS summary first.
-- Fourth review, biology lane. The joint harm budget now counts
+- Biology bounds. The joint harm budget now counts
   rejection coverage loss, marker and expressed coverage loss,
   batch association and prevalence movement beside the harm
   fractions, and caps PASS when the summed share of caps reaches
@@ -384,7 +384,7 @@ them and a matrix run is green.
   identity strings are recognised by exact vocabulary, so a
   string that merely contains a recognised word, or negates it,
   stays UNKNOWN.
-- Fourth review, security lane. HDF5 metadata reads refuse
+- Security. HDF5 metadata reads refuse
   virtual datasets, external storage datasets and non built in
   filters, and refuse scalar variable length strings whose length
   cannot be bounded before reading. Parquet metadata size checks
@@ -397,7 +397,7 @@ them and a matrix run is green.
   normalisation, so spacing, zero width characters and confusable
   letters do not turn one person into two, and a waiver reason
   must state the reason in at least 20 characters.
-- Second security review findings. HDF5 hard links are checked by
+- Security. HDF5 hard links are checked by
   object address against X, raw, layers, obsp and obsm, so metadata
   cannot alias count data. `verify-report` no longer calls an
   unsigned consistent report VERIFIED. It reports
@@ -409,7 +409,7 @@ them and a matrix run is green.
   across selected metadata and apply at the command line entry
   points. A redacted `auto` run writes only the redacted report and
   refuses raw identity mode.
-- Security review findings. Geneformer dictionaries are hash
+- Security. Geneformer dictionaries are hash
   checked before unpickling, h5ad metadata reads refuse soft
   and external links and path injection, evidence digests are
   no longer disclosed on mismatch, `verify-report` cross
@@ -426,7 +426,7 @@ them and a matrix run is green.
   evidence, donor fit scope, label ontology and provenance,
   stability needs a named perturbation and bounded flips.
   Absent tractable fields stay UNKNOWN.
-- Biology review fixes. Materiality floors on recorded bounds
+- Biology bounds. Materiality floors on recorded bounds
   so total truncation, total flips, zero rejection coverage and
   zero marker coverage cannot PASS. Marker and expressed gene
   coverage judged, reference coverage judged for checkpoint

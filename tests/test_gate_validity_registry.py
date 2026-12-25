@@ -951,7 +951,7 @@ class RegistryDefectTests(unittest.TestCase):
 
 
 class ProtocolTests(unittest.TestCase):
-    """Protocol holes from the third review, as regressions."""
+    """Protocol contract checks."""
 
     def test_contract_cap_is_six_per_group(self) -> None:
         self.assertEqual(registry.CONTRACT_CAP_PER_GROUP, 6)

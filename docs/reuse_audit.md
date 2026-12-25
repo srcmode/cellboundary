@@ -1,11 +1,11 @@
 # Independent reuse audit pilot
 
-One buyable pilot, for one buyer. The buyer is a client side
+One fixed fee pilot, for one buyer. The buyer is a client side
 scientist who must accept a contested CRO deliverable that reuses a
 saved embedding, checkpoint or cohort artifact on a new cohort.
 
 The pilot covers one artifact, one cohort and one named operation.
-The fixed fee is 2,500 dollars. That figure is a test ask, not
+The fixed fee is 2,500 dollars. That figure is a first price, not
 market evidence. There are no customers, no revenue and no paid
 pilot yet. There are also no external users of the tool yet, and
 gate validity is still unproven. Nobody has paid this fee, so it
@@ -72,7 +72,7 @@ below.
 ## Price and timing
 
 The fixed fee for the pilot scope above is 2,500 dollars. It is a
-test ask set before any buyer has paid, so treat it as the question
+first price set before any buyer has paid, so treat it as the question
 being tested, not as a market price. The fee does not depend on the
 verdict. A FAIL or an UNKNOWN costs the same as a PASS, and no part
 of the fee buys a PASS.
