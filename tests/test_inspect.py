@@ -184,6 +184,24 @@ class InspectTests(unittest.TestCase):
                     path, "scgpt-blood", Path(tmp) / "three",
                     redacted=True, pseudonym_key_file=short)
 
+    def test_redacted_known_organism_stays_comparable(self):
+        # Tokenising the organism made a redacted human cohort
+        # fail organism mismatch against a human contract.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cohort.h5ad"
+            write_cohort(path)
+            report, _, out = inspect_cohort(
+                path, "scgpt-blood", Path(tmp) / "out",
+                organism="Homo sapiens", redacted=True)
+            candidate = json.loads(
+                (out / "candidate_manifest.json").read_text())
+            self.assertEqual(candidate["dataset"]["organism"],
+                             "Homo sapiens")
+            gates = {gate["gate"]: gate for gate in report["gates"]}
+            details = gates["manifest_completeness"].get("details", {})
+            self.assertNotIn("dataset.organism mismatch",
+                             details.get("invalid_fields", []))
+
     def test_cli_and_script_exit_codes(self):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as tmp:

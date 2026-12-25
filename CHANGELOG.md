@@ -16,6 +16,15 @@ them and a matrix run is green.
 
 ### Added
 
+- A real evidence check on PBMC3k against scGPT blood is recorded
+  in docs/real_evidence_pbmc3k_scgpt.md. Exact vocabulary overlap
+  is 1,686 of 1,838 candidate genes. Donor, partition, label
+  provenance, input scale, pretraining overlap and stability
+  evidence were not found and stay UNKNOWN. Two semantic defects
+  from that run are fixed. A known organism name stays comparable
+  under redaction instead of tokenising into a false mismatch, and
+  a legacy slash gene symbol in the real vocabulary no longer
+  makes the checkpoint read incompatible.
 - Inspect refuses column assignments that cannot carry the claimed
   role. One obs column cannot be donor, batch and partition at
   once, and a known per cell count column cannot be recorded as

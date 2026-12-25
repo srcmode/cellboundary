@@ -104,6 +104,15 @@ class CheckpointVerificationTests(unittest.TestCase):
         self.assertEqual(check(result, "checkpoint_identity")["outcome"], "UNKNOWN")
         self.assertIn("VOCABULARY_LIST_UNAVAILABLE", result["reason_codes"])
 
+    def test_legacy_slash_symbol_is_valid_but_path_is_not(self):
+        # THRA1/BTR is in the real scGPT blood vocabulary. One
+        # legacy symbol must not make the checkpoint incompatible.
+        inspection = inspect_vocabulary(
+            ["THRA1/BTR", "CD3D", "/etc/passwd", "a/b/c"],
+            namespace="symbol", organism="human")
+        self.assertEqual(inspection["invalid_for_namespace"],
+                         ["/etc/passwd", "a/b/c"])
+
     def test_namespace_normalization_and_duplicates(self):
         self.assertEqual(normalize_gene_id(" ENSG000001.12 ", "ensembl"), "ENSG000001")
         self.assertEqual(normalize_gene_id("cd3d", "symbol", "human"), "CD3D")
