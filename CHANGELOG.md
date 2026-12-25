@@ -16,6 +16,10 @@ them and a matrix run is green.
 
 ### Added
 
+- Distribution tests no longer skip when the ambient setuptools
+  predates the licence metadata floor. They build with the pinned
+  setuptools and wheel from `requirements-dev.txt` in a throwaway
+  environment, so the active CI job runs them.
 - Redacted manifests and reports no longer carry supplied free
   text in fields that should hold known values, crafted reports
   cannot inject markup or terminal escapes into the markdown
