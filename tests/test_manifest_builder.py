@@ -163,6 +163,47 @@ class ManifestBuilderTests(unittest.TestCase):
             self.assertNotIn("424242", json.dumps(manifest) + json.dumps(record))
             self.assertNotIn("cell-secret", json.dumps(manifest))
 
+    def test_compressed_npz_and_fixed_width_metadata_are_supported(self):
+        if np is None:
+            self.skipTest("numpy optional dependency not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "compressed.npz"
+            np.savez_compressed(
+                path,
+                probabilities=np.zeros((3, 2), dtype=np.float32),
+                labels=np.array(["a", "b", "a"], dtype="<U1"),
+                label_vocabulary=np.array(["a", "b"], dtype="<U1"),
+                cell_ids=np.array(["cell-1", "cell-2", "cell-3"], dtype="<U6"),
+            )
+            manifest, _ = build_manifest(
+                path,
+                BuilderOptions(
+                    artifact_kind="probabilities",
+                    label_column="labels",
+                    cell_id_column="cell_ids",
+                ),
+            )
+            self.assertEqual(manifest["artifact"]["shape"], [3, 2])
+            self.assertEqual(manifest["labels"]["vocabulary"], ["a", "b"])
+
+    def test_npz_object_metadata_fails_with_conversion_guidance(self):
+        if np is None:
+            self.skipTest("numpy optional dependency not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "object-metadata.npz"
+            np.savez_compressed(
+                path,
+                probabilities=np.zeros((3, 2), dtype=np.float32),
+                labels=np.array(["a", "b", "a"], dtype=object),
+            )
+            with self.assertRaisesRegex(
+                    Exception, "fixed-width Unicode.*never enables pickle"):
+                build_manifest(
+                    path,
+                    BuilderOptions(
+                        artifact_kind="probabilities", label_column="labels"),
+                )
+
     def test_redact_report_keeps_contract(self):
         manifest = {
             "schema_version": "1.0", "artifact_id": "fixture",

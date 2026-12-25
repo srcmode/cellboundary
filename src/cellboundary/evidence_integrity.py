@@ -1207,10 +1207,12 @@ def assess_evidence(
             if field in missing_set]
         if any_missing_fields and not missing_fields:
             codes.append("DUPLICATE_PROVENANCE_INCOMPLETE")
-        # Duplicates for one ref must agree on identity and claims.
-        # A second record naming a different subject or different
+        # Duplicates for one ref must agree on evidence identity and claims.
+        # The same file may intentionally support two cohorts in a transfer
+        # comparison, so dataset_id is contextual and may differ between
+        # records. A second record naming a different subject or different
         # claims cannot hide behind the first.
-        for field in ("kind", "subject_id", "dataset_id",
+        for field in ("kind", "subject_id",
                       "checkpoint_id", "evidence_id", "claims",
                       "field_sources"):
             values = {

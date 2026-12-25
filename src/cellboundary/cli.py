@@ -114,6 +114,51 @@ def _cap_pass_for_provenance(report: dict, findings: list) -> dict:
     return report
 
 
+def _discover_local_evidence_records(
+    manifests: tuple[dict, dict], evidence_base: Path,
+) -> list[dict]:
+    """Bind referenced local files when a manifest omits their records.
+
+    ``manifest`` and ``auto`` already emit provenance records. A user may
+    also build two manifests separately and then invoke ``preflight``. In
+    that workflow the manifest's explicit evidence reference is enough to
+    locate the file, but the old CLI passed no corresponding record to the
+    integrity checker and reported ``EVIDENCE_REF_WITHOUT_PROVENANCE``.
+    The discovered record is deliberately conservative: it hashes the file
+    and names the CLI as the recorder, but leaves scientific identity and
+    claims absent. Thus the reference is bound and auditable without being
+    upgraded to VERIFIED merely because the file exists.
+    """
+    records: list[dict] = []
+    recorded_refs = {
+        str(record.get("ref")).strip()
+        for manifest in manifests
+        for record in manifest.get("evidence_provenance", [])
+        if isinstance(record, dict) and record.get("ref")
+    }
+    refs: set[str] = set()
+    for manifest in manifests:
+        for ref in manifest.get("evidence_refs", []):
+            if isinstance(ref, str) and ref.strip():
+                refs.add(ref.strip())
+    for ref in sorted(refs - recorded_refs):
+        path = Path(ref)
+        path = path if path.is_absolute() else evidence_base / path
+        if not path.is_file():
+            continue
+        records.append(make_provenance_record(
+            ref,
+            path=path,
+            created_at=utc_now_iso(),
+            source_identity="local evidence file supplied to cellboundary preflight",
+            software_name="cellboundary.cli",
+            software_version=__version__,
+            evidence_id=ref,
+            kind="evidence_record",
+        ))
+    return records
+
+
 def _package_version() -> str:
     try:
         return metadata.version("cellboundary")
@@ -195,6 +240,8 @@ def run_preflight_pair(args: argparse.Namespace) -> int:
         input_bytes[args.reference])
     candidate, candidate_sources = _extract_field_sources(
         input_bytes[args.candidate])
+    discovered_evidence_records = _discover_local_evidence_records(
+        (reference, candidate), args.evidence_base)
     provenance_findings = []
     for manifest, sources in ((reference, reference_sources),
                               (candidate, candidate_sources)):
@@ -214,6 +261,7 @@ def run_preflight_pair(args: argparse.Namespace) -> int:
             "candidate_manifest": hashlib.sha256(input_bytes[args.candidate]).hexdigest(),
         },
         evidence_base=args.evidence_base,
+        evidence_records=discovered_evidence_records,
     )
     errors = validate_report(report)
     if errors:
