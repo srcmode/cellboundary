@@ -191,7 +191,7 @@ def load_model(model_dir=MODEL_DIR, expected_sha256=None,
     sd = load_safetensors_bytes(model_bytes)
     incompatible = model.load_state_dict(sd, strict=False)
     # cls.predictions.decoder weight/bias are tied to word embeddings in
-    # transformers and absent from the checkpoint by design; position_ids is
+    # transformers and absent from the checkpoint by design. position_ids is
     # a buffer. Anything else missing/unexpected is a hard error.
     allowed_missing = {"cls.predictions.decoder.weight", "cls.predictions.decoder.bias"}
     if set(incompatible.missing_keys) - allowed_missing:
@@ -329,7 +329,7 @@ def embed_cohort(X, gene_ids, artifact_pathath, model=None, batch_size=16, log=p
     """Tokenize + embed all rows of X (counts), with npz checkpoint cache.
 
     seq_transform: optional callable(list_of_seqs, kept_gene_ids, token_dict)
-    returning transformed seqs (for in-silico deletion experiments); its
+    returning transformed seqs (for in-silico deletion experiments). Its
     identity must be reflected in cache_key_extra.
     """
     artifact_pathath = Path(artifact_pathath)

@@ -90,7 +90,7 @@ Ubuntu Python 3.12 job. The package classifiers name only Python
 or newer as a compatibility floor, which is not a CI claim.
 Python 3.11 and 3.13 may work. Nothing here proves it yet. The
 3.11 and 3.13 classifiers return only after the owner activates
-the prepared matrix workflow and a run passes on those versions
+the matrix workflow in docs/workflows and a run passes on those versions
 and on macOS.
 
 ## Building distributions

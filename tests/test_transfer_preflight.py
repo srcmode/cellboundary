@@ -447,7 +447,7 @@ class TransferPreflightTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 run_preflight(reference, candidate)
 
-    def test_cb029_joined_decision_regressions(self):
+    def test_joined_decision_regressions(self):
         # Organism mismatch blocks PASS. Checkpoint hash case does not.
         report = self.pair(lambda r, c: c["dataset"].update(organism="mouse"))
         self.assertEqual(gate(report, "manifest_completeness")["result"], "FAIL")
@@ -476,7 +476,7 @@ class TransferPreflightTests(unittest.TestCase):
             item["findings"] = []; item["evidence_refs"] = []
         self.assertTrue(validate_report(report))
 
-    def test_lane_b_gate_evidence_required_from_each_artifact(self):
+    def test_gate_evidence_required_from_each_artifact(self):
         # One sided deletion or emptying blocks PASS and keeps attribution.
         for mutate in (
             lambda r, c: c["gate_evidence"].pop("stability"),
@@ -500,7 +500,7 @@ class TransferPreflightTests(unittest.TestCase):
         stability["evidence_refs_by_side"]["candidate"] = []
         self.assertTrue(validate_report(report))
 
-    def test_lane_b_batch_definition_compared_across_artifacts(self):
+    def test_batch_definition_compared_across_artifacts(self):
         for mutate in (
             lambda r, c: c["batch"].update(batch_field="other_batch"),
             lambda r, c: c["batch"].update(group_field="other_group"),
@@ -520,7 +520,7 @@ class TransferPreflightTests(unittest.TestCase):
         self.assertTrue(gate(report, "batch_confounders")["findings"])
         self.assertEqual(validate_report(report), [])
 
-    def test_lane_b_empty_preprocessing_steps_rejected(self):
+    def test_empty_preprocessing_steps_rejected(self):
         for steps in ([""], [" "], ["fixture raw counts", ""]):
             def mutate(r, c, steps=steps):
                 r["preprocessing"]["steps"] = list(steps)
@@ -528,7 +528,7 @@ class TransferPreflightTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.pair(mutate)
 
-    def test_lane_b_manifest_loader_rejects_duplicate_keys_and_constants(self):
+    def test_manifest_loader_rejects_duplicate_keys_and_constants(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         path = Path(directory.name) / "strict-manifest.json"
@@ -543,7 +543,7 @@ class TransferPreflightTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_manifest(path)
 
-    def test_lane_b_empty_train_or_test_partition_is_unknown_not_pass(self):
+    def test_empty_train_or_test_partition_is_unknown_not_pass(self):
         def partitions(train_cells, train_donors, test_cells, test_donors, extra=None):
             def mutate(r, c):
                 for manifest in (r, c):
@@ -577,7 +577,7 @@ class TransferPreflightTests(unittest.TestCase):
                                 for item in donor_gate["missing_information"]))
             self.assertEqual(validate_report(report), [])
 
-    def test_lane_b_organism_human_homo_sapiens_alias_is_unknown_not_fail_or_pass(self):
+    def test_organism_human_homo_sapiens_alias_is_unknown_not_fail_or_pass(self):
         for reference_organism, candidate_organism in (
             ("human", "Homo sapiens"),
             ("Homo sapiens", "human"),
@@ -607,7 +607,7 @@ class TransferPreflightTests(unittest.TestCase):
             c["dataset"]["organism"] = "Homo sapiens"
         self.assertEqual(self.pair(same)["overall_disposition"], "PASS")
 
-    def test_lane_b_markdown_escapes_user_strings(self):
+    def test_markdown_escapes_user_strings(self):
         def mutate(r, c):
             c["artifact_id"] = "evil\n# Injected heading"
             for manifest in (r, c):
@@ -618,7 +618,7 @@ class TransferPreflightTests(unittest.TestCase):
         self.assertIn("\\[x\\]", markdown)
         self.assertIn("\\<b\\>", markdown)
 
-    def test_second_review_input_scale_fail_precedence_and_stability_contradictions(self):
+    def test_input_scale_fail_precedence_and_stability_contradictions(self):
         def scale(r,c):
             r["preprocessing"]["scale_detail"]="a"; c["preprocessing"].update(input_scale="log1p_normalized",scale_detail="b")
         self.assertEqual(gate(self.pair(scale),"input_scale")["result"],"FAIL")
@@ -629,14 +629,14 @@ class TransferPreflightTests(unittest.TestCase):
         ):
             report=self.pair(lambda r,c,st=stability:(r.update(stability=dict(st)),c.update(stability=dict(st))))
             self.assertEqual(gate(report,"stability")["result"],"FAIL")
-    def test_second_review_batch_zero_vocabulary_and_markdown_details(self):
+    def test_batch_zero_vocabulary_and_markdown_details(self):
         # An all zero group is phantom structure. It is dropped
         # before judging, so it cannot dilute or block the verdict.
         report=self.pair(lambda r,c:c["batch"]["batch_by_group"]["b1"].update(g3=0))
         self.assertEqual(gate(report,"batch_confounders")["result"],"PASS")
         report=self.pair(lambda r,c:c["batch"].update(batch_field="[x](https://example.invalid) <b>bold</b>"))
         md=render_markdown(report); self.assertIn("\\[x\\]",md); self.assertNotIn("[x](https://example.invalid)",md)
-    def test_second_review_evidence_base_and_report_whitespace(self):
+    def test_evidence_base_and_report_whitespace(self):
         reference=complete_manifest();candidate=copy.deepcopy(reference);candidate["artifact_id"]="fixture-b"
         self.assertEqual(gate(run_preflight(reference,candidate),"pretraining_overlap")["result"],"UNKNOWN")
         report=self.pair(); report["gates"][0]["findings"]=[" "]

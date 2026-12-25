@@ -167,7 +167,7 @@ class EvidenceIntegrityTests(unittest.TestCase):
         )
 
 
-    def test_adversarial_duplicates_legacy_and_ref_mismatch(self):
+    def test_duplicate_records_legacy_and_ref_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "evidence.txt"
             path.write_text("fixture")

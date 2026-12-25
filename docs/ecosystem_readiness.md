@@ -125,7 +125,7 @@ AnnData users.
 Known gaps against the listing requirements today. There is no
 PyPI or Bioconda install yet, which the drafts above wait on.
 Automated tests run in one Ubuntu Python 3.12 CI job, with no
-macOS matrix until the owner activates the prepared workflow
+macOS matrix until the owner activates the workflow in docs/workflows
 and a run passes. There is no code of conduct file in the
 repository yet. Maintainer consent for the listing has not been
 recorded. Each gap closes before a listing pull request is

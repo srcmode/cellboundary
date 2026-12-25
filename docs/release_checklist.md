@@ -1,15 +1,15 @@
 # Release checklist
 
 For the repository owner. Nothing here publishes automatically.
-The wider CI workflow is prepared at
-`docs/prepared_workflows/ci.yml`. It is not active. It still needs
+The wider CI workflow sits at
+`docs/workflows/ci.yml`. It is not active. It still needs
 the repository owner to copy it to `.github/workflows/ci.yml`,
 replacing the current file, because workflow files cannot be
 pushed through the GitHub App. Until then CI is one Ubuntu job on
 Python 3.12, with no macOS matrix and no parquet job, and
 no CI matrix is claimed. D15 is resolved locally with pyarrow present.
 CI confirmation of D15 is still pending. The PyPI publish workflow
-is prepared at `docs/prepared_workflows/publish.yml` and still
+sits at `docs/workflows/publish.yml` and still
 needs the repository owner to copy it to
 `.github/workflows/publish.yml`.
 Once added, it runs only when a GitHub Release is published, verifies the release
@@ -24,17 +24,17 @@ These steps need the owner's PyPI and GitHub accounts. They cannot
 be done from a checkout, and no token should ever be pasted into
 the repository, an issue, or a chat.
 
-1. Copy `docs/prepared_workflows/publish.yml` to
+1. Copy `docs/workflows/publish.yml` to
    `.github/workflows/publish.yml` and
-   `docs/prepared_workflows/ci.yml` to `.github/workflows/ci.yml`,
+   `docs/workflows/ci.yml` to `.github/workflows/ci.yml`,
    replacing the current CI file. Add
    `.github/workflows/publish.yml` to the `MANIFEST.in` workflow
    include line, which today names the active CI file and both
-   prepared copies but not the active publish file. Keep the
-   prepared copies in step with the active files until the tests
+   copies in docs/workflows but not the active publish file. Keep the
+   copies in docs/workflows in step with the active files until the tests
    that read them are updated, or the two will drift apart.
    Recheck the action versions in both files on the day they are
-   copied. Prepared files age while they wait, and the versions
+   copied. Files age while they wait, and the versions
    named today were checked on 2026-12-25. Confirm the first
    matrix run is green before claiming CI coverage on any Python
    or OS. Green has to include the import assertion steps in the

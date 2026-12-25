@@ -54,7 +54,7 @@ in the README uses a real public cohort file.
 Python 3.12 on Ubuntu is the proven setup. Active CI is one
 Ubuntu Python 3.12 job. A wider matrix covering Ubuntu and
 macOS with Python 3.11 to 3.13, plus science, h5ad and parquet
-jobs, is prepared in docs/prepared_workflows. It is not active
+jobs, is prepared in docs/workflows. It is not active
 until the owner copies it into place and a run passes. Other
 platforms and Pythons are unproven until then, and Windows is
 unproven today.
@@ -62,11 +62,11 @@ unproven today.
 The core has no third party dependencies. Reading h5ad
 metadata needs the h5ad extra. Reading parquet metadata needs
 the parquet extra. The defect register records sixteen
-defects found by adversarial privacy and acceptance testing.
+defects found by privacy and acceptance testing.
 All sixteen are fixed and verified locally, including the
 parquet privacy test with pyarrow present. CI confirmation of
 the parquet result still waits on the owner activating the
-prepared workflow. Ten further behaviours are recorded in the
+workflow in docs/workflows. Ten further behaviours are recorded in the
 register as documented observations rather than defects. They
 are listed there so a future decision can revisit them with
 eyes open.

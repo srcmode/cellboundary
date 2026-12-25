@@ -1,11 +1,11 @@
-# Acceptance test report. Adversarial privacy and external user testing
+# Acceptance test report. Privacy and external user testing
 
 ## Scope and ownership
 
 This work added three test files and two documents and changed no
 implementation code.
 
-New tests live in tests/test_adversarial_gates.py,
+New tests live in tests/test_gate_edge_cases.py,
 tests/test_privacy_exports.py and tests/test_acceptance_external.py.
 Defects are recorded in docs/defect_register.md. This report records
 what was actually run and what actually happened.
@@ -32,7 +32,7 @@ UNKNOWN.
 
 Targeted suite, from the repository root.
 
-PYTHONPATH=src .venv/bin/python -m unittest tests.test_adversarial_gates tests.test_privacy_exports tests.test_acceptance_external -v
+PYTHONPATH=src .venv/bin/python -m unittest tests.test_gate_edge_cases tests.test_privacy_exports tests.test_acceptance_external -v
 
 Existing neighbouring suites, for integration context.
 
@@ -43,7 +43,7 @@ PYTHONPATH=src .venv/bin/python -m unittest tests.test_transfer_preflight tests.
 Targeted suite. 115 tests ran in about 20 seconds. 99 passed.
 15 failed. 1 skipped. No errors.
 
-By file. test_adversarial_gates ran 83 tests with 7 failures.
+By file. test_gate_edge_cases ran 83 tests with 7 failures.
 test_privacy_exports ran 15 tests with 6 failures and 1 skip.
 test_acceptance_external ran 17 tests with 2 failures.
 
@@ -57,7 +57,7 @@ virtual environment, so parquet export privacy is UNKNOWN here. Only
 the missing dependency error path was checked. It names pyarrow
 clearly and does not echo file content. See defect D15.
 
-## Adversarial gate coverage
+## Gate edge case coverage
 
 All thirteen gates are covered from a complete schema 1.1 fixture
 pair that earns PASS only with VERIFIED evidence. Complete
@@ -119,7 +119,7 @@ Report contract tests cover schema version, gate and top level reason
 codes, evidence attribution by side, and validator rejection of
 tampered reports.
 
-Adversarial failures. Seven failures map to defects D01 to D06.
+Gate failures. Seven failures map to defects D01 to D06.
 Fabricated gate evidence earns PASS on legacy manifests. Pretraining
 evidence outside the evidence base supports PASS. A model dimension
 contradicting embedding width passes. Ten UNKNOWN gates carry no
@@ -259,7 +259,7 @@ COMPATIBLE and evidence integrity VERIFIED.
 
 Targeted command after fixes.
 
-PYTHONPATH=src .venv/bin/python -m unittest tests.test_adversarial_gates tests.test_privacy_exports tests.test_acceptance_external
+PYTHONPATH=src .venv/bin/python -m unittest tests.test_gate_edge_cases tests.test_privacy_exports tests.test_acceptance_external
 
 Actual result after fixture updates. 115 tests ran. 114 passed.
 None failed. 1 skipped. The skip is parquet under D15 because

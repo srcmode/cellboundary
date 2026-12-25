@@ -1,0 +1,73 @@
+# Prepared locally. Not active until the repository owner copies
+# this file to .github/workflows/publish.yml and completes the PyPI
+# pending publisher setup in docs/release_checklist.md. No PyPI
+# package exists yet and nothing here publishes on its own. It runs
+# only when a GitHub Release is published, verifies the release tag
+# matches the package version, builds, then publishes with OIDC
+# Trusted Publishing. No stored PyPI token.
+name: Publish to PyPI
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - name: Verify tag matches package version
+        run: |
+          python - <<'PY'
+          import os, tomllib
+          version = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          tag = os.environ["GITHUB_REF_NAME"]
+          assert tag == f"v{version}", f"tag {tag} != v{version}"
+          print("tag matches", version)
+          PY
+      - run: python -m pip install build "setuptools>=77" wheel
+      - name: Version sync and packaging tests must pass before any build
+        run: >-
+          PYTHONPATH=src python -m unittest
+          tests.test_release_readiness tests.test_packaging
+      - run: python -m build
+      - name: Wheel carries kit, tutorial and schemas
+        run: |
+          python - <<'PY'
+          import glob, tomllib, zipfile
+          version = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          wheels = glob.glob("dist/*.whl")
+          sdists = glob.glob("dist/*.tar.gz")
+          assert len(wheels) == 1 and f"-{version}-" in wheels[0], wheels
+          assert len(sdists) == 1 and sdists[0].endswith(f"-{version}.tar.gz"), sdists
+          names = zipfile.ZipFile(wheels[0]).namelist()
+          for needle in ("cellboundary/validation_kit.py",
+                         "cellboundary/tutorial.py",
+                         "cellboundary/cli.py"):
+              assert needle in names, needle
+          assert any(n.startswith("cellboundary/schemas/")
+                     and n.endswith(".json") for n in names)
+          print("wheel contents ok")
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/p/cellboundary
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -20,7 +20,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Bio-Informatics",
     # Only Python 3.12 on Ubuntu is proven by active CI today.
     # The 3.11 and 3.13 and macOS classifiers return only after
-    # the owner activates the prepared matrix workflow and a run
+    # the owner activates the matrix workflow in docs/workflows and a run
     # passes. requires-python below is a compatibility floor, not
     # a CI claim.
     "Programming Language :: Python :: 3",

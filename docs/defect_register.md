@@ -1,4 +1,4 @@
-# Defect register. Adversarial privacy and acceptance testing
+# Defect register. Privacy and acceptance testing
 
 ## Fix run status
 
@@ -23,7 +23,7 @@ one item still awaiting CI confirmation, which is D15. Ten
 observations at the end of this file remain documented
 behaviour rather than defects, and none of them is counted as
 fixed. Local verification is not CI confirmation. D15 stays
-unconfirmed in CI until the owner activates the prepared
+unconfirmed in CI until the owner activates the wider
 workflow and its parquet job passes with the pyarrow import
 assertion in the log.
 
@@ -100,7 +100,7 @@ information, yet overall_disposition remains PASS for schema 1.0
 manifests under a legacy migration reason code. Any user can keep
 writing schema 1.0 manifests and bypass evidence verification forever.
 
-Test. tests/test_adversarial_gates.py
+Test. tests/test_gate_edge_cases.py
 test_fabricated_gate_evidence_must_not_pass.
 
 Fix direction. Legacy manifests should cap at UNKNOWN unless verified
@@ -124,7 +124,7 @@ absolute paths anywhere on disk and only checks the digest. A digest
 match on an unrelated file outside the base is treated as evidence of
 no pretraining overlap.
 
-Test. tests/test_adversarial_gates.py
+Test. tests/test_gate_edge_cases.py
 test_pretraining_evidence_path_escape_must_not_pass.
 
 ## D03. Model dimension contradicting embedding width passes
@@ -141,7 +141,7 @@ Actual. Overall PASS. The checkpoint gate only compares the dimension
 across artifacts. The artifact gate never compares shape width with
 the recorded model dimension.
 
-Test. tests/test_adversarial_gates.py
+Test. tests/test_gate_edge_cases.py
 test_dimension_input_dimension_conflicts_embedding_width.
 
 ## D04. Ten non PASS gates carry no corrective action
@@ -160,7 +160,7 @@ batch_confounders, stability and artifact_compatibility return empty
 corrective_actions in the UNKNOWN state. Several also return none on
 FAIL, including artifact_compatibility.
 
-Test. tests/test_adversarial_gates.py
+Test. tests/test_gate_edge_cases.py
 test_every_nonpass_gate_carries_corrective_action.
 
 ## D05. Unknown dataset fields are silently accepted
@@ -177,7 +177,7 @@ believes was recorded.
 Actual. No error. Provenance unknown fields were fixed during this
 testing run. Dataset unknown fields remain accepted.
 
-Test. tests/test_adversarial_gates.py
+Test. tests/test_gate_edge_cases.py
 test_unexpected_dataset_and_provenance_fields_rejected.
 
 ## D06. Engine emits a report its own validator rejects
@@ -195,7 +195,7 @@ with identity checkpoint_sha256 must be null or sha256. Through
 scripts/transfer_preflight.py this surfaces as an invalid report exit
 instead of the FAIL exit code 10 that CI relies on.
 
-Test. tests/test_adversarial_gates.py
+Test. tests/test_gate_edge_cases.py
 test_manifest_non_hex_checkpoint_hash_fails.
 
 ## D07. Inspect copies arbitrary scalar uns values into the record

@@ -1,9 +1,8 @@
 """Operation specific gate semantics.
 
-Software fixtures only. These are not biological evidence. They encode
-the review finding that PASS was unreachable for a genuinely new
-cohort, that an upper bound truncation count cannot FAIL, and that
-paperwork strings cannot buy PASS on the strengthened gates.
+Software fixtures only. These are not biological evidence. PASS must
+be reachable for a genuinely new cohort, an upper bound truncation
+count cannot FAIL, and recorded strings alone cannot buy PASS.
 """
 
 import copy
@@ -16,9 +15,9 @@ from cellboundary.remediation import (
 from cellboundary.transfer_preflight import run_preflight, validate_report
 
 try:
-    from test_adversarial_gates import complete_manifest, write_evidence_files
+    from test_gate_edge_cases import complete_manifest, write_evidence_files
 except ModuleNotFoundError:
-    from tests.test_adversarial_gates import complete_manifest, write_evidence_files
+    from tests.test_gate_edge_cases import complete_manifest, write_evidence_files
 
 
 def gate(report, name):

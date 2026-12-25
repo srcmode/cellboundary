@@ -85,8 +85,8 @@ class WorkflowSafetyTest(unittest.TestCase):
                        ".[parquet]", "test_parquet_builder"):
             self.assertIn(needle, text)
 
-    def test_prepared_workflows_ready_for_owner_not_claimed(self):
-        ci = (ROOT / "docs" / "prepared_workflows"
+    def test_workflows_ready_for_owner_not_claimed(self):
+        ci = (ROOT / "docs" / "workflows"
               / "ci.yml").read_text()
         for needle in ("ubuntu-latest", "macos-latest",
                        '"3.11"', '"3.12"', '"3.13"',
@@ -97,7 +97,7 @@ class WorkflowSafetyTest(unittest.TestCase):
                        "Owner copy only",
                        "Not active until the repository owner"):
             self.assertIn(needle, ci)
-        publish = (ROOT / "docs" / "prepared_workflows"
+        publish = (ROOT / "docs" / "workflows"
                    / "publish.yml").read_text()
         for needle in ("release:", "types: [published]",
                        "pypa/gh-action-pypi-publish",
@@ -108,8 +108,8 @@ class WorkflowSafetyTest(unittest.TestCase):
                           "PYPI_API_TOKEN", "password:"):
             self.assertNotIn(forbidden, publish)
         checklist = (ROOT / "docs" / "release_checklist.md").read_text()
-        self.assertIn("docs/prepared_workflows/ci.yml", checklist)
-        self.assertIn("docs/prepared_workflows/publish.yml", checklist)
+        self.assertIn("docs/workflows/ci.yml", checklist)
+        self.assertIn("docs/workflows/publish.yml", checklist)
         self.assertIn("no CI matrix is claimed", checklist)
         self.assertIn("No PyPI package exists yet", checklist)
 

@@ -56,8 +56,8 @@ using CellBoundary does not require reading the research record first.
   test of whether gate verdicts predict transfer failure. No result is
   claimed yet.
 - [Release checklist](release_checklist.md), what remains before a
-  tagged package release. Prepared CI matrix and PyPI publish
-  workflows sit in `prepared_workflows/` for the owner to copy
+  tagged package release. CI matrix and PyPI publish
+  workflows sit in `workflows/` for the owner to copy
   into `.github/workflows/`. They are not active and no CI matrix
   or PyPI package is claimed.
 

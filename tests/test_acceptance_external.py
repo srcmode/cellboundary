@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from cellboundary.transfer_preflight import validate_report
-from test_adversarial_gates import (
+from test_gate_edge_cases import (
     EVIDENCE_TEXT,
     GATE_EVIDENCE_REF,
     complete_manifest,

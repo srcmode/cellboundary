@@ -433,7 +433,7 @@ class ExportedReportPrivacyTests(unittest.TestCase):
 
     def test_transfer_script_leaves_no_temp_files_on_success_or_failure(self):
         sys.path.insert(0, str(ROOT / "tests"))
-        from test_adversarial_gates import complete_manifest, write_evidence_files
+        from test_gate_edge_cases import complete_manifest, write_evidence_files
         # Real gate and pretraining evidence files under the evidence
         # base, so the success run is a genuine verified PASS.
         write_evidence_files(self.dir)
@@ -472,7 +472,7 @@ class ExportedReportPrivacyTests(unittest.TestCase):
 
 @unittest.skipIf(h5py is None, "h5py optional dependency not installed")
 class SensitiveColumnNameTests(unittest.TestCase):
-    """Mission section 5 regression. Sensitive custom column names and
+    """Sensitive custom column names and
     every other user supplied string must not survive any file in a
     redacted inspect bundle, not only inspect_record.json."""
 
