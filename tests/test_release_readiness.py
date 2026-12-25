@@ -3,14 +3,14 @@
 Version strings must agree everywhere a release reads them and the
 changelog must record the current version.
 
-The wider CI matrix and the PyPI publish workflow are not on main
-yet. They still need the repository owner to add the workflow
-files, because the app connection used for the publish-ready stack
-cannot write workflow files. Until then these tests check that the
-docs say so plainly and claim no macOS matrix, no parquet job and
-no PyPI publishing as shipped. Once the owner adds the files, the
-same tests enforce the full matrix and the release-only OIDC
-publish rules. Standard library only.
+The wider CI matrix is not on main yet. It still needs the
+repository owner to add that workflow file. Until then these tests
+check that the docs say so plainly and claim no macOS matrix and
+no parquet job as shipped. The PyPI publish workflow is prepared
+locally for the owner to add. Once present, these tests enforce
+its release-only OIDC
+rules, while the docs must still say no PyPI package has been
+published yet. Standard library only.
 """
 
 import re
@@ -48,10 +48,9 @@ class WorkflowSafetyTest(unittest.TestCase):
             # claim PyPI publishing works today.
             changelog = (ROOT / "CHANGELOG.md").read_text()
             self.assertIn("no CI matrix", changelog)
-            self.assertIn("or PyPI publishing is claimed as shipped",
-                          changelog)
+            self.assertIn("No PyPI package has been", changelog)
             checklist = (ROOT / "docs" / "release_checklist.md").read_text()
-            self.assertIn("neither is\n`publish.yml`", checklist)
+            self.assertIn("owner to add that workflow file", checklist)
             return
         text = path.read_text()
         self.assertIn("release:", text)
@@ -63,6 +62,12 @@ class WorkflowSafetyTest(unittest.TestCase):
             self.assertNotIn(forbidden, text)
         # Tag must be verified against the package version.
         self.assertIn("GITHUB_REF_NAME", text)
+        self.assertIn("python -m build", text)
+        # Prepared is not published. Docs must say so plainly.
+        changelog = (ROOT / "CHANGELOG.md").read_text()
+        self.assertIn("No PyPI", changelog)
+        checklist = (ROOT / "docs" / "release_checklist.md").read_text()
+        self.assertIn("No PyPI package exists yet", checklist)
 
     def test_ci_matrix_covers_versions_oses_and_parquet(self):
         text = (ROOT / ".github" / "workflows" / "ci.yml").read_text()

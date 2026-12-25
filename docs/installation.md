@@ -5,6 +5,23 @@ third-party dependencies. Transfer Preflight and the `cellboundary`
 command line tool run on the standard library alone. Everything heavier
 is an optional extra, so you only install what your work needs.
 
+## Where to install from
+
+There is no PyPI package yet, so `pip install cellboundary` does
+not work today. Install from a GitHub checkout or an unpacked
+source distribution, as below. After the owner completes the PyPI
+Trusted Publisher setup and publishes a GitHub Release (see
+[release_checklist.md](release_checklist.md)), the normal install
+will be:
+
+```bash
+pip install cellboundary          # core, after PyPI publication
+pip install "cellboundary[h5ad]"  # inspect an h5ad cohort
+```
+
+Until that publication exists and is verified, treat any PyPI,
+Bioconda, or scverse listing claim as not yet real.
+
 ## Extras
 
 | Extra | Adds | Needed for |
@@ -79,6 +96,7 @@ python3 -c "from setuptools import setup; setup()" sdist --dist-dir dist
 ```bash
 cellboundary --help
 cellboundary inspect --help
+cellboundary explain report.json
 ```
 
 Both work on a core install. Actually inspecting an h5ad cohort needs the

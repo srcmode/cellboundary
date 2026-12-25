@@ -7,9 +7,6 @@ recursive-include schemas *.json
 recursive-include src/cellboundary/schemas *.json
 recursive-include samples *.md *.json
 recursive-include tests *.py
-global-exclude *.pyc
-global-exclude *.pyo
-global-exclude .DS_Store
 prune experiments
 prune results
 prune data

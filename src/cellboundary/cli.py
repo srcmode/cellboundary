@@ -2,8 +2,8 @@
 
 Installed subcommands cover every documented flow without a repository
 checkout. inspect, preflight, auto, manifest, verify-report and
-migrate-report, with verify and migrate as short aliases, plus
-schemas to list or export the packaged JSON schemas.
+migrate-report, with verify and migrate as short aliases, explain
+for UNKNOWN remediation, plus schemas to list or export the packaged JSON schemas.
 
 Exit codes. PASS 0, FAIL 10, UNKNOWN 11, invalid input 2.
 """
@@ -24,6 +24,7 @@ from . import __version__
 from .checkpoint_registry import CHECKPOINTS
 from .evidence_integrity import make_provenance_record, utc_now_iso, verify_report_evidence
 from .inspect import inspect_cohort, inspect_summary_lines
+from .remediation import render_remediation
 from .manifest_builder import (
     ManifestBuildError,
     add_builder_arguments,
@@ -333,6 +334,13 @@ def build_parser() -> argparse.ArgumentParser:
     migrate.add_argument("report", type=Path, help="Legacy Transfer Preflight report JSON.")
     migrate.add_argument("--out", type=Path, required=True, help="Migrated report JSON output path.")
 
+    explain = sub.add_parser(
+        "explain", aliases=["remediation"],
+        help="Explain UNKNOWN gates in a saved report and name the exact evidence that resolves each one. UNKNOWN stays blocking.",
+    )
+    explain.add_argument("report", type=Path, help="Saved Transfer Preflight or inspect report JSON.")
+    explain.add_argument("--format", choices=("text", "markdown", "json"), default="text", help="Output format. Default text.")
+
     schemas = sub.add_parser(
         "schemas",
         help="List packaged JSON schemas, or export them with --out-dir.",
@@ -378,6 +386,13 @@ def main(argv: list[str] | None = None) -> int:
             return run_auto_pair(args)
         if command == "manifest":
             return run_build_manifest(args)
+        if command in ("explain", "remediation"):
+            report = load_report(args.report)
+            errors = validate_report(report)
+            if errors:
+                raise ValueError("invalid report: " + "; ".join(errors))
+            print(render_remediation(report, args.format), end="")
+            return EXIT_CODES[report["overall_disposition"]]
         if command == "schemas":
             return run_schemas(args)
         if command in ("verify-report", "verify"):

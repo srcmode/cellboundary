@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel>=0.42"]
+requires = ["setuptools>=77", "wheel>=0.42"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Metadata only preflight checks before reusing biological AI artifacts on a new cohort"
 keywords = ["single-cell", "foundation-models", "data-leakage", "reproducibility", "validation"]
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 requires-python = ">=3.11"
 # Core Transfer Preflight and the cellboundary CLI use only the standard
 # library. Every third-party dependency lives in an optional extra below.
@@ -16,7 +16,6 @@ dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -60,7 +59,7 @@ all = ["cellboundary[h5ad,parquet,science,foundation]"]
 # Build tooling only. The test suite uses the standard library unittest.
 dev = [
     "build>=1.2,<2",
-    "setuptools>=68",
+    "setuptools>=77",
     "wheel>=0.42",
 ]
 

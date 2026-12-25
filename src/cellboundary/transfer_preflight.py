@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from .checkpoint_verification import verify_checkpoint_compatibility
+from .remediation import render_remediation
 from .evidence_integrity import (
     assess_evidence,
     provenance_missing_fields,
@@ -2176,6 +2177,8 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         lines.append("Missing critical information " + (", ".join(_markdown_text(item) for item in quality["missing_critical_information"]) or "none") + ".")
         for warning in quality["warnings"]:
             lines.append(f"- Warning {_markdown_text(warning)}")
+    if unknown:
+        lines.extend(["", render_remediation(report, "markdown").rstrip(), ""])
     lines.extend([
         "", "## Confounders and limitations", "",
         "- Recorded compatibility is not proof of biological validity.",

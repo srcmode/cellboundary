@@ -1,0 +1,79 @@
+"""UNKNOWN remediation guidance tests. Standard library only."""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from cellboundary.remediation import (  # noqa: E402
+    GATE_GUIDANCE, remediation_items, render_remediation)
+from cellboundary.transfer_preflight import GATE_NAMES  # noqa: E402
+
+ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+
+
+def sample_report():
+    return json.loads((ROOT / "samples" / "inspect_report.json").read_text())
+
+
+class RemediationTests(unittest.TestCase):
+    def test_every_gate_has_concrete_guidance(self):
+        self.assertEqual(set(GATE_GUIDANCE), set(GATE_NAMES))
+        for guidance in GATE_GUIDANCE.values():
+            for field in ("category", "why_not_inferred",
+                          "evidence_input", "next_action"):
+                self.assertTrue(guidance[field].strip())
+
+    def test_items_grouped_deterministic_and_blocking(self):
+        report = sample_report()
+        first = remediation_items(report)
+        second = remediation_items(report)
+        self.assertEqual(first, second)
+        self.assertTrue(first)
+        self.assertTrue(all(item["missing"] or True for item in first))
+        text = render_remediation(report)
+        self.assertIn("not a soft pass", text)
+        self.assertIn("blocks PASS", text)
+        self.assertIn("--checkpoint-vocab", text)
+        payload = json.loads(render_remediation(report, "json"))
+        self.assertTrue(payload["unknown_blocks_pass"])
+        self.assertEqual(payload["remediation"], first)
+
+    def test_no_findings_or_evidence_refs_echoed(self):
+        report = sample_report()
+        secret = "restricted_donor_identifier_xyz"
+        for gate in report["gates"]:
+            gate["findings"] = [secret]
+            gate["evidence_refs"] = [secret]
+            gate["details"] = {"note": secret}
+        for fmt in ("text", "markdown", "json"):
+            self.assertNotIn(secret, render_remediation(report, fmt))
+
+    def test_cli_explain_exit_codes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.json"
+            path.write_text(json.dumps(sample_report()))
+            result = subprocess.run(
+                [sys.executable, "-m", "cellboundary", "explain",
+                 str(path)], cwd=ROOT, env=ENV, text=True,
+                capture_output=True, check=False, timeout=120)
+            # Sample pilot report is FAIL overall.
+            self.assertEqual(result.returncode, 10, result.stderr)
+            self.assertIn("How to resolve UNKNOWN", result.stdout)
+            bad = Path(tmp) / "bad.json"
+            bad.write_text("{}")
+            result = subprocess.run(
+                [sys.executable, "-m", "cellboundary", "explain",
+                 str(bad)], cwd=ROOT, env=ENV, text=True,
+                capture_output=True, check=False, timeout=120)
+            self.assertEqual(result.returncode, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

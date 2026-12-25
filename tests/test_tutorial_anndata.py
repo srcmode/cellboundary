@@ -50,6 +50,20 @@ class TutorialTests(unittest.TestCase):
         # availability honestly whether anndata is present or not.
         self.assertIn(f"anndata available: {HAVE_ANNDATA}", result.stdout)
         self.assertIn("anndata is optional", result.stdout)
+        # Documented output contract on every path.
+        root_report = json.loads((self.out / "report.json").read_text())
+        self.assertEqual(len(root_report["gates"]), 13)
+        self.assertTrue((self.out / "report.md").is_file())
+        ci = subprocess.run(
+            [sys.executable,
+             str(ROOT / "scripts" / "preflight_ci_summary.py"),
+             str(self.out / "report.json")],
+            cwd=ROOT, env=ENV, text=True, capture_output=True,
+            check=False, timeout=120)
+        expected = {"PASS": 0, "FAIL": 10, "UNKNOWN": 11}
+        self.assertEqual(
+            ci.returncode,
+            expected[root_report["overall_disposition"]], ci.stderr)
         if HAVE_H5PY:
             self.assertIn("synthetic cohort inspect", summary)
             report = json.loads(
@@ -69,6 +83,18 @@ class TutorialTests(unittest.TestCase):
             self.assertIn("planted donor leakage", result.stdout)
             self.assertIn("donor_leakage: FAIL", result.stdout)
             self.assertIn("Overall disposition: PASS", result.stdout)
+            # Fallback root report is the synthetic leakage scenario,
+            # labelled synthetic inside the report itself.
+            self.assertEqual(root_report["overall_disposition"], "FAIL")
+            self.assertTrue(any("Synthetic tutorial fixture" in w
+                                for w in root_report["warnings"]))
+            self.assertIn("Synthetic tutorial report",
+                          (self.out / "report.md").read_text())
+            clean = json.loads((self.out / "synthetic_pair"
+                                / "clean_pair_report.json").read_text())
+            self.assertEqual(clean["overall_disposition"], "PASS")
+            self.assertTrue(any("Synthetic tutorial fixture" in w
+                                for w in clean["warnings"]))
 
     def test_missing_cohort_is_invalid_input(self):
         result = run_tutorial(
@@ -89,6 +115,9 @@ class TutorialTests(unittest.TestCase):
         self.assertIn("UNKNOWN means the proof is not there", doc)
         self.assertIn("--checkpoint-vocab", doc)
         self.assertIn("preflight_ci_summary.py", doc)
+        self.assertIn("tutorial-out/report.json", doc)
+        self.assertIn("How to resolve UNKNOWN", doc)
+        self.assertIn("cellboundary explain", doc)
         self.assertIn("do not attach raw patient data", doc.lower())
 
 

@@ -464,7 +464,8 @@ class InstallationAcceptanceTests(unittest.TestCase):
             if not candidate:
                 continue
             probe = subprocess.run(
-                [candidate, "-c", "import setuptools, wheel, pip"],
+                [candidate, "-c", "import setuptools, wheel, pip; "
+                 "assert int(setuptools.__version__.split('.')[0]) >= 77"],
                 text=True, capture_output=True, check=False)
             if probe.returncode == 0:
                 return candidate
@@ -474,7 +475,7 @@ class InstallationAcceptanceTests(unittest.TestCase):
         builder = self.build_interpreter()
         if builder is None:
             self.skipTest(
-                "no interpreter with setuptools wheel and pip is available "
+                "no interpreter with setuptools 77 or newer, wheel and pip is available "
                 "for an offline wheel build. Installation is UNKNOWN here.")
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)

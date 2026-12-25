@@ -8,9 +8,13 @@ pinned requirements files agree with those extras.
 import contextlib
 import io
 import re
+import subprocess
 import sys
+import tarfile
+import tempfile
 import tomllib
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -220,6 +224,72 @@ class CliHelpTest(unittest.TestCase):
         text = self.run_help(["inspect", "--help"])
         self.assertIn("--checkpoint", text)
         self.assertIn("cohort", text)
+
+
+
+class MetadataTests(unittest.TestCase):
+    def test_spdx_license_and_no_deprecated_classifier(self):
+        with open(ROOT / "pyproject.toml", "rb") as handle:
+            project = tomllib.load(handle)["project"]
+        self.assertEqual(project["license"], "MIT")
+        self.assertFalse(any(c.startswith("License ::")
+                             for c in project["classifiers"]))
+        self.assertTrue((ROOT / "LICENSE").is_file())
+
+    def test_install_docs_do_not_claim_pypi_yet(self):
+        for name in ("README.md", "docs/installation.md"):
+            text = (ROOT / name).read_text()
+            self.assertIn("no PyPI package yet", text, name)
+
+
+def _setuptools_new_enough():
+    try:
+        import setuptools
+        return int(setuptools.__version__.split(".")[0]) >= 77
+    except Exception:
+        return False
+
+
+@unittest.skipUnless(_setuptools_new_enough(),
+                     "setuptools 77 or newer needed for SPDX licence")
+class DistributionTests(unittest.TestCase):
+    def test_wheel_and_sdist_contents(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            result = subprocess.run(
+                [sys.executable, "-m", "pip", "wheel", str(ROOT),
+                 "--no-deps", "--no-build-isolation", "-w", str(out)],
+                text=True, capture_output=True, check=False, timeout=600)
+            self.assertEqual(result.returncode, 0, result.stderr[-2000:])
+            self.assertNotIn("license", result.stderr.lower()
+                             .replace("license-files", ""))
+            wheel = next(out.glob("*.whl"))
+            names = zipfile.ZipFile(wheel).namelist()
+            self.assertIn("cellboundary/cli.py", names)
+            self.assertIn("cellboundary/remediation.py", names)
+            self.assertTrue(any(n.startswith("cellboundary/schemas/")
+                                and n.endswith(".json") for n in names))
+            self.assertFalse(any(n.startswith(("experiments/",
+                                               "results/", "data/"))
+                                 for n in names))
+            result = subprocess.run(
+                [sys.executable, "-c",
+                 "from setuptools import setup; setup()", "sdist",
+                 "--dist-dir", str(out)],
+                cwd=ROOT, text=True, capture_output=True, check=False,
+                timeout=600)
+            self.assertEqual(result.returncode, 0, result.stderr[-2000:])
+            sdist = next(out.glob("*.tar.gz"))
+            names = tarfile.open(sdist).getnames()
+            joined = "\n".join(names)
+            for needle in ("docs/installation.md",
+                           "docs/tutorial_anndata.md",
+                           "tests/test_packaging.py",
+                           "scripts/tutorial_anndata.py"):
+                self.assertIn(needle, joined)
+            if (ROOT / ".github/workflows/publish.yml").exists():
+                self.assertIn(".github/workflows/publish.yml", joined)
+            self.assertNotIn("/experiments/", joined)
 
 
 if __name__ == "__main__":

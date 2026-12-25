@@ -74,7 +74,17 @@ input scale can come from an allowlisted `uns` key or
 
 Exit codes: 0 PASS, 10 FAIL, 11 UNKNOWN, 2 invalid input. The
 tutorial script itself exits 0 when the tutorial completes, whatever
-the disposition. Reading the result is the exercise.
+the disposition, including when the synthetic scenario demonstrates
+FAIL. Reading the result is the exercise.
+
+Every tutorial path writes the same output contract:
+`tutorial-out/report.json`, `tutorial-out/report.md`, and
+`tutorial-out/tutorial_summary.md`. Without h5py, the fallback
+report is the synthetic planted donor-leakage scenario, labelled
+synthetic inside the report itself, and the clean synthetic pair is
+in `tutorial-out/synthetic_pair/clean_pair_report.json`. Synthetic
+reports show mechanics only. They are not a biological cohort
+verdict.
 
 ## 3. Read the 13 gates
 
@@ -118,6 +128,28 @@ evidence named there, supplied from source records, is what changes
 an UNKNOWN. Supplying a value you cannot source changes nothing
 honestly. It just moves the unknown into your methods section.
 
+### How to resolve UNKNOWN
+
+Run the guided remediation view on any report:
+
+```bash
+cellboundary explain tutorial-out/report.json
+cellboundary explain tutorial-out/report.json --format markdown
+cellboundary explain tutorial-out/report.json --format json
+```
+
+It groups UNKNOWN gates by evidence category (cohort metadata,
+checkpoint identity, gene vocabulary, preprocessing and input
+scale, labels, donor partitions, batch structure, stability,
+pretraining overlap, artifact compatibility). For each gate it
+names what is missing, why the tool will not infer it, the exact
+file, CLI option, or manifest field needed, and the next action.
+UNKNOWN stays blocking. Nothing is auto-filled from counts,
+memory, or heuristics. The same section appears in `report.md`
+whenever a report has UNKNOWN gates, and `explain` exits with the
+report contract code (0 PASS, 10 FAIL, 11 UNKNOWN, 2 invalid), so
+CI can use it directly.
+
 A FAIL is also information. Truncation FAIL on a cohort whose cells
 exceed the checkpoint gene-token limit means reuse conclusions are
 bounded, whatever the embedding quality looks like. Donor-leakage
@@ -126,7 +158,7 @@ FAIL means the evaluation design, not the model, needs rebuilding.
 ## 4. Gate a pipeline on the result
 
 ```bash
-python3 scripts/preflight_ci_summary.py tutorial-out/inspect/report.json
+python3 scripts/preflight_ci_summary.py tutorial-out/report.json
 echo $?
 ```
 

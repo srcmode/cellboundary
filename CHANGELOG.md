@@ -7,7 +7,30 @@ issues and preregistrations, not here.
 
 ## [Unreleased]
 
+### Added
+
+- `cellboundary explain report.json` (alias `remediation`) groups
+  UNKNOWN gates by evidence category and names what is missing,
+  why it is not inferred, the exact evidence input needed, and the
+  next action. UNKNOWN stays blocking. The same section appears in
+  Markdown reports with UNKNOWN gates.
+- PyPI Trusted Publisher workflow prepared at
+  `.github/workflows/publish.yml`, prepared locally for the owner
+  to add. Release-only, OIDC, tag checked against the package
+  version, build before publish. No PyPI package has been
+  published yet, and no CI matrix beyond Ubuntu Python 3.12 is
+  shipped. Owner setup is in the release
+  checklist.
+
 ### Fixed
+
+- Tutorial fallback without h5py now writes the documented
+  `tutorial-out/report.json` and `report.md`, labelled synthetic
+  inside the report, so the documented CI summary command works
+  on every tutorial path.
+- Packaging licence metadata moved to the SPDX form
+  (`license = "MIT"`) with setuptools 77 or newer, removing the
+  deprecated table-style licence and licence classifier warnings.
 
 - Parquet export privacy, defect D15, verified locally on
   2026-12-25 with pyarrow 27.0.0 on Python 3.12.3. The test now
@@ -26,9 +49,11 @@ issues and preregistrations, not here.
   not a cohort verdict and validates no scientific claim.
 - Release checklist covering version bump, tagging, PyPI pending
   publisher setup, and Bioconda and scverse listing prerequisites.
-  The CI and PyPI workflow files are not in this change yet. They
-  still need to be added by the repository owner, so no CI matrix
-  or PyPI publishing is claimed as shipped here.
+  The wider CI workflow file still needs to be added by the
+  repository owner, so no CI matrix is claimed as shipped here.
+  The PyPI publish workflow is prepared locally for the owner to
+  add, but no PyPI package has
+  been published.
 
 ## [0.1.0] - 2026-12-20
 
