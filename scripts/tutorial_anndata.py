@@ -47,7 +47,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from cellboundary.transfer_preflight import GATE_NAMES, run_preflight  # noqa: E402
+from cellboundary.transfer_preflight import GATE_NAMES, render_markdown, run_preflight  # noqa: E402
 
 CHECKPOINTS = ("scgpt-blood", "scgpt-human",
                "geneformer-v1-10m", "geneformer-v2-104m")
@@ -265,6 +265,41 @@ def _complete_manifest() -> dict:
     }
 
 
+
+SYNTHETIC_WARNING = (
+    "Synthetic tutorial fixture. Mechanics only. This report is "
+    "not a biological cohort verdict and is not biological evidence."
+)
+
+
+def mark_synthetic(report: dict) -> dict:
+    """Label a synthetic report inside the report contract.
+
+    The warning travels in the warnings list (and its report_quality
+    mirror) so the file stays a valid report and cannot be mistaken
+    for a cohort verdict when shared alone.
+    """
+    marked = copy.deepcopy(report)
+    for holder in (marked, marked.get("report_quality") or {}):
+        warnings = holder.get("warnings")
+        if isinstance(warnings, list) and SYNTHETIC_WARNING not in warnings:
+            warnings.append(SYNTHETIC_WARNING)
+    return marked
+
+
+def write_root_report(out_dir: Path, report: dict, synthetic: bool) -> Path:
+    """Write the documented report.json and report.md at out_dir root."""
+    payload = mark_synthetic(report) if synthetic else report
+    json_path = out_dir / "report.json"
+    json_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    markdown = render_markdown(payload)
+    if synthetic:
+        markdown = ("# Synthetic tutorial report. Mechanics only, "
+                    "not a biological cohort verdict.\n\n" + markdown)
+    (out_dir / "report.md").write_text(markdown)
+    return json_path
+
+
 def run_synthetic_pair_fixtures(out_dir: Path) -> list[dict]:
     print("\nSynthetic manifest-pair fixture check (labelled synthetic, "
           "software mechanics only, not biological evidence).")
@@ -291,6 +326,14 @@ def run_synthetic_pair_fixtures(out_dir: Path) -> list[dict]:
         print(f"\n--- Synthetic scenario: {name} ---")
         print_gates(report)
         reports.append(report)
+    names = ("clean_pair_report", "planted_donor_leakage_report")
+    for name, item in zip(names, reports):
+        marked = mark_synthetic(item)
+        (fixture_dir / f"{name}.json").write_text(
+            json.dumps(marked, indent=2, sort_keys=True) + "\n")
+        (fixture_dir / f"{name}.md").write_text(
+            "# Synthetic tutorial report. Mechanics only, not a "
+            "biological cohort verdict.\n\n" + render_markdown(marked))
     return reports
 
 
@@ -358,6 +401,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if report is not None and mode.endswith("inspect (redacted)"):
         print_gates(report)
+    root_report = None
+    if report is not None:
+        synthetic = mode.startswith("synthetic")
+        root_report = write_root_report(args.out_dir, report, synthetic)
+        print(f"\nWrote {root_report} and {args.out_dir / 'report.md'}"
+              + (" (synthetic, mechanics only)." if synthetic else "."))
 
     lines = [
         "# CellBoundary tutorial summary",
@@ -379,9 +428,14 @@ def main(argv: list[str] | None = None) -> int:
         "metadata only, X count values are never read and weights are "
         "never loaded.",
         "",
-        "Next: gate a pipeline on a report with "
-        "`python3 scripts/preflight_ci_summary.py report.json` "
-        "(exit 0 PASS, 10 FAIL, 11 UNKNOWN, 2 invalid).",
+        "Next: explain UNKNOWN gates with "
+        "`cellboundary explain tutorial-out/report.json`, and gate "
+        "a pipeline on the report with "
+        "`python3 scripts/preflight_ci_summary.py "
+        "tutorial-out/report.json` "
+        "(exit 0 PASS, 10 FAIL, 11 UNKNOWN, 2 invalid). The "
+        "tutorial itself exits 0 when it completes, even when the "
+        "report disposition is FAIL or UNKNOWN.",
         "",
     ]
     summary_path.write_text("\n".join(lines))

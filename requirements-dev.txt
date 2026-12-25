@@ -2,5 +2,5 @@
 # so no test runner is required. Ranges match the dev extra.
 # setuptools and wheel pins are the locally proven build versions.
 build>=1.2,<2
-setuptools==68.1.2
+setuptools==84.2.1
 wheel==0.42.0

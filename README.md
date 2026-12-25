@@ -66,8 +66,10 @@ in the same checkout. Nothing is lost by starting light.
 
 ## Quickstart
 
-There is no PyPI package yet. Run this inside a checkout or an
-unpacked source distribution.
+There is no PyPI package yet, so `pip install cellboundary` does
+not work today. Run this inside a checkout or an unpacked source
+distribution. After PyPI publication the same install will be
+`pip install "cellboundary[h5ad]"`.
 
 ```bash
 pip install ".[h5ad]"
@@ -103,6 +105,7 @@ cellboundary inspect cohort.h5ad --checkpoint scgpt-blood
 cellboundary preflight --reference reference.json --candidate candidate.json --json-out report.json --markdown-out report.md --evidence-base evidence
 cellboundary auto --reference reference.h5ad --candidate candidate.h5ad --out-dir preflight-out  # defaults to bounded pipeline comparison
 cellboundary manifest --input artifact.h5ad --out manifest.json --record-out build_record.json
+cellboundary explain report.json
 cellboundary verify-report report.json --evidence-base evidence
 cellboundary migrate-report old-report.json --out migrated-report.json
 cellboundary schemas

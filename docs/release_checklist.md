@@ -1,15 +1,18 @@
 # Release checklist
 
 For the repository owner. Nothing here publishes automatically.
-The wider CI workflow is not on main yet, and neither is
-`publish.yml`. They
-still need the repository owner to add the workflow files. Until
-then CI is one Ubuntu job on Python 3.12, with no macOS matrix
-and no parquet job. D15 is resolved locally with pyarrow present,
-and CI confirmation of D15 is still pending. Once the owner adds
-`publish.yml`, it must run only when a GitHub Release is
-published, and it must refuse to publish when the release tag
-does not match the package version.
+The wider CI workflow is not on main yet. It still needs the
+repository owner to add that workflow file. Until then CI is one
+Ubuntu job on Python 3.12, with no macOS matrix and no parquet
+job. D15 is resolved locally with pyarrow present.
+CI confirmation of D15 is still pending. The PyPI publish workflow
+`.github/workflows/publish.yml` is prepared locally and still needs
+the repository owner to add that workflow file to the repository.
+Once added, it runs only when a GitHub Release is published, verifies the release
+tag matches the package version, builds before publishing, and
+uses OIDC Trusted Publishing with no stored PyPI token. It cannot
+publish anything until the owner setup below is done and a release
+is created. No PyPI package exists yet.
 
 ## Before the first PyPI release (owner-only setup)
 
@@ -17,29 +20,31 @@ These steps need the owner's PyPI and GitHub accounts. They cannot
 be done from a checkout, and no token should ever be pasted into
 the repository, an issue, or a chat.
 
-1. Create a PyPI account if needed and enable two-factor
+1. Add the prepared `.github/workflows/publish.yml` file to the
+   repository and add it to the `MANIFEST.in` workflow include line.
+2. Create a PyPI account if needed and enable two-factor
    authentication.
-2. Check that the project name `cellboundary` is available on PyPI.
+3. Check that the project name `cellboundary` is available on PyPI.
    If it is taken, stop and choose a distribution name deliberately,
    the import package and CLI name do not have to change, but
    `pyproject.toml`, this checklist and the publish workflow
    environment URL must agree before any release.
-3. Add a **pending publisher** on PyPI (Account settings, then
+4. Add a **pending publisher** on PyPI (Account settings, then
    Publishing, then Add a pending publisher) with exactly:
    - PyPI project name: `cellboundary`
    - Owner: `srcmode`
    - Repository name: `cellboundary`
    - Workflow name: `publish.yml`
    - Environment name: `pypi`
-4. In GitHub repository settings, create an environment named
+5. In GitHub repository settings, create an environment named
    `pypi`. Optionally add required reviewers so a human approves
    each publication after the release is created.
-5. Confirm no PyPI API token is stored in repository secrets.
+6. Confirm no PyPI API token is stored in repository secrets.
    Trusted Publishing uses OIDC (`id-token: write` on the publish
    job only), a stored token is unnecessary attack surface.
 
 A pending publisher creates the PyPI project on first successful
-publication. Until step 3 is done, publishing a GitHub Release
+publication. Until steps 1 and 4 are done, publishing a GitHub Release
 will build successfully and fail at the publish step. That failure
 is safe: nothing is uploaded.
 
@@ -81,13 +86,10 @@ is safe: nothing is uploaded.
    virtual environment and run `cellboundary --help` and
    `cellboundary schemas` from outside the checkout.
 6. Commit the version bump, tag it `vX.Y.Z` exactly matching the
-   package version, and push the tag. Once the owner has added
-   `publish.yml`, it verifies the tag against `pyproject.toml`
-   and fails on mismatch. Do not tag a PyPI release before that
-   file is on main.
+   package version, and push the tag. `publish.yml` verifies the tag against `pyproject.toml`
+   and fails on mismatch. Do not tag a PyPI release before the owner setup above is done.
 7. Create a GitHub Release from that tag, with notes taken from
-   the changelog entry. Once `publish.yml` is on main, publishing
-   the release is the action that triggers PyPI publication.
+   the changelog entry. Publishing the release is the action that triggers PyPI publication.
    Approve the `pypi` environment deployment if required
    reviewers are configured.
 8. After publication, verify from a clean environment:
