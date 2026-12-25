@@ -181,6 +181,22 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "marker_coverage_numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "marker_coverage_denominator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expressed_coverage_numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expressed_coverage_denominator": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false
@@ -246,6 +262,36 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1
+            },
+            "coverage_numerator": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "coverage_denominator": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "accepted_error_numerator": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "accepted_error_denominator": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "accepted_error_counts_by_label": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "accepted_counts_by_label": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
             }
           },
           "additionalProperties": false
@@ -394,6 +440,46 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "count_mass_lost_numerator": {
+          "type": "number",
+          "minimum": 0
+        },
+        "count_mass_lost_denominator": {
+          "type": "number",
+          "minimum": 0
+        },
+        "marker_genes_lost_numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "marker_genes_lost_denominator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prespecified_max_count_mass_lost_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "prespecified_max_marker_genes_lost_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "flip_counts_by_label": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "truncated_counts_by_label": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
         }
       },
       "additionalProperties": false
@@ -567,6 +653,10 @@
         "cosine_threshold": {
           "type": "number",
           "minimum": 0
+        },
+        "embedding_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       },
       "additionalProperties": false

@@ -55,12 +55,27 @@ the validator can recompute every mean and the bootstrap interval.
 
 Material failure is degradation of at least 0.05, where degradation
 is reference minus transfer. Material optimism uses the clean
-contrast, not the reference contrast. It is transfer performance
-on all eligible donors minus transfer performance on verified
-clean donors only, and it is material at 0.05 or more. Beating the
-logistic reference is recorded as transfer_advantage and is
-descriptive only, because a strong artifact can beat a reference
-with no leakage and a weak leaked artifact can trail it.
+contrast, not the reference contrast. The estimand is the
+undiluted overlap-minus-clean difference in transfer performance.
+Transfer on all donors minus transfer on clean donors equals the
+overlap donor fraction times that difference, so the diluted gap
+mostly measures how much overlap there was. The script records
+both gaps and divides the diluted gap by the overlap fraction.
+The undiluted gap is estimable only with at least 10 clean
+donors, at least 5 overlapping donors and an overlap fraction of
+at least 0.20. Below that, optimism_gap and material_optimism are
+null, never false, and the contrast is inconclusive for that
+pair. Material optimism is an undiluted gap of 0.05 or more.
+Beating the logistic reference is recorded as transfer_advantage
+and is descriptive only, because a strong artifact can beat a
+reference with no leakage and a weak leaked artifact can trail it.
+
+The analysis helpers in this file are the frozen primary
+analysis. The two-sided Fisher exact test uses the
+probability-ordering definition. The risk difference interval is
+Newcombe method 10, the square-and-add combination of Wilson
+score intervals with no continuity correction. No other Fisher
+or Newcombe variant may be substituted after outcomes are seen.
 
 The degradation interval is a donor bootstrap percentile interval
 from 10000 resamples with seed 20261225, expanded to include the
@@ -94,13 +109,15 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-SCRIPT_VERSION = "gate_validity_outcome_v1"
+SCRIPT_VERSION = "gate_validity_outcome_v2"
 MATERIALITY_THRESHOLD = 0.05
 NEAR_CHANCE_MARGIN = 0.10
 REFERENCE_CEILING = 0.95
 MIN_DONORS = 20
 MIN_CELLS_PER_DONOR = 50
 MIN_CLEAN_DONORS = 10
+MIN_OVERLAP_DONORS = 5
+MIN_OVERLAP_FRACTION = 0.20
 N_FOLDS = 5
 BOOTSTRAP_RESAMPLES = 10000
 BOOTSTRAP_SEED = 20261225
@@ -154,6 +171,142 @@ def bootstrap_ci(values: list[float]) -> tuple[float, float]:
     high = means[int(0.975 * BOOTSTRAP_RESAMPLES) - 1]
     point = sum(values) / n
     return min(low, point), max(high, point)
+
+
+def fisher_exact_two_sided(pass_failures: int, pass_n: int,
+                           fail_failures: int, fail_n: int) -> float:
+    """Two-sided Fisher exact p value, probability ordering.
+
+    Both margins are conditioned on. The p value is the sum of
+    the hypergeometric probabilities of every table with those
+    margins whose probability is at most the probability of the
+    observed table. That is the probability-ordering definition.
+    Doubling a one-sided p value is a different test and is not
+    used here.
+    """
+    total_failures = pass_failures + fail_failures
+    total = pass_n + fail_n
+
+    def table_probability(pass_count: int) -> float:
+        return (math.comb(pass_n, pass_count)
+                * math.comb(fail_n, total_failures - pass_count)
+                / math.comb(total, total_failures))
+
+    observed = table_probability(pass_failures)
+    low = max(0, total_failures - fail_n)
+    high = min(pass_n, total_failures)
+    return min(1.0, sum(
+        table_probability(count)
+        for count in range(low, high + 1)
+        if table_probability(count) <= observed * (1.0 + 1e-12)))
+
+
+def _wilson_interval(events: int, n: int) -> tuple[float, float]:
+    # Wilson score interval, no continuity correction, at 95%.
+    z = 1.959963984540054
+    rate = events / n
+    denominator = 1.0 + z * z / n
+    centre = (rate + z * z / (2 * n)) / denominator
+    half = z * math.sqrt(rate * (1.0 - rate) / n
+                         + z * z / (4 * n * n)) / denominator
+    return centre - half, centre + half
+
+
+def newcombe_risk_difference_interval(
+        pass_failures: int, pass_n: int,
+        fail_failures: int, fail_n: int) -> tuple[float, float]:
+    """Newcombe method 10 interval for FAIL rate minus PASS rate.
+
+    Method 10 is the square-and-add combination of the two
+    Wilson score intervals, with no continuity correction. It is
+    the variant the protocol names. Other Newcombe methods give
+    different bounds on the same table.
+    """
+    pass_rate = pass_failures / pass_n
+    fail_rate = fail_failures / fail_n
+    pass_low, pass_high = _wilson_interval(pass_failures, pass_n)
+    fail_low, fail_high = _wilson_interval(fail_failures, fail_n)
+    difference = fail_rate - pass_rate
+    low = difference - math.sqrt((fail_rate - fail_low) ** 2
+                                 + (pass_high - pass_rate) ** 2)
+    high = difference + math.sqrt((fail_high - fail_rate) ** 2
+                                  + (pass_rate - pass_low) ** 2)
+    return low, high
+
+
+def clopper_pearson_lower(events: int, n: int) -> float:
+    """Lower bound of the two-sided 95% Clopper-Pearson interval."""
+    if events == 0:
+        return 0.0
+
+    def tail_at_least(rate: float) -> float:
+        return sum(math.comb(n, k) * rate ** k * (1.0 - rate) ** (n - k)
+                   for k in range(events, n + 1))
+
+    low, high = 0.0, events / n
+    for _ in range(100):
+        middle = (low + high) / 2
+        if tail_at_least(middle) < 0.025:
+            low = middle
+        else:
+            high = middle
+    return (low + high) / 2
+
+
+def decision_region(pass_failures: int, pass_n: int,
+                    fail_failures: int, fail_n: int) -> str:
+    """Section 9 region for one contrast, from the frozen rules."""
+    difference = fail_failures / fail_n - pass_failures / pass_n
+    _low, high = newcombe_risk_difference_interval(
+        pass_failures, pass_n, fail_failures, fail_n)
+    pass_unsafe = clopper_pearson_lower(pass_failures, pass_n) > 0.10
+    if high < 0.15 or (difference <= 0 and high < 0.30) \
+            or difference <= -0.15 or pass_unsafe:
+        return "not_supported"
+    p_value = fisher_exact_two_sided(
+        pass_failures, pass_n, fail_failures, fail_n)
+    if difference >= 0.30 and p_value < 0.05:
+        return "supported"
+    return "inconclusive"
+
+
+def decision_region_probabilities(pass_rate: float, fail_rate: float,
+                                  n_per_group: int = 23) -> dict:
+    """Exact region probabilities by enumeration over both groups."""
+    totals = {"supported": 0.0, "not_supported": 0.0,
+              "inconclusive": 0.0}
+    for pass_failures in range(n_per_group + 1):
+        pass_probability = (
+            math.comb(n_per_group, pass_failures)
+            * pass_rate ** pass_failures
+            * (1.0 - pass_rate) ** (n_per_group - pass_failures))
+        for fail_failures in range(n_per_group + 1):
+            probability = pass_probability * (
+                math.comb(n_per_group, fail_failures)
+                * fail_rate ** fail_failures
+                * (1.0 - fail_rate) ** (n_per_group - fail_failures))
+            region = decision_region(pass_failures, n_per_group,
+                                     fail_failures, n_per_group)
+            totals[region] += probability
+    return totals
+
+
+def class_count_band(n_classes: int) -> str:
+    """Descriptive class-count split reported beside the reference
+    level split. Losing one label costs far more macro-F1 at two
+    classes than at fifty, so the bands keep that visible."""
+    if n_classes <= 4:
+        return "2_to_4_classes"
+    if n_classes <= 9:
+        return "5_to_9_classes"
+    if n_classes <= 19:
+        return "10_to_19_classes"
+    return "20_or_more_classes"
+
+
+def reference_level_band(reference: float) -> str:
+    return "reference_below_0_80" if reference < 0.80 \
+        else "reference_at_least_0_80"
 
 
 def fold_assignment(donor_ids: list[str]) -> dict[str, int]:
@@ -390,18 +543,32 @@ def measure(rows: list[dict], operation: str) -> dict:
     ci_low, ci_high = bootstrap_ci(donor_degradation)
 
     clean_donors = [d for d in donor_order if clean_by_donor.get(d) is True]
+    overlap_donors = [d for d in donor_order
+                      if clean_by_donor.get(d) is False]
     overlap_fraction = None
     clean_transfer = None
+    overlap_transfer = None
+    diluted_gap = None
     optimism_gap = None
     material_optimism = None
     if clean_by_donor:
-        overlap_fraction = 1.0 - len(clean_donors) / len(donor_order)
+        overlap_fraction = len(overlap_donors) / len(donor_order)
     if len(clean_donors) >= MIN_CLEAN_DONORS:
-        clean_values = [donor_transfer[donor_order.index(d)]
-                        for d in clean_donors]
-        clean_transfer = mean(clean_values)
-        optimism_gap = transfer - clean_transfer
-        material_optimism = optimism_gap >= MATERIALITY_THRESHOLD
+        transfer_by_donor = dict(zip(donor_order, donor_transfer))
+        clean_transfer = mean([transfer_by_donor[d] for d in clean_donors])
+        if overlap_donors:
+            overlap_transfer = mean(
+                [transfer_by_donor[d] for d in overlap_donors])
+        diluted_gap = transfer - clean_transfer
+        # The diluted gap is the overlap fraction times the
+        # overlap-minus-clean difference. Dividing it out gives
+        # the undiluted estimand. With too little overlap the
+        # division amplifies donor-difficulty noise past use, so
+        # the contrast is null and inconclusive for this pair.
+        if len(overlap_donors) >= MIN_OVERLAP_DONORS \
+                and overlap_fraction >= MIN_OVERLAP_FRACTION:
+            optimism_gap = diluted_gap / overlap_fraction
+            material_optimism = optimism_gap >= MATERIALITY_THRESHOLD
 
     return {
         "metric": "donor_mean_macro_f1",
@@ -427,6 +594,8 @@ def measure(rows: list[dict], operation: str) -> dict:
         "clean_transfer_performance": clean_transfer,
         "clean_n_donors": len(clean_donors) if clean_by_donor else None,
         "overlap_donor_fraction": overlap_fraction,
+        "overlap_transfer_performance": overlap_transfer,
+        "diluted_optimism_gap": diluted_gap,
         "optimism_gap": optimism_gap,
         "material_optimism": material_optimism,
         "majority_baseline_macro_f1": majority_baseline,

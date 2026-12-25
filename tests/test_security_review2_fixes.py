@@ -43,6 +43,17 @@ from cellboundary.validation_kit import (
 )
 
 try:
+    from test_adversarial_gates import (
+        complete_manifest as passable_manifest,
+        write_evidence_files as write_passable_evidence,
+    )
+except ModuleNotFoundError:
+    from tests.test_adversarial_gates import (
+        complete_manifest as passable_manifest,
+        write_evidence_files as write_passable_evidence,
+    )
+
+try:
     import h5py
 except ImportError:
     h5py = None
@@ -204,10 +215,12 @@ class Hdf5HardLinkTests(unittest.TestCase):
 class VerifyReportAuthenticationTests(unittest.TestCase):
     def _report_file(self, tmp):
         base = Path(tmp)
-        write_evidence(base)
-        manifest = complete_manifest()
+        # A PASS report needs realistic denominators, so this uses
+        # the enlarged passable fixture pair.
+        write_passable_evidence(base)
+        manifest = passable_manifest()
         candidate = copy.deepcopy(manifest)
-        candidate["artifact_id"] = "kit-fixture-b"
+        candidate["artifact_id"] = "fixture-b"
         report = run_preflight(
             manifest, candidate,
             operation="direct_embedding_comparison", evidence_base=base)

@@ -21,7 +21,12 @@ UNKNOWN is the work queue. It tells you exactly what evidence must be
 supplied, and who owns supplying it, before the artifact can be
 approved for reuse. The proof is not there. It is not a soft pass,
 and it blocks PASS. Overall PASS also needs checkpoint
-compatibility COMPATIBLE and evidence integrity VERIFIED.
+compatibility COMPATIBLE and evidence integrity VERIFIED. PASS
+covers the recorded fields only. It is not biological safety, and
+gate validity is unproven. VERIFIED means evidence files match the
+recorded hashes and their parsed measured values match the recorded
+claims, with the report unsigned unless a trusted digest matches it.
+COMPATIBLE covers recorded metadata only.
 
 ## Status, stated once
 

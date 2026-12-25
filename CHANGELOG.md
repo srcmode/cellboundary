@@ -16,6 +16,37 @@ them and a matrix run is green.
 
 ### Added
 
+- The validation kit and tutorial clean pairs are now invented
+  1000 cell fixtures with 10 donors, 100 genes and recorded
+  numerators, denominators and bounds throughout. A 12 cell pair
+  cannot certify the recorded rates, so it capped at UNKNOWN and
+  taught the wrong lesson. The larger pair can earn PASS on
+  mechanics only. It is still invented and says nothing
+  biological. All eighteen kit scenarios match their expected
+  outcome again. The manifest builder can now record marker and
+  expressed coverage numerators and denominators with their
+  bounds, through options, command line flags or the evidence
+  sidecar, so a builder pair can pass the gene gate when the
+  coverage evidence is really supplied. Report Markdown now
+  prints the scope of PASS, VERIFIED and COMPATIBLE in every
+  report, not only on some command paths. The sample report
+  Markdown was regenerated from its recorded JSON. Its verdicts
+  did not change.
+- Evidence content parsing. VERIFIED now requires evidence that
+  parses into measured values matching the recorded claims, not
+  only a matching hash. Free text evidence is UNVERIFIED and caps
+  PASS at UNKNOWN. Provenance field_sources must point at evidence
+  ids that exist, evidence ids must be unique, and dangling
+  references cap PASS at UNKNOWN. Waiver records reject placeholder
+  identities, future decision dates, and expiry more than 180 days
+  after the decision. PASS, VERIFIED, and COMPATIBLE carry recorded
+  fields only qualifiers in CLI output, report Markdown, and report
+  JSON scope fields. Verify-report recomputes the overall
+  disposition from the gates, so editing gate verdicts to PASS in
+  an unsigned report does not verify. The HDF5 forbidden tree walk
+  has no depth cap, so a hard link to a deeply nested forbidden
+  object is refused. The validation kit clean pair is labelled
+  synthetic mechanics only, not biological.
 - `cellboundary kit` and `cellboundary tutorial` installed
   commands. The external validation kit and AnnData tutorial now
   live in the package, so a locally built wheel carries the whole

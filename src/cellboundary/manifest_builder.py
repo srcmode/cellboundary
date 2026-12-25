@@ -33,7 +33,16 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
 from .checkpoint_verification import inspect_vocabulary
-from .evidence_integrity import assess_evidence, make_provenance_record, sha256_file, utc_now_iso
+from .evidence_integrity import (
+    COMPATIBLE_SCOPE,
+    EVIDENCE_KINDS,
+    PASS_SCOPE,
+    VERIFIED_SCOPE,
+    assess_evidence,
+    make_provenance_record,
+    sha256_file,
+    utc_now_iso,
+)
 from .transfer_preflight import GATE_NAMES, OPERATIONS, validate_manifest
 
 BUILDER_VERSION = "1.1"
@@ -125,7 +134,11 @@ class BuilderOptions:
     panel_provenance: str | None = None
     panel_selection_scope: str | None = None
     marker_coverage_fraction: float | None = None
+    marker_coverage_numerator: int | None = None
+    marker_coverage_denominator: int | None = None
     expressed_coverage_fraction: float | None = None
+    expressed_coverage_numerator: int | None = None
+    expressed_coverage_denominator: int | None = None
     min_candidate_coverage_fraction: float | None = None
     min_reference_coverage_fraction: float | None = None
     min_marker_coverage_fraction: float | None = None
@@ -508,10 +521,15 @@ class _H5Metadata:
                 root_obj = self.root[root_name]
             except Exception:
                 continue
-            stack = [(root_obj, 0)]
+            # No depth cap. A forbidden object nested deeper than
+            # any fixed depth would escape this collection, and a
+            # hard link from metadata to it would then bypass the
+            # check. The visited set stops cycles and the object
+            # cap bounds the walk.
+            stack = [root_obj]
             visited: set[tuple[Any, Any]] = set()
             while stack:
-                obj, depth = stack.pop()
+                obj = stack.pop()
                 address = self._address(obj)
                 if address is not None:
                     if address in visited:
@@ -521,14 +539,14 @@ class _H5Metadata:
                     if len(visited) > MAX_HDF5_FORBIDDEN_OBJECTS:
                         raise ManifestBuildError(
                             "HDF5 forbidden tree exceeds the object cap")
-                if depth >= 32 or not hasattr(obj, "keys"):
+                if not hasattr(obj, "keys"):
                     continue
                 for key in self._capped_keys(obj):
                     child_link = self._link(obj, key)
                     if child_link is None or self._is_soft_or_external(child_link):
                         continue
                     try:
-                        stack.append((obj[key], depth + 1))
+                        stack.append(obj[key])
                     except Exception:
                         continue
 
@@ -1306,7 +1324,8 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
                     "schema_version", "ref", "sha256", "created_at",
                     "source_identity", "software_name",
                     "software_version", "dataset_id", "checkpoint_id",
-                    "digest_origin", "media_type", "side"}
+                    "digest_origin", "media_type", "side",
+                    "evidence_id", "kind", "subject_id"}
                 and isinstance(value, (str, type(None)))
             }
             for record in options.evidence_records
@@ -1422,7 +1441,11 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         ("panel_provenance", options.panel_provenance),
         ("panel_selection_scope", options.panel_selection_scope),
         ("marker_coverage_fraction", options.marker_coverage_fraction),
+        ("marker_coverage_numerator", options.marker_coverage_numerator),
+        ("marker_coverage_denominator", options.marker_coverage_denominator),
         ("expressed_coverage_fraction", options.expressed_coverage_fraction),
+        ("expressed_coverage_numerator", options.expressed_coverage_numerator),
+        ("expressed_coverage_denominator", options.expressed_coverage_denominator),
         ("min_candidate_coverage_fraction", options.min_candidate_coverage_fraction),
         ("min_reference_coverage_fraction", options.min_reference_coverage_fraction),
         ("min_marker_coverage_fraction", options.min_marker_coverage_fraction),
@@ -1592,12 +1615,16 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     # Provenance is recorded only for local files this builder hashed.
     # The source artifact itself is not hashed because hashing an h5ad
     # would read count matrix bytes outside the metadata boundary.
-    def _record_for(path_value: Path | None, ref: str | None = None) -> None:
+    def _record_for(path_value: Path | None, ref: str | None = None,
+                    kind: str | None = None) -> None:
         if path_value is None:
             return
         record_ref = ref or path_value.name
         if options.redact_source_identity:
             record_ref = _redacted_token(record_ref, key)
+        claims = None
+        if kind == "checkpoint_file":
+            claims = {"checkpoint_sha256": _file_sha256(path_value)}
         manifest["evidence_provenance"].append(make_provenance_record(
             record_ref,
             path=path_value,
@@ -1607,12 +1634,17 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             software_version=BUILDER_VERSION,
             dataset_id=dataset_identity,
             checkpoint_id=checkpoint_identity or (manifest["model"].get("checkpoint_sha256") if isinstance(manifest.get("model"), Mapping) else None),
+            evidence_id=record_ref,
+            kind=kind,
+            claims=claims,
         ))
-    _record_for(options.gene_mapping)
-    _record_for(options.label_definitions)
-    _record_for(options.checkpoint_file)
+    _record_for(options.gene_mapping, kind="gene_mapping")
+    _record_for(options.label_definitions, kind="label_definitions")
+    _record_for(options.checkpoint_file, kind="checkpoint_file")
     if options.pretraining_evidence:
-        _record_for(options.pretraining_evidence, ref=str(options.pretraining_evidence))
+        _record_for(options.pretraining_evidence,
+                    ref=str(options.pretraining_evidence),
+                    kind="pretraining_overlap")
     # Evidence is claimed only for facts this builder derived or the
     # caller supplied through options or the sidecar. The build record
     # is the evidence file. Its provenance still has to verify before
@@ -1664,7 +1696,17 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         ("stability", bool(options.stability_record)),
         ("dataset context", bool(options.assay and options.taxon_id)),
         ("fit scope", bool(options.fit_scope)),
-        ("panel coverage", options.marker_coverage_fraction is not None),
+        ("panel coverage", all(value is not None for value in (
+            options.marker_coverage_fraction,
+            options.marker_coverage_numerator,
+            options.marker_coverage_denominator,
+            options.expressed_coverage_fraction,
+            options.expressed_coverage_numerator,
+            options.expressed_coverage_denominator,
+            options.min_marker_coverage_fraction,
+            options.min_expressed_coverage_fraction,
+            options.min_candidate_coverage_fraction,
+            options.min_reference_coverage_fraction))),
         ("evidence_provenance", bool(manifest["evidence_provenance"])),
     ):
         if not present:
@@ -1704,6 +1746,24 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             refs=[options.evidence_ref],
         ),
         "provenance": dict(manifest["provenance"]),
+        # Which evidence each derived field came from. The build
+        # record is the evidence file for builder derived fields.
+        # Supplied files name themselves by evidence_id.
+        "field_sources": {
+            field: options.evidence_ref
+            for field in (
+                "cells.ids", "cells.donor_ids", "cells.partitions",
+                "genes.ids", "labels.vocabulary", "labels.counts",
+                "batch.batch_by_group", "truncation.truncated_cells",
+                "artifact.shape")
+        } | {
+            f"evidence.{record_item['kind']}": record_item["evidence_id"]
+            for record_item in manifest["evidence_provenance"]
+            if record_item.get("kind") and record_item.get("evidence_id")
+        },
+        "pass_scope": PASS_SCOPE,
+        "verified_scope": VERIFIED_SCOPE,
+        "compatible_scope": COMPATIBLE_SCOPE,
         "notes": data.notes + ["Unknown fields were omitted from the manifest and remain UNKNOWN in preflight."],
     }
     if data.batch_values is not None and data.group_values is None:
@@ -1917,17 +1977,20 @@ def redact_report(
         "schema_version", "status", "verification_basis",
         "independently_verified", "self_reported", "counts", "items",
         "reason_codes", "corrective_actions", "digest_meaning",
+        "pass_scope", "verified_scope", "compatible_scope",
     }
     evidence_item_fields = {
         "ref", "status", "verification_basis", "reason_codes",
         "expected_sha256", "observed_sha256",
         "missing_provenance_fields", "provenance", "corrective_actions",
+        "content_check",
     }
     provenance_fields = {
         "schema_version", "ref", "sha256", "created_at",
         "source_identity", "software_name", "software_version",
         "dataset_id", "checkpoint_id", "digest_origin", "media_type",
-        "side",
+        "side", "evidence_id", "kind", "subject_id", "claims",
+        "field_sources",
     }
     checkpoint_fields = {
         "schema_version", "status", "outcome", "checkpoint_id",
@@ -1935,7 +1998,7 @@ def redact_report(
         "reason_codes", "vocabulary_overlap", "candidate_vocabulary",
         "checkpoint_vocabulary", "comparison_basis", "metadata_only",
         "downloads_used", "untrusted_code_executed", "weights_loaded",
-        "meaning",
+        "meaning", "compatible_scope",
     }
     check_fields = {
         "check", "outcome", "critical", "reason_codes", "findings",
@@ -2136,9 +2199,44 @@ def redact_report(
             if isinstance(provenance, dict):
                 for field in ("ref", "source_identity", "dataset_id",
                               "checkpoint_id", "software_name",
-                              "software_version", "media_type"):
+                              "software_version", "media_type",
+                              "evidence_id", "subject_id"):
                     if isinstance(provenance.get(field), str):
                         provenance[field] = token(provenance[field])
+                if isinstance(provenance.get("claims"), dict):
+                    provenance["claims"] = scrub(provenance["claims"])
+                if isinstance(provenance.get("field_sources"), dict):
+                    provenance["field_sources"] = scrub(
+                        provenance["field_sources"])
+            content_check = item.get("content_check")
+            if isinstance(content_check, dict):
+                item["content_check"] = {
+                    name: (
+                        [field if field in {
+                            "checkpoint_sha256", "checkpoint_id",
+                            "dataset_id", "vocabulary_size",
+                            "donor_count", "cell_count", "label_set",
+                            "label_count", "accession_ids", "gene_set",
+                            "embedding_dimension", "sequence_limit",
+                            "overall_disposition", "gate_count",
+                            "mapping_rows", "overlap_level",
+                            "truncated_cells", "total_cells",
+                            "label_flip_cells", "replicates"}
+                         else token(field) for field in value]
+                        if name in ("measured_fields",
+                                    "cross_checked_fields")
+                        and isinstance(value, list)
+                        else value if name in (
+                            "subject_matches", "parsed")
+                        and isinstance(value, (bool, type(None)))
+                        else value if name == "kind"
+                        and value in EVIDENCE_KINDS
+                        else token(value) if value is not None else None)
+                    for name, value in content_check.items()
+                    if name in ("kind", "measured_fields",
+                                "cross_checked_fields",
+                                "subject_matches", "parsed")
+                }
             if isinstance(item.get("corrective_actions"), list):
                 item["corrective_actions"] = [
                     scrub_text(action) for action in item["corrective_actions"]]
@@ -2233,6 +2331,15 @@ def redact_report(
 
     if isinstance(evidence, dict) and isinstance(evidence.get("digest_meaning"), str):
         evidence["digest_meaning"] = scrub_text(evidence["digest_meaning"])
+    if isinstance(evidence, dict):
+        for scope_field in ("pass_scope", "verified_scope",
+                            "compatible_scope"):
+            if isinstance(evidence.get(scope_field), str):
+                evidence[scope_field] = scrub_text(evidence[scope_field])
+    if isinstance(checkpoint, dict) and isinstance(
+            checkpoint.get("compatible_scope"), str):
+        checkpoint["compatible_scope"] = scrub_text(
+            checkpoint["compatible_scope"])
     if isinstance(checkpoint, dict) and isinstance(checkpoint.get("meaning"), str):
         checkpoint["meaning"] = scrub_text(checkpoint["meaning"])
     reproducibility = redacted.get("reproducibility")
@@ -2277,6 +2384,11 @@ def redact_report(
         "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES", "DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES", "DIGEST_MATCHES_BUT_PROVENANCE_INCOMPLETE", "DUPLICATE_PROVENANCE_INCOMPLETE",
         "DIGEST_MISMATCH", "DUPLICATE_CHECK_INCOMPLETE", "DUPLICATE_OR_INVALID_GENE_IDENTIFIERS",
         "EMBEDDING_DIMENSION_MATCHES", "EMBEDDING_DIMENSION_MISMATCH", "EMBEDDING_DIMENSION_UNESTABLISHED",
+        "DUPLICATE_EVIDENCE_ID", "EVIDENCE_CONTENT_CLAIM_MISMATCH", "EVIDENCE_CONTENT_CLAIM_NOT_MEASURED",
+        "EVIDENCE_CONTENT_CHECKPOINT_SHA256_MALFORMED", "EVIDENCE_CONTENT_IDENTITY_MISMATCH",
+        "EVIDENCE_CONTENT_KIND_MISMATCH", "EVIDENCE_CONTENT_NOT_STRUCTURED",
+        "EVIDENCE_CONTENT_PARSED_AND_CROSS_CHECKED", "EVIDENCE_CONTENT_SUBJECT_MISMATCH",
+        "EVIDENCE_CONTENT_TOO_LARGE_TO_PARSE", "EVIDENCE_CONTENT_UNREADABLE",
         "EVIDENCE_DIGEST_MISMATCH_MODIFIED_OR_WRONG_FILE", "EVIDENCE_FILE_MISSING", "EVIDENCE_FILE_NOT_REGULAR_OR_UNREADABLE",
         "EVIDENCE_REF_WITHOUT_PROVENANCE", "FAIL", "GATE_EVIDENCE_MISSING_FROM_ONE_OR_BOTH_ARTIFACTS",
         "GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION", "GENE_NAMESPACE_MISMATCH", "GENE_NAMESPACE_UNESTABLISHED",
@@ -2287,11 +2399,15 @@ def redact_report(
         "NO_EVIDENCE_REFERENCED", "PARTIALLY_REPRODUCIBLE", "PASS",
         "PASS_BLOCKED_BY_CHECKPOINT_COMPATIBILITY_NOT_COMPATIBLE", "PASS_BLOCKED_BY_EVIDENCE_INVALID_OR_MISSING", "PASS_BLOCKED_BY_EVIDENCE_UNVERIFIED",
         "PREPROCESSING_CONTRACT_MATCHES", "PREPROCESSING_CONTRACT_UNESTABLISHED", "PREPROCESSING_STEPS_DIFFER_EQUIVALENCE_UNESTABLISHED",
-        "PROVENANCE_CREATED_AT_IN_FUTURE", "PROVENANCE_CREATED_AT_MALFORMED_OR_TIMEZONE_MISSING", "PROVENANCE_DIGEST_ORIGIN_UNSUPPORTED",
+        "PROVENANCE_CLAIMS_MALFORMED", "PROVENANCE_CREATED_AT_IN_FUTURE", "PROVENANCE_CREATED_AT_MALFORMED_OR_TIMEZONE_MISSING", "PROVENANCE_DIGEST_ORIGIN_UNSUPPORTED",
+        "PROVENANCE_EVIDENCE_ID_MALFORMED", "PROVENANCE_FIELD_SOURCE_DANGLING",
+        "PROVENANCE_FIELD_SOURCES_MALFORMED", "PROVENANCE_KIND_UNSUPPORTED",
+        "PROVENANCE_SUBJECT_ID_MALFORMED",
         "PROVENANCE_MEDIA_TYPE_MALFORMED", "PROVENANCE_RECORD_NOT_OBJECT", "PROVENANCE_REF_MISSING",
         "PROVENANCE_SCHEMA_VERSION_UNSUPPORTED", "PROVENANCE_SHA256_MALFORMED", "PROVENANCE_SIDE_UNSUPPORTED",
         "PROVENANCE_UNKNOWN_FIELDS", "REPORT_EVIDENCE_ITEM_DUPLICATE_REF", "REPORT_GATES_MALFORMED",
         "REPORT_GATE_EVIDENCE_CLAIM_WITHOUT_ITEM", "REPORT_GATE_EVIDENCE_REFS_BY_SIDE_MISMATCH", "REPORT_GATE_EVIDENCE_REFS_MALFORMED",
+        "REPORT_OVERALL_DISPOSITION_MISMATCHES_GATES",
         "REPORT_PROVENANCE_IDENTITY_MISMATCH", "REPRODUCIBLE", "SELF_REPORTED",
         "SELF_REPORTED_DIGEST_NOT_RECOMPUTED", "UNKNOWN", "UNKNOWN_FIELDS",
         "UNMATCHED_GENES_DROPPED_UNDER_RECORDED_POLICY", "UNMATCHED_GENES_DROPPING_POLICY_UNESTABLISHED", "UNSAFE",
@@ -2439,6 +2555,9 @@ def redact_report(
                 provenance["side"] = clean_choice(
                     provenance.get("side"),
                     {"reference", "candidate", "report"})
+                if "kind" in provenance:
+                    provenance["kind"] = clean_choice(
+                        provenance.get("kind"), set(EVIDENCE_KINDS))
     if isinstance(checkpoint, dict):
         checkpoint["status"] = clean_choice(
             checkpoint.get("status"),
@@ -2557,6 +2676,9 @@ def gate_summary_lines(report: Mapping[str, Any]) -> list[str]:
         suffix = f" Action {actions[0]}" if actions else ""
         lines.append(f"{gate['gate']} {gate['result']}.{suffix}")
     lines.append(f"Overall {report.get('overall_disposition')}. Exit codes are PASS 0 FAIL 10 UNKNOWN 11.")
+    lines.append(PASS_SCOPE)
+    lines.append(VERIFIED_SCOPE)
+    lines.append(COMPATIBLE_SCOPE)
     return lines
 
 
@@ -2599,6 +2721,19 @@ def add_builder_arguments(parser: Any) -> None:
     parser.add_argument("--taxon-id", help="For example NCBITaxon:9606.")
     parser.add_argument("--genome-build")
     parser.add_argument("--batch-claim-scope", choices=("cross_batch", "within_cohort"))
+    parser.add_argument("--panel-provenance", help="Recorded source of the gene panel. The builder does not invent it.")
+    parser.add_argument("--panel-selection-scope", help="How the gene panel was selected, for example frozen_external.")
+    parser.add_argument("--marker-coverage-fraction", type=float, help="Measured marker coverage fraction from source evidence.")
+    parser.add_argument("--marker-coverage-numerator", type=int, help="Markers covered, the numerator behind the marker coverage fraction.")
+    parser.add_argument("--marker-coverage-denominator", type=int, help="Markers assessed, the denominator behind the marker coverage fraction.")
+    parser.add_argument("--expressed-coverage-fraction", type=float, help="Measured expressed gene coverage fraction from source evidence.")
+    parser.add_argument("--expressed-coverage-numerator", type=int, help="Expressed genes covered, the numerator behind the expressed coverage fraction.")
+    parser.add_argument("--expressed-coverage-denominator", type=int, help="Expressed genes assessed, the denominator behind the expressed coverage fraction.")
+    parser.add_argument("--min-marker-coverage-fraction", type=float, help="Recorded minimum marker coverage bound.")
+    parser.add_argument("--min-expressed-coverage-fraction", type=float, help="Recorded minimum expressed gene coverage bound.")
+    parser.add_argument("--min-candidate-coverage-fraction", type=float, help="Recorded minimum candidate panel coverage bound.")
+    parser.add_argument("--min-reference-coverage-fraction", type=float, help="Recorded minimum reference vocabulary coverage bound.")
+    parser.add_argument("--unmatched-policy", help="What happens to genes with no match in the other vocabulary.")
     parser.add_argument("--evidence-sidecar", type=Path,
                         help="Local JSON object with BuilderOptions field names for gate evidence that cannot be derived from the artifact, such as fit_scope, ontology_ids, rejection, truncation_record, pretraining_record and stability_record.")
 
@@ -2632,6 +2767,19 @@ def options_from_args(args: Any, **overrides: Any) -> BuilderOptions:
         taxon_id=getattr(args, "taxon_id", None),
         genome_build=getattr(args, "genome_build", None),
         batch_claim_scope=getattr(args, "batch_claim_scope", None),
+        panel_provenance=getattr(args, "panel_provenance", None),
+        panel_selection_scope=getattr(args, "panel_selection_scope", None),
+        marker_coverage_fraction=getattr(args, "marker_coverage_fraction", None),
+        marker_coverage_numerator=getattr(args, "marker_coverage_numerator", None),
+        marker_coverage_denominator=getattr(args, "marker_coverage_denominator", None),
+        expressed_coverage_fraction=getattr(args, "expressed_coverage_fraction", None),
+        expressed_coverage_numerator=getattr(args, "expressed_coverage_numerator", None),
+        expressed_coverage_denominator=getattr(args, "expressed_coverage_denominator", None),
+        min_marker_coverage_fraction=getattr(args, "min_marker_coverage_fraction", None),
+        min_expressed_coverage_fraction=getattr(args, "min_expressed_coverage_fraction", None),
+        min_candidate_coverage_fraction=getattr(args, "min_candidate_coverage_fraction", None),
+        min_reference_coverage_fraction=getattr(args, "min_reference_coverage_fraction", None),
+        unmatched_policy=getattr(args, "unmatched_policy", None),
     )
     sidecar_path = getattr(args, "evidence_sidecar", None)
     if sidecar_path is not None:

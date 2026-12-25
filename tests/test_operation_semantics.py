@@ -31,25 +31,26 @@ def new_cohort_candidate():
     candidate["artifact_id"] = "fixture-new-cohort"
     candidate["dataset"]["id"] = "fixture-new-cohort"
     candidate["dataset"]["version"] = "1"
-    candidate["cells"]["ids"] = [f"c{i}" for i in range(13, 25)]
-    candidate["cells"]["donor_ids"] = [f"d{i // 2 + 7}" for i in range(12)]
+    candidate["cells"]["ids"] = [f"c{i}" for i in range(1001, 2001)]
+    candidate["cells"]["donor_ids"] = [f"d{i // 100 + 11}" for i in range(1000)]
     candidate["cells"]["partitions"] = {
-        "train": {"cell_ids": [f"c{i}" for i in range(13, 19)],
-                  "donor_ids": ["d7", "d8", "d9"]},
-        "test": {"cell_ids": [f"c{i}" for i in range(19, 25)],
-                 "donor_ids": ["d10", "d11", "d12"]},
+        "train": {"cell_ids": [f"c{i}" for i in range(1001, 1501)],
+                  "donor_ids": [f"d{i}" for i in range(11, 16)]},
+        "test": {"cell_ids": [f"c{i}" for i in range(1501, 2001)],
+                 "donor_ids": [f"d{i}" for i in range(16, 21)]},
     }
     # Subset panel, reordered labels and new batch identifiers are
-    # normal for a new cohort.
-    candidate["genes"]["ids"] = ["ENSG1"]
+    # normal for a new cohort. The panel keeps 90 of the 100
+    # reference genes, above the reference coverage floor.
+    candidate["genes"]["ids"] = [f"ENSG{i}" for i in range(1, 91)]
     candidate["labels"]["vocabulary"] = ["B", "A"]
     candidate["batch"]["batch_by_group"] = {
-        "b3": {"g1": 3, "g2": 3}, "b4": {"g1": 3, "g2": 3}}
+        "b3": {"g1": 250, "g2": 250}, "b4": {"g1": 250, "g2": 250}}
     candidate["batch"]["batch_by_label"] = {
-        "b3": {"A": 3, "B": 3}, "b4": {"A": 3, "B": 3}}
+        "b3": {"A": 250, "B": 250}, "b4": {"A": 250, "B": 250}}
     candidate["batch"]["batch_by_donor"] = {
-        "b3": {"d7": 2, "d8": 2, "d9": 2},
-        "b4": {"d10": 2, "d11": 2, "d12": 2}}
+        "b3": {f"d{i}": 100 for i in range(11, 16)},
+        "b4": {f"d{i}": 100 for i in range(16, 21)}}
     return candidate
 
 
@@ -87,12 +88,12 @@ class OperationSemanticsTests(unittest.TestCase):
                         "pretraining_overlap", "artifact"):
             reference.pop(section)
         reference["dataset"] = {"organism": "human", "taxon_id": "NCBITaxon:9606", "genome_build": "GRCh38"}
-        reference["truncation"] = {"sequence_limit": 10}
+        reference["truncation"] = {"sequence_limit": 2048}
         candidate = new_cohort_candidate()
         # Candidate records the target checkpoint it will be checked
         # against. Without that, or strict observed checkpoint
         # metadata, the checkpoint gate stays UNKNOWN.
-        candidate["artifact"] = {"kind": "expression_matrix", "shape": [12, 1]}
+        candidate["artifact"] = {"kind": "expression_matrix", "shape": [1000, 90]}
         report = self.run_pair(reference, candidate, "checkpoint_to_cohort")
         self.assertEqual(gate(report, "gene_vocabulary")["result"], "PASS")
         self.assertEqual(gate(report, "cell_identity")["result"], "PASS")
@@ -116,18 +117,23 @@ class OperationSemanticsTests(unittest.TestCase):
 
     def test_truncation_measured_material_burden_fails(self):
         candidate = new_cohort_candidate()
-        candidate["truncation"].update(truncated_cells=1, label_flip_cells=1)
+        candidate["truncation"].update(
+            truncated_cells=100, label_flip_cells=20,
+            excess_genes_median=10,
+            truncated_counts_by_label={"A": 50, "B": 50},
+            flip_counts_by_label={"A": 10, "B": 10})
         report = self.run_pair(complete_manifest(), candidate,
                                "cohort_to_cohort")
         self.assertEqual(gate(report, "truncation")["result"], "FAIL")
 
     def test_truncation_measured_without_prespecified_bound_unknown(self):
-        # One truncated cell in twelve is above the materiality cap,
-        # so it FAILs with or without a recorded bound. The UNKNOWN
-        # case below the cap is covered in the biology regression
-        # tests with a larger cohort.
+        # A truncated fraction above the materiality cap FAILs with
+        # or without a recorded bound. The UNKNOWN case below the
+        # cap is covered in the biology regression tests.
         candidate = new_cohort_candidate()
-        candidate["truncation"].update(truncated_cells=1)
+        candidate["truncation"].update(
+            truncated_cells=100, excess_genes_median=10,
+            truncated_counts_by_label={"A": 50, "B": 50})
         candidate["truncation"].pop("prespecified_max_truncated_fraction")
         report = self.run_pair(complete_manifest(), candidate,
                                "cohort_to_cohort")
@@ -218,13 +224,15 @@ class OperationSemanticsTests(unittest.TestCase):
             "owner": "cohort owner", "requester": "study scientist",
             "approver": "quality owner", "waiver_status": "approved",
             "waiver_reason": "assay recorded in source system",
-            "decided_on": "2020-12-01", "expiry": "2999-01-01",
+            "decided_on": "2020-12-01", "expiry": "2021-03-01",
             "artifact_id": "saved-embedding", "cohort_id": "new-cohort",
             "operation": "cohort_to_cohort",
             "report_run_id": "report-1"}
+        from datetime import date
         waived = unknown_disposition(
             "manifest_completeness",
-            {"manifest_completeness": record})
+            {"manifest_completeness": record},
+            today=date(2020, 12, 15))
         self.assertTrue(waived["waived"])
         self.assertFalse(waived["blocking"])
         self.assertEqual(waived["waiver_errors"], [])
@@ -234,7 +242,8 @@ class OperationSemanticsTests(unittest.TestCase):
         self_approved = unknown_disposition(
             "manifest_completeness",
             {"manifest_completeness": {
-                **record, "approver": "Study Scientist"}})
+                **record, "approver": "Study Scientist"}},
+            today=date(2020, 12, 15))
         self.assertFalse(self_approved["waived"])
         self.assertTrue(self_approved["blocking"])
         self.assertIn("requester and approver must differ",
@@ -243,7 +252,7 @@ class OperationSemanticsTests(unittest.TestCase):
         thin = unknown_disposition("manifest_completeness", {
             "manifest_completeness": {
                 "owner": "cohort owner", "waiver_status": "approved",
-                "expiry": "2999-01-01"}})
+                "expiry": "2021-03-01"}})
         self.assertTrue(thin["blocking"])
         self.assertIn("missing requester", thin["waiver_errors"])
         self.assertIn("missing waiver_reason", thin["waiver_errors"])
@@ -260,6 +269,7 @@ class OperationSemanticsTests(unittest.TestCase):
         mismatched = unknown_disposition(
             "manifest_completeness",
             {"manifest_completeness": record},
+            today=date(2020, 12, 15),
             report={"operation": "direct_embedding_comparison",
                     "run_id": "report-1",
                     "inputs": {
@@ -284,7 +294,10 @@ class OperationSemanticsTests(unittest.TestCase):
         self.assertIn("approver quality owner", text)
         self.assertIn(
             "Waiver reason: assay recorded in source system", text)
-        self.assertIn("waived until expiry, still UNKNOWN", text)
+        # The filed record expired in 2021, so explain shows it
+        # blocking, consistent with the UNKNOWN exit code.
+        self.assertIn("blocking", text)
+        self.assertNotIn("waived until expiry", text)
         self.assertNotEqual(filed["overall_disposition"], "PASS")
 
 

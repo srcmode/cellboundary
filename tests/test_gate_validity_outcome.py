@@ -74,7 +74,16 @@ class OutcomeScriptTests(unittest.TestCase):
         self.assertEqual(result["n_donors"], 24)
         self.assertEqual(result["clean_n_donors"], 12)
         self.assertEqual(result["overlap_donor_fraction"], 0.5)
-        self.assertGreater(result["optimism_gap"], 0)
+        self.assertGreater(result["diluted_optimism_gap"], 0)
+        # Undiluted estimand: diluted gap divided by the overlap
+        # fraction, equal to overlap minus clean performance.
+        self.assertAlmostEqual(
+            result["optimism_gap"],
+            result["diluted_optimism_gap"] / 0.5)
+        self.assertAlmostEqual(
+            result["optimism_gap"],
+            result["overlap_transfer_performance"]
+            - result["clean_transfer_performance"])
         self.assertEqual(
             result["material_optimism"],
             result["optimism_gap"] >= 0.05)
@@ -97,6 +106,7 @@ class OutcomeScriptTests(unittest.TestCase):
                                  "saved_probability_reuse")
         self.assertIsNone(result["material_optimism"])
         self.assertIsNone(result["optimism_gap"])
+        self.assertIsNone(result["diluted_optimism_gap"])
         self.assertIsNone(result["clean_n_donors"])
 
     def test_too_few_donors_rejected(self) -> None:
@@ -148,6 +158,93 @@ class OutcomeScriptTests(unittest.TestCase):
         template = json.loads(TEMPLATE.read_text(encoding="utf-8"))
         self.assertEqual(self_hash.stdout.strip(),
                          template["outcome_script"]["script_hash"])
+
+
+class ReviewThreeAnalysisTests(unittest.TestCase):
+    """Named test variants and corrected region probabilities."""
+
+    def test_fisher_probability_ordering_and_newcombe_method_10(
+            self) -> None:
+        self.assertAlmostEqual(
+            outcome.fisher_exact_two_sided(2, 23, 9, 23), 0.0351,
+            places=4)
+        low, high = outcome.newcombe_risk_difference_interval(
+            0, 23, 0, 23)
+        self.assertAlmostEqual(low, -0.143, places=3)
+        self.assertAlmostEqual(high, 0.143, places=3)
+        _low, high = outcome.newcombe_risk_difference_interval(
+            2, 23, 2, 23)
+        self.assertAlmostEqual(high, 0.192, places=3)
+        self.assertAlmostEqual(
+            outcome.clopper_pearson_lower(6, 23), 0.102, places=3)
+        self.assertEqual(outcome.decision_region(2, 23, 9, 23),
+                         "supported")
+        self.assertEqual(outcome.decision_region(0, 23, 0, 23),
+                         "not_supported")
+        self.assertEqual(outcome.decision_region(2, 23, 6, 23),
+                         "inconclusive")
+
+    def test_decision_region_probabilities_by_enumeration(self) -> None:
+        cases = (
+            (0.20, 0.50, 0.420, 0.307, 0.274),
+            (0.10, 0.30, 0.228, 0.069, 0.703),
+            (0.20, 0.40, 0.210, 0.321, 0.470),
+        )
+        for pass_rate, fail_rate, supported, not_supported, \
+                inconclusive in cases:
+            probabilities = outcome.decision_region_probabilities(
+                pass_rate, fail_rate, 23)
+            self.assertAlmostEqual(
+                probabilities["supported"], supported, places=3)
+            self.assertAlmostEqual(
+                probabilities["not_supported"], not_supported, places=3)
+            self.assertAlmostEqual(
+                probabilities["inconclusive"], inconclusive, places=3)
+
+    def test_fisher_null_rejection_is_about_half_nominal(self) -> None:
+        import math
+        worst = 0.0
+        for step in range(1, 20):
+            rate = step / 20
+            rejection = 0.0
+            for pass_failures in range(24):
+                for fail_failures in range(24):
+                    if outcome.fisher_exact_two_sided(
+                            pass_failures, 23, fail_failures, 23) < 0.05:
+                        rejection += (
+                            math.comb(23, pass_failures)
+                            * rate ** pass_failures
+                            * (1 - rate) ** (23 - pass_failures)
+                            * math.comb(23, fail_failures)
+                            * rate ** fail_failures
+                            * (1 - rate) ** (23 - fail_failures))
+            worst = max(worst, rejection)
+        self.assertLessEqual(worst, 0.027)
+        self.assertGreater(worst, 0.02)
+
+    def test_small_overlap_contrast_is_null_not_false(self) -> None:
+        rows = synthetic_rows()
+        for row in rows:
+            donor = int(row["donor_id"].split("-")[1])
+            row["donor_clean"] = "0" if donor >= 22 else "1"
+        result = outcome.measure(rows, "saved_probability_reuse")
+        self.assertEqual(result["clean_n_donors"], 22)
+        self.assertLess(result["overlap_donor_fraction"], 0.20)
+        self.assertIsNotNone(result["diluted_optimism_gap"])
+        self.assertIsNone(result["optimism_gap"])
+        self.assertIsNone(result["material_optimism"])
+
+    def test_class_count_and_reference_bands(self) -> None:
+        self.assertEqual(outcome.class_count_band(2), "2_to_4_classes")
+        self.assertEqual(outcome.class_count_band(9), "5_to_9_classes")
+        self.assertEqual(outcome.class_count_band(10),
+                         "10_to_19_classes")
+        self.assertEqual(outcome.class_count_band(50),
+                         "20_or_more_classes")
+        self.assertEqual(outcome.reference_level_band(0.79),
+                         "reference_below_0_80")
+        self.assertEqual(outcome.reference_level_band(0.80),
+                         "reference_at_least_0_80")
 
 
 if __name__ == "__main__":

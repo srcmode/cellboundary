@@ -106,10 +106,10 @@ more than the instrument said.
 Exploratory question E1, optimism family. Pairs with a frozen
 optimism family FAIL have a higher material optimism rate than
 pairs with a frozen optimism family PASS, where material optimism
-is the clean contrast in Section 6.3. Transfer performance on all
-eligible donors is compared with transfer performance on verified
-clean donors only. Beating the logistic reference is not the
-outcome. A weak leaked artifact can trail the reference and a
+is the clean contrast in Section 6.3. The estimand is the
+undiluted difference between transfer performance on overlapping
+donors and transfer performance on verified clean donors.
+Beating the logistic reference is not the outcome. A weak leaked artifact can trail the reference and a
 strong clean artifact can beat it, so that contrast measures
 artifact strength against logistic strength with leakage as one
 contributor among several. The clean contrast can still be
@@ -161,16 +161,25 @@ The same artifact may appear with different cohorts and the same
 cohort with several artifacts, so pairs are not fully independent.
 Sampling caps each cohort hash and each artifact hash at two pairs
 in the registry, and the primary analysis set caps each checkpoint
-contract at 12 pairs per group. Checkpoint families will still
-repeat, because only four checkpoint contracts are named. At
-cluster size 3 and intracluster correlation 0.3 the design effect
-is 1.6, and 46 pairs carry the information of about 29 independent
-pairs. Power at 23 per group does not survive clustering that
-strong. Section 8 prespecifies clustering sensitivity analyses
-over intracluster correlations 0, 0.1 and 0.3 and states their
-limits. Fisher p values assume independent pairs and will be too
-small to an unknown degree if clustering is strong. That limit
-stays attached to any claim.
+contract at 6 pairs per group. Checkpoint families will still
+repeat, because only four checkpoint contracts are named. The cap
+matters. At the old cap of 12 pairs from one contract in one
+group, cluster size 12 and intracluster correlation 0.3 give a
+design effect of 4.3, and 23 pairs per group would carry the
+information of about 5 independent pairs per group. At the cap of
+6 the same correlation gives a design effect of 2.5 and about 9
+independent pairs per group, which is still far below 23. A
+cluster bootstrap over four contracts cannot rescue that. The
+claim is therefore scoped to the checkpoint contracts sampled.
+It is not a claim about checkpoint contracts in general, and
+reaching 23 per group under a cap of 6 requires all four
+contracts to contribute to each group. If one contract yields no
+pair in a group, that group cannot fill and the result is a
+feasibility finding under Section 4.5. Section 8 prespecifies
+clustering sensitivity analyses over intracluster correlations
+0, 0.1 and 0.3 and states their limits. Fisher p values assume
+independent pairs and will be too small to an unknown degree if
+clustering is strong. That limit stays attached to any claim.
 
 Planted-defect and synthetic pairs are excluded from all validity
 analyses. They test mechanics, not predictive validity.
@@ -258,15 +267,29 @@ completed half. The registry fixes `evidence_policy` to
 
 The as-found overall verdict, computed before completion, is
 recorded as `as_found_overall` so the as-found UNKNOWN rate can
-still be reported. Completion adds missing evidence only. It does
-not remove or alter evidence already present, so an as-found PASS
-stays PASS and an as-found FAIL stays FAIL. Only UNKNOWN may move.
-The validator rejects a settled verdict that flips during
-completion. The frozen verdict used in analysis is the
-post-completion verdict. The UNKNOWN rate after completion
-estimates usability under a complete evidence attempt. It does not
-estimate what a user sees with as-found records. Both rates are
-reported and neither is substituted for the other.
+still be reported. Completion does not only add missing evidence
+in effect. Source records can turn out worse than the as-found
+record suggested, or better, and the engine has no monotonicity
+property that protects a settled verdict. An as-found PASS can
+become FAIL or UNKNOWN when completion finds an unresolved
+mapping or a weak recorded bound. An as-found FAIL can move when
+completion supplies the measurement basis that was missing.
+Forbidding those flips would either reject honest completions or
+teach analysts to complete evidence in ways that avoid flips,
+which is the selection pressure this protocol exists to prevent.
+Settled verdicts may therefore flip in any direction. Every flip
+is recorded in `verdict_flip_direction`, for example
+`pass_to_fail`, with null when the verdict did not move, and the
+validator checks the recorded direction against the two verdicts.
+The frozen verdict used in analysis is the post-completion
+verdict. Flip counts by direction are reported as a process
+outcome, and a sensitivity analysis repeats the primary contrast
+grouped by as-found verdict. A high flip rate, or flips running
+mostly one way, is reported as a limit on what the frozen verdict
+means. The UNKNOWN rate after completion estimates usability
+under a complete evidence attempt. It does not estimate what a
+user sees with as-found records. Both rates are reported and
+neither is substituted for the other.
 
 ### 4.3 Exclusions
 
@@ -295,8 +318,28 @@ whether to finish. The pooled number does not govern any claim.
 ### 4.5 Target numbers, power and the analysis set
 
 Power below is exact enumeration of the two-sided Fisher exact
-test at alpha 0.05 with equal group sizes. It is not a normal
-approximation.
+test at alpha 0.05 with equal group sizes. The two-sided Fisher
+test in this protocol is the probability-ordering definition.
+Both margins are conditioned on, and the p value is the sum of
+the hypergeometric probabilities of every table with those
+margins whose probability is at most the probability of the
+observed table. Doubling a one-sided p value is a different test
+and is not used. The risk difference interval is Newcombe
+method 10, the square-and-add combination of Wilson score
+intervals with no continuity correction. Both variants are named
+because each test has several standard definitions that give
+different answers on the same table, and two analysts following
+this protocol must reach the same decision region. The frozen
+outcome script implements exactly these variants. Power is not a
+normal approximation.
+
+Fisher's exact test at 23 per group is conservative. Its
+unconditional rejection rate under the null is at most about
+0.026 across common event rates, roughly half the nominal alpha
+of 0.05. That is the price of conditioning on the margins. The
+power table reflects it honestly, but a reader comparing against
+normal approximation power will think the study is larger than
+it is. Barnard's test is not used, for the reason in Section 8.
 
 | Pairs per group | Power at 10% vs 50% | Power at 10% vs 30% |
 | --- | --- | --- |
@@ -323,11 +366,22 @@ and may be zero in a real frame. The event rate will differ by
 operation and is unknown before sampling. This study is therefore
 powered only for a large separation of about 40 percentage points
 in the primary contrast. A smaller true separation will most
-likely land in the inconclusive region in Section 9. At a true
-separation of 20 points, with rates 20% against 50%, about seven
-runs in ten land inconclusive and about three in ten support the
-claim. That outcome licenses no claim that the gates work and no
-claim that they do not.
+likely land in the inconclusive region in Section 9. The region
+probabilities below are exact enumeration of the Section 9
+decision regions at 23 pairs per group, including the PASS unsafe
+rule. At rates of 20% against 50%, a separation of 30 points, the
+result is supported with probability 0.420, not supported with
+probability 0.307 and inconclusive with probability 0.274. Much
+of the not-supported mass is the PASS unsafe rule firing, which
+is the design working as intended at a 20% PASS failure rate. At
+rates of 10% against 30%, a separation of 20 points, the
+probabilities are supported 0.228, not supported 0.069 and
+inconclusive 0.703. At rates of 20% against 40%, also a
+separation of 20 points, they are supported 0.210, not supported
+0.321 and inconclusive 0.470. A 20 point separation therefore
+lands inconclusive about half to seven times in ten depending on
+where the rates sit, and an inconclusive outcome licenses no
+claim that the gates work and no claim that they do not.
 
 Stage 1 sampling continues in hash order until the primary
 analysis set holds 23 clean PASS pairs and 23 degradation-only
@@ -335,7 +389,7 @@ FAIL pairs with measured outcomes, or `max_sampled_pairs` is
 reached, or the frozen frame and quotas are exhausted, whichever
 comes first. The primary analysis set is the first 23 pairs per
 group by global hash order among primary-eligible pairs with
-outcomes, subject to at most 12 pairs per checkpoint contract per
+outcomes, subject to at most 6 pairs per checkpoint contract per
 group and at most two pairs per artifact or cohort hash. One group
 will usually fill first. Pairs sampled after that while waiting
 for the other group are recorded, reported in the flow table, and
@@ -350,6 +404,29 @@ asserts either one differently. UNKNOWN pairs, near-chance and
 too-high reference exclusions, missing outcomes and pairs outside
 the primary population are likewise recorded as they occur, counted
 in the main flow table by verdict, and never capped away.
+
+Replacement sampling has a selection problem that is capped and
+reported, not left to the tipping point analysis alone. A
+degradation-only FAIL pair whose artifact cannot support the
+named operation, for example an artifact compatibility FAIL, may
+have no measurable transfer outcome at all. Such a pair can never
+enter the primary FAIL group, so continued sampling replaces it
+with later pairs and the analysed FAIL group is selected toward
+measurable failures. The count of unmeasurable FAIL pairs could
+grow without bound while the analysed group stays at 23. The
+registry therefore records an `unmeasurable_fail_report` with the
+number of sampled primary FAIL pairs that either have an outcome
+or were excluded as outcome not measurable, the unmeasurable
+count, the unmeasurable rate and a primary result flag. The
+validator recomputes all four from the pairs and rejects a
+registry that asserts them differently. The rate and count are
+reported beside the primary result with the same prominence. If
+the unmeasurable rate exceeds 0.25 of sampled primary FAIL
+pairs, the flag is `selected_inconclusive` and the primary result
+is reported as selected and inconclusive whatever the measured
+pairs show. No supported claim may be made from a FAIL group
+that lost more than a quarter of its sampled pairs to
+unmeasurability.
 
 If the frame, quotas or sampling cap are exhausted before both
 groups reach 23, the result is a feasibility finding. The primary
@@ -376,7 +453,9 @@ For each pair, in this order.
    inspect outcome data or label and prediction agreement.
 3. Record the verdict in the registry with all 13 gates, the three
    family verdicts, checkpoint compatibility, evidence integrity,
-   degradation gate severities and dose band, report hash, and
+   degradation gate severities with the recorded manifest
+   quantities they are recomputed from, dose band, the verdict
+   flip direction under evidence completion, report hash, and
    `recorded_at` with timezone.
 4. Compute the freeze hash with
    `scripts/gate_validity_registry.py hash-verdict`. The freeze
@@ -576,24 +655,41 @@ enough to weaken any supported claim.
 
 Material failure is degradation of at least 0.05.
 
-Material optimism is the clean contrast. It is transfer
+Material optimism is the clean contrast. The estimand is the
+undiluted difference between transfer performance on overlapping
+donors and transfer performance on verified clean donors, where a
+clean donor is verified disjoint from every fit, pretraining and
+selection scope that could leak into the artifact. Transfer
 performance on all eligible donors minus transfer performance on
-verified clean donors only, where a clean donor is verified
-disjoint from every fit, pretraining and selection scope that
-could leak into the artifact. Material optimism is a gap of at
-least 0.05. At least 10 clean donors are required. With fewer, or
-with no clean donor records, the clean contrast fields are null
-and material optimism is null, never false. Missing clean evidence
-is not a negative result. The registry records clean transfer
-performance, clean donor count, overlap donor fraction and the
-gap, and the validator checks their arithmetic. Leakage inflates
-performance on overlapping donors relative to clean donors. It
-does not guarantee beating a logistic reference, so the earlier
-reference contrast is retired as an outcome and kept only as
-descriptive transfer advantage. The clean contrast still compares
-different donors, so donor difficulty can move it without leakage
-and leakage can hide inside an easy clean subset. That is why E1
-is exploratory.
+clean donors is not that estimand. It equals the overlap donor
+fraction times the overlap-minus-clean difference. At an overlap
+fraction of 0.1, a diluted gap of 0.05 would need an undiluted
+difference of 0.50. At an overlap fraction of 0.25 it would need
+0.20. Thresholding the diluted gap would mostly test how much
+overlap there was, not how much leakage inflated performance.
+The registry therefore records the diluted gap, the overlap
+fraction, clean and overlapping transfer performance, and the
+undiluted gap computed as the diluted gap divided by the overlap
+fraction. Material optimism is an undiluted gap of at least 0.05.
+The undiluted gap is estimable only with at least 10 clean
+donors, at least 5 overlapping donors and an overlap fraction of
+at least 0.20. Below that minimum the division amplifies
+donor-difficulty noise past use, so the undiluted gap and
+material optimism are null and the contrast is inconclusive for
+that pair, while the diluted gap and overlap fraction are still
+recorded. With fewer than 10 clean donors, or with no clean donor
+records, the clean contrast fields are null and material
+optimism is null, never false. Missing clean evidence is not a
+negative result. The validator recomputes the diluted gap, the
+overlapping transfer performance and the undiluted gap from the
+recorded means and counts. Leakage inflates performance on
+overlapping donors relative to clean donors. It does not
+guarantee beating a logistic reference, so the earlier reference
+contrast is retired as an outcome and kept only as descriptive
+transfer advantage. The clean contrast still compares different
+donors, so donor difficulty can move it without leakage and
+leakage can hide inside an easy clean subset. That is why E1 is
+exploratory.
 
 Reproducibility failure is derived from a blinded rerun record,
 not asserted as a bare boolean. An analyst who has not seen the
@@ -649,8 +745,18 @@ eligible reference window is where a five point loss can occur
 without transfer collapsing to majority level and without the
 ceiling deciding the answer. Reference level and class count are
 recorded per pair. A descriptive split by reference level below
-0.80 versus at least 0.80 is reported as exploratory. It does not
-change the governing threshold. Sensitivity thresholds at 0.02 and
+0.80 versus at least 0.80 is reported as exploratory. A
+descriptive split by class count is reported beside it, in bands
+of 2 to 4, 5 to 9, 10 to 19 and 20 or more classes. The class
+split is needed because the 0.05 threshold means different things
+at different class counts. Wiping out one label entirely costs
+about 0.50 of macro-F1 with two classes, 0.10 with ten and 0.01
+with a hundred, and the registry allows 2 to 100 classes. A
+material failure in a two class task and a material failure in a
+fifty class task are different biological events pooled into one
+binary outcome. Both splits report counts and rates by primary
+group with no test, and neither changes the governing
+threshold. Sensitivity thresholds at 0.02 and
 0.10 are exploratory only. If conclusions flip across thresholds,
 that fragility is reported. The governing result is always the
 0.05 result in the eligible reference window, with excluded pairs
@@ -686,7 +792,11 @@ Missing or excluded clean PASS pairs count as material failures
 and missing or excluded degradation-only FAIL pairs count as
 successes, then the reverse. If the decision region changes under
 either assignment, the primary result is reported as fragile to
-missingness in the same sentence as the region.
+missingness in the same sentence as the region. The unmeasurable
+FAIL rate from Section 4.5 is reported in the same place. Above
+0.25 the primary result is flagged selected and inconclusive,
+and that flag overrides a supported region on the measured
+pairs.
 
 ## 7. Exploratory and descriptive outcomes
 
@@ -703,8 +813,13 @@ observed rate of the family outcome is reported with a
 Clopper-Pearson exact interval. Continuous degradation by
 degradation family verdict is reported with its distribution.
 Process outcomes are time to complete the evidence attempt,
-exclusion count by reason, and the share of pairs whose verdict
-changed after completion.
+exclusion count by reason, the share of pairs whose verdict
+changed after completion, and the verdict flip counts by
+direction, including settled PASS to FAIL and FAIL to PASS flips.
+Flips are analysed, not treated as protocol violations. The
+primary contrast is repeated grouped by as-found verdict as a
+sensitivity analysis, and any strong asymmetry in flip direction
+is stated beside the primary result.
 
 ## 8. Analysis plan
 
@@ -746,23 +861,30 @@ That sensitivity cannot upgrade or replace the governing result.
 
 Degradation FAIL has a dose. The verdict records a severity in
 (0, 1] for each failing degradation gate, 0 for each passing gate
-and null for each unknown gate, plus a derived dose band. Severity
-is the recorded magnitude of the defect on a common scale. Gene
-vocabulary severity is the fraction of required vocabulary
-missing or unmatched. Input scale severity is 1 for a scale
-mismatch, because the defect is categorical. Truncation severity
-is the larger of the truncated cell fraction and the label flip
-fraction. Batch confounders severity is the recorded confounding
-strength, such as Cramer's V, capped at 1. Stability severity is
-the observed label flip rate, with missing replicate evidence
-recorded as UNKNOWN rather than a dose. Artifact compatibility
-severity is the fraction of the named operation the artifact
-cannot support, with a wholly impossible operation at 1 and its
-missing outcome handled by the tipping point analysis. Label
-rejection severity is the fraction of cohort cells carrying labels
-the artifact cannot reject or support. Dose bands are single gate
-low below 0.5, single gate high at 0.5 or more, and multi gate for
-two or more failing degradation gates. The primary test pools
+and null for each unknown gate, plus a derived dose band.
+Severity is not analyst judgement recorded after the verdict. For
+each failing gate the verdict also records the manifest
+quantities in the table below, in
+`degradation_severity_inputs`, and the validator recomputes the
+severity from them and rejects a severity that does not match.
+Severity inputs are null for passing and unknown gates. A
+fraction input may be null when the manifest does not record that
+quantity, but at least one quantity behind the FAIL must be
+recorded or the severity cannot be checked and validation fails.
+
+| Gate | Recorded quantities | Severity |
+| --- | --- | --- |
+| `gene_vocabulary` | reference coverage fraction, marker coverage fraction, unresolved mapping fraction | Largest of one minus reference coverage, one minus marker coverage and the unresolved mapping fraction, over the quantities recorded |
+| `input_scale` | scale mismatch, true or false | 1 when the documented scales mismatch. The defect is categorical |
+| `truncation` | truncated fraction, label flip fraction, count mass lost fraction, marker genes lost fraction | Largest recorded fraction |
+| `batch_confounders` | Cramer's V, maximum group exclusivity share | Larger recorded value, capped at 1 |
+| `stability` | label flip rate, minimum cosine | Larger of the flip rate and one minus the minimum cosine, over the quantities recorded. Missing replicate evidence is UNKNOWN, not a dose |
+| `artifact_compatibility` | operation supported, true or false | 1 when the recorded artifact kind or shape cannot support the named operation. The defect is categorical, and its missing outcome is handled by the unmeasurable FAIL report and the tipping point analysis |
+| `label_rejection` | rejection supported, true or false, accepted error rate, coverage fraction | 1 when no rejection path is supported. Otherwise the larger of the accepted error rate and one minus the coverage fraction, over the quantities recorded |
+
+Dose bands are single gate low below 0.5, single gate high at
+0.5 or more, and multi gate for two or more failing degradation
+gates. The primary test pools
 degradation FAIL pairs across bands, because the design cannot
 power band-level tests. Material failure rates by dose band and by
 failing gate are reported descriptively, and a dose trend is
@@ -776,25 +898,34 @@ Pairs are analysed by frozen verdict regardless of later
 amendments. Amended pairs are also shown in a sensitivity analysis.
 
 The governing primary analysis is one test. It is the two-sided
-Fisher exact test at alpha 0.05 on material failure by
-degradation-only FAIL versus clean PASS in the primary analysis
-set of Section 4.5, with the risk difference and its Newcombe
-score interval, and each group rate with a Clopper-Pearson exact
-interval. The decision regions in Section 9 are applied to this
-analysis. The tipping point analysis and the interval-crossing
-count are reported with it.
+Fisher exact test, probability-ordering definition, at alpha 0.05
+on material failure by degradation-only FAIL versus clean PASS in
+the primary analysis set of Section 4.5, with the risk difference
+and its Newcombe method 10 interval, and each group rate with a
+Clopper-Pearson exact interval. The decision regions in Section 9
+are applied to this analysis. The tipping point analysis, the
+interval-crossing count, the unmeasurable FAIL count and rate,
+the verdict flip counts by direction, and the descriptive splits
+by reference level and by class count band are reported with it.
+The claim is scoped to the checkpoint contracts sampled, under
+the cap of 6 pairs per contract per group.
 
 The optimism and documentation contrasts are exploratory. Each is
-reported as a two-sided Fisher exact test with risk difference and
-Newcombe interval, labelled exploratory wherever it appears. No
-Holm correction is applied because neither contrast is in a
-confirmatory family, and neither may be quoted as confirmed.
+reported as a two-sided Fisher exact test, probability-ordering
+definition, with risk difference and Newcombe method 10 interval,
+labelled exploratory wherever it appears. Pairs whose undiluted
+clean contrast is not estimable under Section 6.3 are counted and
+reported as inconclusive for the optimism contrast. They are not
+counted as no optimism. No Holm correction is applied because
+neither contrast is in a confirmatory family, and neither may be
+quoted as confirmed.
 
 Everything else is exploratory and labelled exploratory in the
 report itself. That includes continuous degradation, dose bands,
 per-gate contrasts, sensitivity thresholds, the wider family
 population, overflow pairs, Stage 2 pooling, excluding same-analyst
-pairs, reference level splits, and clustering sensitivities.
+pairs, reference level splits, class count splits, as-found
+verdict grouping, and clustering sensitivities.
 Barnard test results are not reported beside Fisher results,
 because reporting both invites quoting the smaller p value.
 
@@ -809,8 +940,9 @@ claim. It does not replace the governing result after the fact.
 
 There are no interim efficacy looks. Feasibility checks after 12
 sampled pairs and every 24 sampled pairs after that may examine
-aggregate UNKNOWN rate, exclusion rate, evidence completion
-burden, clean PASS yield and degradation-only FAIL yield. They may
+aggregate UNKNOWN rate, exclusion rate, unmeasurable FAIL rate,
+verdict flip counts by direction, evidence completion burden,
+clean PASS yield and degradation-only FAIL yield. They may
 not examine failure rates by verdict. The yield check projects
 whether the target is reachable. At each check, the projected
 pairs needed for 23 clean PASS pairs is 23 divided by the observed
@@ -828,7 +960,12 @@ amendment decision is taken then, not after the cap is spent.
 
 Regions are defined on the risk difference, which is the family
 FAIL outcome rate minus the family PASS outcome rate, with its
-Newcombe 95% interval and the two-sided Fisher exact p value.
+Newcombe method 10 95% interval and the two-sided Fisher exact
+p value under the probability-ordering definition. For the
+primary contrast, an unmeasurable FAIL rate above 0.25 overrides
+every region below. The result is reported as selected and
+inconclusive, because the analysed FAIL group no longer
+represents the sampled FAIL pairs.
 The same numeric regions apply to each family contrast. Reachable
 examples at 23 pairs per group are given so each region is known
 to be attainable at the target size before sampling starts.
@@ -842,14 +979,16 @@ a complete evidence attempt, pairs whose only FAILs were in the
 degradation family failed materially at a rate at least 30 points
 higher than clean overall PASS pairs, at the 0.05 threshold, in
 the eligible reference window, for frozen-artifact reuse of the
-kind sampled. Nothing broader is licensed. In particular, no claim
+kind sampled and for the checkpoint contracts sampled. It is not
+a claim about other checkpoint contracts. Nothing broader is
+licensed. In particular, no claim
 is licensed about any single gate, about pairs with contamination
 from other families, or about the optimism and documentation
 families.
 
 Not supported. Any one of the following holds.
 
-- The Newcombe interval upper bound is below 0.15. A practically
+- The Newcombe method 10 interval upper bound is below 0.15. A practically
   useful separation is ruled out. Example at 23 per group. Zero
   failures in both groups give an interval of about minus 0.14 to
   plus 0.14, so this region is reachable at target size. At 15 per
@@ -941,10 +1080,21 @@ Limitations, stated in advance.
 - One reference estimand. Degradation is measured against a
   within-cohort logistic reference. A different reference asks a
   different question and could give a different answer.
-- Material optimism is the clean contrast, and clean and
-  overlapping donors are different donors. Donor difficulty can
-  move the gap without leakage. The optimism contrast is
+- Material optimism is the undiluted clean contrast, and clean
+  and overlapping donors are different donors. Donor difficulty
+  can move the gap without leakage, and dividing by the overlap
+  fraction amplifies that noise, which is why small overlap is
+  inconclusive rather than estimated. The optimism contrast is
   exploratory.
+- The 0.05 materiality threshold pools tasks with 2 to 100
+  classes, where losing one label costs very different amounts
+  of macro-F1. The class count split beside the reference level
+  split keeps that visible. It does not remove it.
+- Replacement sampling selects the analysed FAIL group toward
+  measurable failures. The unmeasurable FAIL rate is reported
+  beside the primary result, and above 0.25 the result is
+  selected and inconclusive. Below that bound some selection
+  remains.
 - Documentation outcome is partly definitional, as stated in
   Section 6.3. The documentation contrast is exploratory.
 - Clean PASS may not exist in the frame at usable yield. No real
@@ -964,8 +1114,11 @@ Limitations, stated in advance.
   Exploratory thresholds bound that arbitrariness. They do not
   remove it.
 - Non-independence of pairs sharing artifacts, cohorts, and
-  checkpoint contracts. Caps and sensitivity analyses limit this.
-  They do not remove it, Fisher p values do not account for it,
+  checkpoint contracts. The contract cap is 6 pairs per group,
+  and the claim is scoped to the contracts sampled. At cluster
+  size 12 and intracluster correlation 0.3 the design effect
+  would be 4.3. Caps and sensitivity analyses limit this. They
+  do not remove it, Fisher p values do not account for it,
   and power does not survive strong clustering.
 - Proof hashes are format checked unless git proof verification
   is run against a supplied repository. Registration proof is
@@ -981,9 +1134,11 @@ Root fields are schema version, protocol identifier, protocol
 hash, materiality threshold fixed at 0.05, evidence policy fixed
 to complete all pairs, registration object, frame object with
 stratum quotas for all 18 strata, sampling plan with the target,
-sampling cap and caps, outcome script object with version, hash
-and freeze time, amendments list with a hash chain, and a
-non-empty pairs list. Unknown root fields are rejected. Duplicate
+sampling cap and caps including the contract cap of 6 per group,
+outcome script object with version, hash and freeze time,
+amendments list with a hash chain, the unmeasurable FAIL report
+recomputed from the pairs, and a non-empty pairs list. Unknown
+root fields are rejected. Duplicate
 JSON keys are rejected at load, so a repeated threshold cannot
 hide behind the last value.
 
@@ -992,16 +1147,18 @@ from the three named operations, task fixed to cell type
 annotation, checkpoint contract from the four named contracts,
 checkpoint family, tissue, artifact hash, cohort hash, global hash
 order rank, stratum rank, evidence completion fixed to true,
-as-found overall verdict, same-analyst flag, exclusion object or
-null, verdict object, and outcome object or null. Unknown pair
+as-found overall verdict, verdict flip direction under evidence
+completion or null, same-analyst flag, exclusion object or null,
+verdict object, and outcome object or null. Unknown pair
 fields are rejected, so an exclusion cannot be hidden in an
 invented field.
 
 Verdict fields are recorded time, overall disposition, evidence
 integrity, checkpoint compatibility, the 13 gates, the three
-family verdicts, degradation severities, dose band, report hash,
-freeze hash, and external freeze proof. Unknown verdict fields are
-rejected.
+family verdicts, degradation severities, the recorded manifest
+quantities each failing severity is recomputed from, dose band,
+report hash, freeze hash, and external freeze proof. Unknown
+verdict fields are rejected.
 
 Outcome fields are measured time, metric fixed to donor-mean
 macro-F1, reference method fixed to the logistic reference, label
@@ -1010,7 +1167,10 @@ true, five folds, donor counts and cell counts inside their floors
 and ceilings, class count, reference performance, transfer
 performance, degradation, degradation interval, donor-level
 reference, transfer and majority values, material failure flag,
-transfer advantage, clean contrast fields, majority baseline,
+transfer advantage, clean contrast fields including the diluted gap,
+overlap fraction, overlapping transfer performance and the
+undiluted gap or null when overlap is too small to estimate it,
+majority baseline,
 near-chance and too-high flags, reproducibility flag with its
 rerun record, outcome script hash and version, verdict freeze
 hash, analysis populations, primary analysis set membership with

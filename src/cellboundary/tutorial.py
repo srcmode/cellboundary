@@ -205,44 +205,90 @@ def run_inspect(cohort: Path, checkpoint: str, out_dir: Path) -> dict | None:
 
 
 # Synthetic manifest pair fallback, for machines without h5py.
+# The clean pair is an invented 1000 cell fixture, sized so the
+# recorded rates have denominators that can certify them.
 # Fixtures are synthetic software fixture checks, not biological
 # evidence. The clean pair earns PASS only because the evidence files
 # exist unchanged under the evidence base.
 
-_EVIDENCE_TEXT = "tutorial fixture evidence\n"
-_GATE_REF = "tutorial-gate-evidence.txt"
-_PRETRAINING_REF = "tutorial-pretraining-evidence.txt"
+# Structured evidence records. The measured values match the
+# invented 1000 cell fixture manifest, so content parsing and
+# cross checks pass on mechanics. That still says nothing
+# biological.
+_EVIDENCE_TEXT = json.dumps({
+    "kind": "gate_evidence",
+    "subject_id": "tutorial-fixture",
+    "measured": {
+        "vocabulary_size": 100,
+        "donor_count": 10,
+        "cell_count": 1000,
+        "label_set": ["A", "B"],
+        "accession_ids": ["FIXTURE-ACC-1"],
+        "checkpoint_sha256": "a" * 64,
+    },
+}, indent=2, sort_keys=True) + "\n"
+_PRETRAINING_EVIDENCE_TEXT = json.dumps({
+    "kind": "pretraining_overlap",
+    "subject_id": "tutorial-fixture",
+    "measured": {
+        "accession_ids": ["FIXTURE-ACC-1"],
+        "overlap_level": "none",
+        "checkpoint_sha256": "a" * 64,
+    },
+}, indent=2, sort_keys=True) + "\n"
+_GATE_REF = "tutorial-gate-evidence.json"
+_PRETRAINING_REF = "tutorial-pretraining-evidence.json"
 _EVIDENCE_SHA = hashlib.sha256(_EVIDENCE_TEXT.encode()).hexdigest()
+_PRETRAINING_SHA = hashlib.sha256(
+    _PRETRAINING_EVIDENCE_TEXT.encode()).hexdigest()
 
 
-def _provenance(ref: str) -> dict:
+def _provenance(ref: str, sha256: str, kind: str, claims: dict) -> dict:
     return {
-        "schema_version": "1.0", "ref": ref, "sha256": _EVIDENCE_SHA,
+        "schema_version": "1.0", "ref": ref, "sha256": sha256,
         "created_at": "2020-01-01T00:00:00Z",
         "source_identity": "tutorial fixture",
         "software_name": "tutorial", "software_version": "1.0",
         "dataset_id": "tutorial-fixture",
         "checkpoint_id": "tutorial-fixture-model",
         "digest_origin": "supplied_by_source",
+        "evidence_id": ref,
+        "kind": kind,
+        "subject_id": "tutorial-fixture",
+        "claims": claims,
+        "field_sources": {"genes.ids": _GATE_REF,
+                          "pretraining_overlap.accessions_checked":
+                          _PRETRAINING_REF},
     }
 
 
 def _complete_manifest() -> dict:
+    """Invented 1000 cell synthetic manifest that can earn PASS.
+
+    Realistic denominators, so the recorded rates can be certified
+    on mechanics. It is still invented. PASS here is synthetic
+    mechanics only, recorded fields only, not biological evidence.
+    PASS also requires the evidence files to exist unchanged under
+    the evidence base.
+    """
     return {
         "schema_version": "1.1",
         "artifact_id": "tutorial-fixture-a",
         "dataset": {"id": "tutorial-fixture", "version": "1",
-                    "organism": "human", "provenance": "tutorial fixture",
+                    "organism": "human",
+                    "provenance": "tutorial fixture",
                     "assay": "scRNA-seq", "chemistry": "3prime",
                     "tissue": "blood", "accession": "FIXTURE-ACC-1",
                     "taxon_id": "NCBITaxon:9606", "genome_build": "GRCh38",
                     "median_genes_per_cell": 2000},
         "cells": {
-            "ids": [f"c{i}" for i in range(1, 13)],
-            "donor_ids": [f"d{i // 2 + 1}" for i in range(12)],
+            "ids": [f"c{i}" for i in range(1, 1001)],
+            "donor_ids": [f"d{i // 100 + 1}" for i in range(1000)],
             "partitions": {
-                "train": {"cell_ids": [f"c{i}" for i in range(1, 7)], "donor_ids": ["d1", "d2", "d3"]},
-                "test": {"cell_ids": [f"c{i}" for i in range(7, 13)], "donor_ids": ["d4", "d5", "d6"]},
+                "train": {"cell_ids": [f"c{i}" for i in range(1, 501)],
+                          "donor_ids": [f"d{i}" for i in range(1, 6)]},
+                "test": {"cell_ids": [f"c{i}" for i in range(501, 1001)],
+                         "donor_ids": [f"d{i}" for i in range(6, 11)]},
             },
             "fit_scope": {name: "train_only" for name in (
                 "preprocessing", "feature_selection", "integration",
@@ -251,45 +297,67 @@ def _complete_manifest() -> dict:
             "donor_identity_namespace": "fixture-donor-namespace",
         },
         "genes": {"namespace": "ensembl", "vocabulary_version": "tutorial-v1",
-                  "ids": ["ENSG1", "ENSG2"], "unresolved_mappings": [],
+                  "ids": [f"ENSG{i}" for i in range(1, 101)],
+                  "unresolved_mappings": [],
                   "panel_provenance": "fixture panel record",
                   "panel_selection_scope": "frozen_external",
-                  "marker_coverage_fraction": 1.0,
-                  "expressed_coverage_fraction": 1.0,
+                  "marker_coverage_fraction": 0.95,
+                  "marker_coverage_numerator": 95,
+                  "marker_coverage_denominator": 100,
+                  "expressed_coverage_fraction": 0.95,
+                  "expressed_coverage_numerator": 950,
+                  "expressed_coverage_denominator": 1000,
                   "min_candidate_coverage_fraction": 0.9,
-                  "min_reference_coverage_fraction": 0.5,
+                  "min_reference_coverage_fraction": 0.8,
+                  "min_marker_coverage_fraction": 0.8,
+                  "min_expressed_coverage_fraction": 0.8,
                   "unmatched_policy": "drop unmatched genes and record count"},
         "labels": {
             "vocabulary": ["A", "B"],
             "definitions": {"A": "fixture A", "B": "fixture B"},
-            "mapping_version": "tutorial-v1", "excluded": [],
+            "mapping_version": "tutorial-v1",
+            "excluded": [],
             "unlisted": [],
             "ontology_ids": {"A": "CL:0000001", "B": "CL:0000002"},
             "annotation_provenance": "fixture marker gating record",
-            "counts": {"A": 6, "B": 6},
-            "rejection": {"supported": True, "method": "fixture threshold",
+            "counts": {"A": 500, "B": 500},
+            "rejection": {"supported": True, "method": "threshold",
                           "threshold": 0.5, "coverage_fraction": 0.95,
-                          "accepted_error_rate": 0.01,
+                          "coverage_numerator": 950,
+                          "coverage_denominator": 1000,
+                          "accepted_error_rate": 9 / 950,
+                          "accepted_error_numerator": 9,
+                          "accepted_error_denominator": 950,
+                          "accepted_error_counts_by_label": {"A": 5, "B": 4},
+                          "accepted_counts_by_label": {"A": 475, "B": 475},
                           "prespecified_max_error_rate": 0.05,
                           "prespecified_min_coverage_fraction": 0.9},
         },
         "preprocessing": {"input_scale": "raw_counts",
                           "steps": ["fixture raw counts"],
                           "parameters": {"normalisation": "none", "feature_selection": "all_genes"}},
-        "model": {"id": "tutorial-fixture-model", "version": "1",
-                  "architecture": "fixture",
-                  "checkpoint_sha256": "a" * 64,
-                  "training_vocabulary": "tutorial-v1",
-                  "input_dimension": 2, "label_vocabulary": ["A", "B"]},
-        "truncation": {"sequence_limit": 10,
+        "model": {
+            "id": "tutorial-fixture-model", "version": "1",
+            "architecture": "fixture",
+            "checkpoint_sha256": "a" * 64,
+            "training_vocabulary": "tutorial-v1",
+            "input_dimension": 2, "label_vocabulary": ["A", "B"],
+        },
+        "truncation": {"sequence_limit": 2048,
                        "rule": "top expressed genes by rank",
-                       "truncated_cells": 0, "total_cells": 12,
-                       "label_flip_cells": 0,
+                       "truncated_cells": 0, "total_cells": 1000,
+                       "label_flip_cells": 0, "excess_genes_median": 0,
                        "measurement_basis": "measured_after_vocabulary_mapping",
                        "prespecified_max_truncated_fraction": 0.05,
                        "prespecified_max_label_flip_fraction": 0.01,
                        "count_mass_lost_fraction": 0.0,
-                       "marker_genes_lost_fraction": 0.0},
+                       "count_mass_lost_numerator": 0,
+                       "count_mass_lost_denominator": 2000000,
+                       "prespecified_max_count_mass_lost_fraction": 0.05,
+                       "marker_genes_lost_fraction": 0.0,
+                       "marker_genes_lost_numerator": 0,
+                       "marker_genes_lost_denominator": 100,
+                       "prespecified_max_marker_genes_lost_fraction": 0.05},
         "pretraining_overlap": {
             "status": "evidence_no_overlap",
             "corpus_name": "fixture corpus", "corpus_version": "1",
@@ -297,29 +365,40 @@ def _complete_manifest() -> dict:
             "cutoff_date": "2020-01-01", "checked_by": "fixture checker",
             "method": "accession list comparison", "overlap_level": "none",
             "evidence_refs": [{"ref": _PRETRAINING_REF,
-                               "sha256": _EVIDENCE_SHA}],
+                               "sha256": _PRETRAINING_SHA}],
         },
-        "batch": {"batch_by_group": {"b1": {"g1": 3, "g2": 3},
-                                     "b2": {"g1": 3, "g2": 3}},
-                  "batch_by_label": {"b1": {"A": 3, "B": 3},
-                                     "b2": {"A": 3, "B": 3}},
-                  "batch_by_donor": {"b1": {"d1": 2, "d2": 2, "d3": 2},
-                                     "b2": {"d4": 2, "d5": 2, "d6": 2}},
+        "batch": {"batch_by_group": {"b1": {"g1": 250, "g2": 250},
+                                     "b2": {"g1": 250, "g2": 250}},
+                  "batch_by_label": {"b1": {"A": 250, "B": 250},
+                                     "b2": {"A": 250, "B": 250}},
+                  "batch_by_donor": {
+                      "b1": {f"d{i}": 100 for i in range(1, 6)},
+                      "b2": {f"d{i}": 100 for i in range(6, 11)}},
                   "batch_field": "batch", "group_field": "group",
                   "claim_scope": "cross_batch"},
         "stability": {"exact_equal": True,
                       "maximum_absolute_difference": 0.0,
+                      "embedding_scale": 1.0,
                       "label_flip_cells": 0, "replicates": 2,
                       "perturbation": "cell_order_permutation",
                       "prespecified_max_flip_rate": 0.01},
-        "artifact": {"kind": "embedding", "shape": [12, 2]},
+        "artifact": {"kind": "embedding", "shape": [1000, 2]},
         "provenance": {"source_refs": ["tutorial-fixture-source"]},
         "evidence_refs": [_GATE_REF],
         "gate_evidence": {name: [_GATE_REF] for name in GATE_NAMES},
-        "evidence_provenance": [_provenance(_GATE_REF),
-                                _provenance(_PRETRAINING_REF)],
+        "evidence_provenance": [
+            _provenance(_GATE_REF, _EVIDENCE_SHA, "gate_evidence",
+                        {"vocabulary_size": 100, "donor_count": 10,
+                         "cell_count": 1000, "label_set": ["A", "B"],
+                         "accession_ids": ["FIXTURE-ACC-1"],
+                         "checkpoint_sha256": "a" * 64}),
+            _provenance(_PRETRAINING_REF, _PRETRAINING_SHA,
+                        "pretraining_overlap",
+                        {"accession_ids": ["FIXTURE-ACC-1"],
+                         "overlap_level": "none",
+                         "checkpoint_sha256": "a" * 64}),
+        ],
     }
-
 
 
 SYNTHETIC_WARNING = (
@@ -365,13 +444,14 @@ def run_synthetic_pair_fixtures(out_dir: Path, inputs=()) -> list[dict]:
     ensure_output_dir(fixture_dir)
     safe_write_text(fixture_dir / _GATE_REF, _EVIDENCE_TEXT, inputs=inputs)
     safe_write_text(
-        fixture_dir / _PRETRAINING_REF, _EVIDENCE_TEXT, inputs=inputs)
+        fixture_dir / _PRETRAINING_REF, _PRETRAINING_EVIDENCE_TEXT,
+        inputs=inputs)
     reports = []
     for name, mutate in (
         ("clean pair", None),
         ("planted donor leakage",
          lambda cand: cand["cells"]["partitions"]["test"]
-         .update(donor_ids=["d1"])),
+         .update(donor_ids=["d1", "d7", "d8", "d9", "d10"])),
     ):
         reference = _complete_manifest()
         candidate = copy.deepcopy(reference)

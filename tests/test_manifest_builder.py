@@ -176,5 +176,103 @@ class ManifestBuilderTests(unittest.TestCase):
         self.assertNotIn("private-batch", json.dumps(redacted))
 
 
+class BuilderGeneCoverageTests(unittest.TestCase):
+    """Coverage counts and bounds supplied to the builder.
+
+    Invented CSV pair, software mechanics only. Without recorded
+    numerators and denominators the gene gate caps at UNKNOWN
+    however good the fractions look. With them, and the recorded
+    bounds, a builder pair can pass the gene gate.
+    """
+
+    def _write_csv(self, path, cell_prefix, donor_start):
+        genes = [f"ENSG{i}" for i in range(1, 101)]
+        lines = [",".join(
+            ["cell_id", "donor_id", "cell_type", "batch", "split"]
+            + genes)]
+        for index in range(1000):
+            lines.append(",".join([
+                f"{cell_prefix}{index + 1}",
+                f"d{donor_start + index // 100}",
+                "A" if index % 2 == 0 else "B",
+                "b1" if index % 2 == 0 else "b2",
+                "train" if index < 500 else "test",
+            ] + ["0"] * len(genes)))
+        path.write_text("\n".join(lines) + "\n")
+
+    def test_builder_pair_can_pass_gene_gate_with_coverage_counts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            ref_path = base / "ref.csv"
+            cand_path = base / "cand.csv"
+            self._write_csv(ref_path, "rc", 1)
+            self._write_csv(cand_path, "cc", 11)
+            mapping = base / "mapping.csv"
+            mapping.write_text(
+                "source_id,target_id\n" + "".join(
+                    f"ENSG{i},ENSG{i}\n" for i in range(1, 101)))
+
+            def options(**overrides):
+                values = dict(
+                    artifact_kind="expression_matrix",
+                    cell_id_column="cell_id", donor_column="donor_id",
+                    label_column="cell_type", batch_column="batch",
+                    partition_column="split", gene_mapping=mapping,
+                    gene_vocabulary_version="fixture-v1",
+                    panel_provenance="fixture panel record",
+                    panel_selection_scope="frozen_external",
+                    marker_coverage_fraction=0.95,
+                    marker_coverage_numerator=95,
+                    marker_coverage_denominator=100,
+                    expressed_coverage_fraction=0.95,
+                    expressed_coverage_numerator=950,
+                    expressed_coverage_denominator=1000,
+                    min_marker_coverage_fraction=0.8,
+                    min_expressed_coverage_fraction=0.8,
+                    min_candidate_coverage_fraction=0.9,
+                    min_reference_coverage_fraction=0.8,
+                    unmatched_policy=(
+                        "drop unmatched genes and record count"),
+                    hash_key=b"fixture-key",
+                )
+                values.update(overrides)
+                return BuilderOptions(**values)
+
+            reference, record = build_manifest(ref_path, options())
+            candidate, _ = build_manifest(cand_path, options())
+            self.assertEqual(validate_manifest(reference), [])
+            self.assertEqual(validate_manifest(candidate), [])
+            self.assertEqual(
+                candidate["genes"]["marker_coverage_numerator"], 95)
+            self.assertEqual(
+                candidate["genes"]["expressed_coverage_denominator"],
+                1000)
+            self.assertNotIn("panel coverage", record["unknown_fields"])
+            report = run_preflight(
+                reference, candidate, operation="cohort_to_cohort")
+            gates = {gate["gate"]: gate["result"]
+                     for gate in report["gates"]}
+            self.assertEqual(gates["gene_vocabulary"], "PASS")
+
+            bare_reference, _ = build_manifest(
+                ref_path, options(
+                    marker_coverage_numerator=None,
+                    marker_coverage_denominator=None,
+                    expressed_coverage_numerator=None,
+                    expressed_coverage_denominator=None))
+            bare_candidate, _ = build_manifest(
+                cand_path, options(
+                    marker_coverage_numerator=None,
+                    marker_coverage_denominator=None,
+                    expressed_coverage_numerator=None,
+                    expressed_coverage_denominator=None))
+            bare = run_preflight(
+                bare_reference, bare_candidate,
+                operation="cohort_to_cohort")
+            bare_gates = {gate["gate"]: gate["result"]
+                          for gate in bare["gates"]}
+            self.assertEqual(bare_gates["gene_vocabulary"], "UNKNOWN")
+
+
 if __name__ == "__main__":
     unittest.main()
