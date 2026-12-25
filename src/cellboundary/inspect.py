@@ -713,8 +713,8 @@ def inspect_cohort(
     # issuance means the content was parsed and bound to these
     # manifests. Supplied files are parsed the same way. In
     # redacted mode a supplied file reference is a pseudonym token
-    # that cannot be looked up, so that evidence caps at
-    # UNVERIFIED at issuance and after write alike.
+    # and set valued bindings are dropped, because raw evidence
+    # values cannot match pseudonyms in the manifests.
     safe_write_bytes(out / "candidate_manifest.json", candidate_bytes, inputs=input_paths)
     safe_write_bytes(out / "checkpoint_contract_manifest.json", reference_bytes, inputs=input_paths)
     reference_measured = manifest_measured_values(reference)
@@ -730,10 +730,31 @@ def inspect_cohort(
             token(Path(supplied).name) if redacted
             else Path(supplied).name)
         if supplied_kind == "checkpoint_vocabulary":
-            bound_claims[supplied_ref] = [
-                reference_measured, candidate_measured]
+            # The vocabulary describes the checkpoint, not the
+            # candidate panel. Binding it to the candidate made
+            # every unmatched candidate gene read as evidence
+            # contradicting the manifest. In redacted mode the
+            # manifest gene set holds pseudonyms the raw vocabulary
+            # file cannot match, so only the vocabulary size binds.
+            vocab_bound = dict(reference_measured)
+            if redacted:
+                vocab_bound.pop("gene_set", None)
+                vocab_bound.pop("label_set", None)
+            bound_claims[supplied_ref] = [vocab_bound]
         elif supplied_kind in ("checkpoint_config", "checkpoint_file"):
-            bound_claims[supplied_ref] = [reference_measured]
+            # A config records total sequence length. The contract
+            # manifest truncation limit records gene tokens, which
+            # is one less where a CLS token shares the sequence.
+            # Binding the config value to the gene token limit made
+            # a correct config read as contradicting the manifest.
+            config_bound = dict(reference_measured)
+            if contract.get("max_sequence_length") is not None:
+                config_bound["sequence_limit"] = int(
+                    contract["max_sequence_length"])
+            if redacted:
+                config_bound.pop("gene_set", None)
+                config_bound.pop("label_set", None)
+            bound_claims[supplied_ref] = [config_bound]
         else:
             bound_claims[supplied_ref] = [
                 reference_measured, candidate_measured]

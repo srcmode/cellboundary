@@ -305,6 +305,7 @@
           "enum": [
             "confirmed_overlap",
             "evidence_no_overlap",
+            "no_pretraining",
             "potential_overlap",
             "unknown"
           ]

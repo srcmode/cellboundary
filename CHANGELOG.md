@@ -16,6 +16,29 @@ them and a matrix run is green.
 
 ### Added
 
+- Pretraining overlap status no_pretraining records a model
+  trained from scratch. There is no pretraining corpus to name,
+  so the gate no longer forces a fabricated corpus identity. It
+  still needs checked accessions covering the dataset, a donor
+  comparison against an empty corpus with zero corpus donors and
+  zero overlapping donors, and hashed evidence. Training donor
+  overlap stays with the donor leakage gate. The builder and both
+  manifest schemas accept the status.
+- Inspect evidence binding no longer reads INVALID on a correct
+  supplied checkpoint vocabulary and config. The vocabulary binds
+  to the checkpoint contract rather than the candidate panel, so
+  unmatched candidate genes are a coverage fact and not evidence
+  contradicting a manifest. A config sequence length binds to the
+  contract total sequence length rather than the gene token limit
+  that excludes the CLS token, and scGPT config fields ntoken and
+  embsize are recognised. In redacted mode set valued bindings
+  are dropped because raw evidence values cannot match pseudonyms
+  in the manifests. The real PBMC3k run against scGPT blood with
+  the supplied vocabulary and config now records evidence
+  integrity VERIFIED in redacted and plain mode, UNKNOWN overall
+  with 1 PASS, 0 FAIL and 12 UNKNOWN gates, 1686 of 1838
+  candidate genes matched and 152 unmatched. Gate validity
+  remains unproven.
 - Reference coverage for checkpoint_to_cohort is descriptive
   only. A checkpoint vocabulary is a dictionary, not an input
   panel, so a normal panel no longer fails for covering a small

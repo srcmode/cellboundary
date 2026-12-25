@@ -496,7 +496,9 @@ _KNOWN_MEASURED_FIELDS = {
 _SET_MEASURED_FIELDS = {"label_set", "accession_ids", "gene_set"}
 _CONFIG_FIELDS = {
     "vocab_size": "vocabulary_size",
+    "ntoken": "vocabulary_size",
     "hidden_size": "embedding_dimension",
+    "embsize": "embedding_dimension",
     "max_position_embeddings": "sequence_limit",
     "n_positions": "sequence_limit",
     "max_seq_len": "sequence_limit",

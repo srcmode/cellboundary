@@ -1411,7 +1411,7 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         "train_only", "reference_only", "frozen_external",
         "not_applicable", "all_cells", "train_and_test",
         "candidate_cohort", "evaluation_donors", "unknown",
-        "confirmed_overlap", "evidence_no_overlap",
+        "confirmed_overlap", "evidence_no_overlap", "no_pretraining",
         "potential_overlap", "none", "same_cells", "same_donor",
         "same_study", "near_duplicate_library",
         "same_consortium_tissue", "measured_after_vocabulary_mapping",
@@ -3243,7 +3243,7 @@ def add_builder_arguments(parser: Any) -> None:
     parser.add_argument("--gene-vocabulary-version")
     parser.add_argument("--label-mapping-version")
     parser.add_argument("--label-definitions", type=Path, help="Optional local JSON object mapping labels to definitions.")
-    parser.add_argument("--pretraining-status", choices=("confirmed_overlap", "evidence_no_overlap", "potential_overlap", "unknown"))
+    parser.add_argument("--pretraining-status", choices=("confirmed_overlap", "evidence_no_overlap", "no_pretraining", "potential_overlap", "unknown"))
     parser.add_argument("--pretraining-evidence", type=Path, help="Local evidence file to hash and reference.")
     parser.add_argument("--assay")
     parser.add_argument("--chemistry")
