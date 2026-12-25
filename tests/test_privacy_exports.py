@@ -447,6 +447,7 @@ class ExportedReportPrivacyTests(unittest.TestCase):
         command = [sys.executable,
                    str(ROOT / "scripts" / "transfer_preflight.py"),
                    "--reference", str(ref_path), "--candidate", str(cand_path),
+                   "--operation", "same_cells",
                    "--json-out", str(self.dir / "report.json"),
                    "--markdown-out", str(self.dir / "report.md"),
                    "--evidence-base", str(self.dir)]

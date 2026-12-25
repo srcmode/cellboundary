@@ -579,7 +579,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     preflight.add_argument("--reference", required=True, type=Path, help="Reference manifest JSON.")
     preflight.add_argument("--candidate", required=True, type=Path, help="Candidate manifest JSON.")
-    preflight.add_argument("--operation", default="same_cells", choices=OPERATIONS, help="Named reuse operation. same_cells, checkpoint_to_cohort or cohort_to_cohort. Legacy direct_embedding_comparison and saved_probability_reuse mean same_cells, bounded_pipeline_comparison means cohort_to_cohort. Default same_cells.")
+    preflight.add_argument("--operation", required=True, choices=OPERATIONS, help="Named reuse operation (required because same_cells, checkpoint_to_cohort and cohort_to_cohort have different gate semantics). Legacy direct_embedding_comparison and saved_probability_reuse mean same_cells, bounded_pipeline_comparison means cohort_to_cohort.")
     preflight.add_argument("--json-out", required=True, type=Path, help="Where to write the JSON report.")
     preflight.add_argument("--markdown-out", required=True, type=Path, help="Where to write the Markdown report.")
     preflight.add_argument("--evidence-base", type=Path, default=Path.cwd(), help="Directory evidence paths are resolved under. Default current directory.")
@@ -591,7 +591,7 @@ def build_parser() -> argparse.ArgumentParser:
     auto.add_argument("--reference", required=True, type=Path, help="Reference h5ad csv npz or parquet file.")
     auto.add_argument("--candidate", required=True, type=Path, help="Candidate h5ad csv npz or parquet file.")
     auto.add_argument("--out-dir", type=Path, default=Path("preflight-out"), help="Output directory. Default preflight-out.")
-    auto.add_argument("--operation", default="cohort_to_cohort", choices=OPERATIONS, help="Named reuse operation. Default cohort_to_cohort. This differs from preflight, which defaults to same_cells.")
+    auto.add_argument("--operation", default="cohort_to_cohort", choices=OPERATIONS, help="Named reuse operation. Default cohort_to_cohort. The lower-level preflight command requires an explicit operation.")
     auto.add_argument("--redacted", action="store_true", help="Write only a redacted report (no unredacted report.json) and pseudonymize gene, label, column name and source identity strings with keyed tokens. Only report.redacted.json and report.redacted.md are the shareable export. Manifests and the build record stay local only pseudonymised detail. Pseudonymization is not anonymization.")
     add_builder_arguments(auto)
 

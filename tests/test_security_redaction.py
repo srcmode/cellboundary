@@ -435,6 +435,7 @@ class ParserCapTests(unittest.TestCase):
                         "preflight",
                         "--reference", str(base / "ref.json"),
                         "--candidate", str(base / "cand.json"),
+                        "--operation", "same_cells",
                         "--json-out", str(base / "report.json"),
                         "--markdown-out", str(base / "report.md"),
                         "--evidence-base", str(base)])

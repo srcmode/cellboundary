@@ -157,6 +157,7 @@ class RandomInputsTests(unittest.TestCase):
         cases = [
             ("preflight", "--reference", str(manifest),
              "--candidate", str(self.dir),
+             "--operation", "same_cells",
              "--json-out", str(self.dir / "out.json"),
              "--markdown-out", str(self.dir / "out.md")),
             ("explain", str(self.dir)),
