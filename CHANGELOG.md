@@ -9,6 +9,14 @@ issues and preregistrations, not here.
 
 ### Added
 
+- Real cohort run record at `docs/real_cohort_run.md`. Current
+  inspect, preflight, explain and verify on the public PBMC3k
+  file gave FAIL on truncation with twelve UNKNOWN gates.
+  Supplying sourced label, genes per cell and organism evidence
+  shrank the missing field list and did not move the verdict.
+  This is a real metadata run, not gate validation and not an
+  external user result.
+
 - `cellboundary explain report.json` (alias `remediation`) groups
   UNKNOWN gates by evidence category and names what is missing,
   why it is not inferred, the exact evidence input needed, and the
