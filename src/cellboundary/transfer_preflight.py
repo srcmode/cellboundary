@@ -895,7 +895,7 @@ def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
             errors.append("labels.rejection.method must be a non empty string")
     if isinstance(manifest.get("pretraining_overlap"), Mapping):
         status = manifest["pretraining_overlap"].get("status")
-        if status is not None and status not in ("confirmed_overlap", "evidence_no_overlap", "potential_overlap", "unknown"):
+        if status is not None and status not in ("confirmed_overlap", "evidence_no_overlap", "no_pretraining", "potential_overlap", "unknown"):
             errors.append("pretraining_overlap.status is not recognised")
         refs = manifest["pretraining_overlap"].get("evidence_refs")
         if isinstance(refs, list) and any(isinstance(x, Mapping) and (set(x) - {"ref", "sha256"} or not str(x.get("ref", "")).strip()) for x in refs):
@@ -3189,14 +3189,26 @@ def _pretraining_gate(ref: Mapping[str, Any], cand: Mapping[str, Any],
         if level == "same_consortium_tissue":
             missing.append(f"{side}.pretraining_overlap.overlap_level_bounded_claim")
             continue
-        if status != "evidence_no_overlap":
+        if status not in ("evidence_no_overlap", "no_pretraining"):
             missing.append(f"{side}.pretraining_overlap.status")
             continue
-        for field in ("corpus_name", "corpus_version",
-                      "corpus_release_id", "corpus_release_date",
-                      "accessions_checked",
-                      "cutoff_date", "checked_by", "method", "overlap_level",
-                      "donor_comparison"):
+        # A model trained from scratch has no pretraining corpus to
+        # name. no_pretraining records that declaration directly
+        # instead of forcing a fabricated corpus identity. It still
+        # needs the checked accession list, a donor comparison
+        # against an empty corpus, and hashed evidence. Training
+        # donor overlap is judged by the donor leakage gate, not
+        # here.
+        required_fields = (
+            ("accessions_checked", "cutoff_date", "checked_by",
+             "method", "overlap_level", "donor_comparison")
+            if status == "no_pretraining" else
+            ("corpus_name", "corpus_version",
+             "corpus_release_id", "corpus_release_date",
+             "accessions_checked",
+             "cutoff_date", "checked_by", "method", "overlap_level",
+             "donor_comparison"))
+        for field in required_fields:
             if _missing(item.get(field)):
                 missing.append(f"{side}.pretraining_overlap.{field}")
         if level is not None and level != "none":
@@ -3257,11 +3269,13 @@ def _pretraining_gate(ref: Mapping[str, Any], cand: Mapping[str, Any],
         # Corpus identity must resolve to a named release, not a
         # short placeholder string. These specificity floors are
         # judgement calls. They do not prove the corpus is real.
-        for field in ("corpus_name", "checked_by"):
+        for field in (("checked_by",) if status == "no_pretraining"
+                      else ("corpus_name", "checked_by")):
             value = item.get(field)
             if not _missing(value) and len(str(value).strip()) < 4:
                 missing.append(f"{side}.pretraining_overlap.{field}_identified")
-        for field in ("corpus_version", "corpus_release_id"):
+        for field in (() if status == "no_pretraining"
+                      else ("corpus_version", "corpus_release_id")):
             value = item.get(field)
             if not _missing(value) and not any(
                     char.isdigit() for char in str(value)):
@@ -3295,7 +3309,12 @@ def _pretraining_gate(ref: Mapping[str, Any], cand: Mapping[str, Any],
                 missing.append(
                     f"{side}.pretraining_overlap.donor_comparison."
                     "candidate_donors_checked_covers_cohort")
-            if not _is_int(corpus_donors) or corpus_donors <= 0:
+            if status == "no_pretraining":
+                if not _is_int(corpus_donors) or corpus_donors != 0:
+                    missing.append(
+                        f"{side}.pretraining_overlap.donor_comparison."
+                        "corpus_donors_checked_zero")
+            elif not _is_int(corpus_donors) or corpus_donors <= 0:
                 missing.append(
                     f"{side}.pretraining_overlap.donor_comparison."
                     "corpus_donors_checked")

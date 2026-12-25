@@ -28,7 +28,7 @@ from cellboundary.embedding import (
 from cellboundary.evidence_integrity import (
     MAX_EVIDENCE_ITEMS, _values_match, assess_evidence,
     json_element_cap_exceeded, make_provenance_record,
-    manifest_measured_values)
+    manifest_measured_values, verify_report_evidence)
 from cellboundary.inspect import inspect_cohort
 from cellboundary.manifest_builder import (
     BuilderOptions, ManifestBuildError, _H5Metadata, build_manifest,
@@ -402,9 +402,12 @@ class Hdf5StorageTests(unittest.TestCase):
             if after:
                 self.assertNotEqual(after.get("status"), "VERIFIED")
 
-    def test_inspect_redacted_supplied_file_not_verified(self):
-        # A token reference in a redacted bundle
-        # cannot be looked up, so it must not claim VERIFIED.
+    def test_inspect_redacted_supplied_file_verifies_by_digest(self):
+        # A token reference in a redacted bundle resolves by the
+        # recorded digest among files in the evidence directory the
+        # caller supplied. It verifies only while that file is
+        # present. Without the supplied file in the evidence base
+        # the same item caps at UNVERIFIED, never VERIFIED.
         with tempfile.TemporaryDirectory() as tmp:
             cohort = Path(tmp) / "cohort.h5ad"
             write_cohort(cohort)
@@ -415,9 +418,18 @@ class Hdf5StorageTests(unittest.TestCase):
             report, record, _ = inspect_cohort(
                 cohort, "scgpt-blood", out, checkpoint_vocab=vocab,
                 redacted=True)
-            for item in report["evidence_integrity"]["items"]:
-                if item["ref"].startswith("redacted_"):
-                    self.assertNotEqual(item["status"], "VERIFIED")
+            supplied = [
+                item for item in report["evidence_integrity"]["items"]
+                if item["ref"].startswith("redacted_")]
+            self.assertTrue(supplied)
+            self.assertEqual(supplied[0]["status"], "VERIFIED")
+            without_file = verify_report_evidence(report, [out])
+            capped = [
+                item for item in without_file["items"]
+                if item["ref"].startswith("redacted_")]
+            self.assertTrue(capped)
+            self.assertEqual(capped[0]["status"], "UNVERIFIED")
+            self.assertNotEqual(without_file["status"], "VERIFIED")
 
 
 @unittest.skipIf(h5py is None, "h5py optional dependency not installed")
