@@ -12,7 +12,7 @@
       "invalid_for_namespace_count": 0,
       "namespace": "symbol",
       "namespace_recorded": "symbol",
-      "normalized_genes_sha256": "redacted_e2c43eeb78313fa11a737ad3f25d7285",
+      "normalized_genes_sha256": "redacted_30bb3c18f544ab211b0a1c8350824c16",
       "special_tokens": 0,
       "unique_genes": 1838,
       "unique_normalized_genes": 1838
@@ -76,7 +76,7 @@
             "invalid_for_namespace_count": 0,
             "namespace": "symbol",
             "namespace_recorded": "symbol",
-            "normalized_genes_sha256": "redacted_e2c43eeb78313fa11a737ad3f25d7285",
+            "normalized_genes_sha256": "redacted_30bb3c18f544ab211b0a1c8350824c16",
             "special_tokens": 0,
             "unique_genes": 1838,
             "unique_normalized_genes": 1838
@@ -240,6 +240,7 @@
       }
     ],
     "comparison_basis": "observed_checkpoint_metadata",
+    "compatible_scope": "COMPATIBLE covers recorded metadata only. It is not proof that the checkpoint and cohort are biologically compatible.",
     "corrective_actions": [
       "Supply the local checkpoint vocabulary file for exact overlap.",
       "Supply the vocabulary version and file digest from the checkpoint source.",
@@ -284,6 +285,7 @@
     "weights_loaded": false
   },
   "evidence_integrity": {
+    "compatible_scope": "COMPATIBLE covers recorded metadata only. It is not proof that the checkpoint and cohort are biologically compatible.",
     "corrective_actions": [],
     "counts": {
       "INVALID": 0,
@@ -295,61 +297,108 @@
     "independently_verified": true,
     "items": [
       {
+        "content_check": {
+          "cross_checked_fields": [
+            "cell_count",
+            "gene_set",
+            "sequence_limit",
+            "total_cells",
+            "truncated_cells",
+            "vocabulary_size"
+          ],
+          "kind": "manifest",
+          "measured_fields": [
+            "cell_count",
+            "gene_set",
+            "sequence_limit",
+            "total_cells",
+            "truncated_cells",
+            "vocabulary_size"
+          ],
+          "parsed": true,
+          "subject_matches": null
+        },
         "corrective_actions": [],
-        "expected_sha256": "9b3ad7670389d2c5e9087a5077ae66ada8622d3c5c227a82f967b20e5376d4f7",
+        "expected_sha256": "c0d27c4fec22a20c7a1ec6bdfb483d86493776ebd4ca66cd7b62f1ab35da1ce7",
         "missing_provenance_fields": [],
-        "observed_sha256": "9b3ad7670389d2c5e9087a5077ae66ada8622d3c5c227a82f967b20e5376d4f7",
+        "observed_sha256": "c0d27c4fec22a20c7a1ec6bdfb483d86493776ebd4ca66cd7b62f1ab35da1ce7",
         "provenance": {
           "checkpoint_id": "scgpt-blood",
-          "created_at": "2026-12-25T05:05:41.971225Z",
-          "dataset_id": "local-cohort:redacted_8687a27bbf69ed2f4a35f3c4aff3acdc",
+          "created_at": "2026-12-25T12:45:35.542097Z",
+          "dataset_id": "local-cohort:redacted_207c61c2d608bafd0e4098038fb20dcb",
           "digest_origin": "computed_by_framework",
+          "evidence_id": "candidate_manifest.json",
+          "kind": "manifest",
           "ref": "candidate_manifest.json",
           "schema_version": "1.0",
-          "sha256": "9b3ad7670389d2c5e9087a5077ae66ada8622d3c5c227a82f967b20e5376d4f7",
+          "sha256": "c0d27c4fec22a20c7a1ec6bdfb483d86493776ebd4ca66cd7b62f1ab35da1ce7",
           "software_name": "cellboundary.inspect",
           "software_version": "1.1",
           "source_identity": "cellboundary inspect metadata only"
         },
         "reason_codes": [
-          "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES"
+          "DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES",
+          "EVIDENCE_CONTENT_PARSED_AND_CROSS_CHECKED"
         ],
         "ref": "candidate_manifest.json",
         "status": "VERIFIED",
         "verification_basis": "independent_recomputation"
       },
       {
+        "content_check": {
+          "cross_checked_fields": [
+            "checkpoint_id",
+            "checkpoint_sha256",
+            "embedding_dimension",
+            "sequence_limit"
+          ],
+          "kind": "manifest",
+          "measured_fields": [
+            "checkpoint_id",
+            "checkpoint_sha256",
+            "embedding_dimension",
+            "sequence_limit"
+          ],
+          "parsed": true,
+          "subject_matches": null
+        },
         "corrective_actions": [],
-        "expected_sha256": "b073cbe8e8440bead4c626352b019dfc150f15b97ed518ed9eed6d03473cddd8",
+        "expected_sha256": "034afe2dbd3b3b87b5f7c9c8a1ba91b1197024ea3669c50b0128f2612a1e9fea",
         "missing_provenance_fields": [],
-        "observed_sha256": "b073cbe8e8440bead4c626352b019dfc150f15b97ed518ed9eed6d03473cddd8",
+        "observed_sha256": "034afe2dbd3b3b87b5f7c9c8a1ba91b1197024ea3669c50b0128f2612a1e9fea",
         "provenance": {
           "checkpoint_id": "scgpt-blood",
-          "created_at": "2026-12-25T05:05:41.971225Z",
-          "dataset_id": "local-cohort:redacted_8687a27bbf69ed2f4a35f3c4aff3acdc",
+          "created_at": "2026-12-25T12:45:35.542097Z",
+          "dataset_id": "local-cohort:redacted_207c61c2d608bafd0e4098038fb20dcb",
           "digest_origin": "computed_by_framework",
+          "evidence_id": "checkpoint_contract_manifest.json",
+          "kind": "manifest",
           "ref": "checkpoint_contract_manifest.json",
           "schema_version": "1.0",
-          "sha256": "b073cbe8e8440bead4c626352b019dfc150f15b97ed518ed9eed6d03473cddd8",
+          "sha256": "034afe2dbd3b3b87b5f7c9c8a1ba91b1197024ea3669c50b0128f2612a1e9fea",
           "software_name": "cellboundary.inspect",
           "software_version": "1.1",
           "source_identity": "cellboundary inspect metadata only"
         },
         "reason_codes": [
-          "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES"
+          "DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES",
+          "EVIDENCE_CONTENT_PARSED_AND_CROSS_CHECKED"
         ],
         "ref": "checkpoint_contract_manifest.json",
         "status": "VERIFIED",
         "verification_basis": "independent_recomputation"
       }
     ],
+    "pass_scope": "PASS covers the recorded fields only. It is not biological safety, it does not prove the gates predict transfer failure, and gate validity is unproven.",
     "reason_codes": [
-      "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES"
+      "DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES",
+      "EVIDENCE_CONTENT_PARSED_AND_CROSS_CHECKED"
     ],
     "schema_version": "1.0",
     "self_reported": false,
     "status": "VERIFIED",
-    "verification_basis": "independent_recomputation"
+    "verification_basis": "independent_recomputation",
+    "verified_scope": "VERIFIED means the evidence files present locally match the recorded hashes, their parsed measured values match the recorded claims, and, where a manifest binding was supplied at issuance, the measured values match that manifest. Evidence that measures nothing the manifest records does not verify. The report itself is unsigned unless a trusted digest supplied out of band matches it."
   },
   "framework": {
     "name": "cellboundary.transfer_preflight",
@@ -386,6 +435,7 @@
         "candidate.dataset.chemistry",
         "candidate.dataset.genome_build",
         "candidate.dataset.id",
+        "candidate.dataset.median_genes_per_cell_basis",
         "candidate.dataset.organism",
         "candidate.dataset.provenance",
         "candidate.dataset.taxon_id",
@@ -442,6 +492,7 @@
       ],
       "critical": true,
       "details": {
+        "candidate_blank_ids": 0,
         "operation_kind": "checkpoint_to_cohort"
       },
       "evidence_refs": [
@@ -579,8 +630,15 @@
       ],
       "gate": "truncation",
       "missing_information": [
+        "candidate.truncation.count_mass_lost_fraction",
+        "candidate.truncation.excess_genes_median",
+        "candidate.truncation.excess_genes_p95",
         "candidate.truncation.label_flip_cells",
-        "candidate.truncation.measured_after_vocabulary_mapping"
+        "candidate.truncation.marker_genes_lost_fraction",
+        "candidate.truncation.measured_after_vocabulary_mapping",
+        "candidate.truncation.truncated_counts_by_batch",
+        "candidate.truncation.truncated_counts_by_donor",
+        "candidate.truncation.truncated_counts_by_label"
       ],
       "reason_codes": [
         "CRITICAL_INFORMATION_MISSING",
@@ -640,6 +698,9 @@
         "Record whether rejection or abstention is supported and the method used, or state that novel and unsupported states are forced into known classes."
       ],
       "critical": true,
+      "details": {
+        "operation_kind": "checkpoint_to_cohort"
+      },
       "evidence_refs": [
         "candidate_manifest.json",
         "checkpoint_contract_manifest.json"
@@ -653,7 +714,7 @@
         ]
       },
       "findings": [
-        "Rejection behaviour cannot be established from a method name. Measured coverage and accepted error against recorded bounds with materiality floors are required."
+        "Rejection behaviour cannot be established from a method name. Measured coverage and accepted error with denominators against recorded bounds with materiality floors are required."
       ],
       "gate": "label_rejection",
       "missing_information": [
@@ -770,6 +831,7 @@
         "candidate.batch.batch_by_donor",
         "candidate.batch.batch_by_group",
         "candidate.batch.batch_by_label",
+        "candidate.batch.batch_by_label_by_group",
         "candidate.batch.batch_field",
         "candidate.batch.claim_scope",
         "candidate.batch.group_field"
@@ -851,10 +913,10 @@
       "result": "PASS"
     }
   ],
-  "generated_at": "2026-12-25T05:05:41.971225Z",
+  "generated_at": "2026-12-25T12:45:35.542097Z",
   "identities": {
     "candidate": {
-      "artifact_id": "redacted_61bf4ad874fc3e406bd6a4c2923e99c1",
+      "artifact_id": "redacted_dc2922a0c70d5517833685d7ed04354c",
       "checkpoint_id": null,
       "checkpoint_sha256": null,
       "checkpoint_version": null,
@@ -875,10 +937,10 @@
     }
   },
   "inputs": {
-    "candidate_artifact_id": "redacted_61bf4ad874fc3e406bd6a4c2923e99c1",
+    "candidate_artifact_id": "redacted_dc2922a0c70d5517833685d7ed04354c",
     "input_hashes": {
-      "candidate_manifest": "9b3ad7670389d2c5e9087a5077ae66ada8622d3c5c227a82f967b20e5376d4f7",
-      "reference_manifest": "b073cbe8e8440bead4c626352b019dfc150f15b97ed518ed9eed6d03473cddd8"
+      "candidate_manifest": "c0d27c4fec22a20c7a1ec6bdfb483d86493776ebd4ca66cd7b62f1ab35da1ce7",
+      "reference_manifest": "034afe2dbd3b3b87b5f7c9c8a1ba91b1197024ea3669c50b0128f2612a1e9fea"
     },
     "reference_artifact_id": "scgpt-blood-contract"
   },
@@ -886,6 +948,7 @@
     "candidate.batch.batch_by_donor",
     "candidate.batch.batch_by_group",
     "candidate.batch.batch_by_label",
+    "candidate.batch.batch_by_label_by_group",
     "candidate.batch.batch_field",
     "candidate.batch.claim_scope",
     "candidate.batch.group_field",
@@ -897,6 +960,7 @@
     "candidate.dataset.chemistry",
     "candidate.dataset.genome_build",
     "candidate.dataset.id",
+    "candidate.dataset.median_genes_per_cell_basis",
     "candidate.dataset.organism",
     "candidate.dataset.provenance",
     "candidate.dataset.taxon_id",
@@ -918,8 +982,15 @@
     "candidate.preprocessing.steps",
     "candidate.pretraining_overlap.status",
     "candidate.stability",
+    "candidate.truncation.count_mass_lost_fraction",
+    "candidate.truncation.excess_genes_median",
+    "candidate.truncation.excess_genes_p95",
     "candidate.truncation.label_flip_cells",
+    "candidate.truncation.marker_genes_lost_fraction",
     "candidate.truncation.measured_after_vocabulary_mapping",
+    "candidate.truncation.truncated_counts_by_batch",
+    "candidate.truncation.truncated_counts_by_donor",
+    "candidate.truncation.truncated_counts_by_label",
     "reference.dataset.genome_build",
     "reference.dataset.taxon_id",
     "reference.genes.ids",
@@ -938,10 +1009,11 @@
     "CHECKPOINT_UNKNOWN",
     "CHECKPOINT_VERSION_UNESTABLISHED",
     "CRITICAL_INFORMATION_MISSING",
-    "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES",
+    "DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES",
     "DONOR_LEAKAGE_UNKNOWN",
     "DUPLICATE_CHECK_INCOMPLETE",
     "EMBEDDING_DIMENSION_UNESTABLISHED",
+    "EVIDENCE_CONTENT_PARSED_AND_CROSS_CHECKED",
     "GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION",
     "GENE_VOCABULARY_UNKNOWN",
     "INPUT_SCALE_UNKNOWN",
@@ -1043,7 +1115,7 @@
       "PASS": 1,
       "UNKNOWN": 12
     },
-    "generated_at": "2026-12-25T05:05:41.971225Z",
+    "generated_at": "2026-12-25T12:45:35.542097Z",
     "migration": {
       "current_report_schema_version": "1.3",
       "legacy_report_schema_versions_supported": [
@@ -1061,6 +1133,7 @@
       "candidate.batch.batch_by_donor",
       "candidate.batch.batch_by_group",
       "candidate.batch.batch_by_label",
+      "candidate.batch.batch_by_label_by_group",
       "candidate.batch.batch_field",
       "candidate.batch.claim_scope",
       "candidate.batch.group_field",
@@ -1072,6 +1145,7 @@
       "candidate.dataset.chemistry",
       "candidate.dataset.genome_build",
       "candidate.dataset.id",
+      "candidate.dataset.median_genes_per_cell_basis",
       "candidate.dataset.organism",
       "candidate.dataset.provenance",
       "candidate.dataset.taxon_id",
@@ -1093,8 +1167,15 @@
       "candidate.preprocessing.steps",
       "candidate.pretraining_overlap.status",
       "candidate.stability",
+      "candidate.truncation.count_mass_lost_fraction",
+      "candidate.truncation.excess_genes_median",
+      "candidate.truncation.excess_genes_p95",
       "candidate.truncation.label_flip_cells",
+      "candidate.truncation.marker_genes_lost_fraction",
       "candidate.truncation.measured_after_vocabulary_mapping",
+      "candidate.truncation.truncated_counts_by_batch",
+      "candidate.truncation.truncated_counts_by_donor",
+      "candidate.truncation.truncated_counts_by_label",
       "checkpoint.candidate.input_scale",
       "checkpoint.candidate.preprocessing_steps",
       "checkpoint.checkpoint_vocabulary_list",
@@ -1121,10 +1202,11 @@
       "CHECKPOINT_UNKNOWN",
       "CHECKPOINT_VERSION_UNESTABLISHED",
       "CRITICAL_INFORMATION_MISSING",
-      "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES",
+      "DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES",
       "DONOR_LEAKAGE_UNKNOWN",
       "DUPLICATE_CHECK_INCOMPLETE",
       "EMBEDDING_DIMENSION_UNESTABLISHED",
+      "EVIDENCE_CONTENT_PARSED_AND_CROSS_CHECKED",
       "GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION",
       "GENE_VOCABULARY_UNKNOWN",
       "INPUT_SCALE_UNKNOWN",
@@ -1157,12 +1239,12 @@
     "engine_version": "1.3",
     "foundation_inference_run": false,
     "framework_version": "1.3",
-    "generated_at": "2026-12-25T05:05:41.971225Z",
+    "generated_at": "2026-12-25T12:45:35.542097Z",
     "network_used": false,
     "schema_version": "1.3",
     "status": "PARTIALLY_REPRODUCIBLE"
   },
-  "run_id": "f5f295d8af96608855f94ec3ac2e5891c008be3b660c2e3e4ea9bda3e33fcf82",
+  "run_id": "a9c6184ca80095c9031a9d0fd49e6987cb381c9d1bc30fe27cc7cd004d4d0111",
   "schema_version": "1.3",
   "warnings": [
     "Overall disposition does not conceal individual FAIL or UNKNOWN gates.",

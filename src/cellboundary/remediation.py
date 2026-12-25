@@ -437,6 +437,60 @@ def owner_summary(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [counts[owner] for owner in OWNER_ORDER if owner in counts]
 
 
+SOURCE_RECORD_LABELS = {
+    "dataset": "dataset record",
+    "cells": "cell and donor record",
+    "genes": "gene vocabulary record",
+    "labels": "label record",
+    "batch": "batch table",
+    "preprocessing": "preprocessing record",
+    "truncation": "truncation measurement",
+    "model": "checkpoint identity record",
+    "pretraining_overlap": "pretraining overlap record",
+    "stability": "stability evidence",
+    "artifact": "artifact record",
+}
+
+
+def source_records(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Missing fields grouped by the source record that supplies them.
+
+    Forty four flat field names read as forty four jobs. In practice
+    one dataset record, one label record and one batch table supply
+    most of them. Grouping by record shows the real work queue
+    without dropping or renaming any field. Counts count each field
+    once per record.
+    """
+    grouped: dict[str, dict[str, Any]] = {}
+    for item in items:
+        for entry in item["owners"]:
+            for field in entry["missing"]:
+                parts = field.split(".")
+                side = parts[0] if parts else "candidate"
+                section = parts[1] if len(parts) > 1 else parts[0]
+                label = SOURCE_RECORD_LABELS.get(
+                    section, section.replace("_", " ") + " record")
+                key = f"{side}.{section}"
+                record = grouped.setdefault(key, {
+                    "record": key,
+                    "label": f"{side} {label}",
+                    "owner": entry["owner"],
+                    "fields": [],
+                    "gates": [],
+                })
+                if field not in record["fields"]:
+                    record["fields"].append(field)
+                if item["gate"] not in record["gates"]:
+                    record["gates"].append(item["gate"])
+    records = sorted(
+        grouped.values(),
+        key=lambda record: (-len(record["fields"]), record["record"]))
+    for record in records:
+        record["fields"].sort()
+        record["field_count"] = len(record["fields"])
+    return records
+
+
 def _clean_text(value: Any) -> str | None:
     if isinstance(value, str) and value.strip():
         return value.strip()
@@ -1016,6 +1070,7 @@ def render_remediation(report: Mapping[str, Any],
                 invalid_disposition_records(report),
             "unknown_blocks_pass": True,
             "unknown_owners": owner_summary(items),
+            "source_records": source_records(items),
             "remediation": items,
         }, indent=2, sort_keys=True) + "\n"
     markdown = fmt == "markdown"
@@ -1079,6 +1134,16 @@ def render_remediation(report: Mapping[str, Any],
         "The three actions to do first are ranked in the immediate "
         "decision at the top of this output. The full queue below "
         "is grouped by evidence type. It is not a second ranking.")
+    lines.append("")
+    lines.append("Source records to supply, largest first. One "
+                 "record supplies every field under it, so the field "
+                 "count is not the job count.")
+    for record in source_records(items):
+        lines.append(
+            f"- {esc(record['label'])}: "
+            f"{record['field_count']} field(s), blocks "
+            f"{', '.join(esc(gate) for gate in record['gates'])}. "
+            f"Owner: {esc(record['owner'])}.")
     lines.append("")
     if not verbose and not markdown:
         # Default text explain is the working queue, not the full

@@ -16,6 +16,26 @@ them and a matrix run is green.
 
 ### Added
 
+- Inspect refuses column assignments that cannot carry the claimed
+  role. One obs column cannot be donor, batch and partition at
+  once, and a known per cell count column cannot be recorded as
+  donor, label, batch or partition. Both patterns earned gate
+  credit on a real cohort before this change.
+- Explain groups missing fields by the source record that supplies
+  them, largest first, in text, markdown and JSON. The field count
+  is no longer presented as the job count.
+- Inspect accepts a holder pseudonym key file of at least 32
+  bytes. Redacted tokens then match across runs made with the same
+  key. The key is never written to outputs and the record states
+  that the bundle is cross run linkable. Without a key file tokens
+  stay random per run.
+- The PBMC3k sample report was regenerated from the checksum
+  verified public file with the current engine. It now records 44
+  candidate side missing fields. The shipped sample said 35.
+- A gate validity preparation record freezes that real verdict and
+  its report hash, and states the registration steps still owed.
+  The protocol remains prepared, not registered, and gate validity
+  remains unproven.
 - Redacted manifests and reports no longer carry supplied free
   text in fields that should hold known values, crafted reports
   cannot inject markup or terminal escapes into the markdown

@@ -133,6 +133,57 @@ class InspectTests(unittest.TestCase):
                 get_checkpoint("scgpt-blood")["preprocessing_steps"],
             )
 
+    def test_one_column_cannot_carry_two_roles(self):
+        # Observed on a real cohort. One cluster column named as
+        # donor, batch and partition earned gate credit. Refuse.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cohort.h5ad"
+            write_cohort(path)
+            with self.assertRaises(Exception) as caught:
+                inspect_cohort(
+                    path, "scgpt-blood", Path(tmp) / "out",
+                    donor_column="cell_type", batch_column="cell_type",
+                    partition_column="cell_type")
+            self.assertIn("two roles", str(caught.exception))
+
+    def test_count_column_cannot_be_label_or_donor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cohort.h5ad"
+            write_cohort(path)
+            for kwargs in ({"label_column": "n_genes_by_counts"},
+                           {"donor_column": "total_counts"}):
+                with self.assertRaises(Exception) as caught:
+                    inspect_cohort(
+                        path, "scgpt-blood", Path(tmp) / "out", **kwargs)
+                self.assertIn("count column", str(caught.exception))
+
+    def test_holder_key_makes_redacted_tokens_match_across_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cohort.h5ad"
+            write_cohort(path)
+            key = Path(tmp) / "holder.key"
+            key.write_bytes(b"k" * 32)
+            records = []
+            for name in ("one", "two"):
+                _, record, out = inspect_cohort(
+                    path, "scgpt-blood", Path(tmp) / name,
+                    redacted=True, pseudonym_key_file=key)
+                records.append(record)
+                combined = "".join(
+                    (out / item).read_text() for item in
+                    ("candidate_manifest.json", "inspect_record.json",
+                     "report.json", "report.md"))
+                self.assertNotIn("k" * 32, combined)
+            self.assertEqual(records[0]["detected_columns"],
+                             records[1]["detected_columns"])
+            self.assertTrue(records[0]["redaction"]["cross_run_linkable"])
+            short = Path(tmp) / "short.key"
+            short.write_bytes(b"short")
+            with self.assertRaises(Exception):
+                inspect_cohort(
+                    path, "scgpt-blood", Path(tmp) / "three",
+                    redacted=True, pseudonym_key_file=short)
+
     def test_cli_and_script_exit_codes(self):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as tmp:
