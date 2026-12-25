@@ -53,7 +53,7 @@ n_genes as detected genes column and Homo sapiens as organism.
   matched genes meet the checkpoint thresholds, which are
   operational judgement and not validated constants. Without
   the dropping declaration the same run is also UNKNOWN overall
-  with the same gate counts, and the gene gate additionally
+  with the same gate counts, and the gene gate also
   names the missing unmatched policy.
 - Two semantic defects were found and fixed in this change.
   Redaction tokenised the organism, so a human cohort failed

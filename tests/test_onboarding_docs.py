@@ -215,7 +215,7 @@ class PositioningTest(unittest.TestCase):
             "client side\nscientist accepting a contested CRO deliverable",
             "independent reuse audit",
             "docs/reuse_audit.md",
-            "2,500 dollars as a\ntest ask",
+            "2,500 dollars as a\nfirst price",
             "no customers, no revenue and no paid pilot yet",
             "PASS is never sold",
             "not a cryptographic signature, not a certification",
@@ -248,14 +248,14 @@ class PositioningTest(unittest.TestCase):
         self.assertNotIn("Biotech platform promotion", text)
         self.assertIn("not the pilot buyer", text)
 
-    def test_reuse_audit_is_one_buyable_pilot_for_one_buyer(self):
+    def test_reuse_audit_pilot_scope(self):
         text = read("docs/reuse_audit.md")
         for phrase in (
             "client side\nscientist who must accept a contested CRO "
             "deliverable",
             "one artifact, one cohort and one named operation",
             "fixed fee is 2,500 dollars",
-            "test ask, not\nmarket evidence",
+            "first price, not\nmarket evidence",
             "no customers, no revenue and no paid\npilot yet",
             "10 working days from complete inputs",
             "clock pauses while waiting for records",

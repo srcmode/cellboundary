@@ -229,11 +229,11 @@ buyer, and the distinction matters.
 
 The possible paid use, still untested, has one buyer. A client side
 scientist accepting a contested CRO deliverable that reuses a saved
-artifact on a new cohort. The buyable pilot for that buyer is one
+artifact on a new cohort. The fixed fee pilot for that buyer is one
 fixed scope [independent reuse audit](docs/reuse_audit.md). One
 artifact, one cohort, one operation, a report, the explain output
 and a written disposition, for a fixed fee of 2,500 dollars as a
-test ask. It has no customers, no revenue and no paid pilot yet.
+first price. It has no customers, no revenue and no paid pilot yet.
 
 Independent there means the auditor is not the producer, is not
 paid by the producer, and is not paid more for a PASS. Signed means
