@@ -24,6 +24,28 @@ pip install "cellboundary[h5ad]"  # inspect an h5ad cohort
 Until that publication exists and is verified, treat any PyPI,
 Bioconda, or scverse listing claim as not yet real.
 
+## Compatibility, stated exactly
+
+Declared, locally tested and CI-verified are three different
+claims. They are kept separate here so none borrows strength
+from another.
+
+| Combination | State |
+| --- | --- |
+| Python 3.11 or newer, core install | Declared in `requires-python`. A floor, not a test result |
+| Ubuntu, Python 3.12, science stack | CI-verified. The one active CI job |
+| Ubuntu, Python 3.12, core wheel, h5ad, parquet | Tested locally on 2026-12-25 in clean virtual environments. Not CI-verified |
+| Ubuntu and macOS, Python 3.11 and 3.13, core | Unverified. Prepared in docs/workflows, not active |
+| macOS, any Python | Unverified. No macOS run exists |
+| Windows, any Python | Not claimed and not tested |
+
+The prepared matrix workflow in docs/workflows covers the
+unverified rows. It proves nothing until the repository owner
+copies it into .github/workflows and a run passes. The date of
+that first green matrix run belongs here when it exists. It is
+blank today because no such run exists. Only then do the
+Python 3.11 and 3.13 classifiers return to pyproject.toml.
+
 ## Extras
 
 | Extra | Adds | Needed for |

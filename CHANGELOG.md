@@ -16,6 +16,16 @@ them and a matrix run is green.
 
 ### Added
 
+- The prepared wider CI workflow pointed its parquet job at a
+  test module renamed in the plain wording pass, so that job
+  would have failed on collection when first activated. It now
+  names the current module, and a release readiness test checks
+  every test name in the prepared workflow against the tree and
+  requires the optional stack import assertions. Installation
+  docs and the release checklist now separate declared, locally
+  tested, CI-verified and unverified combinations, with the
+  first green matrix run left blank until it exists. The wider
+  workflow is still not active.
 - Distribution tests no longer skip when the ambient setuptools
   predates the licence metadata floor. They build with the pinned
   setuptools and wheel from `requirements-dev.txt` in a throwaway

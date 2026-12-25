@@ -13,6 +13,7 @@ rules, while the docs must still say no PyPI package has been
 published yet. Standard library only.
 """
 
+import ast
 import re
 import tomllib
 import unittest
@@ -112,6 +113,43 @@ class WorkflowSafetyTest(unittest.TestCase):
         self.assertIn("docs/workflows/publish.yml", checklist)
         self.assertIn("no CI matrix is claimed", checklist)
         self.assertIn("No PyPI package exists yet", checklist)
+
+    def test_prepared_ci_names_real_tests(self):
+        # A renamed test module once left the prepared parquet job
+        # pointing at a module that no longer exists. That job
+        # would have failed on collection the first time the owner
+        # activated it. Every tests.* name in the prepared
+        # workflow must resolve to a real module, class and
+        # method in this tree. Parsed, not imported, so optional
+        # stacks are not needed here.
+        ci = (ROOT / "docs" / "workflows" / "ci.yml").read_text()
+        names = sorted(set(re.findall(
+            r"tests\.([a-z0-9_]+)(?:\.([A-Za-z0-9_]+))?"
+            r"(?:\.([a-z0-9_]+))?", ci)))
+        self.assertTrue(names)
+        for module, class_name, method in names:
+            path = ROOT / "tests" / f"{module}.py"
+            self.assertTrue(path.exists(), f"tests.{module}")
+            if not class_name:
+                continue
+            tree = ast.parse(path.read_text())
+            classes = {node.name: node for node in tree.body
+                       if isinstance(node, ast.ClassDef)}
+            self.assertIn(class_name, classes,
+                          f"tests.{module}.{class_name}")
+            if method:
+                methods = {node.name for node in classes[class_name].body
+                           if isinstance(node, ast.FunctionDef)}
+                self.assertIn(method, methods,
+                              f"tests.{module}.{class_name}.{method}")
+        # Optional jobs must assert their imports, or a missing
+        # dependency turns their tests into skips and the job
+        # passes with nothing proven.
+        for needle in ("import h5py, numpy",
+                       "import h5py, numpy, pyarrow",
+                       "import h5py, matplotlib, numpy, pandas, "
+                       "scipy, setuptools, sklearn"):
+            self.assertIn(needle, ci)
 
     def test_release_checklist_names_owner_setup(self):
         text = (ROOT / "docs" / "release_checklist.md").read_text()
