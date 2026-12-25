@@ -1,6 +1,6 @@
 # CellBoundary Transfer Preflight
 
-Transfer Preflight checks whether saved biological AI artifacts are compatible for a named reuse operation. It can build manifests automatically from local artifact metadata, or read existing versioned JSON manifests and recorded evidence. It does not run foundation models, train models, normalize data, contact external services, use telemetry or produce a trust score.
+Transfer Preflight checks whether saved computational biology artifacts are compatible for a named reuse operation. It can build manifests automatically from local artifact metadata, or read existing versioned JSON manifests and recorded evidence. It does not run foundation models, train models, normalize data, contact external services, use telemetry or produce a trust score.
 
 ## Inspect one cohort against a known checkpoint
 

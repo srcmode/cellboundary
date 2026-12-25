@@ -60,9 +60,9 @@ about:
   home: https://github.com/srcmode/cellboundary
   license: MIT
   license_file: LICENSE
-  summary: Metadata only preflight checks before reusing biological AI artifacts on a new cohort
+  summary: Metadata-only preflight checks before reusing computational biology artifacts on a new cohort
   description: |
-    CellBoundary checks whether a saved single cell AI artifact
+    CellBoundary checks whether a saved single-cell computational artifact
     can be reused on a new cohort before the comparison is run.
     It reads recorded metadata and evidence only, never
     expression values, and returns PASS, FAIL or UNKNOWN across
@@ -94,8 +94,8 @@ it is submitted and no earlier.
 
 Name. CellBoundary.
 
-One line description. Metadata only preflight checks before
-reusing a saved single cell AI artifact on a new cohort,
+One line description. Metadata-only preflight checks before
+reusing a saved single-cell computational artifact on a new cohort,
 returning PASS, FAIL or UNKNOWN with the missing evidence
 named.
 

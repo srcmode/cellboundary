@@ -2,7 +2,7 @@
 
 ## Central question
 
-Where and why do biological AI predictions become unreliable under context
+Where and why do computational biology predictions become unreliable under context
 shift, and can the structure of that failure be measured before deployment?
 
 CB-001 to CB-003 measured how confidence relates to disagreement with

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cellboundary"
 version = "0.1.0"
-description = "Metadata only preflight checks before reusing biological AI artifacts on a new cohort"
+description = "Metadata-only preflight checks before reusing computational biology artifacts on a new cohort"
 keywords = ["single-cell", "foundation-models", "data-leakage", "reproducibility", "validation"]
 readme = "README.md"
 authors = [{name = "srcmode"}]

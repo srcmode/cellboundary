@@ -211,7 +211,7 @@ class PositioningTest(unittest.TestCase):
             "transfer readiness and evidence gate for single",
             "Four checkpoint",
             "contracts are built in, two scGPT and two Geneformer",
-            "wider\nbiomedical AI or omics coverage is not claimed",
+            "wider\nbiomedical or omics coverage is not claimed",
             "client side\nscientist accepting a contested CRO deliverable",
             "independent reuse audit",
             "docs/reuse_audit.md",
@@ -230,7 +230,7 @@ class PositioningTest(unittest.TestCase):
         ):
             self.assertIn(phrase, readme)
         # The broad headline claim is gone. Coverage is single cell.
-        self.assertNotIn("evidence gate for\nbiomedical AI", readme)
+        self.assertNotIn("evidence gate for\nbiomedical", readme)
         self.assertNotIn("no published price", readme)
 
     def test_use_cases_one_buyer_no_invented_outcome(self):

@@ -1,4 +1,4 @@
-"""Conservative transfer preflight for saved biological AI artifacts.
+"""Conservative transfer preflight for saved computational biology artifacts.
 
 The engine inspects manifests and recorded evidence only. It never runs a
 foundation model, never fills missing facts, and never emits a trust score.

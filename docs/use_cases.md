@@ -63,4 +63,4 @@ baseline, does not resolve missing provenance by inference, does
 not establish absence of pretraining overlap without evidence
 and does not replace expert scientific review. Coverage today is
 single cell, with four built in checkpoint contracts. Wider
-biomedical AI or omics coverage is not claimed.
+biomedical or omics coverage is not claimed.

@@ -36,7 +36,7 @@ shown that these verdicts predict transfer failure on real
 pairs, and this release does not claim otherwise.
 
 Four checkpoint contracts are built in, two scGPT and two
-Geneformer. Wider biomedical AI or omics coverage is not
+Geneformer. Wider biomedical or omics coverage is not
 claimed. Inspecting a cohort against a built in contract will
 usually end UNKNOWN or FAIL today, because reference side and
 pretraining evidence often does not exist in the cohort file.

@@ -8,7 +8,7 @@ new cohort, and what evidence supports that decision?
 CellBoundary is a transfer readiness and evidence gate for single
 cell artifacts. That is the coverage today. Four checkpoint
 contracts are built in, two scGPT and two Geneformer, and wider
-biomedical AI or omics coverage is not claimed. It checks a saved
+biomedical or omics coverage is not claimed. It checks a saved
 model, embedding, classifier or cohort artifact against a new
 cohort before downstream analysis spends time on an unsupported
 comparison. It builds the manifests for you from artifact metadata.
