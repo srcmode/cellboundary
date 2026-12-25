@@ -17,6 +17,9 @@ using CellBoundary does not require reading the research record first.
   behaviour only. It is not biological proof.
 - [PBMC3k pilot inspect report](../samples/inspect_report.md), output format only, not gate validation, what a report
   looks like before you run anything.
+- [Real cohort run](real_cohort_run.md), current inspect, preflight,
+  explain and verify on the public PBMC3k file, FAIL on truncation
+  with twelve UNKNOWN gates, and what supplied evidence changed.
 - [Main README](../README.md#start-here), quickstart, the thirteen
   gates, checkpoint registry, and the sparse checkout that skips the
   experiment archive.
