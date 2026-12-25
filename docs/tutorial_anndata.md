@@ -8,6 +8,8 @@ The question this answers: *can I reuse this saved checkpoint or
 artifact on my new cohort, and what evidence is missing before I
 should?* The answer comes back as 13 gates, each PASS, FAIL or
 UNKNOWN. UNKNOWN means the proof is not there. It is not a soft pass.
+UNKNOWN is the work queue. It tells you exactly what evidence
+must be supplied before the artifact can be approved for reuse.
 
 ## 1. Install
 
@@ -16,8 +18,14 @@ git clone --depth 1 --filter=blob:none --sparse \
   https://github.com/srcmode/cellboundary.git
 cd cellboundary
 git sparse-checkout set src docs samples schemas tests scripts configs
-pip install ".[h5ad]"
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install ".[h5ad]"
 ```
+
+New here? Run the five minute first run in the README before this
+tutorial. It proves the install with the synthetic validation kit
+and needs no cohort. This tutorial is the next step after that.
 
 The `h5ad` extra adds h5py, which is how inspect reads h5ad metadata.
 AnnData itself is optional: if your cohort already exists as an

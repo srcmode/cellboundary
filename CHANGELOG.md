@@ -9,6 +9,20 @@ issues and preregistrations, not here.
 
 ### Added
 
+- Commercial positioning in the README and synthetic use case
+  examples at `docs/use_cases.md` for CRO, biotech platform and
+  biobank or atlas workflows. Examples are labelled synthetic. No
+  customer, user, revenue or market claim is made. UNKNOWN is
+  explained as the work queue, and `explain` now adds a compact
+  highest priority action list with decision risk and resolution
+  source per gate. UNKNOWN semantics are unchanged.
+
+- Five minute first run in the README. Light checkout, virtual
+  environment, core install with no third party dependencies, then
+  the synthetic validation kit ending in the recorded 10/10 line.
+  The result is labelled software mechanics only, with tutorial,
+  own cohort and CI as the three next steps. Installation,
+  tutorial and external validation docs now follow the same order.
 - Real cohort run record at `docs/real_cohort_run.md`. Current
   inspect, preflight, explain and verify on the public PBMC3k
   file gave FAIL on truncation with twelve UNKNOWN gates.

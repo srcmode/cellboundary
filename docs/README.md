@@ -8,6 +8,9 @@ using CellBoundary does not require reading the research record first.
 - [Installation](installation.md), extras, pinned requirements, and
   building distributions. The core install has no third-party
   dependencies.
+- [Use cases](use_cases.md), synthetic worked examples for a CRO
+  deliverable, a biotech platform promotion gate, and a biobank or
+  atlas handoff. Examples only, no organization is claimed as a user.
 - [Transfer Preflight guide](transfer_preflight/guide.md), the full
   guide to comparing two saved artifacts.
 - [AnnData tutorial](tutorial_anndata.md), inspect a cohort and read

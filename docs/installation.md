@@ -93,12 +93,25 @@ python3 -c "from setuptools import setup; setup()" sdist --dist-dir dist
 
 ## Checking an install
 
+The fastest proof is the validation kit. It needs only the core
+install and finishes in seconds.
+
+```bash
+python3 scripts/external_validation_kit.py --out-dir first-run-out
+```
+
+A good run ends with `Synthetic planted fixtures matched expected: 10/10`
+and exit code 0. Those fixtures are synthetic software checks. They
+prove the install and gate behaviour on your machine, not any
+biological claim. The full first run, with the three next steps
+after it, is in the README five minute first run section.
+
 ```bash
 cellboundary --help
 cellboundary inspect --help
 cellboundary explain report.json
 ```
 
-Both work on a core install. Actually inspecting an h5ad cohort needs the
+All three work on a core install. Actually inspecting an h5ad cohort needs the
 `h5ad` extra, because reading h5ad metadata needs h5py. Inspect fails
 with a clear message when h5py is missing rather than guessing.

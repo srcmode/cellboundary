@@ -22,6 +22,8 @@ explicitly. Cell and donor identifiers are hashed. The command writes
 `inspect_record.json`, `report.json`, `report.md`, and
 `evidence_integrity.json`, then exits 0 for PASS, 10 for FAIL, or 11
 for UNKNOWN.
+UNKNOWN is the work queue. It tells you exactly what evidence
+must be supplied before the artifact can be approved for reuse.
 
 Built in contracts are `scgpt-blood`, `scgpt-human`,
 `geneformer-v1-10m`, and `geneformer-v2-104m`. Registry fields are

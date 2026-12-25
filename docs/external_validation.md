@@ -40,13 +40,19 @@ strings from a real cohort.
    extra.
 
    ```bash
-   git clone https://github.com/srcmode/cellboundary.git
+   git clone --depth 1 --filter=blob:none --sparse \
+     https://github.com/srcmode/cellboundary.git
    cd cellboundary
+   git sparse-checkout set src docs samples schemas tests scripts configs
    python3 -m venv .venv
    . .venv/bin/activate
-   python3 -m pip install ".[h5ad]"
+   python3 -m pip install .
    cellboundary --help
    ```
+
+   That core install has no third party dependencies. It is all the
+   planted kit needs. Add the h5ad extra in step 3 only if you run
+   your own cohort.
 2. Run the planted-defect kit:
 
    ```bash
@@ -54,11 +60,18 @@ strings from a real cohort.
      --out-dir external-validation-out
    ```
 
-   Ten synthetic manifest fixture pairs carry known expected outcomes. Matching them is not biological proof: one
+   A good run ends with
+   `Synthetic planted fixtures matched expected: 10/10` and exit
+   code 0. Ten synthetic manifest fixture pairs carry known expected outcomes. Matching them is not biological proof: one
    clean PASS, seven single-gate FAILs, missing genes (UNKNOWN), and
    tampered evidence (UNKNOWN, because overall PASS requires VERIFIED
    evidence).
-3. If you have a cohort, run the kit again with it:
+3. If you have a cohort, install the h5ad extra and run the kit
+   again with it:
+
+   ```bash
+   python3 -m pip install ".[h5ad]"
+   ```
 
    ```bash
    python3 scripts/external_validation_kit.py \
