@@ -88,11 +88,32 @@ MAX_MARKER_GENES_LOST_FRACTION_CAP = 0.05
 MAX_STABILITY_FLIP_RATE_CAP = 0.05
 MAX_REJECTION_ERROR_RATE_CAP = 0.05
 MIN_REJECTION_COVERAGE_FLOOR = 0.8
-# Half the checkpoint vocabulary missing cannot support PASS. The
-# floor is 0.8, in line with the marker and expressed floors. It is a
-# judgement call, not a validated constant.
+# Reference coverage floor for cohort_to_cohort only, where both
+# sides are comparable measured panels and a candidate covering a
+# small share of the reference panel has lost reference biology.
+# The floor is 0.8, in line with the marker and expressed floors.
+# It is an operational judgement, not a validated constant.
 MIN_REFERENCE_COVERAGE_FLOOR = 0.8
 MIN_CANDIDATE_COVERAGE_FLOOR = 0.9
+# Checkpoint vocabulary coverage thresholds. A checkpoint
+# vocabulary is a dictionary of genes the model can tokenise, not
+# an input panel a cohort is expected to reproduce. Downstream
+# use keeps the genes common to cohort and vocabulary, then
+# usually subsets further, so reference coverage is descriptive
+# only for checkpoint_to_cohort and never fails or blocks PASS on
+# its own. What governs is how much of the candidate panel the
+# vocabulary covers, how many genes match in absolute terms, a
+# verified namespace, and a declared policy that unmatched genes
+# are dropped. Candidate coverage at or above 0.90 with at least
+# 1000 matched genes can pass. Candidate coverage from 0.50 to
+# 0.90, fewer than 1000 matched genes, or no declared dropping
+# policy is UNKNOWN. No matched genes, or candidate coverage
+# below 0.50 on a declared panel, FAILs. These thresholds are
+# operational judgement. No cohort outcome data in this project
+# validates them.
+CHECKPOINT_CANDIDATE_COVERAGE_PASS = 0.9
+CHECKPOINT_CANDIDATE_COVERAGE_FAIL = 0.5
+CHECKPOINT_MIN_MATCHED_GENES = 1000
 MIN_MARKER_COVERAGE_FLOOR = 0.8
 MIN_EXPRESSED_COVERAGE_FLOOR = 0.8
 MAX_UNRESOLVED_MAPPING_FRACTION_CAP = 0.05
@@ -526,6 +547,26 @@ def _check_min_bound(side: str, label: str, measured: float | None,
         lower = _wilson_interval(counts[0], counts[1])[0]
         if lower < limit:
             missing.append(bound_path + "_sample_uncertainty")
+
+
+def _unmatched_declared_dropped(policy: Any) -> bool:
+    """True when the recorded unmatched policy declares dropping.
+
+    Plain wording only. A policy that keeps, zero fills or imputes
+    unmatched genes is declared handling, but it is not the
+    dropping behaviour checkpoint vocabularies apply to genes
+    they cannot tokenise, so it does not support PASS here.
+    """
+    if not isinstance(policy, str):
+        return False
+    text = " ".join(policy.casefold().split())
+    if any(phrase in text for phrase in (
+            "do not drop", "not dropped", "never drop", "keep",
+            "zero fill", "zero-fill", "imput")):
+        return False
+    return any(word in text for word in (
+        "drop", "exclud", "remov", "ignor", "not tokenis",
+        "not tokeniz", "discard"))
 
 
 def _subgroup_harm(side: str, label: str, breakdown: Mapping[str, Any],
@@ -1327,7 +1368,16 @@ def _joint_harm_fractions(ref: Mapping[str, Any], cand: Mapping[str, Any],
         unresolved = _get(manifest, "genes.unresolved_mappings")
         gene_ids = _get(manifest, "genes.ids")
         if isinstance(unresolved, list) and unresolved:
-            unique = len(set(map(str, unresolved)))
+            entries = set(map(str, unresolved))
+            if kind == "checkpoint_to_cohort" and side == "candidate":
+                # In panel unresolved entries are the unmatched
+                # panel genes, governed by candidate coverage.
+                # Counting them again here would judge the same
+                # dropped genes twice.
+                panel = (set(map(str, gene_ids))
+                         if isinstance(gene_ids, list) else set())
+                entries = entries - panel
+            unique = len(entries)
             denominator = unique + (
                 len(set(gene_ids)) if isinstance(gene_ids, list) else 0)
             if denominator:
@@ -1648,12 +1698,19 @@ def _gene_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sam
                 findings.append("Gene identifiers match as a set but feature order differs for a same cells comparison.")
         else:
             # A subset panel is normal. What must be measured is
-            # coverage against a recorded bound with a materiality
-            # floor, panel provenance, and what happens to unmatched
-            # genes. The denominator that matters for a frozen
-            # checkpoint is the checkpoint vocabulary, so reference
-            # coverage is judged under both cohort operations.
-            # Candidate coverage alone rewards a smaller panel.
+            # coverage, panel provenance, and what happens to
+            # unmatched genes. The two cohort operations differ.
+            # For cohort_to_cohort both sides are comparable
+            # measured panels, so reference coverage and candidate
+            # coverage both govern against recorded bounds with
+            # materiality floors. For checkpoint_to_cohort the
+            # reference is a checkpoint vocabulary, a dictionary
+            # rather than an input panel, so reference coverage
+            # is descriptive only. Candidate coverage, absolute
+            # matched gene count, namespace and the unmatched
+            # policy govern instead. Candidate coverage alone
+            # would reward a smaller panel, which is why the
+            # absolute matched count is also required.
             if not matched:
                 findings.append("No candidate genes are present in the reference vocabulary.")
             for side in _sides(kind):
@@ -1702,22 +1759,78 @@ def _gene_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sam
                         f"candidate.genes.{bound_field}",
                         findings, missing, counts=counts,
                         uncertainty=True)
-            _check_min_bound(
-                "candidate", "reference vocabulary coverage",
-                details["reference_coverage_fraction"],
-                _get(cand, "genes.min_reference_coverage_fraction"),
-                MIN_REFERENCE_COVERAGE_FLOOR,
-                "candidate.genes.min_reference_coverage_fraction",
-                findings, missing)
-            _check_min_bound(
-                "candidate", "candidate panel coverage",
-                details["candidate_coverage_fraction"],
-                _get(cand, "genes.min_candidate_coverage_fraction"),
-                MIN_CANDIDATE_COVERAGE_FLOOR,
-                "candidate.genes.min_candidate_coverage_fraction",
-                findings, missing)
-            if details["missing_from_reference"] and _missing(_get(cand, "genes.unmatched_policy")):
-                missing.append("candidate.genes.unmatched_policy")
+            if kind == "checkpoint_to_cohort":
+                details["reference_coverage_role"] = "descriptive_only"
+                # An explicitly recorded reference coverage bound
+                # is a user requirement and is honoured as one.
+                # Inspect does not set it by default, because a
+                # normal panel cannot cover a full checkpoint
+                # vocabulary and a default floor would fail
+                # ordinary reuse by construction.
+                user_reference_bound = _get(
+                    cand, "genes.min_reference_coverage_fraction")
+                if _is_number(user_reference_bound):
+                    details["reference_coverage_user_requirement"] = (
+                        user_reference_bound)
+                    if (details["reference_coverage_fraction"] is not None
+                            and details["reference_coverage_fraction"]
+                            < user_reference_bound):
+                        findings.append(
+                            "candidate measured reference vocabulary "
+                            f"coverage {details['reference_coverage_fraction']:.4f} "
+                            "is below the recorded user requirement "
+                            f"{user_reference_bound}. Reference coverage "
+                            "is descriptive for a checkpoint vocabulary "
+                            "unless a requirement like this is recorded.")
+                candidate_coverage = details["candidate_coverage_fraction"]
+                if candidate_coverage is not None and matched:
+                    if candidate_coverage < CHECKPOINT_CANDIDATE_COVERAGE_FAIL:
+                        findings.append(
+                            "candidate measured candidate panel coverage "
+                            f"{candidate_coverage:.4f} is below "
+                            f"{CHECKPOINT_CANDIDATE_COVERAGE_FAIL}. Most of "
+                            "the declared panel is outside the checkpoint "
+                            "vocabulary.")
+                    elif candidate_coverage < CHECKPOINT_CANDIDATE_COVERAGE_PASS:
+                        missing.append(
+                            "candidate.genes.candidate_coverage_at_least_0.90")
+                user_candidate_bound = _get(
+                    cand, "genes.min_candidate_coverage_fraction")
+                if (_is_number(user_candidate_bound)
+                        and candidate_coverage is not None
+                        and candidate_coverage < user_candidate_bound):
+                    findings.append(
+                        "candidate measured candidate panel coverage "
+                        f"{candidate_coverage:.4f} is below the recorded "
+                        f"bound {user_candidate_bound}.")
+                if 0 < len(matched) < CHECKPOINT_MIN_MATCHED_GENES:
+                    missing.append(
+                        "candidate.genes.matched_genes_at_least_1000")
+                if details["missing_from_reference"]:
+                    policy = _get(cand, "genes.unmatched_policy")
+                    if _missing(policy):
+                        missing.append("candidate.genes.unmatched_policy")
+                    elif not _unmatched_declared_dropped(policy):
+                        missing.append(
+                            "candidate.genes.unmatched_policy_declared_dropped")
+            else:
+                details["reference_coverage_role"] = "governing"
+                _check_min_bound(
+                    "candidate", "reference vocabulary coverage",
+                    details["reference_coverage_fraction"],
+                    _get(cand, "genes.min_reference_coverage_fraction"),
+                    MIN_REFERENCE_COVERAGE_FLOOR,
+                    "candidate.genes.min_reference_coverage_fraction",
+                    findings, missing)
+                _check_min_bound(
+                    "candidate", "candidate panel coverage",
+                    details["candidate_coverage_fraction"],
+                    _get(cand, "genes.min_candidate_coverage_fraction"),
+                    MIN_CANDIDATE_COVERAGE_FLOOR,
+                    "candidate.genes.min_candidate_coverage_fraction",
+                    findings, missing)
+                if details["missing_from_reference"] and _missing(_get(cand, "genes.unmatched_policy")):
+                    missing.append("candidate.genes.unmatched_policy")
     # Denominators are bound to their recorded universes on every
     # side and operation. A coverage numerator counts genes present
     # in the recorded panel, so it cannot exceed the panel. A
@@ -1771,9 +1884,25 @@ def _gene_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sam
             # biology was dropped. The unresolved fraction is.
             # Duplicate entries are one attempted mapping, not many,
             # so the list is deduplicated before counting.
-            unresolved = len(set(map(str, value)))
+            unresolved_entries = set(map(str, value))
             gene_ids = _get(manifest, "genes.ids")
-            denominator = unresolved + (len(set(gene_ids)) if isinstance(gene_ids, list) else 0)
+            panel = set(map(str, gene_ids)) if isinstance(gene_ids, list) else set()
+            if kind == "checkpoint_to_cohort" and side == "candidate":
+                # Unresolved entries that sit in the candidate
+                # panel are the unmatched panel genes. Candidate
+                # coverage, absolute matched count and the
+                # declared dropping policy govern those, so they
+                # are not counted again here. That double count
+                # failed a panel at 0.9173 candidate coverage on
+                # an unresolved cap written for a different
+                # operation. Unresolved entries outside the panel
+                # are attempted mappings beyond the declared
+                # panel and keep the cap and absolute count.
+                in_panel = unresolved_entries & panel
+                details["candidate_unresolved_in_panel"] = len(in_panel)
+                unresolved_entries = unresolved_entries - panel
+            unresolved = len(unresolved_entries)
+            denominator = unresolved + len(panel)
             fraction = unresolved / denominator if denominator else 1.0
             details[f"{side}_unresolved_mapping_fraction"] = fraction
             details[f"{side}_unresolved_mappings"] = unresolved
@@ -1796,11 +1925,22 @@ def _gene_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sam
     if missing:
         return _gate("gene_vocabulary", "UNKNOWN", ["Gene identity, panel provenance or measured coverage evidence is incomplete. A subset panel alone is not a failure."], _refs(ref, cand), missing,
                      ["Record namespace, vocabulary version, panel provenance and recorded coverage bound from source evidence."], details)
-    finding = (
-        "Gene namespace, vocabulary version, identifiers and order match on recorded evidence."
-        if kind == "same_cells" else
-        "Measured gene, marker and expressed coverage meet the recorded bounds and materiality floors. A subset panel and feature order difference are normal for the named operation."
-    )
+    if kind == "same_cells":
+        finding = ("Gene namespace, vocabulary version, identifiers and "
+                   "order match on recorded evidence.")
+    elif kind == "checkpoint_to_cohort":
+        finding = ("Candidate panel coverage, absolute matched gene "
+                   "count, namespace and declared unmatched dropping "
+                   "meet the checkpoint thresholds, and marker and "
+                   "expressed coverage meet their recorded bounds. "
+                   "Reference vocabulary coverage is reported as a "
+                   "descriptive value only, because the checkpoint "
+                   "vocabulary is a dictionary, not an input panel.")
+    else:
+        finding = ("Measured gene, marker and expressed coverage meet "
+                   "the recorded bounds and materiality floors. A "
+                   "subset panel and feature order difference are "
+                   "normal for the named operation.")
     return _gate("gene_vocabulary", "PASS", [finding], _refs(ref, cand), details=details)
 
 

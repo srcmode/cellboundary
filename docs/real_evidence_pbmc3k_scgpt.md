@@ -31,13 +31,30 @@ n_genes as detected genes column and Homo sapiens as organism.
   152 candidate genes are outside the checkpoint vocabulary.
 - Candidate panel coverage 0.9173. Reference vocabulary coverage
   0.0461, because a 1,838 gene panel cannot cover a 36,571 gene
-  vocabulary. The gene vocabulary gate fails on the reference
-  coverage floor. Whether that floor is the right semantics for a
-  checkpoint operation is an owner scientific decision. It was not
-  changed here.
-- Overall FAIL, exit 10, with 10 UNKNOWN gates. Candidate side
-  missing fields fell from 44 to 30 once real vocabulary and label
-  evidence was supplied.
+  vocabulary. Even a perfect panel of this size reaches only
+  0.0503 reference coverage. A checkpoint vocabulary is a
+  dictionary of genes the model can tokenise, not an input panel
+  a cohort is expected to reproduce, so reference coverage is
+  now descriptive only for checkpoint_to_cohort. Candidate
+  coverage, the absolute matched count of 1,686 genes, namespace
+  and the declared unmatched dropping policy govern instead.
+  The 152 unmatched genes sit in the candidate panel, so they
+  are judged by candidate coverage and are not counted a second
+  time under the unresolved mapping cap.
+- Rerun on 2026-12-25 with that semantics, the vocabulary, the
+  config, louvain as label column, n_genes as detected genes
+  column, Homo sapiens as organism and unmatched genes declared
+  dropped. Overall UNKNOWN, exit 11. Gate counts are 1 PASS,
+  0 FAIL and 12 UNKNOWN. The passing gate is artifact
+  compatibility. The gene vocabulary gate is UNKNOWN, not FAIL.
+  Its missing fields are expressed coverage, marker coverage,
+  panel provenance, panel selection scope and candidate
+  vocabulary version. Candidate coverage 0.9173 and 1,686
+  matched genes meet the checkpoint thresholds, which are
+  operational judgement and not validated constants. Without
+  the dropping declaration the same run is also UNKNOWN overall
+  with the same gate counts, and the gene gate additionally
+  names the missing unmatched policy.
 - Two semantic defects were found and fixed in this change.
   Redaction tokenised the organism, so a human cohort failed
   organism mismatch against a human contract. One legacy slash

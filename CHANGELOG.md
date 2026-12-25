@@ -16,6 +16,23 @@ them and a matrix run is green.
 
 ### Added
 
+- Reference coverage for checkpoint_to_cohort is descriptive
+  only. A checkpoint vocabulary is a dictionary, not an input
+  panel, so a normal panel no longer fails for covering a small
+  share of it. Candidate coverage, absolute matched gene count,
+  namespace and a declared unmatched dropping policy govern,
+  with candidate coverage at or above 0.90 and at least 1000
+  matched genes able to pass, the 0.50 to 0.90 band UNKNOWN,
+  and below 0.50 or no matched genes FAIL. The thresholds are
+  operational judgement, not validated constants. An explicitly
+  recorded min_reference_coverage_fraction is still honoured as
+  a user requirement, and inspect sets none by default.
+  cohort_to_cohort keeps both coverages governing. The real
+  PBMC3k against scGPT blood run now ends UNKNOWN overall with
+  1 PASS, 0 FAIL and 12 UNKNOWN gates, and the gene vocabulary
+  gate is UNKNOWN on missing marker, expressed, panel
+  provenance, panel selection scope and vocabulary version
+  evidence rather than FAIL on reference coverage.
 - The prepared wider CI workflow pointed its parquet job at a
   test module renamed in the plain wording pass, so that job
   would have failed on collection when first activated. It now
