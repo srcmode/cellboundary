@@ -20,7 +20,8 @@ Companion files:
   frame. Sampling cannot start until a real frame of candidate
   cohorts and artifacts replaces it and is frozen and registered.
 - `scripts/gate_validity_outcome.py` is the executable outcome
-  script. Section 6.2 states its routes and constants. Its SHA-256
+  script. Section 6.2 states its routes and constants. It needs
+  numpy and scipy for the vectorised reference trainer. Its SHA-256
   is recorded in the registry and every outcome must name that hash.
 - `scripts/gate_validity_registry.py` is the stdlib-only validator.
   Validation requires the protocol document, the outcome script and
@@ -28,10 +29,12 @@ Companion files:
   registry that only agrees with itself is refused. Freeze proof
   hashes are format checked unless a git repository is supplied, in
   which case each git proof must name a real commit containing the
-  pair freeze hash. Registration and timestamped-store proof hashes
-  remain format checked only. That limit is stated here because the
-  validator cannot check an external registry it cannot reach, and
-  no validation result may be quoted as proof of registration.
+  pair freeze hash and reachable from a remote-tracking ref, so a
+  local backdated commit does not pass. Registration identifiers
+  and proof locators are pattern checked and recorded so a reader
+  can check the public record. The validator cannot reach that
+  record itself, and no validation result may be quoted as proof
+  of registration. This protocol is prepared, not registered.
 
 ## 1. Question and gate families
 
@@ -304,16 +307,36 @@ validator checks both directions. An excluded pair has no outcome. Excluding a p
 its verdict or expected outcome is inconvenient is a protocol
 violation and must be reported as such.
 
-### 4.4 External pairs
+### 4.4 External pairs, Stage 2
 
 External pairs come from researchers reusing artifacts on cohorts
 the author did not select. The verdict is recorded and frozen
-before the outcome is measured or revealed, in the same registry
-format and under the same complete evidence rule. External pairs
-are analysed separately first. Pooling with Stage 1 pairs is an
-exploratory sensitivity analysis only, because external pairs are
-self-selected and contributors know their verdict before deciding
-whether to finish. The pooled number does not govern any claim.
+before the outcome is measured or revealed, under the same
+complete evidence rule and with the same verdict, freeze proof
+and outcome fields as a Stage 1 pair. They are representable
+without contaminating Stage 1 because they live in their own
+registry section, `external_pairs`, with sequential `EXT-`
+identifiers and stratum `external`. An external pair was never in
+the frozen frame, so it carries no hash order rank, no stratum
+rank, no stratum quota and no count against `max_sampled_pairs`
+or the frame size. The validator rejects an external pair placed
+in the Stage 1 pairs list, rejects a duplicate external artifact
+and cohort pair, and caps Stage 2 at 20 pairs.
+
+External pairs are in no Stage 1 analysis population. The
+degradation, optimism and documentation population flags are
+false for every external pair, the primary analysis set flag is
+false with overflow reason `external_stage2`, and external FAIL
+pairs do not enter the Stage 1 unmeasurable FAIL report. Their
+own derived `external_stage2` population flag mirrors the
+degradation eligibility rules, clean overall PASS or
+degradation-only FAIL inside the eligible reference window, so
+the separate Stage 2 analysis has derived membership. External
+pairs are analysed separately first. Pooling with Stage 1 pairs
+is an exploratory sensitivity analysis only, because external
+pairs are self-selected and contributors know their verdict
+before deciding whether to finish. The pooled number does not
+govern any claim and never enters the governing Fisher test.
 
 ### 4.5 Target numbers, power and the analysis set
 
@@ -382,6 +405,28 @@ separation of 20 points, they are supported 0.210, not supported
 lands inconclusive about half to seven times in ten depending on
 where the rates sit, and an inconclusive outcome licenses no
 claim that the gates work and no claim that they do not.
+
+Feasibility is not established by the power table, and this
+protocol does not claim it is. Reaching 23 per group under the
+cap of 6 pairs per checkpoint contract per group needs all four
+checkpoint contracts contributing to each group. If one contract
+yields no clean PASS pair, that group cannot fill. The frame must
+therefore hold at least 12 entries for each contract, enough in
+principle for 6 pairs in each group, and the validator rejects a
+frame below that. That is a necessary condition, not a sufficient
+one. The clean PASS yield is unknown and may be zero, since no
+real pair has earned overall PASS yet. Fisher p values assume
+independent pairs. At intracluster correlation 0.3 and cluster
+size 6 the design effect is 2.5, so 23 pairs per group carry
+about the information of 9 independent pairs per group, far
+under the size the power table assumes. The sampling budget is
+fixed in the registered sampling plan before sampling, with
+`max_sampled_pairs` at most 200, so replacement sampling is not
+open ended. If the yield projection in Section 8 shows a group
+cannot fill inside that budget, the result is a feasibility
+finding. That outcome is a result of this design, not a licence
+to widen the claim, pool external pairs into the primary test,
+or keep sampling past the cap.
 
 Stage 1 sampling continues in hash order until the primary
 analysis set holds 23 clean PASS pairs and 23 degradation-only
@@ -464,21 +509,30 @@ For each pair, in this order.
    identity, pair fields including both ranks, and verdict fields.
    Editing the frame size, a quota or the outcome script after a
    verdict breaks every freeze hash in the registry.
-5. Commit the registry to version control or an equivalent
-   timestamped append-only store before outcome measurement. Record
-   the external proof in `freeze_proof` with proof type, proof
-   hash, and proof time. A git proof hash is the full commit hash.
+5. Publish the frozen registry record before outcome measurement,
+   in a public git remote or an equivalent public timestamped
+   store. Record the external proof in `freeze_proof` with proof
+   type, proof hash, proof time and `proof_locator`, the https
+   address where a reader can check the public proof. A git proof
+   hash is the full commit hash and its locator must end with that
+   hash, so the locator names the commit and not a moving branch.
    A timestamped store proof hash is a SHA-256 hash of the store
-   receipt. The validator requires the proof time to be at or
-   after `recorded_at` and strictly before the outcome
-   `measured_at`, and future timestamps are rejected. Proof hashes
-   are format checked only unless validation is run with
-   `--git-repo`, in which case a git proof must name a commit that
-   exists in that repository, contains the pair freeze hash, and
-   was committed within a day of the recorded proof time. A
-   format-valid invented proof hash passes without that check.
-   Reports must say which check was run and must not describe
-   format checking as proof of prospectiveness.
+   receipt and its locator is the public receipt address. The
+   validator requires the proof time to be at or after
+   `recorded_at` and strictly before the outcome `measured_at`,
+   and future timestamps are rejected. Proof hashes are format
+   checked only unless validation is run with `--git-repo`, in
+   which case a git proof must name a commit that exists in that
+   repository, contains the pair freeze hash, is reachable from a
+   remote-tracking ref, and was committed within a day of the
+   recorded proof time. A local commit with a backdated committer
+   date does not pass that check. Push time itself is not recorded
+   in git, so remote reachability proves the commit was public by
+   validation time, not the hour it was pushed. The registration
+   venue timestamp in the registration object is the governing
+   public timestamp for the protocol bundle. Reports must say
+   which check was run and must not describe format checking as
+   proof of prospectiveness.
 6. Measure the outcome with `scripts/gate_validity_outcome.py`.
    The registry records the script version, script hash and freeze
    time before registration, and each outcome records the same
@@ -502,19 +556,41 @@ after registration. An amendment that claims no outcomes had been
 seen while the registry holds an earlier measured outcome fails
 validation.
 
-Registration comes before sampling. The registry registration
-object records status, registration type, registration time, and
-registration proof hash. While status is
-`prepared_not_registered`, the other registration fields are null
-and the validator rejects any pair with a measured outcome. A
+Registration comes before sampling, and it is a registrable act
+with a named venue, not a hash typed into a file. The venue is
+OSF Registries, or an institutional repository that issues a
+public identifier and timestamp for a deposited bundle. The
+deposit is one bundle holding this protocol document, the frame
+hash with frame size and stratum quotas, the sampling plan
+including `max_sampled_pairs`, and the outcome script. The frame
+file itself holds artifact and cohort identifiers, so it is not
+deposited. Its hash is deposited, which commits the frame
+without publishing identifiers, and the frame file is retained
+privately and shown to auditors under the data licence terms.
+The registry registration object records status, registration
+type, registration time, registration proof hash,
+`registration_identifier` as the DOI or https identifier the
+venue issued, `registration_url` as the https address of the
+public record, `deposit_bundle_hash` as the SHA-256 of the
+deposited bundle, and `deposited_artifacts` as exactly the four
+bundle contents named above. The validator pattern checks the
+identifier and URL, checks the bundle contents list exactly, and
+requires the frame freeze and outcome script freeze to be at or
+before the registration time. While status is
+`prepared_not_registered`, every other registration field is
+null and the validator rejects any pair with a measured outcome.
+That is the state of this protocol today. The fields exist so a
+real deposit can be recorded and checked. Nothing has been
+deposited, no identifier exists, and no sampling may start. A
 prepared protocol with outcomes recorded under it would not be
-prospective, whatever the timestamps say. The protocol hash in the
-registry must be the SHA-256 of this document as registered.
+prospective, whatever the timestamps say. The protocol hash in
+the registry must be the SHA-256 of this document as registered.
 Validation requires the protocol document, the outcome script and
 the frame file, and checks all three hashes against the files
 supplied. Registration itself is an external act. This document,
 the templates and the validator do not register anything, and the
-registration proof hash is format checked only.
+validator cannot reach the venue record to confirm it. Reports
+must give the registration identifier and URL so a reader can.
 
 ## 6. Outcomes and exact metric definition
 
@@ -586,31 +662,85 @@ estimand. It is not the pooled macro-F1 most readers will assume.
 
 The registry records this rule as
 `label_set_rule: union_true_and_both_predictions_per_donor` and
-the validator rejects any other value.
+the validator rejects any other value. The majority baseline in
+Section 6.5 has its own named pairing. Its per-donor label set is
+the union of the true labels and the majority prediction only.
+Labels invented by transfer or reference do not enter the majority
+label set, so they cannot penalise the baseline, lower it, and
+make the near-chance exclusion less likely to fire. The registry
+records `majority_label_set_rule:
+union_true_and_majority_prediction_per_donor` and the validator
+rejects any other value.
 
 ### 6.2 One reference estimand and the frozen outcome script
 
 The reference method is fixed for every pair and every stratum. It
 is multinomial logistic regression trained within the cohort on
-the cohort own features. The registry records
-`reference_method: logistic_regression_cohort_features` and the
-validator rejects any other value. A probe on the artifact
-representation is a different estimand, because it holds the
-representation fixed and measures head transfer only. Probe
+one fixed feature route, named `log1p_hvg2000_pca50_v1`. The
+registry records `reference_method:
+logistic_regression_cohort_features`, the feature route, the
+feature count, a hash of the feature column names, the embedding
+dimension and embedding column name hash for the embedding route,
+a hash of the exact outcome input CSV bytes, and the numpy and
+scipy versions that fitted the reference. The validator rejects
+any other route, count or feature names hash. A probe on the
+artifact representation is a different estimand, because it holds
+the representation fixed and measures head transfer only. Probe
 references are not pooled into this protocol. If a probe study is
 wanted, it needs its own protocol.
 
+The feature route is exact, so two analysts on the same cohort
+build the same features. Start from the cohort raw count matrix
+for cells with a donor identifier and a label, remove donors with
+fewer than 50 cells, and use the remaining eligible cells. No
+further cell or gene filtering is allowed. Normalise each cell to
+a total count of 10000, then take log1p. Rank genes by variance of
+the normalised log values across eligible cells, descending, with
+ties broken by gene identifier ascending, and keep the first 2000
+genes. A cohort with fewer than 2000 genes cannot enter this
+protocol. Centre each kept gene and scale it by its standard
+deviation across eligible cells, clip scaled values to the range
+minus 10 to 10, and compute the singular value decomposition of
+the cell by gene matrix. The features are the first 50 principal
+component scores, in columns `x_pc01` to `x_pc50`, with each
+component sign flipped so its largest absolute loading is
+positive, ties broken by the first gene in the kept gene order.
+This unsupervised step uses no labels and no transfer predictions.
+It is fitted on all eligible cells, including held-out donors,
+and that transductive scope is part of the named estimand, stated
+here so it cannot be chosen quietly per pair. Label-dependent
+fitting, the logistic reference itself, uses training donors only
+in each fold.
+
 `scripts/gate_validity_outcome.py` is the outcome script. It takes
-one row per cell with donor identifier, label, a verified-clean
-donor flag, cohort feature columns starting with `x_`, and the
-transfer inputs for the operation. The reference uses exactly the
-`x_` columns sorted by name, with no feature selection.
-Standardisation uses training-donor mean and standard deviation
-only. Training is full-batch gradient descent for 300 steps at
-learning rate 0.5 with L2 coefficient 0.01 on the weights and no
-penalty on intercepts. Classes are sorted label order and ties go
-to the sorted-first label. Reference training uses training donors
-only in each fold, so no fitted preprocessing sees held-out donors.
+one row per cell with donor identifier, label, an optional
+verified-clean donor flag, exactly the feature columns `x_pc01`
+to `x_pc50`, and the transfer inputs for the operation. Any other
+`x_` column set is invalid input. Raw counts, normalised
+expression, a gene panel or a different number of components are
+different estimands and cannot be substituted. Every numeric cell
+must be finite. NaN and infinity in feature, embedding or
+probability columns are invalid input, rejected before training,
+never silently absorbed into a degraded reference. The
+`donor_clean` column is either absent entirely, which makes the
+clean contrast null, or present and complete for every row. A
+partial column with blank flags is invalid input, because unknown
+donors would dilute the overlap fraction and the script could emit
+an outcome its own validator rejects. Standardisation of the 50
+components uses training-donor mean and standard deviation only.
+The reference is the minimiser of mean cross entropy plus 0.005
+times the squared weight norm, an L2 coefficient of 0.01 in the
+gradient, with no penalty on intercepts. It is fitted by L-BFGS-B
+from zero weights, at most 200 iterations, function tolerance
+1e-12 and projected gradient tolerance 1e-8, with numpy float64
+matrix operations and the exact gradient. Defining the reference
+as the minimiser of a stated objective keeps the estimand fixed
+while finishing realistic cohort sizes. The earlier pure Python
+full-batch gradient descent could not finish one fold of 2000
+cells, 50 features and 10 classes in 60 seconds, so nobody would
+have run Stage 1 with it, and swapping trainers after
+registration would have changed the frozen script. Classes are
+sorted label order and ties go to the sorted-first label.
 
 Transfer routes are fixed per operation, because the route is part
 of the estimand. For `saved_probability_reuse` and
@@ -767,7 +897,9 @@ counted by verdict in the main table.
 A majority baseline is computed per pair. In each fold it predicts
 the most frequent training-donor class for every held-out cell,
 ties broken by sorted label, and its donor-mean macro-F1 uses the
-same label set rule. The registry records
+majority pairing named in Section 6.1, the union of true labels
+and the majority prediction only. Reference and transfer invented
+labels do not enter that set. The registry records
 `majority_baseline_macro_f1` and the donor-level majority values,
 so the baseline cannot be asserted as zero to evade exclusion. A
 pair is flagged `reference_near_chance` when reference donor-mean
@@ -847,6 +979,12 @@ Analysis populations are recorded per pair in
   excluded, and documentation family PASS or FAIL. Near-chance
   status does not remove a pair, because reproducibility does not
   depend on reference performance.
+- External Stage 2 population, separate. External pairs only, not
+  excluded, reference inside the eligible window, and clean
+  overall PASS or degradation-only FAIL. Every Stage 1 population
+  flag is false for an external pair, and this flag is false for
+  every Stage 1 pair. Pooling Stage 2 into Stage 1 is exploratory
+  sensitivity analysis only and never governs a claim.
 
 Excluding contaminated pairs from the primary population also
 conditions on other family outcomes. If hard cohorts produce FAILs
@@ -882,9 +1020,22 @@ recorded or the severity cannot be checked and validation fails.
 | `artifact_compatibility` | operation supported, true or false | 1 when the recorded artifact kind or shape cannot support the named operation. The defect is categorical, and its missing outcome is handled by the unmeasurable FAIL report and the tipping point analysis |
 | `label_rejection` | rejection supported, true or false, accepted error rate, coverage fraction | 1 when no rejection path is supported. Otherwise the larger of the accepted error rate and one minus the coverage fraction, over the quantities recorded |
 
-Dose bands are single gate low below 0.5, single gate high at
-0.5 or more, and multi gate for two or more failing degradation
-gates. The primary test pools
+Severity is the maximum over recorded quantities, so a quantity
+the manifest does not record can only hide a larger dose. A
+recorded severity from partial quantities is a lower bound, not
+the dose. Dose bands are single gate low below 0.5, single gate
+high at 0.5 or more, single gate incomplete dose, and multi gate
+for two or more failing degradation gates. Single gate low is
+only available when every quantity behind the failing gate is
+recorded. A single failing gate with a recorded severity below
+0.5 and any quantity missing is banded `single_gate_incomplete_dose`,
+never low, so omission cannot understate the band. A recorded
+severity at or above 0.5 stays high even with quantities missing,
+because omission can only raise the true dose. Categorical
+defects are complete from their boolean alone. Per-gate and dose
+reporting carries the incomplete dose count beside any dose
+table, and a dose trend that ignores incomplete doses is not
+reported as a finding. The primary test pools
 degradation FAIL pairs across bands, because the design cannot
 power band-level tests. Material failure rates by dose band and by
 failing gate are reported descriptively, and a dose trend is
@@ -1051,7 +1202,8 @@ cannot reach 23 inside the remaining cap and quotas, or a privacy
 or licence problem is found. There is no stopping early for a
 promising or unpromising primary result. External recruitment
 stops at 20 pairs or 12 months after Stage 1 analysis, whichever
-comes first. Shortfall is reported.
+comes first. The validator enforces the 20 pair cap on the
+`external_pairs` section. Shortfall is reported.
 
 ## 11. Data, privacy, and limitations
 
@@ -1121,9 +1273,21 @@ Limitations, stated in advance.
   do not remove it, Fisher p values do not account for it,
   and power does not survive strong clustering.
 - Proof hashes are format checked unless git proof verification
-  is run against a supplied repository. Registration proof is
-  format checked only. Validation is consistency and provenance
-  against supplied files, not proof of registration.
+  is run against a supplied repository, where the proof commit
+  must be reachable from a remote-tracking ref. Push time is not
+  in git. Registration identifier, URL and deposit bundle are
+  pattern and contents checked, and the venue record itself is
+  checked by a reader, not by the validator. Validation is
+  consistency and provenance against supplied files, not proof of
+  registration. This protocol is not registered yet.
+- Dose severity from partial manifest quantities is a lower
+  bound. Incomplete single gate doses are banded as incomplete,
+  never low, and the incomplete count is reported with dose
+  tables. Omission can still hide how large a dose really was.
+- The reference feature route fits unsupervised PCA on all
+  eligible cells without labels. A different feature route is a
+  different estimand, and results do not transfer to raw count,
+  gene panel or probe references.
 - Complete evidence attempt. Results estimate validity after the
   same completion effort for every pair. They do not estimate
   validity under as-found documentation.
@@ -1132,60 +1296,73 @@ Limitations, stated in advance.
 
 Root fields are schema version, protocol identifier, protocol
 hash, materiality threshold fixed at 0.05, evidence policy fixed
-to complete all pairs, registration object, frame object with
-stratum quotas for all 18 strata, sampling plan with the target,
-sampling cap and caps including the contract cap of 6 per group,
-outcome script object with version, hash and freeze time,
-amendments list with a hash chain, the unmeasurable FAIL report
-recomputed from the pairs, and a non-empty pairs list. Unknown
-root fields are rejected. Duplicate
-JSON keys are rejected at load, so a repeated threshold cannot
-hide behind the last value.
+to complete all pairs, registration object with venue type,
+identifier, URL, deposit bundle hash and deposited artifacts,
+frame object with stratum quotas for all 18 strata, sampling plan
+with the target, sampling cap at most 200 and caps including the
+contract cap of 6 per group, outcome script object with version,
+hash and freeze time, amendments list with a hash chain, the
+unmeasurable FAIL report recomputed from the Stage 1 pairs, a
+non-empty Stage 1 pairs list, and an `external_pairs` list capped
+at 20, empty until Stage 2. Unknown root fields are rejected.
+Duplicate JSON keys are rejected at load, so a repeated threshold
+cannot hide behind the last value.
 
-Pair fields are sequential pair identifier, stratum, operation
-from the three named operations, task fixed to cell type
-annotation, checkpoint contract from the four named contracts,
-checkpoint family, tissue, artifact hash, cohort hash, global hash
-order rank, stratum rank, evidence completion fixed to true,
-as-found overall verdict, verdict flip direction under evidence
-completion or null, same-analyst flag, exclusion object or null,
-verdict object, and outcome object or null. Unknown pair
-fields are rejected, so an exclusion cannot be hidden in an
-invented field.
+Stage 1 pair fields are sequential pair identifier, stratum
+public or synthetic, operation from the three named operations,
+task fixed to cell type annotation, checkpoint contract from the
+four named contracts, checkpoint family, tissue, artifact hash,
+cohort hash, global hash order rank, stratum rank, evidence
+completion fixed to true, as-found overall verdict, verdict flip
+direction under evidence completion or null, same-analyst flag,
+exclusion object or null, verdict object, and outcome object or
+null. External pair fields are the same except stratum is
+external, the identifier is sequential in the `EXT-` series, and
+there are no rank fields at all. Unknown pair fields are
+rejected, so an exclusion cannot be hidden in an invented field
+and an external pair cannot smuggle in a frame rank.
 
 Verdict fields are recorded time, overall disposition, evidence
 integrity, checkpoint compatibility, the 13 gates, the three
 family verdicts, degradation severities, the recorded manifest
-quantities each failing severity is recomputed from, dose band,
-report hash, freeze hash, and external freeze proof. Unknown
-verdict fields are rejected.
+quantities each failing severity is recomputed from, dose band
+including the incomplete dose band, report hash, freeze hash, and
+external freeze proof with its public locator. Unknown verdict
+fields are rejected.
 
 Outcome fields are measured time, metric fixed to donor-mean
-macro-F1, reference method fixed to the logistic reference, label
-set rule fixed to the union rule, paired held-out donors fixed to
-true, five folds, donor counts and cell counts inside their floors
-and ceilings, class count, reference performance, transfer
-performance, degradation, degradation interval, donor-level
-reference, transfer and majority values, material failure flag,
-transfer advantage, clean contrast fields including the diluted gap,
-overlap fraction, overlapping transfer performance and the
-undiluted gap or null when overlap is too small to estimate it,
-majority baseline,
-near-chance and too-high flags, reproducibility flag with its
-rerun record, outcome script hash and version, verdict freeze
-hash, analysis populations, primary analysis set membership with
-overflow reason, and outcome hash. Performance values must lie in
-range. Flags, means, the interval and population membership must
-match recomputation. Unknown outcome fields are rejected.
+macro-F1, reference method fixed to the logistic reference,
+reference feature route, count and column names hash fixed to the
+Section 6.2 route, embedding dimension and names hash for the
+embedding route and null otherwise, outcome input hash, numeric
+library versions, label set rule fixed to the union rule,
+majority label set rule fixed to the majority pairing, paired
+held-out donors fixed to true, five folds, donor counts and cell
+counts inside their floors and ceilings, class count, reference
+performance, transfer performance, degradation, degradation
+interval, donor-level reference, transfer and majority values,
+material failure flag, transfer advantage, clean contrast fields
+including the diluted gap, overlap fraction, overlapping transfer
+performance and the undiluted gap or null when overlap is too
+small to estimate it, majority baseline, near-chance and too-high
+flags, reproducibility flag with its rerun record, outcome script
+hash and version, verdict freeze hash, analysis populations
+including the external Stage 2 flag, primary analysis set
+membership with overflow reason, and outcome hash. Performance
+values must lie in range. Flags, means, the interval and
+population membership must match recomputation. Unknown outcome
+fields are rejected.
 
 Validation requires the protocol document, outcome script and
 frame file. The validator checks the protocol hash, outcome script
-hash, frame hash, frame size, quota counts, both ranks, identity
-hashes and the sampling prefix against those files. With
-`--git-repo` it also checks git freeze proofs against real
-commits. Without that flag, and for registration and
+hash, frame hash, frame size, quota counts, per-contract frame
+counts, both Stage 1 ranks, identity hashes and the sampling
+prefix against those files. With `--git-repo` it also checks git
+freeze proofs against real commits reachable from a
+remote-tracking ref. Without that flag, and for registration and
 timestamped-store proofs in all cases, proof hashes are format
-checked only.
+checked and locators are pattern checked. The public records
+themselves are checked by a reader at the recorded addresses.
 
 ## 13. Amendments and reporting
 

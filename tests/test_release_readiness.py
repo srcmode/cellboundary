@@ -93,6 +93,8 @@ class WorkflowSafetyTest(unittest.TestCase):
                        ".[parquet", "cellboundary kit",
                        "cellboundary tutorial",
                        "validation_kit.py", "tutorial.py",
+                       "clean-venv", "outside the checkout",
+                       "Owner copy only",
                        "Not active until the repository owner"):
             self.assertIn(needle, ci)
         publish = (ROOT / "docs" / "prepared_workflows"

@@ -9,11 +9,13 @@ cannot move them after outcomes are seen. Severity is recomputed
 from recorded manifest quantities, verdict flips under evidence
 completion are logged by direction rather than forbidden, the
 clean contrast is the undiluted overlap-minus-clean difference,
-and the unmeasurable FAIL report is recomputed from the pairs.
-Unknown fields are
-rejected at every level. Every pair needs external freeze proof
-recorded before its outcome. A registry whose protocol is only
-prepared, not registered, may not contain measured outcomes.
+and the unmeasurable FAIL report is recomputed from the Stage 1
+pairs. Stage 2 external pairs live in their own section, outside
+the frame, quotas and primary analysis set, capped at 20.
+Unknown fields are rejected at every level. Every pair needs
+public freeze proof with a locator, recorded before its outcome.
+A registry whose protocol is only prepared, not registered, may
+not contain measured outcomes.
 
 Usage:
     gate_validity_registry.py validate REGISTRY.json \
@@ -30,10 +32,12 @@ refused. A registry that only agrees with itself proves nothing
 about which protocol, outcome route or sampling frame it came
 from. Proof hashes are still format checked unless --git-repo is
 given, in which case git freeze proofs must name a real commit in
-that repository that contains the pair freeze hash. Registration
-and timestamped-store proof hashes remain format checked only, and
-the protocol says so plainly. No validator run can turn an
-invented registry into a registered one.
+that repository that contains the pair freeze hash and is
+reachable from a remote-tracking ref. Registration identifier,
+URL and deposit bundle contents are pattern and contents checked.
+The venue record itself is checked by a reader at the recorded
+address, and the protocol says so plainly. No validator run can
+turn an invented registry into a registered one.
 
 Exit codes: 0 valid / hash printed, 10 validation errors,
 2 invalid input (unreadable, malformed JSON, bad usage).
@@ -108,12 +112,23 @@ EVIDENCE_INTEGRITY = {"VERIFIED", "UNVERIFIED", "MISSING", "INVALID"}
 CHECKPOINT_COMPATIBILITY = {"COMPATIBLE", "INCOMPATIBLE", "UNKNOWN"}
 CHECKPOINT_FAMILIES = {"scgpt", "geneformer"}
 TISSUES = {"pbmc", "non_pbmc", "mixed_or_other"}
+# Registration happens at a venue that issues a public identifier
+# and timestamp for the deposited bundle. A git remote or an unnamed
+# timestamped store is freeze proof, not registration.
 REGISTRATION_TYPES = {
-    "osf",
-    "github",
+    "osf_registries",
     "institutional_repository",
-    "other_timestamped_store",
 }
+# The deposited bundle is fixed. The frame file itself holds
+# artifact and cohort identifiers, so it is not deposited. Its
+# hash, size and quotas are deposited, which commits the frame
+# without publishing identifiers.
+DEPOSITED_ARTIFACTS = [
+    "protocol",
+    "frame_hash_size_and_quotas",
+    "sampling_plan",
+    "outcome_script",
+]
 PROOF_TYPES = {"git_commit", "timestamped_store"}
 EXCLUSION_REASONS = {
     "licence_withdrawn",
@@ -124,8 +139,8 @@ EXCLUSION_REASONS = {
 }
 EXCLUSION_STAGES = {"before_verdict", "after_verdict_before_outcome"}
 
-SCHEMA_VERSION = "gate_validity_registry_v4"
-PROTOCOL_ID = "gate-validity-prospective-v4"
+SCHEMA_VERSION = "gate_validity_registry_v5"
+PROTOCOL_ID = "gate-validity-prospective-v5"
 MATERIALITY_THRESHOLD = 0.05
 EVIDENCE_POLICY = "complete_all_pairs"
 TASK = "cell_type_annotation"
@@ -144,7 +159,7 @@ CONTRACT_CAP_PER_GROUP = 6
 FEASIBILITY_CHECK_AFTER = 12
 BOOTSTRAP_RESAMPLES = 10000
 BOOTSTRAP_SEED = 20261225
-OUTCOME_SCRIPT_VERSION = "gate_validity_outcome_v2"
+OUTCOME_SCRIPT_VERSION = "gate_validity_outcome_v3"
 MIN_CELLS_PER_DONOR = 50
 MIN_CLASSES = 2
 MAX_PAIRS_PER_HASH = 2
@@ -152,10 +167,30 @@ MIN_CLEAN_DONORS = 10
 MIN_OVERLAP_DONORS = 5
 MIN_OVERLAP_FRACTION = 0.20
 UNMEASURABLE_FAIL_RATE_BOUND = 0.25
+EXTERNAL_PAIR_CAP = 20
+# Replacement sampling is not open ended. The cap is fixed in the
+# registered sampling plan and cannot exceed this ceiling, so a
+# frame cannot be burned pair by pair while waiting for a rare
+# verdict. Needing more than the ceiling is a feasibility finding.
+MAX_SAMPLED_PAIRS_CEILING = 200
+# Filling 23 per group under a cap of 6 per contract per group
+# needs every one of the four contracts to contribute to both
+# groups, so a frame with fewer than 12 entries for a contract
+# cannot fill the design even in principle.
+MIN_FRAME_PAIRS_PER_CONTRACT = 12
+REFERENCE_FEATURE_ROUTE = "log1p_hvg2000_pca50_v1"
+REFERENCE_FEATURE_COUNT = 50
+MAJORITY_LABEL_SET_RULE = "union_true_and_majority_prediction_per_donor"
 
 HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 GIT_HASH_RE = re.compile(r"^([0-9a-f]{40}|[0-9a-f]{64})$")
 PAIR_ID_RE = re.compile(r"^GV-\d{4,}$")
+EXTERNAL_PAIR_ID_RE = re.compile(r"^EXT-\d{4,}$")
+REGISTRATION_IDENTIFIER_RE = re.compile(
+    r"^(10\.\d{4,9}/\S+|https://\S+)$")
+REGISTRATION_URL_RE = re.compile(r"^https://\S+$")
+NUMERIC_LIBRARY_RE = re.compile(
+    r"^numpy-\d+\.\d+\.\d+\+scipy-\d+\.\d+\.\d+$")
 AMENDMENT_ID_RE = re.compile(r"^AMD-\d{4,}$")
 FORBIDDEN_KEY_PARTS = (
     "donor",
@@ -186,6 +221,7 @@ ROOT_FIELDS = {
     "amendments",
     "unmeasurable_fail_report",
     "pairs",
+    "external_pairs",
 }
 UNMEASURABLE_REPORT_FIELDS = {
     "sampled_primary_fail_pairs",
@@ -198,6 +234,10 @@ REGISTRATION_FIELDS = {
     "registration_type",
     "registered_at",
     "registration_proof_hash",
+    "registration_identifier",
+    "registration_url",
+    "deposit_bundle_hash",
+    "deposited_artifacts",
 }
 FRAME_FIELDS = {"frame_hash", "frame_size", "frozen_at", "quotas"}
 QUOTA_FIELDS = {"checkpoint_family", "tissue", "operation",
@@ -233,6 +273,10 @@ PAIR_FIELDS = {
     "verdict",
     "outcome",
 }
+# Stage 2 external pairs live in their own root list. They were
+# never in the frozen frame, so they carry no hash order rank, no
+# stratum rank and no quota. They cannot enter the primary set.
+EXTERNAL_PAIR_FIELDS = PAIR_FIELDS - {"hash_order_rank", "stratum_rank"}
 EXCLUSION_FIELDS = {"reason", "excluded_at", "stage", "exclusion_hash"}
 VERDICT_FIELDS = {
     "recorded_at",
@@ -248,12 +292,21 @@ VERDICT_FIELDS = {
     "freeze_hash",
     "freeze_proof",
 }
-FREEZE_PROOF_FIELDS = {"proof_type", "proof_hash", "proof_at"}
+FREEZE_PROOF_FIELDS = {"proof_type", "proof_hash", "proof_at",
+                       "proof_locator"}
 OUTCOME_FIELDS = {
     "measured_at",
     "metric",
     "reference_method",
+    "reference_feature_route",
+    "reference_feature_count",
+    "reference_feature_names_hash",
+    "embedding_dimension",
+    "embedding_names_hash",
+    "outcome_input_hash",
+    "numeric_library_version",
     "label_set_rule",
+    "majority_label_set_rule",
     "paired_heldout_donors",
     "n_folds",
     "n_donors",
@@ -295,13 +348,15 @@ OUTCOME_FIELDS = {
     "primary_overflow_reason",
     "outcome_hash",
 }
-POPULATION_FIELDS = {"degradation", "optimism", "documentation"}
+POPULATION_FIELDS = {"degradation", "optimism", "documentation",
+                     "external_stage2"}
+FAMILY_FIELDS = {"degradation", "optimism", "documentation"}
 FRAME_ENTRY_FIELDS = {"artifact_id", "cohort_id",
                       "checkpoint_contract_id", "tissue", "operation"}
 OVERFLOW_REASONS = {"group_full", "contract_cap", "artifact_cohort_cap",
-                    "not_primary_population"}
+                    "not_primary_population", "external_stage2"}
 DOSE_BANDS = {"none", "single_gate_low", "single_gate_high",
-              "multi_gate", "unknown"}
+              "single_gate_incomplete_dose", "multi_gate", "unknown"}
 # Severity is recomputed from these recorded manifest quantities,
 # never asserted as analyst judgement after the verdict. Fraction
 # inputs may be null when the manifest does not record that
@@ -427,28 +482,35 @@ def is_degradation_fail_clean_elsewhere(pair: dict) -> bool:
 
 
 def expected_populations(pair: dict, outcome: dict) -> dict:
-    """Recompute analysis population membership from frozen fields."""
+    """Recompute analysis population membership from frozen fields.
+
+    Stage 2 external pairs are in no Stage 1 population. Their own
+    external_stage2 population mirrors the degradation eligibility
+    rules so the separate Stage 2 analysis has a derived membership
+    flag, and pooling them into Stage 1 stays exploratory only.
+    """
     verdict = pair.get("verdict") or {}
     gates = verdict.get("gates") or {}
     families = family_verdicts(gates)
+    external = pair.get("stratum") == "external"
+    stage1 = pair.get("stratum") == "public"
     base = (
-        pair.get("stratum") != "synthetic"
+        stage1
         and pair.get("exclusion") is None
         and outcome.get("reference_near_chance") is False
         and outcome.get("reference_too_high") is False
     )
+    degradation_eligible = bool(
+        is_clean_pass(pair)
+        or is_degradation_fail_clean_elsewhere(pair))
     return {
-        "degradation": bool(
-            base
-            and (is_clean_pass(pair)
-                 or is_degradation_fail_clean_elsewhere(pair))
-        ),
+        "degradation": bool(base and degradation_eligible),
         # Exploratory only. The clean contrast needs a verified
         # clean donor subset and a defined comparison. It does not
         # condition on the degradation family, because transfer
         # against clean transfer is not masked by degradation.
         "optimism": bool(
-            pair.get("stratum") != "synthetic"
+            stage1
             and pair.get("exclusion") is None
             and families["optimism"] in ("PASS", "FAIL")
             and outcome.get("material_optimism") is not None
@@ -457,9 +519,16 @@ def expected_populations(pair: dict, outcome: dict) -> dict:
             and verdict.get("checkpoint_compatibility") == "COMPATIBLE"
         ),
         "documentation": bool(
-            pair.get("stratum") != "synthetic"
+            stage1
             and pair.get("exclusion") is None
             and families["documentation"] in ("PASS", "FAIL")
+        ),
+        "external_stage2": bool(
+            external
+            and pair.get("exclusion") is None
+            and outcome.get("reference_near_chance") is False
+            and outcome.get("reference_too_high") is False
+            and degradation_eligible
         ),
     }
 
@@ -477,7 +546,28 @@ def expected_dose_band(gates: dict) -> str:
     return "single_gate_high_or_low"
 
 
-def dose_band_with_severity(gates: dict, severity: dict) -> str:
+def severity_inputs_complete(gate: str, inputs: object) -> bool:
+    """Whether every quantity behind a failing gate is recorded.
+
+    Severity is the maximum over recorded quantities, so a missing
+    quantity can only hide a larger dose. Categorical defects are
+    complete from their boolean alone, and a label rejection path
+    that is unsupported is severity 1 whatever else is missing.
+    """
+    if not isinstance(inputs, dict):
+        return False
+    if gate in ("input_scale", "artifact_compatibility"):
+        return True
+    if gate == "label_rejection" \
+            and inputs.get("rejection_supported") is False:
+        return True
+    return all(
+        isinstance(value, bool) or _is_number(value)
+        for value in inputs.values())
+
+
+def dose_band_with_severity(gates: dict, severity: dict,
+                            severity_inputs: dict | None = None) -> str:
     band = expected_dose_band(gates)
     if band != "single_gate_high_or_low":
         return band
@@ -485,7 +575,18 @@ def dose_band_with_severity(gates: dict, severity: dict) -> str:
                if gates.get(m) == "FAIL"][0]
     value = severity.get(failing)
     if _is_number(value) and float(value) >= 0.5:
+        # Omission can only raise the true dose, so a recorded
+        # high dose stays high even with incomplete inputs.
         return "single_gate_high"
+    inputs = severity_inputs.get(failing) \
+        if isinstance(severity_inputs, dict) else None
+    if severity_inputs is not None \
+            and not severity_inputs_complete(failing, inputs):
+        # A low recorded dose from partial quantities is a lower
+        # bound, not a low dose. Calling it low would let omission
+        # understate severity, so the band says the dose record
+        # is incomplete instead.
+        return "single_gate_incomplete_dose"
     return "single_gate_low"
 
 
@@ -564,7 +665,9 @@ def unmeasurable_fail_report(pairs: list[dict]) -> dict:
     sampled = 0
     unmeasurable = 0
     for pair in pairs:
-        if not isinstance(pair, dict) or pair.get("stratum") == "synthetic":
+        if not isinstance(pair, dict) or pair.get("stratum") != "public":
+            # Synthetic and Stage 2 external pairs never enter the
+            # Stage 1 unmeasurable FAIL report.
             continue
         if not is_degradation_fail_clean_elsewhere(pair):
             continue
@@ -667,16 +770,21 @@ def expected_primary_analysis_set(pairs: list[dict]) -> dict:
     exploratory all-pairs sensitivity analysis.
     """
     eligible = []
+    result = {}
     for pair in pairs:
         outcome = pair.get("outcome")
         if not isinstance(outcome, dict):
+            continue
+        if pair.get("stratum") == "external":
+            # Stage 2 pairs are representable and analysed
+            # separately. They never govern the primary test.
+            result[pair.get("pair_id")] = (False, "external_stage2")
             continue
         populations = outcome.get("analysis_populations") or {}
         if populations.get("degradation") is True:
             group = "PASS" if is_clean_pass(pair) else "FAIL"
             eligible.append((pair.get("hash_order_rank"), pair, group))
     eligible.sort(key=lambda item: item[0] if _is_int(item[0]) else 10 ** 9)
-    result = {}
     group_counts = {"PASS": 0, "FAIL": 0}
     contract_counts: dict[tuple, int] = {}
     hash_counts: dict[str, int] = {}
@@ -766,6 +874,15 @@ def _scan_identity(node: object, where: str, errors: list[str]) -> None:
         for index, value in enumerate(node):
             _scan_identity(value, f"{where}[{index}]", errors)
     elif isinstance(node, str):
+        # Registration identifiers, registration URLs and freeze
+        # proof locators are public locators by design. They are
+        # pattern checked where they are validated, and exempt
+        # from the identity scan that rejects paths and free text
+        # everywhere else.
+        if where.rsplit(".", 1)[-1] in (
+                "registration_identifier", "registration_url",
+                "proof_locator"):
+            return
         if IDENTITY_VALUE_RE.search(node):
             errors.append(
                 f"{where}: string {node!r} looks like a path, email or "
@@ -880,6 +997,20 @@ def _validate_frame_entries(entries, frame_hash, frame_size, quotas,
                 f"frame quota for {stratum} states "
                 f"{quota['frame_pairs']} frame pairs but the frame "
                 f"file holds {counts.get(stratum, 0)}")
+    contract_counts: dict[str, int] = {}
+    for entry in entries:
+        if isinstance(entry, dict):
+            contract = entry.get("checkpoint_contract_id")
+            contract_counts[contract] = contract_counts.get(contract, 0) + 1
+    for contract in sorted(CHECKPOINT_CONTRACTS):
+        if contract_counts.get(contract, 0) < MIN_FRAME_PAIRS_PER_CONTRACT:
+            errors.append(
+                f"frame holds {contract_counts.get(contract, 0)} pairs "
+                f"for contract {contract}, fewer than "
+                f"{MIN_FRAME_PAIRS_PER_CONTRACT}. Filling 23 per group "
+                "under a cap of 6 per contract per group needs every "
+                "contract to contribute to both groups, so this frame "
+                "cannot fill the design even in principle")
     if not usable or not isinstance(frame_hash, str):
         return None
     return frame_order(entries, frame_hash)
@@ -893,7 +1024,8 @@ def _verify_git_proofs(data, git_repo, errors):
     is the difference between a format-valid hash and evidence
     that the frozen verdict was committed before the outcome.
     """
-    for pair in data.get("pairs", []):
+    for pair in list(data.get("pairs", [])) \
+            + list(data.get("external_pairs", [])):
         if not isinstance(pair, dict):
             continue
         verdict = pair.get("verdict") or {}
@@ -923,6 +1055,21 @@ def _verify_git_proofs(data, git_repo, errors):
                 f"{where}: git freeze proof commit does not contain "
                 "the pair freeze hash, so it does not prove this "
                 "verdict was frozen at that commit")
+        # A local commit date is set by the committer and proves
+        # nothing about prospectiveness. The proof commit must be
+        # reachable from a remote-tracking ref in the supplied
+        # repository, which shows it was pushed to a public remote
+        # by validation time. Push time itself is not in git, so
+        # the protocol states that limit plainly.
+        remote = subprocess.run(
+            ["git", "-C", git_repo, "branch", "-r", "--contains",
+             commit],
+            capture_output=True, text=True)
+        if remote.returncode != 0 or not remote.stdout.strip():
+            errors.append(
+                f"{where}: git freeze proof commit is not reachable "
+                "from any remote-tracking ref, so it is a local "
+                "commit only and does not prove public timestamping")
         shown = subprocess.run(
             ["git", "-C", git_repo, "show", "-s",
              "--format=%cI", commit],
@@ -998,23 +1145,56 @@ def validate_registry(data: object,
         registration_status = registration.get("status")
         if registration_status == "prepared_not_registered":
             for field in ("registration_type", "registered_at",
-                          "registration_proof_hash"):
+                          "registration_proof_hash",
+                          "registration_identifier",
+                          "registration_url", "deposit_bundle_hash",
+                          "deposited_artifacts"):
                 if registration.get(field) is not None:
                     errors.append(
                         f"registration.{field} must be null while the "
-                        "protocol is prepared_not_registered"
+                        "protocol is prepared_not_registered. Fields "
+                        "for a registrable deposit exist in the "
+                        "schema, and this protocol is still not "
+                        "registered until a real deposit fills them"
                     )
         elif registration_status == "registered":
             if registration.get("registration_type") not in REGISTRATION_TYPES:
                 errors.append(
                     "registration.registration_type must be one of "
-                    f"{sorted(REGISTRATION_TYPES)}"
+                    f"{sorted(REGISTRATION_TYPES)}. Registration is "
+                    "a deposit at a venue that issues a public "
+                    "identifier and timestamp, not a git remote or "
+                    "an unnamed store"
                 )
             registered_at = _check_timestamp(
                 registration.get("registered_at"),
                 "registration.registered_at", errors)
             _check_hash(registration.get("registration_proof_hash"),
                         "registration.registration_proof_hash", errors)
+            identifier = registration.get("registration_identifier")
+            if not isinstance(identifier, str) \
+                    or not REGISTRATION_IDENTIFIER_RE.match(identifier):
+                errors.append(
+                    "registration.registration_identifier must be a "
+                    "DOI or an https URL issued by the registration "
+                    "venue, so the deposit can be found and checked")
+            url = registration.get("registration_url")
+            if not isinstance(url, str) \
+                    or not REGISTRATION_URL_RE.match(url):
+                errors.append(
+                    "registration.registration_url must be the "
+                    "https address of the public registration record")
+            _check_hash(registration.get("deposit_bundle_hash"),
+                        "registration.deposit_bundle_hash", errors)
+            if registration.get("deposited_artifacts") \
+                    != DEPOSITED_ARTIFACTS:
+                errors.append(
+                    "registration.deposited_artifacts must be "
+                    f"exactly {DEPOSITED_ARTIFACTS}. The protocol, "
+                    "frame hash size and quotas, sampling plan and "
+                    "outcome script are deposited as one bundle. "
+                    "The frame file with identifiers is not "
+                    "deposited, its hash commits it")
         else:
             errors.append(
                 "registration.status must be 'prepared_not_registered' "
@@ -1116,6 +1296,15 @@ def validate_registry(data: object,
                 "sampling_plan.max_sampled_pairs must be an integer "
                 f"of at least {2 * TARGET_PER_GROUP}, the primary "
                 "analysis set size")
+            max_sampled = None
+        elif max_sampled > MAX_SAMPLED_PAIRS_CEILING:
+            errors.append(
+                "sampling_plan.max_sampled_pairs exceeds the "
+                f"protocol ceiling of {MAX_SAMPLED_PAIRS_CEILING}. "
+                "The sampling budget is fixed before registration "
+                "and replacement sampling is not open ended. "
+                "Needing more pairs is a feasibility finding, "
+                "reported before the frame is burned")
             max_sampled = None
         elif frame_size is not None and max_sampled > frame_size:
             errors.append(
@@ -1231,6 +1420,20 @@ def validate_registry(data: object,
         errors.append(
             "sampled pairs exceed sampling_plan.max_sampled_pairs; "
             "total sampling was capped before sampling started")
+    external_pairs = data.get("external_pairs")
+    if not isinstance(external_pairs, list):
+        errors.append(
+            "external_pairs must be a list, empty until Stage 2 "
+            "recruitment. External pairs live in their own section, "
+            "outside the frame, quotas and primary analysis set")
+        external_pairs = []
+    if len(external_pairs) > EXTERNAL_PAIR_CAP:
+        errors.append(
+            f"external_pairs holds {len(external_pairs)} pairs, "
+            f"above the Stage 2 cap of {EXTERNAL_PAIR_CAP}. "
+            "External recruitment stops at the cap")
+    all_pairs = [(pair, False) for pair in pairs] \
+        + [(pair, True) for pair in external_pairs]
 
     seen_ids: set[str] = set()
     seen_ranks: set[int] = set()
@@ -1238,28 +1441,50 @@ def validate_registry(data: object,
     artifact_counts: dict[str, int] = {}
     stratum_sampled: dict[tuple, int] = {}
     stratum_ranks_seen: dict[tuple, list[int]] = {}
-    for index, pair in enumerate(pairs):
-        where = f"pairs[{index}]"
+    external_seen_pairs: set[tuple] = set()
+    external_index = 0
+    for index, (pair, is_external) in enumerate(all_pairs):
+        if is_external:
+            external_index += 1
+            pair_index = external_index - 1
+            where = f"external_pairs[{pair_index}]"
+        else:
+            pair_index = index
+            where = f"pairs[{index}]"
         if not isinstance(pair, dict):
             errors.append(f"{where}: must be an object")
             continue
-        _check_unknown(pair, PAIR_FIELDS, where, errors)
+        _check_unknown(
+            pair,
+            EXTERNAL_PAIR_FIELDS if is_external else PAIR_FIELDS,
+            where, errors)
         pair_id = pair.get("pair_id")
-        if not isinstance(pair_id, str) or not PAIR_ID_RE.match(pair_id):
-            errors.append(f"{where}: pair_id must look like 'GV-0001'")
+        id_pattern = EXTERNAL_PAIR_ID_RE if is_external else PAIR_ID_RE
+        id_prefix = "EXT" if is_external else "GV"
+        if not isinstance(pair_id, str) or not id_pattern.match(pair_id):
+            errors.append(
+                f"{where}: pair_id must look like '{id_prefix}-0001'")
         elif pair_id in seen_ids:
             errors.append(f"{where}: duplicate pair_id {pair_id}")
         else:
             seen_ids.add(pair_id)
             where = f"pair {pair_id}"
-            if pair_id != f"GV-{index + 1:04d}":
+            if pair_id != f"{id_prefix}-{pair_index + 1:04d}":
                 errors.append(
-                    f"{where}: pair identifiers are sequential in "
-                    "sampling order, so this pair should be "
-                    f"GV-{index + 1:04d}; gaps would hide sampled "
-                    "pairs that were dropped from the registry")
-        if pair.get("stratum") not in STRATA:
-            errors.append(f"{where}: stratum must be one of {sorted(STRATA)}")
+                    f"{where}: pair identifiers are sequential, so "
+                    f"this pair should be "
+                    f"{id_prefix}-{pair_index + 1:04d}; gaps would "
+                    "hide pairs that were dropped from the registry")
+        if is_external:
+            if pair.get("stratum") != "external":
+                errors.append(
+                    f"{where}: external_pairs entries must carry "
+                    "stratum external")
+        elif pair.get("stratum") not in ("public", "synthetic"):
+            errors.append(
+                f"{where}: Stage 1 pairs carry stratum public or "
+                "synthetic. External pairs belong in external_pairs, "
+                "outside the frame and the primary analysis set")
         if pair.get("operation") not in OPERATIONS:
             errors.append(f"{where}: unknown operation {pair.get('operation')!r}")
         if pair.get("task") != TASK:
@@ -1288,62 +1513,73 @@ def validate_registry(data: object,
             errors.append(f"{where}: tissue must be one of {sorted(TISSUES)}")
         _check_hash(pair.get("artifact_hash"), f"{where}.artifact_hash", errors)
         _check_hash(pair.get("cohort_hash"), f"{where}.cohort_hash", errors)
-        for field, counts in (("cohort_hash", cohort_counts),
-                              ("artifact_hash", artifact_counts)):
-            value = pair.get(field)
-            if isinstance(value, str):
-                counts[value] = counts.get(value, 0) + 1
-        rank = pair.get("hash_order_rank")
-        if not _is_int(rank) or rank < 1:
-            errors.append(f"{where}: hash_order_rank must be a positive integer")
-        else:
-            if frame_size is not None and rank > frame_size:
+        if is_external:
+            identity = (pair.get("artifact_hash"),
+                        pair.get("cohort_hash"))
+            if identity in external_seen_pairs:
                 errors.append(
-                    f"{where}: hash_order_rank exceeds frame.frame_size"
-                )
-            if rank in seen_ranks:
-                errors.append(f"{where}: duplicate hash_order_rank {rank}")
-            seen_ranks.add(rank)
-        stratum_key = (pair.get("checkpoint_family"), pair.get("tissue"),
-                       pair.get("operation"))
-        stratum_sampled[stratum_key] = stratum_sampled.get(stratum_key, 0) + 1
-        stratum_rank = pair.get("stratum_rank")
-        if not _is_int(stratum_rank) or stratum_rank < 1:
-            errors.append(f"{where}: stratum_rank must be a positive integer")
-        else:
-            stratum_ranks_seen.setdefault(stratum_key, []).append(stratum_rank)
-            quota = quotas.get(stratum_key)
-            if quota is not None and _is_int(quota.get("sample_quota")) \
-                    and stratum_rank > quota["sample_quota"]:
-                errors.append(
-                    f"{where}: stratum_rank exceeds the prespecified "
-                    "sample quota for its stratum")
-        if ordered_frame is not None and _is_int(rank) \
-                and 1 <= rank <= len(ordered_frame):
-            entry = ordered_frame[rank - 1]
-            if entry["_stratum_rank"] != stratum_rank:
-                errors.append(
-                    f"{where}: stratum_rank does not match the frame "
-                    "hash order for this stratum")
-            if entry.get("checkpoint_contract_id") != contract:
-                errors.append(
-                    f"{where}: checkpoint contract does not match "
-                    "the frame entry at this hash order rank")
-            if entry.get("tissue") != pair.get("tissue") \
-                    or entry.get("operation") != pair.get("operation"):
-                errors.append(
-                    f"{where}: tissue or operation does not match "
-                    "the frame entry at this hash order rank")
-            if pair.get("artifact_hash") != identity_hash(
-                    "artifact", entry["artifact_id"]):
-                errors.append(
-                    f"{where}: artifact_hash does not match the "
-                    "frame artifact at this hash order rank")
-            if pair.get("cohort_hash") != identity_hash(
-                    "cohort", entry["cohort_id"]):
-                errors.append(
-                    f"{where}: cohort_hash does not match the frame "
-                    "cohort at this hash order rank")
+                    f"{where}: duplicate external artifact and "
+                    "cohort pair; the same pair cannot enter "
+                    "Stage 2 twice")
+            external_seen_pairs.add(identity)
+        if not is_external:
+            for field, counts in (("cohort_hash", cohort_counts),
+                                  ("artifact_hash", artifact_counts)):
+                value = pair.get(field)
+                if isinstance(value, str):
+                    counts[value] = counts.get(value, 0) + 1
+        rank = pair.get("hash_order_rank") if not is_external else None
+        if not is_external:
+            if not _is_int(rank) or rank < 1:
+                errors.append(f"{where}: hash_order_rank must be a positive integer")
+            else:
+                if frame_size is not None and rank > frame_size:
+                    errors.append(
+                        f"{where}: hash_order_rank exceeds frame.frame_size"
+                    )
+                if rank in seen_ranks:
+                    errors.append(f"{where}: duplicate hash_order_rank {rank}")
+                seen_ranks.add(rank)
+            stratum_key = (pair.get("checkpoint_family"), pair.get("tissue"),
+                           pair.get("operation"))
+            stratum_sampled[stratum_key] = stratum_sampled.get(stratum_key, 0) + 1
+            stratum_rank = pair.get("stratum_rank")
+            if not _is_int(stratum_rank) or stratum_rank < 1:
+                errors.append(f"{where}: stratum_rank must be a positive integer")
+            else:
+                stratum_ranks_seen.setdefault(stratum_key, []).append(stratum_rank)
+                quota = quotas.get(stratum_key)
+                if quota is not None and _is_int(quota.get("sample_quota")) \
+                        and stratum_rank > quota["sample_quota"]:
+                    errors.append(
+                        f"{where}: stratum_rank exceeds the prespecified "
+                        "sample quota for its stratum")
+            if ordered_frame is not None and _is_int(rank) \
+                    and 1 <= rank <= len(ordered_frame):
+                entry = ordered_frame[rank - 1]
+                if entry["_stratum_rank"] != stratum_rank:
+                    errors.append(
+                        f"{where}: stratum_rank does not match the frame "
+                        "hash order for this stratum")
+                if entry.get("checkpoint_contract_id") != contract:
+                    errors.append(
+                        f"{where}: checkpoint contract does not match "
+                        "the frame entry at this hash order rank")
+                if entry.get("tissue") != pair.get("tissue") \
+                        or entry.get("operation") != pair.get("operation"):
+                    errors.append(
+                        f"{where}: tissue or operation does not match "
+                        "the frame entry at this hash order rank")
+                if pair.get("artifact_hash") != identity_hash(
+                        "artifact", entry["artifact_id"]):
+                    errors.append(
+                        f"{where}: artifact_hash does not match the "
+                        "frame artifact at this hash order rank")
+                if pair.get("cohort_hash") != identity_hash(
+                        "cohort", entry["cohort_id"]):
+                    errors.append(
+                        f"{where}: cohort_hash does not match the frame "
+                        "cohort at this hash order rank")
         if pair.get("evidence_completion") is not True:
             errors.append(
                 f"{where}: evidence_completion must be true for every "
@@ -1419,7 +1655,7 @@ def validate_registry(data: object,
                 if not isinstance(recorded_families, dict):
                     errors.append(f"{where}: verdict.family_verdicts object is required")
                 else:
-                    _check_unknown(recorded_families, POPULATION_FIELDS,
+                    _check_unknown(recorded_families, FAMILY_FIELDS,
                                    f"{where}.verdict.family_verdicts", errors)
                     if recorded_families != family_verdicts(gates):
                         errors.append(
@@ -1519,7 +1755,8 @@ def validate_registry(data: object,
                         f"{where}: degradation_dose_band must be one "
                         f"of {sorted(DOSE_BANDS)}")
                 elif set(gates) == set(GATE_NAMES) and band != \
-                        dose_band_with_severity(gates, severity):
+                        dose_band_with_severity(
+                            gates, severity, severity_inputs):
                     errors.append(
                         f"{where}: degradation_dose_band does not "
                         "match the gates and severities; dose band "
@@ -1583,6 +1820,21 @@ def validate_registry(data: object,
             elif proof_type == "timestamped_store":
                 _check_hash(proof_hash, f"{where}.verdict.freeze_proof.proof_hash",
                             errors)
+            locator = proof.get("proof_locator")
+            if not isinstance(locator, str) \
+                    or not REGISTRATION_URL_RE.match(locator):
+                errors.append(
+                    f"{where}: freeze_proof.proof_locator must be "
+                    "the https address where the public freeze proof "
+                    "can be checked. A hash with no locator is not "
+                    "public proof")
+            elif proof_type == "git_commit" and isinstance(
+                    proof_hash, str) \
+                    and not locator.rstrip("/").endswith(proof_hash):
+                errors.append(
+                    f"{where}: git freeze proof locator must end "
+                    "with the proof commit hash, so the locator "
+                    "names this commit and not a moving branch")
             proof_at = _check_timestamp(
                 proof.get("proof_at"), f"{where}.verdict.freeze_proof.proof_at",
                 errors)
@@ -1680,6 +1932,58 @@ def validate_registry(data: object,
                 f"{where}: outcome.label_set_rule is fixed to "
                 f"{LABEL_SET_RULE!r}"
             )
+        if outcome.get("reference_feature_route") \
+                != REFERENCE_FEATURE_ROUTE:
+            errors.append(
+                f"{where}: outcome.reference_feature_route is "
+                f"fixed to {REFERENCE_FEATURE_ROUTE!r}; the feature "
+                "set is part of the estimand and is not analyst "
+                "chosen per pair")
+        if outcome.get("reference_feature_count") \
+                != REFERENCE_FEATURE_COUNT:
+            errors.append(
+                f"{where}: outcome.reference_feature_count is "
+                f"fixed to {REFERENCE_FEATURE_COUNT}")
+        expected_names_hash = "sha256:" + hashlib.sha256(
+            "\n".join(f"x_pc{index:02d}"
+                      for index in range(1, 51)).encode("utf-8")
+        ).hexdigest()
+        if outcome.get("reference_feature_names_hash") \
+                != expected_names_hash:
+            errors.append(
+                f"{where}: outcome.reference_feature_names_hash "
+                "does not match x_pc01 to x_pc50; the recorded "
+                "feature set is not the frozen route")
+        if pair.get("operation") == "direct_embedding_comparison":
+            dimension = outcome.get("embedding_dimension")
+            if not _is_int(dimension) or not 1 <= dimension <= 100000:
+                errors.append(
+                    f"{where}: outcome.embedding_dimension must be "
+                    "a positive integer for the embedding route")
+            _check_hash(outcome.get("embedding_names_hash"),
+                        f"{where}.outcome.embedding_names_hash",
+                        errors)
+        elif outcome.get("embedding_dimension") is not None \
+                or outcome.get("embedding_names_hash") is not None:
+            errors.append(
+                f"{where}: embedding dimension and names hash "
+                "must be null outside the embedding route")
+        _check_hash(outcome.get("outcome_input_hash"),
+                    f"{where}.outcome.outcome_input_hash", errors)
+        library = outcome.get("numeric_library_version")
+        if not isinstance(library, str) \
+                or not NUMERIC_LIBRARY_RE.match(library):
+            errors.append(
+                f"{where}: outcome.numeric_library_version must "
+                "record the numpy and scipy versions that fitted "
+                "the reference, like numpy-1.26.4+scipy-1.11.4")
+        if outcome.get("majority_label_set_rule") \
+                != MAJORITY_LABEL_SET_RULE:
+            errors.append(
+                f"{where}: outcome.majority_label_set_rule is "
+                f"fixed to {MAJORITY_LABEL_SET_RULE!r}; labels "
+                "invented by transfer or reference do not enter "
+                "the majority baseline label set")
         if outcome.get("paired_heldout_donors") is not True:
             errors.append(
                 f"{where}: outcome.paired_heldout_donors must be true; "
@@ -2054,9 +2358,10 @@ def validate_registry(data: object,
                     "sampled pairs are not the hash-order prefix "
                     "under the stratum quotas; cherry-picked ranks "
                     "or skipped pairs break the sampling rule")
-    primary_expected = expected_primary_analysis_set(
-        [pair for pair in pairs if isinstance(pair, dict)])
-    for pair in pairs:
+    combined_pairs = [pair for pair, _ext in all_pairs
+                      if isinstance(pair, dict)]
+    primary_expected = expected_primary_analysis_set(combined_pairs)
+    for pair in combined_pairs:
         if not isinstance(pair, dict):
             continue
         outcome = pair.get("outcome")
@@ -2074,7 +2379,7 @@ def validate_registry(data: object,
                 "recorded with their reason, not dropped or "
                 "promoted after outcomes are seen")
     outcome_times = []
-    for pair in pairs:
+    for pair in combined_pairs:
         if isinstance(pair, dict) and isinstance(pair.get("outcome"), dict):
             measured = _parse_timestamp(pair["outcome"].get("measured_at"))
             if measured is not None:
@@ -2104,8 +2409,7 @@ def validate_registry(data: object,
     else:
         _check_unknown(report, UNMEASURABLE_REPORT_FIELDS,
                        "unmeasurable_fail_report", errors)
-        expected_report = unmeasurable_fail_report(
-            [pair for pair in pairs if isinstance(pair, dict)])
+        expected_report = unmeasurable_fail_report(combined_pairs)
         rate_matches = (
             report.get("unmeasurable_rate") is None
             and expected_report["unmeasurable_rate"] is None) or (
@@ -2166,7 +2470,10 @@ def _load_frame(path: str) -> list:
 
 
 def _find_pair(data: object, pair_id: str) -> dict | None:
-    pairs = data.get("pairs", []) if isinstance(data, dict) else []
+    pairs = []
+    if isinstance(data, dict):
+        pairs = list(data.get("pairs", [])) \
+            + list(data.get("external_pairs", []))
     for pair in pairs:
         if isinstance(pair, dict) and pair.get("pair_id") == pair_id:
             return pair
@@ -2213,7 +2520,10 @@ def main(argv: list[str]) -> int:
                 print(f"ERROR: {error}")
             print(f"{len(errors)} validation error(s)")
             return 10
-        pairs = data.get("pairs", []) if isinstance(data, dict) else []
+        pairs = []
+        if isinstance(data, dict):
+            pairs = list(data.get("pairs", [])) \
+                + list(data.get("external_pairs", []))
         measured = sum(1 for p in pairs if isinstance(p, dict) and p.get("outcome"))
         print(
             f"valid registry: {len(pairs)} pair(s), {measured} with outcome, "

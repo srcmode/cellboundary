@@ -48,6 +48,13 @@ at exit 0, and parquet manifest building at exit 2 with a clear
 pyarrow message. Packaged schemas were present in the wheel under
 cellboundary/schemas.
 
+Note added later. The verify exit 0 lines in this register and
+in the acceptance report describe the behaviour at that time,
+and a trusted digest or consistency only route can still exit
+0. Current behaviour for a consistent unsigned report with no
+trusted digest is CONSISTENT_UNAUTHENTICATED with exit 12. Do
+not read the older lines as the current contract.
+
 Baseline was commit c1da0c7 with 416 tests passing in the project
 virtual environment. Testing ran against the working tree while the
 evidence integrity, checkpoint verification, report schema 1.3 and

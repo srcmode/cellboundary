@@ -15,6 +15,7 @@ generator per cell.
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import math
 import os
@@ -155,13 +156,98 @@ class ScGPTEncoder(nn.Module):
 
 _MAX_SCGPT_JSON_BYTES = 10 * 1024 * 1024
 
+# Pins recorded in the experiment manifests for the released scGPT
+# blood checkpoint. A different checkpoint needs its own pin passed
+# by the caller. There is no silent unpinned load path.
+PINNED_SCGPT_SHA256 = {
+    "best_model.pt": "56e68896b1b4e8c708b695f1a60bb7560e08952ea76842f695109737beaeeb41",
+    "args.json": "1e7f50dd1229e9901a330e6ca1b6d1810748bfe37bca396a30407f742f50942c",
+    "vocab.json": "9b8df99caf1da1d58f0b7c7f871c64b75f2c5fba256d1f18fe14b29c4529e64c",
+}
+_MAX_CHECKPOINT_BYTES = 2 * 1024 * 1024 * 1024
+_MAX_VOCAB_SIZE = 200000
+
+
+def _read_regular_file_capped(path, max_bytes, label):
+    path = Path(path)
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    except OSError as error:
+        raise ValueError(f"{label} could not be read: {path.name}") from error
+    with os.fdopen(fd, "rb") as handle:
+        info = os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError(f"{label} is not a regular file: {path.name}")
+        if info.st_size > max_bytes:
+            raise ValueError(
+                f"{label} is {info.st_size} bytes, above the "
+                f"{max_bytes} byte cap: {path.name}")
+        data = handle.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError(f"{label} exceeds the size cap: {path.name}")
+    return data
+
+
+def validate_scgpt_config(config, vocab):
+    """Range check config and vocab before any model allocation.
+
+    Values come from a JSON file beside the checkpoint. Casting
+    them without ranges would let a hostile or corrupt config
+    request an allocation far beyond the released model.
+    """
+    if not isinstance(config, dict):
+        raise ValueError("scGPT args.json must be a JSON object")
+    if not isinstance(vocab, dict) or not vocab or not all(
+            isinstance(key, str) and key
+            and isinstance(value, int) and not isinstance(value, bool)
+            and 0 <= value < _MAX_VOCAB_SIZE
+            for key, value in vocab.items()):
+        raise ValueError(
+            "scGPT vocab.json must map gene names to integer token ids")
+    if len(vocab) > _MAX_VOCAB_SIZE:
+        raise ValueError("scGPT vocabulary exceeds the size cap")
+    if len(set(vocab.values())) != len(vocab):
+        raise ValueError("scGPT vocabulary token ids must be unique")
+    if max(vocab.values()) >= len(vocab):
+        raise ValueError("scGPT vocabulary token ids must be contiguous from zero")
+
+    def integer(name, low, high):
+        value = config.get(name)
+        if isinstance(value, bool) or not isinstance(value, int) \
+                or not low <= value <= high:
+            raise ValueError(
+                f"scGPT config {name} must be an integer from {low} to {high}")
+        return value
+
+    embsize = integer("embsize", 1, 4096)
+    nheads = integer("nheads", 1, 64)
+    integer("d_hid", 1, 16384)
+    integer("nlayers", 1, 64)
+    if embsize % nheads != 0:
+        raise ValueError("scGPT config embsize must be a multiple of nheads")
+    dropout = config.get("dropout")
+    if isinstance(dropout, bool) or not isinstance(dropout, (int, float)) \
+            or not math.isfinite(float(dropout)) \
+            or not 0.0 <= float(dropout) <= 1.0:
+        raise ValueError("scGPT config dropout must be a number from 0 to 1")
+    pad_token = config.get("pad_token")
+    if not isinstance(pad_token, str) or pad_token not in vocab:
+        raise ValueError("scGPT config pad_token must name a vocabulary token")
+    if "n_bins" in config:
+        integer("n_bins", 2, 10000)
+    if "pad_value" in config:
+        value = config["pad_value"]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                or not math.isfinite(float(value)) or abs(float(value)) > 1000000:
+            raise ValueError("scGPT config pad_value is out of range")
+    return config
+
 
 def _load_capped_json(path: Path):
     """Load a small JSON file under a cap, refusing duplicates.
 
-    The checkpoint itself is loaded with weights_only=True and has
-    no hash pin. That limit stays. These JSON files at least cannot
-    force an unbounded allocation or hide a duplicate key.
+    These JSON files cannot force an unbounded allocation or hide
+    a duplicate key. The checkpoint load pins hashes separately.
     """
     try:
         fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
@@ -196,21 +282,77 @@ def _load_capped_json(path: Path):
         raise ValueError(f"scGPT metadata JSON could not be parsed: {path.name}") from error
 
 
-def load_scgpt(model_dir: Path):
+def _load_capped_json_bytes(raw, name):
+    def reject_duplicates(pairs):
+        data = {}
+        for key, value in pairs:
+            if key in data:
+                raise ValueError(f"duplicate JSON key in {name}")
+            data[key] = value
+        return data
+
+    def reject_constant(value):
+        raise ValueError(f"non standard JSON constant in {name}")
+
+    try:
+        return json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=reject_duplicates,
+            parse_constant=reject_constant)
+    except RecursionError as error:
+        raise ValueError(f"scGPT metadata JSON is nested too deeply: {name}") from error
+    except (ValueError, UnicodeDecodeError) as error:
+        raise ValueError(f"scGPT metadata JSON could not be parsed: {name}") from error
+
+
+def load_scgpt(model_dir: Path, expected_sha256=None,
+               max_checkpoint_bytes=_MAX_CHECKPOINT_BYTES):
+    """Load the pinned scGPT checkpoint from hashed bytes.
+
+    expected_sha256 may override the recorded pins as a mapping
+    with best_model.pt, args.json and vocab.json digests for a
+    different checkpoint the caller has chosen deliberately.
+    Config ranges are checked before model allocation, and the
+    bytes hashed are the bytes handed to torch.load.
+    """
     model_dir = Path(model_dir)
-    config = _load_capped_json(model_dir / "args.json")
-    vocab = _load_capped_json(model_dir / "vocab.json")
-    if not isinstance(config, dict):
-        raise ValueError("scGPT args.json must be a JSON object")
-    if not isinstance(vocab, dict) or not all(
-            isinstance(key, str)
-            and isinstance(value, int) and not isinstance(value, bool)
-            for key, value in vocab.items()):
-        raise ValueError("scGPT vocab.json must map gene names to integer token ids")
+    pins = dict(PINNED_SCGPT_SHA256)
+    if expected_sha256 is not None:
+        if not isinstance(expected_sha256, dict) or set(expected_sha256) != set(pins):
+            raise ValueError(
+                "expected_sha256 must pin best_model.pt, args.json and vocab.json")
+        pins = dict(expected_sha256)
+    for name, pin in pins.items():
+        if not isinstance(pin, str) or len(pin) != 64 or any(
+                char not in "0123456789abcdef" for char in pin):
+            raise ValueError(f"scGPT pin for {name} must be 64 lower case hex characters")
+    if isinstance(max_checkpoint_bytes, bool) or not isinstance(
+            max_checkpoint_bytes, int) or max_checkpoint_bytes <= 0:
+        raise ValueError("max_checkpoint_bytes must be a positive integer")
+    raw_config = _read_regular_file_capped(
+        model_dir / "args.json", _MAX_SCGPT_JSON_BYTES, "scGPT metadata")
+    raw_vocab = _read_regular_file_capped(
+        model_dir / "vocab.json", _MAX_SCGPT_JSON_BYTES, "scGPT metadata")
+    for name, raw in (("args.json", raw_config), ("vocab.json", raw_vocab)):
+        if hashlib.sha256(raw).hexdigest() != pins[name]:
+            raise ValueError(
+                f"scGPT {name} SHA-256 does not match the pinned digest. "
+                "Refusing to load it.")
+    config = _load_capped_json_bytes(raw_config, "args.json")
+    vocab = _load_capped_json_bytes(raw_vocab, "vocab.json")
+    validate_scgpt_config(config, vocab)
+    checkpoint_bytes = _read_regular_file_capped(
+        model_dir / "best_model.pt", max_checkpoint_bytes,
+        "scGPT checkpoint")
+    checkpoint_sha256 = hashlib.sha256(checkpoint_bytes).hexdigest()
+    if checkpoint_sha256 != pins["best_model.pt"]:
+        raise ValueError(
+            "scGPT best_model.pt SHA-256 does not match the pinned "
+            "digest. Refusing to load it.")
     model = ScGPTEncoder(config, vocab)
     state = torch.load(
-        model_dir / "best_model.pt", map_location="cpu", weights_only=True
-    )
+        io.BytesIO(checkpoint_bytes), map_location="cpu",
+        weights_only=True)
     prefixes = ("encoder.", "value_encoder.", "transformer_encoder.")
     encoder_state = {k: v for k, v in state.items() if k.startswith(prefixes)}
     missing, unexpected = model.load_state_dict(encoder_state, strict=False)
@@ -225,6 +367,9 @@ def load_scgpt(model_dir: Path):
         "parameters_loaded": int(sum(p.numel() for p in model.parameters())),
         "vocab_size": len(vocab),
         "config": config,
+        "checkpoint_sha256": checkpoint_sha256,
+        "args_sha256": pins["args.json"],
+        "vocab_sha256": pins["vocab.json"],
     }
     return model, vocab, config, info
 

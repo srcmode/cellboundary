@@ -3,14 +3,23 @@
 # single Ubuntu Python 3.12 job. Workflow files cannot be pushed
 # through the GitHub App used for the rest of this branch, so no CI
 # matrix is claimed until the owner adds this file and a run passes.
-# See docs/release_checklist.md.
+# See docs/release_checklist.md. Owner copy only. Nothing in this
+# file runs today, and no document may claim its coverage yet.
 name: CI
 on: [push, pull_request]
 jobs:
   core:
     # Core install only. No third party runtime dependencies.
-    # Proves the wheel carries the kit and tutorial, and that the
-    # first run works outside a checkout on every claimed Python.
+    # Builds the wheel, installs that wheel into a clean venv, and
+    # runs cellboundary kit and cellboundary tutorial from
+    # outside the checkout, so a packaging regression that broke the wheel, the entry point,
+    # the kit, the tutorial or the schemas fails here, on every
+    # claimed Python and OS. The kit is a synthetic mechanics
+    # check, not the first run. The real first run is the PBMC3k
+    # cohort in the README. The unit subset after it is a source
+    # test run and is labelled as one, because some tests insert
+    # src into sys.path and cannot prove the installed wheel on
+    # their own.
     strategy:
       fail-fast: false
       matrix:
@@ -22,19 +31,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install .
-      - run: cellboundary --help
-      - run: cellboundary kit --out-dir first-run-out
-      - run: cellboundary tutorial --out-dir tutorial-out
-      - run: >-
-          python -m unittest
-          tests.test_packaging tests.test_remediation
-          tests.test_external_validation_kit
-          tests.test_tutorial_anndata tests.test_onboarding_docs
-          tests.test_release_readiness
+      - name: Build the wheel
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip wheel . --no-deps -w dist
       - name: Wheel carries kit, tutorial and schemas
         run: |
-          python -m pip wheel . --no-deps -w dist
           python - <<'PY'
           import glob, zipfile
           names = zipfile.ZipFile(glob.glob("dist/*.whl")[0]).namelist()
@@ -46,14 +48,39 @@ jobs:
                      and n.endswith(".json") for n in names)
           print("wheel contents ok")
           PY
+      - name: Install the wheel alone and run kit and tutorial outside the checkout
+        run: |
+          python -m venv "$RUNNER_TEMP/clean-venv"
+          "$RUNNER_TEMP/clean-venv/bin/python" -m pip install --no-index --no-deps dist/*.whl
+          mkdir -p "$RUNNER_TEMP/mechanics-run"
+          cd "$RUNNER_TEMP/mechanics-run"
+          "$RUNNER_TEMP/clean-venv/bin/cellboundary" --help
+          "$RUNNER_TEMP/clean-venv/bin/cellboundary" --version
+          "$RUNNER_TEMP/clean-venv/bin/cellboundary" schemas
+          "$RUNNER_TEMP/clean-venv/bin/cellboundary" kit --out-dir kit-out
+          "$RUNNER_TEMP/clean-venv/bin/cellboundary" tutorial --out-dir tutorial-out
+      - name: Source unit subset, not installed wheel proof
+        run: >-
+          PYTHONPATH=src python -m unittest
+          tests.test_packaging tests.test_remediation
+          tests.test_external_validation_kit
+          tests.test_tutorial_anndata tests.test_onboarding_docs
+          tests.test_release_readiness
   science:
+    # Pinned science stack plus the package installed from this
+    # checkout. The full suite runs against the installed package
+    # name, with no PYTHONPATH shortcut. Some tests still insert
+    # src into sys.path, which is why the core job above carries
+    # the isolated wheel proof.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
-      - run: PYTHONPATH=src python -m unittest discover -s tests -v
+      - run: python -m pip install --no-deps .
+      - run: cellboundary --help
+      - run: python -m unittest discover -s tests -v
   h5ad:
     runs-on: ubuntu-latest
     steps:
@@ -62,7 +89,7 @@ jobs:
         with: {python-version: "3.12"}
       - run: python -m pip install ".[h5ad]"
       - run: >-
-          PYTHONPATH=src python -m unittest
+          python -m unittest
           tests.test_inspect tests.test_tutorial_anndata
           tests.test_external_validation_kit
   parquet:
@@ -75,5 +102,5 @@ jobs:
         with: {python-version: "3.12"}
       - run: python -m pip install ".[parquet,h5ad]" numpy
       - run: >-
-          PYTHONPATH=src python -m unittest
+          python -m unittest
           tests.test_privacy_exports.TablePrivacyTests.test_parquet_builder_or_clear_optional_dependency_error

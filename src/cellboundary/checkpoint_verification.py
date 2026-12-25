@@ -74,9 +74,12 @@ def _read_capped_regular_file(path: Path, kind: str) -> bytes:
         raise ValueError(f"{kind} file not found") from error
     except OSError as error:
         raise ValueError(f"{kind} file could not be read") from error
+    # Check the descriptor before fdopen, which raises on a
+    # directory with the descriptor number in place of a path.
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise ValueError(f"{kind} path is not a regular file")
     with os.fdopen(fd, "rb") as handle:
-        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
-            raise ValueError(f"{kind} path is not a regular file")
         raw = handle.read(_MAX_METADATA_BYTES + 1)
     if len(raw) > _MAX_METADATA_BYTES:
         raise ValueError(f"{kind} file exceeds the metadata size cap")
@@ -203,6 +206,27 @@ def load_vocabulary_metadata(path: str | Path) -> dict[str, Any]:
     source = Path(path)
     raw_bytes = _read_capped_regular_file(source, "checkpoint vocabulary")
     suffix = source.suffix.casefold()
+    if suffix != ".json":
+        # Format used to be chosen by suffix alone, so a JSON
+        # vocabulary saved as vocab.txt was tokenised as text
+        # lines, matched nothing, and produced a confident FAIL
+        # about the cohort. Sniff the content. A leading brace, a
+        # bracket opening a JSON list, or a quoted first token is
+        # JSON shaped. A text list starting with a special token
+        # such as [PAD] is not, because the character after the
+        # bracket is a letter.
+        head = raw_bytes.decode("utf-8", errors="ignore").lstrip(
+            " \t\r\n\ufeff")
+        json_shaped = head.startswith(("{", '"')) or (
+            head.startswith("[")
+            and head[1:].lstrip()[:1] in ('"', "{", "[", "]")
+            or head.startswith("[") and head[1:2].isdigit())
+        if json_shaped:
+            raise ValueError(
+                "checkpoint vocabulary file looks like JSON but "
+                f"its name ends in {suffix or 'no suffix'}, not "
+                ".json. Rename it to end in .json, or supply a "
+                "plain text list with one gene per line.")
     genes: list[str] = []
     duplicate_keys: list[str] = []
     if suffix == ".json":

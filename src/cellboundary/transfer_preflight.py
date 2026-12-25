@@ -27,6 +27,8 @@ from .evidence_integrity import (
     PASS_SCOPE,
     VERIFIED_SCOPE,
     assess_evidence,
+    json_element_cap_exceeded,
+    manifest_measured_values,
     provenance_missing_fields,
     sha256_file,
     utc_now_iso,
@@ -71,7 +73,11 @@ BATCH_CONFOUNDING_FAIL_CRAMERS_V = 0.9
 # table that value is an odds ratio near 3.5, which is already a
 # material association to leave unexamined.
 BATCH_CONFOUNDING_UNKNOWN_CRAMERS_V = 0.3
-BATCH_GROUP_EXCLUSIVITY_UNKNOWN_SHARE = 0.95
+# A group with nine tenths of its cells in one batch is not
+# identifiable as a cross batch contrast in any practical sense,
+# however much balanced mass elsewhere dilutes aggregate association.
+# The earlier 0.95 share let 94.9 percent confounding pass.
+BATCH_GROUP_EXCLUSIVITY_UNKNOWN_SHARE = 0.9
 BATCH_GROUP_EXCLUSIVITY_FAIL_SHARE = 0.99
 STABILITY_MIN_COSINE_THRESHOLD = 0.9
 MAX_TRUNCATED_FRACTION_CAP = 0.05
@@ -94,6 +100,14 @@ MAX_UNRESOLVED_MAPPING_FRACTION_CAP = 0.05
 # UNKNOWN whatever the fraction is. Judgement call, unvalidated.
 MAX_UNRESOLVED_MAPPINGS_FOR_PASS = 500
 MAX_PREVALENCE_SHIFT_FOR_PASS = 0.25
+# Relative prevalence movement matters as well as absolute movement.
+# A label falling from 20 percent to 1 percent is a twenty fold
+# collapse with total variation only 0.19. For a label with at
+# least 2 percent reference prevalence, a candidate prevalence at
+# most half or at least twice the reference caps at UNKNOWN.
+# Judgement calls, unvalidated, like every threshold in this file.
+MIN_PREVALENCE_FOR_RELATIVE_SHIFT = 0.02
+MAX_PREVALENCE_RELATIVE_RATIO_FOR_PASS = 2.0
 # Total variation distance sums the whole prevalence movement. Above
 # 0.25 it caps at UNKNOWN and above 0.5 it FAILs, because half the
 # cohort mass has moved between labels. Judgement calls, unvalidated.
@@ -108,6 +122,16 @@ MIN_DONORS_TOTAL = 6
 # many donors it names. Train and test each need at least this many
 # cells for PASS. Judgement call, unvalidated.
 MIN_CELLS_PER_PARTITION = 50
+# Donor names are not donor support. A donor with a handful of cells
+# and a partition carried by one donor among nominal donors cannot
+# show donor level variation. PASS needs at least this many cells
+# per recorded donor, an effective donor count (one over the sum of
+# squared donor shares) of at least half the named donor count, and
+# an effective count of at least 2.5 in each of train and test.
+# Judgement calls, unvalidated.
+MIN_CELLS_PER_DONOR = 10
+MIN_EFFECTIVE_DONOR_SHARE = 0.5
+MIN_EFFECTIVE_DONORS_PER_PARTITION = 2.5
 # Sample size floors for measured rates. A rate measured on a handful
 # of cells or markers cannot certify a cap, so PASS needs these
 # denominators and a Wilson interval that stays inside the cap or
@@ -128,9 +152,28 @@ SUBGROUP_HARM_UNKNOWN_SHARE = 0.25
 SUBGROUP_HARM_FAIL_SHARE = 0.5
 # Joint harm budget. Three or more harm fractions each above 80
 # percent of their cap at once cap the overall result at UNKNOWN,
-# even when every gate passes alone. Judgement call, unvalidated.
+# even when every gate passes alone. The budget also sums each
+# harm share of its cap, capped at one per axis, across harm,
+# coverage loss, batch association and prevalence movement. A sum
+# of 3.0 caps at UNKNOWN, so sitting at the cap on two axes and
+# near it on several more cannot pass by staying just under the
+# three fraction trigger. Judgement calls, unvalidated.
 JOINT_HARM_FRACTION_OF_CAP = 0.8
 JOINT_HARM_MIN_FRACTIONS = 3
+JOINT_HARM_MAX_SUM_OF_CAP_SHARES = 3.0
+# Harm summed across truncation, stability and accepted error
+# inside one label. The axes may overlap on the same cells, so the
+# sum is an upper bound and caps at UNKNOWN rather than FAIL. At
+# 25 percent on each of three axes the sum is 0.75. Judgement call.
+JOINT_SUBGROUP_HARM_UNKNOWN_SUM = 0.5
+# A stability perturbation below this magnitude is not material
+# evidence. Dropping one gene in a thousand cannot carry the same
+# weight as dropping a tenth of the genes. Judgement call.
+MIN_PERTURBATION_MAGNITUDE = 0.05
+# A recorded tolerance above this share of the recorded embedding
+# scale is not a tight tolerance, whatever bound was recorded
+# beside it. Judgement call, unvalidated.
+MAX_TOLERANCE_SHARE_OF_EMBEDDING_SCALE = 0.05
 # Median excess genes per truncated cell above a quarter of the
 # sequence limit caps at UNKNOWN. Severity per truncated cell is
 # then material however small the truncated fraction is. Judgement
@@ -200,6 +243,35 @@ STABILITY_PERTURBATIONS = {
 # change the result at all. Exact equality after gene dropout is a
 # contradiction to explain, not stability evidence.
 STABILITY_EXACT_PERTURBATIONS = {"cell_order_permutation", "gene_order_permutation"}
+# Exact vocabularies for provenance and field identity. Substring
+# recognition passed on negation, so a string that merely contains
+# a recognised word is not recognised. Matching is trim, casefold
+# and separator normalisation, then exact membership.
+ANNOTATION_PROVENANCES = {
+    "marker_gating", "marker_based_annotation", "manual_annotation",
+    "manual_review", "reference_mapping", "pathologist_review",
+    "curated_annotation", "expert_annotation",
+    "marker_gating_with_manual_review",
+}
+BATCH_FIELDS = {
+    "batch", "batch_id", "library", "library_id", "run",
+    "sequencing_run", "plate", "plate_id", "site", "site_id",
+    "centre", "center", "capture", "capture_channel", "channel",
+    "lane", "sequencing_lane",
+}
+GROUP_FIELDS = {
+    "group", "label", "cell_type", "celltype", "disease",
+    "disease_status", "condition", "diagnosis", "donor", "sex",
+    "treatment", "phenotype", "state", "cluster", "cohort",
+    "case", "case_control",
+}
+MEDIAN_GENES_BASES = {
+    "panel_detected_genes", "transcriptome_detected_genes",
+}
+EMBEDDING_SCALE_BASES = {
+    "measured_embedding_norm", "measured_coordinate_range",
+    "probability_scale",
+}
 FIT_SCOPE_COMPONENTS = (
     "preprocessing", "feature_selection", "integration", "clustering",
     "labels", "head", "calibration", "thresholds",
@@ -459,12 +531,18 @@ def _subgroup_harm(side: str, label: str, breakdown: Mapping[str, Any],
                    support: Mapping[str, Any] | None, path: str,
                    findings: list[str], missing: list[str],
                    *, strict_large_support: bool = False) -> None:
-    """Judge harm concentrated inside one label.
+    """Judge harm concentrated inside one subgroup.
 
-    Marginal caps hide conditional harm. A label with at least 5
-    cells and more than half of them harmed FAILs. More than a
-    quarter harmed caps at UNKNOWN, except where the older stricter
-    stability rule applies and that already FAILs at support 10.
+    Marginal caps hide conditional harm. A subgroup with at least 5
+    cells and more than half of them harmed FAILs. A quarter or
+    more harmed caps at UNKNOWN, except where the older stricter
+    stability rule applies and that already FAILs above a quarter
+    at support 10. The boundary itself is not a pass. Exactly 25
+    percent harmed on several axes at once is the case the joint
+    subgroup budget exists for. A subgroup below support 5 with at
+    least half its cells harmed, including a wiped out rare label,
+    caps at UNKNOWN rather than passing silently. The record shows
+    the harm and cannot show it is noise.
     """
     if not isinstance(support, Mapping):
         missing.append(path + "_label_support")
@@ -475,19 +553,23 @@ def _subgroup_harm(side: str, label: str, breakdown: Mapping[str, Any],
             continue
         if _is_int(harmed) and harmed > cells:
             findings.append(
-                f"{side} {label} count for label {name} exceeds its "
+                f"{side} {label} count for {name} exceeds its "
                 f"recorded support of {cells} cells.")
             continue
-        if cells < SUBGROUP_MIN_SUPPORT or not _is_int(harmed):
+        if not _is_int(harmed) or cells <= 0:
             continue
-        share = harmed / cells if cells else 0.0
+        share = harmed / cells
+        if cells < SUBGROUP_MIN_SUPPORT:
+            if share >= SUBGROUP_HARM_FAIL_SHARE:
+                missing.append(f"{path}_rare_subgroup_harm_compatibility")
+            continue
         if share > SUBGROUP_HARM_FAIL_SHARE or (
                 strict_large_support and cells >= 10
                 and share > SUBGROUP_HARM_UNKNOWN_SHARE):
             findings.append(
-                f"{side} {label} concentrates in label {name} with "
+                f"{side} {label} concentrates in {name} with "
                 f"{harmed} of {cells} cells harmed.")
-        elif share > SUBGROUP_HARM_UNKNOWN_SHARE:
+        elif share >= SUBGROUP_HARM_UNKNOWN_SHARE:
             missing.append(f"{path}_subgroup_harm_compatibility")
 
 
@@ -516,6 +598,63 @@ def _breakdown_check(side: str, label: str, breakdown: Any, total: int,
             f"total of {total}.")
         return False
     return True
+
+
+def _donor_support(manifest: Mapping[str, Any]) -> dict[str, int] | None:
+    donor_ids = _get(manifest, "cells.donor_ids")
+    if not isinstance(donor_ids, list) or not donor_ids:
+        return None
+    return dict(Counter(map(str, donor_ids)))
+
+
+def _batch_support(manifest: Mapping[str, Any]) -> dict[str, int] | None:
+    table = _get(manifest, "batch.batch_by_label")
+    if not isinstance(table, Mapping) or not table:
+        table = _get(manifest, "batch.batch_by_group")
+    if not isinstance(table, Mapping) or not table:
+        return None
+    support = {}
+    for batch_id, groups in table.items():
+        if isinstance(groups, Mapping):
+            support[str(batch_id)] = sum(
+                count for count in groups.values() if _is_int(count))
+    return support or None
+
+
+def _harm_breakdowns_by_donor_and_batch(
+        side: str, label: str, record: Mapping[str, Any],
+        manifest: Mapping[str, Any], total: int, path: str,
+        findings: list[str], missing: list[str],
+        *, strict_large_support: bool = False) -> None:
+    """Require donor and batch breakdowns of a recorded harm total.
+
+    A per label breakdown cannot show harm concentrated in one
+    donor or one batch inside a label. Absent breakdowns cap at
+    UNKNOWN. Keys outside the recorded donors or batches, and
+    counts above that donor or batch support, contradict the
+    record and FAIL through the subgroup check.
+    """
+    for suffix, support in (
+            ("donor", _donor_support(manifest)),
+            ("batch", _batch_support(manifest))):
+        breakdown = record.get(f"{path.rsplit('.', 1)[-1]}_by_{suffix}")
+        full_path = f"{side}.{path}_by_{suffix}"
+        vocabulary = sorted(support) if support else None
+        if _breakdown_check(
+                side, f"{label} by {suffix}", breakdown, total,
+                vocabulary, full_path, findings, missing):
+            _subgroup_harm(
+                side, f"{label} by {suffix}", breakdown, support,
+                full_path, findings, missing,
+                strict_large_support=strict_large_support)
+
+
+def _effective_count(counts: Mapping[str, int]) -> float:
+    """Effective number of equally weighted groups in a count table."""
+    total = sum(counts.values())
+    if total <= 0:
+        return 0.0
+    return 1.0 / sum((count / total) ** 2 for count in counts.values())
 
 
 def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
@@ -631,23 +770,23 @@ def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
     if set(manifest) - allowed_top:
         errors.append("manifest contains unknown top level fields")
     allowed_sections = {
-        "dataset": {"id", "version", "organism", "provenance", "assay", "chemistry", "tissue", "accession", "study_accession", "taxon_id", "genome_build", "median_genes_per_cell"},
-        "cells": {"ids", "donor_ids", "partitions", "fit_scope", "fit_scope_reasons", "donor_identity_basis", "donor_identity_namespace"},
-        "genes": {"namespace", "vocabulary_version", "ids", "unresolved_mappings", "panel_provenance", "panel_selection_scope", "marker_coverage_fraction", "expressed_coverage_fraction", "min_candidate_coverage_fraction", "min_reference_coverage_fraction", "min_marker_coverage_fraction", "min_expressed_coverage_fraction", "unmatched_policy", "marker_coverage_numerator", "marker_coverage_denominator", "expressed_coverage_numerator", "expressed_coverage_denominator"},
+        "dataset": {"id", "version", "organism", "provenance", "assay", "chemistry", "tissue", "accession", "study_accession", "taxon_id", "genome_build", "median_genes_per_cell", "median_genes_per_cell_basis", "release_date"},
+        "cells": {"ids", "donor_ids", "partitions", "fit_scope", "fit_scope_reasons", "donor_identity_basis", "donor_identity_namespace", "partition_by_label"},
+        "genes": {"namespace", "vocabulary_version", "ids", "unresolved_mappings", "panel_provenance", "panel_selection_scope", "marker_coverage_fraction", "expressed_coverage_fraction", "min_candidate_coverage_fraction", "min_reference_coverage_fraction", "min_marker_coverage_fraction", "min_expressed_coverage_fraction", "unmatched_policy", "marker_coverage_numerator", "marker_coverage_denominator", "expressed_coverage_numerator", "expressed_coverage_denominator", "marker_universe_size", "expressed_universe_size"},
         "labels": {"vocabulary", "definitions", "mapping_version", "excluded", "unlisted", "rejection", "ontology_ids", "annotation_provenance", "counts", "excluded_scope", "label_mapping"},
         "preprocessing": {"input_scale", "scale_detail", "steps", "parameters"},
         "model": {"id", "version", "architecture", "checkpoint_sha256", "training_vocabulary", "input_dimension", "label_vocabulary"},
-        "truncation": {"sequence_limit", "rule", "truncated_cells", "total_cells", "label_flip_cells", "measurement_basis", "prespecified_max_truncated_fraction", "prespecified_max_label_flip_fraction", "excess_genes_median", "count_mass_lost_fraction", "marker_genes_lost_fraction", "count_mass_lost_numerator", "count_mass_lost_denominator", "marker_genes_lost_numerator", "marker_genes_lost_denominator", "prespecified_max_count_mass_lost_fraction", "prespecified_max_marker_genes_lost_fraction", "flip_counts_by_label", "truncated_counts_by_label"},
-        "pretraining_overlap": {"status", "evidence_refs", "corpus_name", "corpus_version", "accessions_checked", "cutoff_date", "checked_by", "method", "overlap_level"},
-        "batch": {"batch_by_group", "batch_by_label", "batch_by_donor", "batch_field", "group_field", "claim_scope"},
-        "stability": {"exact_equal", "maximum_absolute_difference", "tolerance", "tolerance_basis", "cosine_threshold", "label_flip_cells", "replicates", "median_cosine", "minimum_cosine", "any_replicate_flip_rate", "perturbation", "prespecified_max_flip_rate", "prespecified_max_tolerance", "flip_counts_by_label", "embedding_scale"},
+        "truncation": {"sequence_limit", "rule", "truncated_cells", "total_cells", "label_flip_cells", "measurement_basis", "prespecified_max_truncated_fraction", "prespecified_max_label_flip_fraction", "excess_genes_median", "excess_genes_p95", "total_counts", "count_mass_lost_fraction", "marker_genes_lost_fraction", "count_mass_lost_numerator", "count_mass_lost_denominator", "marker_genes_lost_numerator", "marker_genes_lost_denominator", "prespecified_max_count_mass_lost_fraction", "prespecified_max_marker_genes_lost_fraction", "flip_counts_by_label", "truncated_counts_by_label", "flip_counts_by_donor", "truncated_counts_by_donor", "flip_counts_by_batch", "truncated_counts_by_batch"},
+        "pretraining_overlap": {"status", "evidence_refs", "corpus_name", "corpus_version", "corpus_release_id", "corpus_release_date", "accessions_checked", "cutoff_date", "checked_by", "method", "overlap_level", "donor_comparison"},
+        "batch": {"batch_by_group", "batch_by_label", "batch_by_donor", "batch_by_label_by_group", "batch_field", "group_field", "claim_scope"},
+        "stability": {"exact_equal", "maximum_absolute_difference", "tolerance", "tolerance_basis", "cosine_threshold", "label_flip_cells", "replicates", "median_cosine", "minimum_cosine", "any_replicate_flip_rate", "perturbation", "perturbation_magnitude", "prespecified_max_flip_rate", "prespecified_max_tolerance", "flip_counts_by_label", "flip_counts_by_donor", "flip_counts_by_batch", "embedding_scale", "embedding_scale_basis"},
         "artifact": {"kind", "shape"},
     }
     for section, allowed in allowed_sections.items():
         value = manifest.get(section)
         if isinstance(value, Mapping) and set(value) - allowed:
             errors.append(f"{section} contains unknown fields")
-    string_paths = ("dataset.id", "dataset.version", "dataset.organism", "dataset.provenance", "genes.namespace", "genes.vocabulary_version", "labels.mapping_version", "preprocessing.scale_detail", "model.id", "model.version", "model.architecture", "model.checkpoint_sha256", "model.training_vocabulary", "truncation.rule", "truncation.measurement_basis", "dataset.assay", "dataset.chemistry", "dataset.tissue", "dataset.accession", "dataset.study_accession", "dataset.taxon_id", "dataset.genome_build", "cells.donor_identity_basis", "cells.donor_identity_namespace", "genes.panel_provenance", "genes.panel_selection_scope", "genes.unmatched_policy", "labels.annotation_provenance", "labels.excluded_scope", "pretraining_overlap.corpus_name", "pretraining_overlap.corpus_version", "pretraining_overlap.cutoff_date", "pretraining_overlap.checked_by", "pretraining_overlap.method", "pretraining_overlap.overlap_level", "batch.claim_scope", "stability.perturbation", "batch.batch_field", "batch.group_field", "artifact.kind")
+    string_paths = ("dataset.id", "dataset.version", "dataset.organism", "dataset.provenance", "genes.namespace", "genes.vocabulary_version", "labels.mapping_version", "preprocessing.scale_detail", "model.id", "model.version", "model.architecture", "model.checkpoint_sha256", "model.training_vocabulary", "truncation.rule", "truncation.measurement_basis", "dataset.assay", "dataset.chemistry", "dataset.tissue", "dataset.accession", "dataset.study_accession", "dataset.taxon_id", "dataset.genome_build", "dataset.median_genes_per_cell_basis", "dataset.release_date", "cells.donor_identity_basis", "cells.donor_identity_namespace", "genes.panel_provenance", "genes.panel_selection_scope", "genes.unmatched_policy", "labels.annotation_provenance", "labels.excluded_scope", "pretraining_overlap.corpus_name", "pretraining_overlap.corpus_version", "pretraining_overlap.corpus_release_id", "pretraining_overlap.corpus_release_date", "pretraining_overlap.cutoff_date", "pretraining_overlap.checked_by", "pretraining_overlap.method", "pretraining_overlap.overlap_level", "batch.claim_scope", "stability.perturbation", "stability.embedding_scale_basis", "batch.batch_field", "batch.group_field", "artifact.kind")
     for path in string_paths:
         value = _get(manifest, path)
         if value is not None and (not isinstance(value, str) or not value.strip()):
@@ -689,9 +828,15 @@ def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
                     values = part.get(field)
                     if isinstance(values, list) and len(values) != len(set(map(str, values))):
                         errors.append(f"cells.partitions entry {field} contains duplicates")
-    # Empty identifiers and empty label definitions carry no identity or meaning.
+    # Empty identifiers and empty label definitions carry no identity
+    # or meaning. genes.ids is the one exception. A blank var name in
+    # a real cohort file is recorded as found, and the gene
+    # vocabulary gate fails on it by name. Rejecting the manifest
+    # here would leave that user with no report at all, the same
+    # reason duplicate gene identifiers are a gate finding rather
+    # than a structural error.
     for path, values in (("cells.ids", cells.get("ids")), ("cells.donor_ids", cells.get("donor_ids")),
-                         ("genes.ids", genes.get("ids")), ("genes.unresolved_mappings", genes.get("unresolved_mappings")),
+                         ("genes.unresolved_mappings", genes.get("unresolved_mappings")),
                          ("labels.vocabulary", labels.get("vocabulary")), ("labels.excluded", labels.get("excluded")),
                          ("labels.unlisted", labels.get("unlisted")),
                          ("preprocessing.steps", preprocessing.get("steps"))):
@@ -702,7 +847,7 @@ def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
             if isinstance(k, str) and isinstance(v, str)):
         errors.append("labels.definitions must not contain empty keys or values")
     if isinstance(rejection, Mapping):
-        if set(rejection) - {"supported", "method", "threshold", "coverage_fraction", "accepted_error_rate", "prespecified_max_error_rate", "prespecified_min_coverage_fraction", "coverage_numerator", "coverage_denominator", "accepted_error_numerator", "accepted_error_denominator", "accepted_error_counts_by_label", "accepted_counts_by_label"}:
+        if set(rejection) - {"supported", "method", "threshold", "coverage_fraction", "accepted_error_rate", "prespecified_max_error_rate", "prespecified_min_coverage_fraction", "coverage_numerator", "coverage_denominator", "accepted_error_numerator", "accepted_error_denominator", "accepted_error_counts_by_label", "accepted_counts_by_label", "accepted_error_counts_by_donor", "accepted_counts_by_donor", "accepted_error_counts_by_batch", "accepted_counts_by_batch"}:
             errors.append("labels.rejection contains unknown fields")
         if "method" in rejection and (not isinstance(rejection["method"], str) or not rejection["method"].strip()):
             errors.append("labels.rejection.method must be a non empty string")
@@ -871,6 +1016,88 @@ def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
             not _is_number(stability["embedding_scale"])
             or stability["embedding_scale"] <= 0):
         errors.append("stability.embedding_scale must be a positive number")
+    if "perturbation_magnitude" in stability and (
+            not _is_number(stability["perturbation_magnitude"])
+            or not 0 <= stability["perturbation_magnitude"] <= 1):
+        errors.append(
+            "stability.perturbation_magnitude must be a fraction between 0 and 1")
+    for field in ("marker_universe_size", "expressed_universe_size"):
+        if field in genes and (not _is_int(genes[field]) or genes[field] <= 0):
+            errors.append(f"genes.{field} must be a positive integer")
+    if "excess_genes_p95" in truncation and (
+            not _is_number(truncation["excess_genes_p95"])
+            or truncation["excess_genes_p95"] < 0):
+        errors.append(
+            "truncation.excess_genes_p95 must be a finite non negative number")
+    if "total_counts" in truncation and (
+            not _is_number(truncation["total_counts"])
+            or truncation["total_counts"] <= 0):
+        errors.append("truncation.total_counts must be a positive number")
+    def _count_map(value: Any) -> bool:
+        return isinstance(value, Mapping) and all(
+            isinstance(k, str) and k.strip() and _is_int(v) and v >= 0
+            for k, v in value.items())
+    for section_name, values, fields in (
+        ("truncation", truncation,
+         ("flip_counts_by_donor", "truncated_counts_by_donor",
+          "flip_counts_by_batch", "truncated_counts_by_batch")),
+        ("stability", stability,
+         ("flip_counts_by_donor", "flip_counts_by_batch")),
+    ):
+        for field in fields:
+            if field in values and not _count_map(values[field]):
+                errors.append(
+                    f"{section_name}.{field} must map names to non negative integers")
+    if isinstance(rejection, Mapping):
+        for field in ("accepted_error_counts_by_donor",
+                      "accepted_counts_by_donor",
+                      "accepted_error_counts_by_batch",
+                      "accepted_counts_by_batch"):
+            if field in rejection and not _count_map(rejection[field]):
+                errors.append(
+                    f"labels.rejection.{field} must map names to non negative integers")
+    partition_by_label = cells.get("partition_by_label")
+    if partition_by_label is not None and (
+            not isinstance(partition_by_label, Mapping)
+            or not all(isinstance(k, str) and k.strip()
+                       and _count_map(v)
+                       for k, v in partition_by_label.items())):
+        errors.append(
+            "cells.partition_by_label must map partitions to label counts")
+    three_way = batch.get("batch_by_label_by_group")
+    if three_way is not None and (
+            not isinstance(three_way, Mapping)
+            or not all(isinstance(k, str) and k.strip()
+                       and isinstance(v, Mapping)
+                       and all(isinstance(label, str) and label.strip()
+                               and _count_map(groups)
+                               for label, groups in v.items())
+                       for k, v in three_way.items())):
+        errors.append(
+            "batch.batch_by_label_by_group must map batches to label and group counts")
+    donor_comparison = pretraining_item.get("donor_comparison")
+    if donor_comparison is not None:
+        if not isinstance(donor_comparison, Mapping) or set(
+                donor_comparison) - {
+                    "candidate_donors_checked", "corpus_donors_checked",
+                    "overlapping_donors", "donor_identity_namespace"}:
+            errors.append(
+                "pretraining_overlap.donor_comparison contains unknown fields")
+        else:
+            for field in ("candidate_donors_checked",
+                          "corpus_donors_checked", "overlapping_donors"):
+                if field in donor_comparison and (
+                        not _is_int(donor_comparison[field])
+                        or donor_comparison[field] < 0):
+                    errors.append(
+                        f"pretraining_overlap.donor_comparison.{field} "
+                        "must be a non negative integer")
+            namespace = donor_comparison.get("donor_identity_namespace")
+            if namespace is not None and (
+                    not isinstance(namespace, str) or not namespace.strip()):
+                errors.append(
+                    "pretraining_overlap.donor_comparison."
+                    "donor_identity_namespace must be a non empty string")
     return errors
 
 
@@ -890,6 +1117,11 @@ def _reject_json_constant(value: str) -> Any:
 def _parse_json_object(raw: bytes, *, max_bytes: int, kind: str) -> dict[str, Any]:
     if len(raw) > max_bytes:
         raise ValueError(f"{kind} file exceeds the {max_bytes} byte size cap")
+    if json_element_cap_exceeded(raw):
+        raise ValueError(
+            f"{kind} JSON exceeds the element cap. A manifest or "
+            "report made of millions of tiny values is refused "
+            "before it is parsed into memory.")
     try:
         data = json.loads(
             raw.decode("utf-8"),
@@ -920,9 +1152,13 @@ def _read_capped_regular_file(path: str | Path, *, max_bytes: int, kind: str) ->
         raise FileNotFoundError(f"{kind} file not found") from error
     except OSError as error:
         raise OSError(f"{kind} file could not be read") from error
+    # Check the descriptor before fdopen. fdopen on a directory
+    # raises an OSError whose text carries the descriptor number
+    # instead of a path, which reads as nonsense to a user.
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise ValueError(f"{kind} path is not a regular file")
     with os.fdopen(fd, "rb") as handle:
-        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
-            raise ValueError(f"{kind} path is not a regular file")
         return handle.read(max_bytes + 1)
 
 
@@ -1066,6 +1302,27 @@ def _joint_harm_fractions(ref: Mapping[str, Any], cand: Mapping[str, Any],
             record("accepted error rate",
                    rejection.get("accepted_error_rate"),
                    MAX_REJECTION_ERROR_RATE_CAP)
+            coverage = rejection.get("coverage_fraction")
+            if _is_number(coverage):
+                record("rejection coverage loss", 1 - float(coverage),
+                       1 - MIN_REJECTION_COVERAGE_FLOOR)
+        for field, floor, name in (
+                ("marker_coverage_fraction", MIN_MARKER_COVERAGE_FLOOR,
+                 "marker coverage loss"),
+                ("expressed_coverage_fraction",
+                 MIN_EXPRESSED_COVERAGE_FLOOR,
+                 "expressed coverage loss")):
+            coverage = _get(manifest, f"genes.{field}")
+            if _is_number(coverage):
+                record(name, 1 - float(coverage), 1 - floor)
+        for field, name in (
+                ("batch_by_group", "batch group association"),
+                ("batch_by_label", "batch label association")):
+            table = _get(manifest, f"batch.{field}")
+            if isinstance(table, Mapping) and table:
+                value = _cramers_v_bias_corrected(table)
+                if value is not None:
+                    record(name, value, BATCH_CONFOUNDING_UNKNOWN_CRAMERS_V)
         unresolved = _get(manifest, "genes.unresolved_mappings")
         gene_ids = _get(manifest, "genes.ids")
         if isinstance(unresolved, list) and unresolved:
@@ -1076,9 +1333,41 @@ def _joint_harm_fractions(ref: Mapping[str, Any], cand: Mapping[str, Any],
                 record("unresolved mapping fraction",
                        unique / denominator,
                        MAX_UNRESOLVED_MAPPING_FRACTION_CAP)
-    return sorted(
+    if kind != "checkpoint_to_cohort":
+        ref_counts = _get(ref, "labels.counts")
+        cand_counts = _get(cand, "labels.counts")
+        mapping = _get(cand, "labels.label_mapping")
+        if isinstance(cand_counts, Mapping) and isinstance(
+                mapping, Mapping) and mapping:
+            aggregated: dict[str, int] = {}
+            for label, count in cand_counts.items():
+                if _is_int(count):
+                    target = str(mapping.get(label, label))
+                    aggregated[target] = aggregated.get(target, 0) + count
+            cand_counts = aggregated
+        if (isinstance(ref_counts, Mapping)
+                and isinstance(cand_counts, Mapping)
+                and set(ref_counts) == set(cand_counts)
+                and sum(ref_counts.values()) > 0
+                and sum(cand_counts.values()) > 0):
+            ref_total = sum(ref_counts.values())
+            cand_total = sum(cand_counts.values())
+            total_variation = 0.5 * sum(
+                abs(ref_counts[key] / ref_total
+                    - cand_counts[key] / cand_total)
+                for key in ref_counts)
+            record("prevalence total variation", total_variation,
+                   MAX_PREVALENCE_TOTAL_VARIATION_FOR_PASS)
+    above = sorted(
         name for name, share in worst.items()
         if share > JOINT_HARM_FRACTION_OF_CAP)
+    total_share = sum(min(share, 1.0) for share in worst.values())
+    if len(above) >= JOINT_HARM_MIN_FRACTIONS:
+        return above
+    if total_share >= JOINT_HARM_MAX_SUM_OF_CAP_SHARES:
+        return sorted(
+            name for name, share in worst.items() if share > 0.5)
+    return []
 
 
 def _manifest_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "same_cells") -> dict[str, Any]:
@@ -1118,6 +1407,27 @@ def _manifest_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = 
         if not _missing(taxon) and not re.fullmatch(
                 r"[A-Za-z][A-Za-z0-9_]*:\d+", str(taxon).strip()):
             missing.append(f"{side}.dataset.taxon_id_format")
+        if not (side == "reference" and kind == "checkpoint_to_cohort"):
+            # A median detected genes value means different things
+            # inside the recorded panel and across the transcriptome.
+            # Without the basis, a value far above the panel and the
+            # sequence limit cannot be reconciled with the record.
+            basis = _get(manifest, "dataset.median_genes_per_cell_basis")
+            median_genes = _get(manifest, "dataset.median_genes_per_cell")
+            if _missing(basis):
+                missing.append(
+                    f"{side}.dataset.median_genes_per_cell_basis")
+            elif _norm_token(basis) not in MEDIAN_GENES_BASES:
+                missing.append(
+                    f"{side}.dataset.median_genes_per_cell_basis_recognised")
+            elif _norm_token(basis) == "panel_detected_genes" and (
+                    _is_number(median_genes)):
+                panel = _get(manifest, "genes.ids")
+                if isinstance(panel, list) and panel and (
+                        median_genes > len(set(panel))):
+                    invalid.append(
+                        f"{side}.dataset.median_genes_per_cell exceeds "
+                        "its recorded panel")
         checkpoint = _get(manifest, "model.checkpoint_sha256")
         if not _missing(checkpoint) and (
             not isinstance(checkpoint, str)
@@ -1155,10 +1465,11 @@ def _manifest_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = 
     depths = [_get(ref, "dataset.median_genes_per_cell"),
               _get(cand, "dataset.median_genes_per_cell")]
     if kind != "checkpoint_to_cohort" and all(_is_number(x) and x > 0 for x in depths):
-        if max(depths) / min(depths) > 2:
+        if max(depths) / min(depths) >= 2:
             # Depth drives detected genes per cell, which drives
-            # truncation exposure. A twofold gap is a measured
-            # difference to explain, not missing paperwork.
+            # truncation exposure. A twofold gap, boundary included,
+            # is a measured difference to explain, not missing
+            # paperwork.
             context_differences.append("median_genes_per_cell")
             missing.append("dataset.median_genes_per_cell_compatibility")
     organisms = [_get(ref, "dataset.organism"), _get(cand, "dataset.organism")]
@@ -1298,6 +1609,22 @@ def _gene_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sam
     ref_ids = _get(ref, "genes.ids") if isinstance(_get(ref, "genes.ids"), list) else None
     cand_ids = _get(cand, "genes.ids") if isinstance(_get(cand, "genes.ids"), list) else None
     details: dict[str, Any] = {"operation_kind": kind}
+    # Blank identifiers fail on whichever side carries them, even
+    # when the other side has no gene list to compare against, as
+    # in inspect without a supplied checkpoint vocabulary.
+    for side, ids in (("reference", ref_ids), ("candidate", cand_ids)):
+        if ids is None:
+            continue
+        blank = sum(1 for gene in ids
+                    if not isinstance(gene, str) or not gene.strip())
+        details[f"{side}_blank_ids"] = blank
+        if blank:
+            findings.append(
+                f"{side} gene identifiers contain {blank} blank "
+                "entries. A blank identifier names no gene, so "
+                "that feature cannot be matched to any "
+                "vocabulary. Fix the var names in the source "
+                "file and rebuild.")
     if ref_ids is not None and cand_ids is not None:
         matched = set(ref_ids) & set(cand_ids)
         details.update({
@@ -1360,6 +1687,11 @@ def _gene_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sam
                         f"candidate.genes.{stem}",
                         findings, missing,
                         min_denominator=min_denominator)
+                    universe_field = (
+                        "marker_universe_size" if stem == "marker_coverage"
+                        else "expressed_universe_size")
+                    if _missing(_get(cand, f"genes.{universe_field}")):
+                        missing.append(f"candidate.genes.{universe_field}")
                     # Marker and expressed coverage need a recorded
                     # bound like every other coverage fraction. The
                     # floor alone cannot pass them.
@@ -1385,6 +1717,39 @@ def _gene_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sam
                 findings, missing)
             if details["missing_from_reference"] and _missing(_get(cand, "genes.unmatched_policy")):
                 missing.append("candidate.genes.unmatched_policy")
+    # Denominators are bound to their recorded universes on every
+    # side and operation. A coverage numerator counts genes present
+    # in the recorded panel, so it cannot exceed the panel. A
+    # denominator cannot exceed the marker or expressed universe it
+    # was assessed against. Excess contradicts the record and FAILs,
+    # because an inflated denominator certifies precision the panel
+    # cannot support.
+    for side, manifest in (("reference", ref), ("candidate", cand)):
+        if side == "reference" and kind == "checkpoint_to_cohort":
+            continue
+        panel_ids = _get(manifest, "genes.ids")
+        panel_size = len(set(panel_ids)) if isinstance(panel_ids, list) else None
+        for stem, universe_field, label in (
+                ("marker_coverage", "marker_universe_size", "marker coverage"),
+                ("expressed_coverage", "expressed_universe_size",
+                 "expressed gene coverage")):
+            numerator = _get(manifest, f"genes.{stem}_numerator")
+            denominator = _get(manifest, f"genes.{stem}_denominator")
+            universe = _get(manifest, f"genes.{universe_field}")
+            if _is_int(denominator) and denominator > 0:
+                if _missing(universe):
+                    missing.append(f"{side}.genes.{universe_field}")
+                elif _is_int(universe) and denominator > universe:
+                    findings.append(
+                        f"{side} {label} denominator {denominator} exceeds "
+                        f"its recorded universe of {universe}. The counts "
+                        "cannot describe the same artifact.")
+            if (_is_int(numerator) and panel_size is not None
+                    and numerator > panel_size):
+                findings.append(
+                    f"{side} {label} numerator {numerator} exceeds its "
+                    f"recorded panel of {panel_size} genes. The counts "
+                    "cannot describe the same artifact.")
     for side, manifest in (("reference", ref), ("candidate", cand)):
         # The checkpoint was trained on a named vocabulary. Applying
         # it to a different recorded vocabulary is a contradiction,
@@ -1598,6 +1963,18 @@ def _truncation_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str 
                     "which contradicts the basis.")
         if _is_int(truncated) and truncated > 0 and rule == "none":
             findings.append(f"{side} records truncated cells under a rule of none, which contradicts itself.")
+        if (_is_int(truncated) and truncated > 0
+                and basis == "measured_after_vocabulary_mapping"
+                and _is_int(limits[side]) and panel_size is not None
+                and limits[side] >= panel_size):
+            # After vocabulary mapping a cell holds at most the
+            # panel genes. A limit at or above the panel cannot
+            # truncate any of them.
+            findings.append(
+                f"{side} records {truncated} truncated cells measured "
+                f"after vocabulary mapping with sequence limit "
+                f"{limits[side]} at or above its panel of {panel_size} "
+                "genes, which contradicts itself.")
         if _is_int(truncated) and _is_int(flips) and flips > truncated:
             findings.append(
                 f"{side} records {flips} label flip cells but only "
@@ -1616,7 +1993,37 @@ def _truncation_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str 
         if flip_fraction is not None:
             details[side]["label_flip_fraction"] = flip_fraction
         # Severity per truncated cell is judged, not just prevalence.
+        # The median alone leaves the tail unbounded, so a 95th
+        # percentile excess is required beside it. Excess genes are
+        # panel genes beyond the limit, so neither statistic can
+        # exceed the panel minus the limit, and the percentile
+        # cannot sit below the median.
         excess = trunc.get("excess_genes_median")
+        excess_p95 = trunc.get("excess_genes_p95")
+        max_excess = (
+            panel_size - limits[side]
+            if panel_size is not None and _is_int(limits[side])
+            and panel_size > limits[side] else None)
+        for field, value in (("excess_genes_median", excess),
+                             ("excess_genes_p95", excess_p95)):
+            if (_is_number(value) and value > 0 and max_excess is not None
+                    and value > max_excess):
+                findings.append(
+                    f"{side} {field} {value} exceeds the largest "
+                    f"possible excess of {max_excess} genes for a panel "
+                    f"of {panel_size} genes and a sequence limit of "
+                    f"{limits[side]}, which contradicts itself.")
+            elif (_is_number(value) and panel_size is not None
+                    and value > panel_size):
+                findings.append(
+                    f"{side} {field} {value} exceeds its recorded "
+                    f"panel of {panel_size} genes, which contradicts "
+                    "itself.")
+        if (_is_number(excess) and _is_number(excess_p95)
+                and excess_p95 < excess):
+            findings.append(
+                f"{side} excess genes 95th percentile {excess_p95} is "
+                f"below its median {excess}, which contradicts itself.")
         if truncated > 0:
             if not _is_number(excess):
                 missing.append(f"{side}.truncation.excess_genes_median")
@@ -1628,6 +2035,16 @@ def _truncation_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str 
                     f"cell against a sequence limit of {limits[side]}. "
                     "Severity per truncated cell is material, so the "
                     "gate caps at UNKNOWN.")
+            if not _is_number(excess_p95):
+                missing.append(f"{side}.truncation.excess_genes_p95")
+            elif _is_int(limits[side]) and excess_p95 > (
+                    MAX_EXCESS_GENES_MEDIAN_FRACTION_OF_LIMIT * limits[side]):
+                missing.append(f"{side}.truncation.excess_genes_p95_material")
+                exposure.append(
+                    f"{side} 95th percentile excess is {excess_p95} genes "
+                    f"per truncated cell against a sequence limit of "
+                    f"{limits[side]}. Severity in the tail is material, "
+                    "so the gate caps at UNKNOWN.")
         elif _is_number(excess) and excess > 0:
             missing.append(f"{side}.truncation.excess_genes_median_consistency")
             exposure.append(
@@ -1650,15 +2067,61 @@ def _truncation_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str 
                 missing.append(f"{side}.truncation.{field}")
                 continue
             stem = field.removesuffix("_fraction")
-            _fraction_counts(
+            counts = _fraction_counts(
                 side, label, loss,
                 trunc.get(stem + "_numerator"),
                 trunc.get(stem + "_denominator"),
                 f"{side}.truncation.{stem}",
                 findings, missing, min_denominator=min_denominator)
+            # Denominators are bound to their universes. Count mass
+            # lost is assessed against recorded total counts. Marker
+            # genes lost is assessed against the recorded marker
+            # universe, and lost markers cannot exceed the panel
+            # they were lost from. Excess FAILs.
+            numerator = trunc.get(stem + "_numerator")
+            denominator = trunc.get(stem + "_denominator")
+            if stem == "count_mass_lost":
+                total_counts = trunc.get("total_counts")
+                if _missing(total_counts):
+                    missing.append(f"{side}.truncation.total_counts")
+                elif _is_number(total_counts):
+                    if total_counts < total:
+                        findings.append(
+                            f"{side} recorded total counts {total_counts} "
+                            f"is below its {total} cells, which "
+                            "contradicts itself.")
+                    if (_is_number(denominator)
+                            and denominator > total_counts):
+                        findings.append(
+                            f"{side} count mass lost denominator "
+                            f"{denominator} exceeds recorded total "
+                            f"counts {total_counts}. The counts cannot "
+                            "describe the same artifact.")
+            else:
+                universe = _get(manifests[side], "genes.marker_universe_size")
+                if _missing(universe):
+                    missing.append(f"{side}.genes.marker_universe_size")
+                elif (_is_int(universe) and _is_int(denominator)
+                        and denominator > universe):
+                    findings.append(
+                        f"{side} marker genes lost denominator "
+                        f"{denominator} exceeds its recorded marker "
+                        f"universe of {universe}. The counts cannot "
+                        "describe the same artifact.")
+                if (_is_int(numerator) and panel_size is not None
+                        and numerator > panel_size):
+                    findings.append(
+                        f"{side} marker genes lost numerator {numerator} "
+                        f"exceeds its recorded panel of {panel_size} "
+                        "genes. The counts cannot describe the same "
+                        "artifact.")
+            # Loss fractions carry the same Wilson uncertainty rule
+            # as every other harm fraction. A point estimate at the
+            # cap on a small denominator cannot certify the cap.
             _check_max_bound(
                 side, label, loss, trunc.get(bound_field), cap,
-                f"{side}.truncation.{bound_field}", findings, missing)
+                f"{side}.truncation.{bound_field}", findings, missing,
+                counts=counts, uncertainty=True)
             if loss > 0 and truncated == 0:
                 missing.append(f"{side}.truncation.{field}_consistency")
                 exposure.append(
@@ -1688,6 +2151,25 @@ def _truncation_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str 
                     side, "truncation label flips", breakdown,
                     label_counts, f"{side}.truncation.flip_counts_by_label",
                     findings, missing)
+                # Flips are a subset of truncated cells inside each
+                # label too, not only in total.
+                truncated_breakdown = trunc.get("truncated_counts_by_label")
+                if isinstance(truncated_breakdown, Mapping):
+                    for label_name, label_flips in breakdown.items():
+                        label_truncated = truncated_breakdown.get(label_name, 0)
+                        if (_is_int(label_flips)
+                                and _is_int(label_truncated)
+                                and label_flips > label_truncated):
+                            findings.append(
+                                f"{side} records {label_flips} truncation "
+                                f"label flips for label {label_name} but "
+                                f"only {label_truncated} truncated cells "
+                                "of that label. Flips are a subset of "
+                                "truncated cells, so the record "
+                                "contradicts itself.")
+            _harm_breakdowns_by_donor_and_batch(
+                side, "truncation label flips", trunc, manifests[side],
+                flips, "truncation.flip_counts", findings, missing)
         if truncated > 0:
             breakdown = trunc.get("truncated_counts_by_label")
             if _breakdown_check(
@@ -1699,12 +2181,19 @@ def _truncation_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str 
                     side, "truncation", breakdown, label_counts,
                     f"{side}.truncation.truncated_counts_by_label",
                     findings, missing)
+            _harm_breakdowns_by_donor_and_batch(
+                side, "truncation", trunc, manifests[side],
+                truncated, "truncation.truncated_counts",
+                findings, missing)
         if truncated == 0 and flips == 0:
             bound = trunc.get("prespecified_max_truncated_fraction")
             if _missing(bound):
                 missing.append(f"{side}.truncation.prespecified_max_truncated_fraction")
             elif _is_number(bound) and bound > MAX_TRUNCATED_FRACTION_CAP:
                 missing.append(f"{side}.truncation.prespecified_max_truncated_fraction_material")
+            elif _is_number(bound) and _wilson_interval(0, total)[1] > bound:
+                missing.append(
+                    f"{side}.truncation.prespecified_max_truncated_fraction_sample_uncertainty")
             if basis not in ("measured_after_vocabulary_mapping", "no_truncation_possible"):
                 missing.append(f"{side}.truncation.measurement_basis_measured")
                 exposure.append(f"{side} records no truncation, but the count was not measured after vocabulary mapping.")
@@ -1725,7 +2214,8 @@ def _truncation_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str 
             trunc.get("prespecified_max_truncated_fraction"),
             MAX_TRUNCATED_FRACTION_CAP,
             f"{side}.truncation.prespecified_max_truncated_fraction",
-            findings, missing)
+            findings, missing,
+            counts=(float(truncated), float(total)), uncertainty=True)
     if findings:
         return _gate("truncation", "FAIL", findings + exposure, _refs(ref, cand), missing,
                      ["Report truncation burden and stability, use a validated longer context route, or restrict conclusions."],
@@ -1792,10 +2282,10 @@ def _label_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sa
             if len(texts) != len(set(texts)):
                 findings.append(f"{side} gives distinct labels the same definition, so the definitions do not distinguish the labels.")
         provenance = labels.get("annotation_provenance")
-        if not _missing(provenance) and not any(
-                token in _norm_token(provenance) for token in (
-                    "marker", "gating", "manual", "reference_mapping",
-                    "clustering", "annotation", "pathologist", "curated")):
+        if not _missing(provenance) and (
+                _norm_token(provenance) not in ANNOTATION_PROVENANCES):
+            # Exact vocabulary only. A negated or free text string
+            # that contains a recognised word is not recognised.
             missing.append(f"{side}.labels.annotation_provenance_recognised")
         # A saved classifier head has fixed classes. Candidate labels
         # are checked against the contract head under
@@ -1820,6 +2310,19 @@ def _label_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sa
                 findings.append(
                     f"{side} label vocabulary does not match the recorded "
                     "classifier head label vocabulary.")
+            elif (isinstance(label_mapping, Mapping) and label_mapping
+                    and len(set(map(str, label_mapping.values())))
+                    < len(label_mapping)):
+                # Folding distinct recorded labels into one head
+                # class is a bounded granularity claim. The bound
+                # does not travel into a PASS disposition.
+                missing.append(
+                    f"{side}.labels.label_mapping_collapse_compatibility")
+                bounded.append(
+                    f"{side} label mapping folds distinct labels into "
+                    "one classifier head class. Reuse is bounded to "
+                    "the collapsed granularity and cannot PASS as a "
+                    "whole label claim.")
         if isinstance(vocab, list) and isinstance(counts, Mapping):
             if set(counts) != set(vocab):
                 findings.append(f"{side} label count keys do not match its vocabulary.")
@@ -1847,6 +2350,54 @@ def _label_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sa
         if granularity_mapped:
             details["label_mapping"] = dict(mapping)
             bounded.append("Candidate labels reach the reference vocabulary through a recorded granularity mapping. Claims are bounded to the mapped granularity.")
+            # The mapping is judged, not merely present. A mapping
+            # edge whose ontology identifier or definition differs
+            # from its target may be a legitimate parent and child
+            # pair, a semantic swap, or a malignant population
+            # folded into a healthy label. Without an ontology
+            # graph the record cannot tell those apart, so the gate
+            # caps at UNKNOWN the way excluded labels already do.
+            # Only an edge that preserves ontology identifier and
+            # definition is a rename the record can verify.
+            incompatible_edges = []
+            for source, target in mapping.items():
+                source, target = str(source), str(target)
+                source_ontology = (
+                    cand_ontology.get(source)
+                    if isinstance(cand_ontology, Mapping) else None)
+                target_ontology = (
+                    ref_ontology.get(target)
+                    if isinstance(ref_ontology, Mapping) else None)
+                source_definition = (
+                    cand_defs.get(source)
+                    if isinstance(cand_defs, Mapping) else None)
+                target_definition = (
+                    ref_defs.get(target)
+                    if isinstance(ref_defs, Mapping) else None)
+                if (source_ontology is None or target_ontology is None
+                        or str(source_ontology).strip()
+                        != str(target_ontology).strip()
+                        or source_definition is None
+                        or target_definition is None
+                        or " ".join(str(source_definition).casefold().split())
+                        != " ".join(str(target_definition).casefold().split())):
+                    incompatible_edges.append(f"{source} to {target}")
+            targets = list(map(str, mapping.values()))
+            collapsed = sorted(
+                target for target in set(targets)
+                if targets.count(target) > 1)
+            if incompatible_edges or collapsed:
+                missing.append(
+                    "candidate.labels.label_mapping_semantics_compatibility")
+                bounded.append(
+                    "Recorded label mapping edges do not preserve "
+                    "ontology identifier and definition"
+                    + (f" for {', '.join(incompatible_edges)}"
+                       if incompatible_edges else "")
+                    + (f", and collapse distinct labels into "
+                       f"{', '.join(collapsed)}" if collapsed else "")
+                    + ". The bounded granularity cannot PASS as a "
+                    "whole label claim.")
         elif isinstance(mapping, Mapping) and mapping and kind == "cohort_to_cohort":
             findings.append("Recorded label mapping does not cover the candidate vocabulary into the reference vocabulary.")
         if isinstance(ref_vocab, list) and isinstance(cand_vocab, list) and set(map(str, ref_vocab)) != set(map(str, cand_vocab)) and not granularity_mapped:
@@ -1893,6 +2444,68 @@ def _label_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sa
                     # large prevalence shift unexamined. The threshold
                     # is a judgement call, not a validated constant.
                     missing.append("labels.prevalence_shift_compatibility")
+                # Relative movement is judged beside absolute
+                # movement. A twenty fold collapse of a label can
+                # sit inside the total variation bound.
+                relative = []
+                for key in ref_counts:
+                    ref_prevalence = ref_counts[key] / ref_total
+                    cand_prevalence = cand_counts[key] / cand_total
+                    if ref_prevalence >= MIN_PREVALENCE_FOR_RELATIVE_SHIFT:
+                        ratio = (
+                            cand_prevalence / ref_prevalence
+                            if ref_prevalence else 0.0)
+                        if (ratio <= 1 / MAX_PREVALENCE_RELATIVE_RATIO_FOR_PASS
+                                or ratio
+                                >= MAX_PREVALENCE_RELATIVE_RATIO_FOR_PASS):
+                            relative.append(key)
+                if relative:
+                    details["prevalence_relative_shift_labels"] = sorted(relative)
+                    missing.append(
+                        "labels.prevalence_relative_shift_compatibility")
+                    bounded.append(
+                        "Label prevalence at least halves or doubles "
+                        f"for {', '.join(sorted(relative))}. Calibration "
+                        "claims do not survive that relative movement "
+                        "unexamined.")
+    # Joint subgroup budget. Harm inside one label is summed across
+    # truncation, stability flips and accepted error. Each axis can
+    # sit at its own subgroup boundary while the label carries
+    # harm on every axis at once. The axes may overlap on the same
+    # cells, so the sum is an upper bound and caps at UNKNOWN.
+    for side in _sides(kind):
+        manifest = manifests[side]
+        support = _get(manifest, "labels.counts")
+        if not isinstance(support, Mapping):
+            continue
+        harm: dict[str, float] = {}
+        for breakdown in (
+                _get(manifest, "truncation.truncated_counts_by_label"),
+                _get(manifest, "truncation.flip_counts_by_label"),
+                _get(manifest, "stability.flip_counts_by_label"),
+                _get(manifest,
+                     "labels.rejection.accepted_error_counts_by_label")):
+            if not isinstance(breakdown, Mapping):
+                continue
+            for label_name, harmed in breakdown.items():
+                cells = support.get(label_name)
+                if _is_int(harmed) and _is_int(cells) and cells > 0:
+                    harm[str(label_name)] = (
+                        harm.get(str(label_name), 0.0) + harmed / cells)
+        joint = sorted(
+            label_name for label_name, total_harm in harm.items()
+            if total_harm >= JOINT_SUBGROUP_HARM_UNKNOWN_SUM)
+        if joint:
+            details[side]["joint_subgroup_harm"] = {
+                label_name: harm[label_name] for label_name in joint}
+            missing.append(
+                f"{side}.labels.joint_subgroup_harm_compatibility")
+            bounded.append(
+                f"{side} harm summed across truncation, stability "
+                f"and accepted error reaches at least half the cells "
+                f"of label {', '.join(joint)} on an upper bound that "
+                "counts overlapping harm more than once. The label "
+                "cannot PASS unexamined.")
     if findings:
         return _gate("label_compatibility", "FAIL", findings + bounded, _refs(ref, cand), missing, details=details,
                      actions=["Use a versioned complete label map and state excluded or unsupported states."])
@@ -1986,10 +2599,96 @@ def _rejection_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str =
                     f"accepted error denominator "
                     f"{rejection.get('accepted_error_denominator')}. "
                     "Both count the accepted cells.")
+        # Denominators are bound to the recorded cohort. Coverage
+        # is assessed on recorded cells, accepted cells are a
+        # subset of them, and accepted cells of one label cannot
+        # exceed that label count. Excess FAILs, because the
+        # counts cannot describe the same artifact and an inflated
+        # denominator certifies precision the cohort cannot support.
+        cell_ids = _get(manifests[side], "cells.ids")
+        cell_count = len(cell_ids) if isinstance(cell_ids, list) else None
+        label_counts = labels.get("counts")
+        for field, label in (
+                ("coverage_denominator", "rejection coverage denominator"),
+                ("coverage_numerator", "rejection coverage numerator"),
+                ("accepted_error_denominator",
+                 "accepted error denominator"),
+                ("accepted_error_numerator", "accepted error numerator")):
+            value = rejection.get(field)
+            if (_is_int(value) and cell_count is not None
+                    and value > cell_count):
+                findings.append(
+                    f"{side} {label} {value} exceeds its recorded "
+                    f"cohort of {cell_count} cells. The counts cannot "
+                    "describe the same artifact.")
+        vocabulary = labels.get("vocabulary")
+        accepted_breakdown = rejection.get("accepted_counts_by_label")
+        accepted_total = rejection.get("accepted_error_denominator")
+        accepted_ok = False
+        if _is_int(accepted_total):
+            # Per label accepted counts are required whether or not
+            # accepted error is above zero, because per label
+            # coverage cannot be judged from the marginal rate. A
+            # known label that is never accepted hides inside it.
+            accepted_ok = _breakdown_check(
+                side, "accepted cells", accepted_breakdown,
+                accepted_total, vocabulary,
+                f"{side}.labels.rejection.accepted_counts_by_label",
+                findings, missing)
+        if accepted_ok and isinstance(label_counts, Mapping):
+            bound = rejection.get("prespecified_min_coverage_fraction")
+            for label_name, accepted in accepted_breakdown.items():
+                support = label_counts.get(label_name)
+                if not _is_int(accepted) or not _is_int(support):
+                    continue
+                if accepted > support:
+                    findings.append(
+                        f"{side} accepted count for label {label_name} "
+                        f"is {accepted}, above its recorded label "
+                        f"count of {support}. The counts cannot "
+                        "describe the same artifact.")
+                    continue
+                if support <= 0:
+                    continue
+                share = accepted / support
+                if support >= 20 and share < MIN_REJECTION_COVERAGE_FLOOR:
+                    findings.append(
+                        f"{side} rejection coverage for label "
+                        f"{label_name} is {accepted} of {support} "
+                        f"cells, below the materiality floor "
+                        f"{MIN_REJECTION_COVERAGE_FLOOR}. The marginal "
+                        "coverage rate does not cover this label.")
+                elif support >= 20 and _is_number(bound) and share < bound:
+                    missing.append(
+                        f"{side}.labels.rejection."
+                        "per_label_coverage_compatibility")
+                elif support < 20 and (
+                        accepted == 0 or share < SUBGROUP_HARM_FAIL_SHARE):
+                    # A rare label that is never or rarely accepted
+                    # caps at UNKNOWN. The record shows it and
+                    # cannot show it is noise.
+                    missing.append(
+                        f"{side}.labels.rejection."
+                        "rare_label_coverage_compatibility")
+            # Labels absent from the accepted breakdown were
+            # accepted zero times. The breakdown check sums the
+            # total, so absence is a recorded zero, not missing
+            # paperwork, when the label has support.
+            for label_name, support in label_counts.items():
+                if label_name in accepted_breakdown:
+                    continue
+                if _is_int(support) and support >= 20:
+                    findings.append(
+                        f"{side} rejection coverage for label "
+                        f"{label_name} is 0 of {support} cells. A "
+                        "known label that is never accepted does not "
+                        "pass on marginal coverage.")
+                elif _is_int(support) and support > 0:
+                    missing.append(
+                        f"{side}.labels.rejection."
+                        "rare_label_coverage_compatibility")
         if _is_number(error) and error > 0:
-            vocabulary = labels.get("vocabulary")
             error_breakdown = rejection.get("accepted_error_counts_by_label")
-            accepted_breakdown = rejection.get("accepted_counts_by_label")
             error_total = rejection.get("accepted_error_numerator")
             if not _is_int(error_total):
                 missing.append(
@@ -1999,19 +2698,65 @@ def _rejection_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str =
                     vocabulary,
                     f"{side}.labels.rejection.accepted_error_counts_by_label",
                     findings, missing):
-                accepted_total = rejection.get("accepted_error_denominator")
-                if _is_int(accepted_total) and _breakdown_check(
-                        side, "accepted cells", accepted_breakdown,
-                        accepted_total, vocabulary,
-                        f"{side}.labels.rejection.accepted_counts_by_label",
-                        findings, missing):
+                if accepted_ok:
                     # Conditional error inside one label, judged on
-                    # the accepted cells of that label.
+                    # the accepted cells of that label. A rare label
+                    # whose accepted cells are all errors caps at
+                    # UNKNOWN through the subgroup rule.
                     _subgroup_harm(
                         side, "accepted error", error_breakdown,
                         accepted_breakdown,
                         f"{side}.labels.rejection.accepted_error_counts_by_label",
                         findings, missing)
+                    if isinstance(label_counts, Mapping):
+                        for label_name, errors in error_breakdown.items():
+                            support = label_counts.get(label_name)
+                            if (_is_int(errors) and _is_int(support)
+                                    and errors > support):
+                                findings.append(
+                                    f"{side} accepted error count for "
+                                    f"label {label_name} exceeds its "
+                                    f"recorded label count of {support}.")
+                # Donor and batch breakdowns of accepted error, with
+                # accepted counts as their support, so error
+                # concentrated in one donor or batch is visible.
+                for suffix, support in (
+                        ("donor", _donor_support(manifests[side])),
+                        ("batch", _batch_support(manifests[side]))):
+                    error_by = rejection.get(
+                        f"accepted_error_counts_by_{suffix}")
+                    accepted_by = rejection.get(
+                        f"accepted_counts_by_{suffix}")
+                    path = (
+                        f"{side}.labels.rejection."
+                        f"accepted_error_counts_by_{suffix}")
+                    if not _breakdown_check(
+                            side, f"accepted error by {suffix}", error_by,
+                            error_total,
+                            sorted(support) if support else None,
+                            path, findings, missing):
+                        continue
+                    if _is_int(accepted_total) and _breakdown_check(
+                            side, f"accepted cells by {suffix}",
+                            accepted_by, accepted_total,
+                            sorted(support) if support else None,
+                            f"{side}.labels.rejection."
+                            f"accepted_counts_by_{suffix}",
+                            findings, missing):
+                        if support:
+                            for name, accepted in accepted_by.items():
+                                if (_is_int(accepted)
+                                        and name in support
+                                        and accepted > support[name]):
+                                    findings.append(
+                                        f"{side} accepted count for "
+                                        f"{suffix} {name} exceeds its "
+                                        f"recorded support of "
+                                        f"{support[name]} cells.")
+                        _subgroup_harm(
+                            side, f"accepted error by {suffix}",
+                            error_by, accepted_by, path,
+                            findings, missing)
     if findings:
         return _gate("label_rejection", "FAIL", findings, _refs(ref, cand), missing,
                      ["Add a validated rejection path or state that novel and unsupported states are forced into known classes."],
@@ -2066,10 +2811,26 @@ def _donor_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sa
             missing.append(f"{side}.cells.donor_identity_namespace")
         donor_ids = _get(manifests[side], "cells.donor_ids")
         if isinstance(donor_ids, list) and donor_ids:
-            unique_donors = len(set(map(str, donor_ids)))
+            support = Counter(map(str, donor_ids))
+            unique_donors = len(support)
             details[f"{side}_donors"] = unique_donors
             if unique_donors < MIN_DONORS_TOTAL:
                 missing.append(f"{side}.cells.donor_support_at_least_{MIN_DONORS_TOTAL}")
+            # Donor support counts cells, not names. Nominal donors
+            # with a cell each and one donor carrying nearly every
+            # cell do not show donor level variation.
+            effective = _effective_count(dict(support))
+            details[f"{side}_effective_donors"] = effective
+            details[f"{side}_min_cells_per_donor"] = min(support.values())
+            details[f"{side}_max_donor_share"] = (
+                max(support.values()) / len(donor_ids))
+            if min(support.values()) < MIN_CELLS_PER_DONOR:
+                missing.append(
+                    f"{side}.cells.donor_cell_support_at_least_"
+                    f"{MIN_CELLS_PER_DONOR}")
+            if effective < MIN_EFFECTIVE_DONOR_SHARE * unique_donors:
+                missing.append(
+                    f"{side}.cells.effective_donor_support_compatibility")
     if kind != "checkpoint_to_cohort":
         namespaces = [_get(ref, "cells.donor_identity_namespace"),
                       _get(cand, "cells.donor_identity_namespace")]
@@ -2122,6 +2883,19 @@ def _donor_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sa
                 # cell each is three cells of evidence.
                 missing.append(
                     f"{side}.cells.partitions.{name}.cell_support_at_least_{MIN_CELLS_PER_PARTITION}")
+            if str(name) in ("train", "test") and part_cells:
+                part_support = Counter(
+                    cell_to_donor[cell] for cell in part_cells
+                    if cell in cell_to_donor)
+                if part_support and _effective_count(
+                        dict(part_support)) < (
+                        MIN_EFFECTIVE_DONORS_PER_PARTITION):
+                    # A partition of 498, 1 and 1 cells across three
+                    # donors is one donor of evidence with two
+                    # nominal donors beside it.
+                    missing.append(
+                        f"{side}.cells.partitions.{name}."
+                        "effective_donor_support_compatibility")
             covered_cells |= part_cells
             expected_donors = {cell_to_donor[cell] for cell in part_cells if cell in cell_to_donor}
             if part_cells - set(cell_to_donor):
@@ -2138,6 +2912,81 @@ def _donor_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sa
                     findings.append(f"{side} donor overlap between {left} and {right}.")
                 if parsed[side][left]["cells"] & parsed[side][right]["cells"]:
                     findings.append(f"{side} cell overlap between {left} and {right}.")
+        # Partition by label counts make partition and label
+        # confounding expressible. Without the table, a record is
+        # equally consistent with a crossed design and with train
+        # carrying only one label and test only another. Absence
+        # caps at UNKNOWN. Margins that contradict partition sizes
+        # or label counts FAIL. A label with real support absent
+        # from train or test FAILs, because that label contrast is
+        # not held out at all.
+        table = cells.get("partition_by_label")
+        if not isinstance(table, Mapping) or not table:
+            missing.append(f"{side}.cells.partition_by_label")
+        else:
+            label_counts = _get(manifest, "labels.counts")
+            column_totals: dict[str, int] = {}
+            for name, label_row in table.items():
+                if not isinstance(label_row, Mapping):
+                    continue
+                row_total = sum(
+                    count for count in label_row.values()
+                    if _is_int(count))
+                if str(name) in parsed[side] and row_total != len(
+                        parsed[side][str(name)]["cells"]):
+                    findings.append(
+                        f"{side} partition_by_label row {name} totals "
+                        f"{row_total}, contradicting its recorded "
+                        f"partition of "
+                        f"{len(parsed[side][str(name)]['cells'])} cells.")
+                for label_name, count in label_row.items():
+                    if _is_int(count):
+                        column_totals[str(label_name)] = (
+                            column_totals.get(str(label_name), 0) + count)
+            if set(map(str, table)) != set(parsed[side]):
+                findings.append(
+                    f"{side} partition_by_label partitions do not "
+                    "match its recorded partitions.")
+            if isinstance(label_counts, Mapping):
+                expected = {
+                    str(key): value for key, value in label_counts.items()
+                    if _is_int(value) and value > 0}
+                observed = {
+                    key: value for key, value in column_totals.items()
+                    if value > 0}
+                if observed != expected:
+                    findings.append(
+                        f"{side} partition_by_label column totals "
+                        "contradict the recorded label counts.")
+                for label_name, support in expected.items():
+                    for partition_name in ("train", "test"):
+                        row = table.get(partition_name)
+                        count = (
+                            row.get(label_name, 0)
+                            if isinstance(row, Mapping) else 0)
+                        if _is_int(count) and count == 0:
+                            if not parsed[side].get(
+                                    partition_name, {}).get("cells"):
+                                # An empty partition is already
+                                # UNKNOWN. Every label is absent from
+                                # it by construction.
+                                continue
+                            if support >= 20:
+                                findings.append(
+                                    f"{side} label {label_name} has "
+                                    f"{support} cells and none in the "
+                                    f"{partition_name} partition, so "
+                                    "that label is not held out.")
+                            elif support > 0:
+                                missing.append(
+                                    f"{side}.cells.partition_by_label_"
+                                    "rare_label_crossedness")
+                        elif _is_int(count) and support >= 20 and (
+                                count / support
+                                >= BATCH_GROUP_EXCLUSIVITY_UNKNOWN_SHARE):
+                            missing.append(
+                                f"{side}.cells.partition_by_label_"
+                                "exclusivity_compatibility")
     if kind == "cohort_to_cohort":
         ref_donors = set(map(str, _get(ref, "cells.donor_ids") or []))
         cand_donors = set(map(str, _get(cand, "cells.donor_ids") or []))
@@ -2184,7 +3033,10 @@ def _pretraining_gate(ref: Mapping[str, Any], cand: Mapping[str, Any],
         item = manifest.get("pretraining_overlap") if isinstance(manifest.get("pretraining_overlap"), Mapping) else {}
         status = item.get("status")
         evidence = item.get("evidence_refs", [])
-        details[side] = {"status": status, "evidence_refs": evidence,
+        details[side] = {"status": status, "evidence_refs": [
+                {**entry, "ref": _display_ref(str(entry.get("ref")))}
+                if isinstance(entry, Mapping) and entry.get("ref")
+                else entry for entry in evidence] if isinstance(evidence, list) else evidence,
                          "overlap_level": item.get("overlap_level"),
                          "corpus_name": item.get("corpus_name"),
                          "corpus_version": item.get("corpus_version")}
@@ -2199,14 +3051,19 @@ def _pretraining_gate(ref: Mapping[str, Any], cand: Mapping[str, Any],
         if status != "evidence_no_overlap":
             missing.append(f"{side}.pretraining_overlap.status")
             continue
-        for field in ("corpus_name", "corpus_version", "accessions_checked",
-                      "cutoff_date", "checked_by", "method", "overlap_level"):
+        for field in ("corpus_name", "corpus_version",
+                      "corpus_release_id", "corpus_release_date",
+                      "accessions_checked",
+                      "cutoff_date", "checked_by", "method", "overlap_level",
+                      "donor_comparison"):
             if _missing(item.get(field)):
                 missing.append(f"{side}.pretraining_overlap.{field}")
         if level is not None and level != "none":
             missing.append(f"{side}.pretraining_overlap.overlap_level_none")
-        # The checked list must cover this dataset. A list of other
-        # accessions clears nothing.
+        # The checked list must cover every recorded accession for
+        # this dataset. Covering the study accession while the
+        # dataset accession sits unchecked clears nothing, and a
+        # list of other accessions clears nothing either.
         dataset_accessions = {
             str(_get(manifest, f"dataset.{field}")).strip().casefold()
             for field in ("accession", "study_accession")
@@ -2216,27 +3073,104 @@ def _pretraining_gate(ref: Mapping[str, Any], cand: Mapping[str, Any],
         checked = item.get("accessions_checked")
         if isinstance(checked, list) and checked and dataset_accessions:
             checked_set = {str(value).strip().casefold() for value in checked}
-            details[side]["dataset_accession_checked"] = bool(
-                dataset_accessions & checked_set)
-            if not dataset_accessions & checked_set:
+            details[side]["dataset_accession_checked"] = (
+                dataset_accessions <= checked_set)
+            if not dataset_accessions <= checked_set:
                 missing.append(
                     f"{side}.pretraining_overlap.accessions_checked_covers_dataset")
-        cutoff = item.get("cutoff_date")
-        if not _missing(cutoff):
+        # The cutoff is the date through which the corpus was
+        # checked. A cutoff before the corpus release, or before
+        # the dataset release where that is recorded, cannot have
+        # checked either one.
+        parsed_dates: dict[str, date] = {}
+        for field, value in (
+                ("cutoff_date", item.get("cutoff_date")),
+                ("corpus_release_date", item.get("corpus_release_date")),
+                ("dataset_release_date",
+                 _get(manifest, "dataset.release_date"))):
+            if _missing(value):
+                continue
             try:
-                parsed_cutoff = date.fromisoformat(str(cutoff).strip())
+                parsed_dates[field] = date.fromisoformat(
+                    str(value).strip())
             except ValueError:
-                missing.append(f"{side}.pretraining_overlap.cutoff_date_valid")
-            else:
-                if parsed_cutoff > datetime.now(timezone.utc).date():
-                    missing.append(f"{side}.pretraining_overlap.cutoff_date_not_future")
+                missing.append(
+                    f"{side}.pretraining_overlap.{field}_valid"
+                    if field != "dataset_release_date"
+                    else f"{side}.dataset.release_date_valid")
+        cutoff = parsed_dates.get("cutoff_date")
+        if cutoff is not None:
+            if cutoff > datetime.now(timezone.utc).date():
+                missing.append(f"{side}.pretraining_overlap.cutoff_date_not_future")
+            release = parsed_dates.get("corpus_release_date")
+            if release is not None and cutoff < release:
+                missing.append(
+                    f"{side}.pretraining_overlap.cutoff_date_after_corpus_release")
+            dataset_release = parsed_dates.get("dataset_release_date")
+            if dataset_release is not None and cutoff < dataset_release:
+                missing.append(
+                    f"{side}.pretraining_overlap.cutoff_date_after_dataset_release")
         method = item.get("method")
         if not _missing(method) and _norm_token(method) not in PRETRAINING_METHODS:
             missing.append(f"{side}.pretraining_overlap.method_recognised")
+        # Corpus identity must resolve to a named release, not a
+        # short placeholder string. These specificity floors are
+        # judgement calls. They do not prove the corpus is real.
         for field in ("corpus_name", "checked_by"):
             value = item.get(field)
-            if not _missing(value) and len(str(value).strip()) < 3:
+            if not _missing(value) and len(str(value).strip()) < 4:
                 missing.append(f"{side}.pretraining_overlap.{field}_identified")
+        for field in ("corpus_version", "corpus_release_id"):
+            value = item.get(field)
+            if not _missing(value) and not any(
+                    char.isdigit() for char in str(value)):
+                missing.append(f"{side}.pretraining_overlap.{field}_identified")
+        # Accession comparison cannot detect the same donors
+        # redeposited under a different accession, which is the
+        # realistic leakage route for public corpora. PASS needs a
+        # recorded donor level comparison covering every recorded
+        # donor in the recorded donor identity namespace, with no
+        # overlapping donors. Without it the gate caps at UNKNOWN
+        # however complete the accession declaration is.
+        comparison = item.get("donor_comparison")
+        if isinstance(comparison, Mapping) and comparison:
+            donor_ids = _get(manifest, "cells.donor_ids")
+            unique_donors = (
+                len(set(map(str, donor_ids)))
+                if isinstance(donor_ids, list) and donor_ids else None)
+            checked_donors = comparison.get("candidate_donors_checked")
+            corpus_donors = comparison.get("corpus_donors_checked")
+            overlapping = comparison.get("overlapping_donors")
+            namespace = comparison.get("donor_identity_namespace")
+            details[side]["donor_comparison"] = dict(comparison)
+            if _is_int(overlapping) and overlapping > 0:
+                findings.append(
+                    f"{side} donor comparison records {overlapping} "
+                    "donors shared with the pretraining corpus, so "
+                    "the cohort is not unseen at donor level.")
+            if not _is_int(checked_donors) or (
+                    unique_donors is not None
+                    and checked_donors < unique_donors):
+                missing.append(
+                    f"{side}.pretraining_overlap.donor_comparison."
+                    "candidate_donors_checked_covers_cohort")
+            if not _is_int(corpus_donors) or corpus_donors <= 0:
+                missing.append(
+                    f"{side}.pretraining_overlap.donor_comparison."
+                    "corpus_donors_checked")
+            if not _is_int(overlapping):
+                missing.append(
+                    f"{side}.pretraining_overlap.donor_comparison."
+                    "overlapping_donors")
+            recorded_namespace = _get(
+                manifest, "cells.donor_identity_namespace")
+            if _missing(namespace) or (
+                    not _missing(recorded_namespace)
+                    and str(namespace).strip()
+                    != str(recorded_namespace).strip()):
+                missing.append(
+                    f"{side}.pretraining_overlap.donor_comparison."
+                    "donor_identity_namespace_compatibility")
         if not evidence:
             missing.append(f"{side}.pretraining_overlap.evidence_refs")
             continue
@@ -2246,7 +3180,7 @@ def _pretraining_gate(ref: Mapping[str, Any], cand: Mapping[str, Any],
                 raw_ref = str(entry.get("ref", ""))
                 if evidence_base is None:
                     missing.append(f"{side}.pretraining_overlap.evidence_base")
-                    resolved.append({"ref": raw_ref, "state": "missing_evidence_base"})
+                    resolved.append({"ref": _display_ref(raw_ref), "state": "missing_evidence_base"})
                     continue
                 bases = [evidence_base] if isinstance(evidence_base, (str, Path)) else list(evidence_base)
                 candidates = []
@@ -2260,18 +3194,27 @@ def _pretraining_gate(ref: Mapping[str, Any], cand: Mapping[str, Any],
                         candidates.append(candidate)
                 if not candidates:
                     missing.append(f"{side}.pretraining_overlap.evidence_refs.inside_evidence_base")
-                    resolved.append({"ref": raw_ref, "state": "outside_evidence_base"})
+                    resolved.append({"ref": _display_ref(raw_ref), "state": "outside_evidence_base"})
                     continue
                 existing = [path for path in candidates if path.is_file()]
                 if not existing:
                     missing.append(f"{side}.pretraining_overlap.evidence_refs.local_file")
-                    resolved.append({"ref": raw_ref, "state": "missing_file"})
+                    resolved.append({"ref": _display_ref(raw_ref), "state": "missing_file"})
                 else:
                     # The same name in two bases with different bytes
                     # is ambiguous. It must not silently verify
                     # against whichever base happened to be first.
                     try:
-                        digests = {sha256_file(path) for path in existing}
+                        seen_inodes = set()
+                        digests = set()
+                        for path in existing:
+                            info = path.stat()
+                            inode = (info.st_dev, info.st_ino)
+                            if inode in seen_inodes:
+                                continue
+                            seen_inodes.add(inode)
+                            digests.add(sha256_file(
+                                path, max_bytes=64 * 1024 * 1024))
                     except (OSError, ValueError):
                         digests = set()
                     expected_digest = str(entry.get("sha256", "")).lower()
@@ -2280,7 +3223,7 @@ def _pretraining_gate(ref: Mapping[str, Any], cand: Mapping[str, Any],
                         "hash_match" if matched
                         else "ambiguous_evidence_base" if len(digests) > 1
                         else "hash_mismatch")
-                    entry_out = {"ref": raw_ref, "state": state}
+                    entry_out = {"ref": _display_ref(raw_ref), "state": state}
                     if matched:
                         entry_out["sha256"] = expected_digest
                     resolved.append(entry_out)
@@ -2295,7 +3238,7 @@ def _pretraining_gate(ref: Mapping[str, Any], cand: Mapping[str, Any],
                      ["Pretraining overlap is potential or UNKNOWN. A hashed file alone is not structured corpus evidence, and missing documentation is not evidence of absence."],
                      _refs(ref, cand), missing, details=details)
     return _gate("pretraining_overlap", "PASS",
-                 ["A structured declaration records no overlap, the checked accession list covers this dataset accession, and the evidence digest matches. That records the declaration. It does not by itself establish absence from the corpus."],
+                 ["A structured declaration records no overlap, the checked accession list covers every recorded dataset accession, a donor level comparison covers the recorded donors with no overlap, and the evidence digest matches. That records the declaration and the comparison. It does not by itself establish absence from the corpus."],
                  _refs(ref, cand), details=details)
 
 
@@ -2341,6 +3284,49 @@ def _cramers_v(counts: Mapping[str, Any]) -> float | None:
     return (chi2 / (total * min(len(batches) - 1, len(groups) - 1))) ** 0.5
 
 
+def _cramers_v_bias_corrected(counts: Mapping[str, Any]) -> float | None:
+    """Bergsma bias corrected Cramer's V.
+
+    Uncorrected V is inflated in large sparse tables. Under
+    independence its expected value is about 0.308 for a 20 by 20
+    table with 200 cells, inside the UNKNOWN band for no
+    association at all. The correction removes the expected chi
+    squared under independence and shrinks the table dimensions,
+    so the same thresholds mean closer to the same thing across
+    table shapes. Gate thresholds judge the corrected value. The
+    raw value stays in details for comparison.
+    """
+    rows, columns = _table_margins(counts)
+    batches = [groups for batch_id, groups in counts.items()
+               if isinstance(groups, Mapping) and str(batch_id) in rows]
+    groups = sorted(columns)
+    total = sum(rows.values())
+    if total <= 1 or len(batches) < 2 or len(groups) < 2:
+        return None
+    chi2 = 0.0
+    for batch in batches:
+        row_total = sum(c for c in batch.values() if _is_int(c))
+        for group in groups:
+            expected = row_total * columns[group] / total
+            if expected > 0:
+                observed = batch.get(group, 0)
+                if not _is_int(observed):
+                    observed = 0
+                chi2 += (observed - expected) ** 2 / expected
+    row_count, column_count = len(batches), len(groups)
+    phi2_corrected = max(
+        0.0,
+        chi2 / total
+        - (row_count - 1) * (column_count - 1) / (total - 1))
+    rows_corrected = row_count - (row_count - 1) ** 2 / (total - 1)
+    columns_corrected = (
+        column_count - (column_count - 1) ** 2 / (total - 1))
+    denominator = min(rows_corrected - 1, columns_corrected - 1)
+    if denominator <= 0:
+        return None
+    return (phi2_corrected / denominator) ** 0.5
+
+
 def _table_exclusivity(counts: Mapping[str, Any]) -> tuple[float, int] | None:
     """Worst group concentration in one batch, with its group total.
 
@@ -2372,10 +3358,13 @@ def _judge_exclusivity(side: str, noun: str, counts: Mapping[str, Any],
     """Judge every group concentration in one batch, not just the worst.
 
     A group of at least 50 cells with at least 99 percent in one
-    batch FAILs. A group of at least 5 cells with at least 95
-    percent in one batch caps at UNKNOWN. A small group with at most
-    one cell outside its dominant batch also caps at UNKNOWN, so 8
-    of 9 cells in one batch cannot pass on aggregate dilution.
+    batch FAILs. A group of at least 5 cells with at least 90
+    percent in one batch caps at UNKNOWN, so 94.9 percent batch
+    confounding cannot pass on dilution by balanced mass elsewhere.
+    A small group with at most one cell outside its dominant batch
+    also caps at UNKNOWN, so 8 of 9 cells in one batch cannot pass.
+    A rare group of 3 or 4 cells entirely or mostly in one batch
+    caps at UNKNOWN rather than passing below support 5.
     Judgement calls, unvalidated.
     """
     group_totals: dict[str, int] = {}
@@ -2407,6 +3396,8 @@ def _judge_exclusivity(side: str, noun: str, counts: Mapping[str, Any],
                 share >= BATCH_GROUP_EXCLUSIVITY_UNKNOWN_SHARE
                 or (total - group_max[group] <= 1 and share >= 0.8)):
             missing.append(path)
+        elif 3 <= total < 5 and share >= 0.75:
+            missing.append(path)
 
 
 def _batch_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "same_cells") -> dict[str, Any]:
@@ -2432,16 +3423,13 @@ def _batch_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sa
             batch_vocabulary[side] = None
         if _missing(batch.get("batch_field")):
             missing.append(f"{side}.batch.batch_field")
-        elif not any(token in _norm_token(batch.get("batch_field")) for token in (
-                "batch", "library", "run", "plate", "site", "centre",
-                "center", "sequencing", "capture", "channel", "lane")):
+        elif _norm_token(batch.get("batch_field")) not in BATCH_FIELDS:
+            # Exact vocabulary only. A negated string containing a
+            # recognised word is not a batch field.
             missing.append(f"{side}.batch.batch_field_recognised")
         if _missing(batch.get("group_field")):
             missing.append(f"{side}.batch.group_field")
-        elif not any(token in _norm_token(batch.get("group_field")) for token in (
-                "group", "label", "cell_type", "celltype", "disease",
-                "condition", "diagnosis", "donor", "sex", "treatment",
-                "phenotype", "state", "cluster", "cohort", "case")):
+        elif _norm_token(batch.get("group_field")) not in GROUP_FIELDS:
             # Crossing batch against a trivial covariate leaves the
             # claim grouping unexamined.
             missing.append(f"{side}.batch.group_field_recognised")
@@ -2455,6 +3443,13 @@ def _batch_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sa
             # operation. Cohort and batch confounding across the
             # comparison is the classic transfer failure.
             missing.append(f"{side}.batch.claim_scope_cross_cohort")
+        elif claim_scope == "within_cohort":
+            # A bounded scope does not travel into a PASS
+            # disposition, the same rule as excluded labels and
+            # granularity mapping. A single batch cohort under a
+            # within cohort scope is bounded evidence, not a cross
+            # batch pass.
+            missing.append(f"{side}.batch.claim_scope_bounded_claim")
         # Batch by label and batch by donor composition are recorded
         # evidence, not optional decoration. Donors nested inside
         # batches is a normal design, so the donor table is checked
@@ -2473,10 +3468,17 @@ def _batch_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sa
                 findings.append(f"{side} {field} counts do not reconcile with recorded cell count.")
             if field == "batch_by_label":
                 label_v = _cramers_v(table)
+                label_v_corrected = _cramers_v_bias_corrected(table)
                 details[side]["batch_by_label_cramers_v"] = label_v
-                if label_v is not None and label_v >= BATCH_CONFOUNDING_FAIL_CRAMERS_V:
-                    findings.append(f"{side} batch and label are near totally confounded, Cramers V {label_v:.4f}.")
-                elif label_v is not None and label_v >= BATCH_CONFOUNDING_UNKNOWN_CRAMERS_V:
+                details[side]["batch_by_label_cramers_v_bias_corrected"] = (
+                    label_v_corrected)
+                if (label_v_corrected is not None
+                        and label_v_corrected
+                        >= BATCH_CONFOUNDING_FAIL_CRAMERS_V):
+                    findings.append(f"{side} batch and label are near totally confounded, bias corrected Cramers V {label_v_corrected:.4f}.")
+                elif (label_v_corrected is not None
+                        and label_v_corrected
+                        >= BATCH_CONFOUNDING_UNKNOWN_CRAMERS_V):
                     missing.append(f"{side}.batch.batch_by_label_confounding_compatibility")
                 exclusivity = _table_exclusivity(table)
                 if exclusivity is not None:
@@ -2528,6 +3530,82 @@ def _batch_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sa
                 findings.append(
                     f"{side} batch_by_donor column totals contradict "
                     "the recorded donor identifiers.")
+        # The three way batch by label by group table makes batch
+        # confounding inside a label and group stratum expressible.
+        # Both two way tables can look balanced while batch is
+        # confounded with label inside each group. Absence caps at
+        # UNKNOWN. Margins contradicting the two way tables FAIL.
+        # A stratum with real support sitting in one batch caps at
+        # UNKNOWN, or FAILs at near total exclusivity.
+        three_way = batch.get("batch_by_label_by_group")
+        if not isinstance(three_way, Mapping) or not three_way:
+            missing.append(f"{side}.batch.batch_by_label_by_group")
+        else:
+            derived_label: dict[str, dict[str, int]] = {}
+            derived_group: dict[str, dict[str, int]] = {}
+            strata: dict[tuple[str, str], dict[str, int]] = {}
+            for batch_id, label_rows in three_way.items():
+                if not isinstance(label_rows, Mapping):
+                    continue
+                for label_name, group_row in label_rows.items():
+                    if not isinstance(group_row, Mapping):
+                        continue
+                    for group_name, count in group_row.items():
+                        if not _is_int(count) or count <= 0:
+                            continue
+                        derived_label.setdefault(str(batch_id), {})
+                        derived_label[str(batch_id)][str(label_name)] = (
+                            derived_label[str(batch_id)].get(
+                                str(label_name), 0) + count)
+                        derived_group.setdefault(str(batch_id), {})
+                        derived_group[str(batch_id)][str(group_name)] = (
+                            derived_group[str(batch_id)].get(
+                                str(group_name), 0) + count)
+                        stratum = strata.setdefault(
+                            (str(label_name), str(group_name)), {})
+                        stratum[str(batch_id)] = (
+                            stratum.get(str(batch_id), 0) + count)
+            for derived, field in (
+                    (derived_label, "batch_by_label"),
+                    (derived_group, "batch_by_group")):
+                table = tables.get(field)
+                if table is not None:
+                    expected_table = {
+                        str(batch_id): {
+                            str(name): count
+                            for name, count in row.items()
+                            if _is_int(count) and count > 0}
+                        for batch_id, row in table.items()
+                        if isinstance(row, Mapping)}
+                    expected_table = {
+                        batch_id: row for batch_id, row
+                        in expected_table.items() if row}
+                    if derived != expected_table:
+                        findings.append(
+                            f"{side} batch_by_label_by_group margins "
+                            f"contradict {field}. The tables cannot "
+                            "describe the same cells.")
+            nonempty = {
+                str(batch_id) for batch_id, row in derived_label.items()
+                if row}
+            if len(nonempty) >= 2:
+                for (label_name, group_name), stratum in sorted(
+                        strata.items()):
+                    stratum_total = sum(stratum.values())
+                    share = max(stratum.values()) / stratum_total
+                    if (stratum_total >= 50 and share
+                            >= BATCH_GROUP_EXCLUSIVITY_FAIL_SHARE):
+                        findings.append(
+                            f"{side} label {label_name} in group "
+                            f"{group_name} has {share:.4f} of its "
+                            f"{stratum_total} cells in one batch. "
+                            "Batch is confounded inside that stratum "
+                            "whatever the two way tables show.")
+                    elif stratum_total >= 20 and share >= (
+                            BATCH_GROUP_EXCLUSIVITY_UNKNOWN_SHARE):
+                        missing.append(
+                            f"{side}.batch.batch_by_label_by_group_"
+                            "exclusivity_compatibility")
         if not counts:
             missing.append(f"{side}.batch.batch_by_group")
             crossed_all = False
@@ -2545,15 +3623,20 @@ def _batch_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = "sa
         details[side]["groups"] = len(group_batches)
         details[side]["batches"] = len(batch_groups)
         cramers_v = _cramers_v(counts)
+        cramers_v_corrected = _cramers_v_bias_corrected(counts)
         details[side]["cramers_v"] = cramers_v
+        details[side]["cramers_v_bias_corrected"] = cramers_v_corrected
         cell_ids = _get(manifest, "cells.ids")
         if isinstance(cell_ids, list) and total != len(cell_ids):
             findings.append(f"{side} batch counts do not reconcile with recorded cell count.")
-        if cramers_v is not None and cramers_v >= BATCH_CONFOUNDING_FAIL_CRAMERS_V:
+        if (cramers_v_corrected is not None
+                and cramers_v_corrected >= BATCH_CONFOUNDING_FAIL_CRAMERS_V):
             findings.append(
                 f"{side} batch and group are near totally confounded in recorded proportions, "
-                f"Cramers V {cramers_v:.4f}. Token crossed cells do not make the group contrast identifiable.")
-        elif cramers_v is not None and cramers_v >= BATCH_CONFOUNDING_UNKNOWN_CRAMERS_V:
+                f"bias corrected Cramers V {cramers_v_corrected:.4f}. Token crossed cells do not make the group contrast identifiable.")
+        elif (cramers_v_corrected is not None
+                and cramers_v_corrected
+                >= BATCH_CONFOUNDING_UNKNOWN_CRAMERS_V):
             missing.append(f"{side}.batch.proportion_confounding_compatibility")
         exclusivity = _table_exclusivity(counts)
         if exclusivity is not None:
@@ -2628,6 +3711,26 @@ def _stability_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str =
             missing.append(f"{side}.stability.biologically_relevant_perturbation")
         elif perturbation_token not in STABILITY_PERTURBATIONS:
             missing.append(f"{side}.stability.perturbation_recognised")
+        # Perturbation magnitude is recorded evidence, not a detail.
+        # Gene dropout at an unstated rate, possibly one gene, cannot
+        # carry the same weight as a severe perturbation. Magnitude
+        # is the fraction dropped, downsampled, added or varied.
+        # Order permutations change no values, so their magnitude
+        # is zero. A material perturbation below the floor caps at
+        # UNKNOWN. The floor is a judgement call, unvalidated.
+        magnitude = stability.get("perturbation_magnitude")
+        if perturbation_token in STABILITY_EXACT_PERTURBATIONS:
+            if not _is_number(magnitude):
+                missing.append(f"{side}.stability.perturbation_magnitude")
+            elif magnitude != 0:
+                missing.append(
+                    f"{side}.stability.perturbation_magnitude_consistency")
+        elif perturbation_token in STABILITY_PERTURBATIONS:
+            if not _is_number(magnitude):
+                missing.append(f"{side}.stability.perturbation_magnitude")
+            elif magnitude < MIN_PERTURBATION_MAGNITUDE:
+                missing.append(
+                    f"{side}.stability.perturbation_magnitude_material")
         max_flip = stability.get("prespecified_max_flip_rate")
         if _missing(max_flip):
             missing.append(f"{side}.stability.prespecified_max_flip_rate")
@@ -2651,6 +3754,11 @@ def _stability_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str =
             else:
                 flip_rate = derived_rate
         if flips is None and flip_rate is None:
+            missing.append(f"{side}.stability.label_flip_cells")
+        elif flips is None and _is_number(flip_rate) and flip_rate > 0:
+            # A rate above zero without a flip count hides where the
+            # flips concentrate. The breakdown rules key on the
+            # count, so rate only recording cannot pass.
             missing.append(f"{side}.stability.label_flip_cells")
         if stability.get("exact_equal") is True and (
                 (_is_int(flips) and flips > 0)
@@ -2688,6 +3796,10 @@ def _stability_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str =
                     _get(manifest, "labels.counts"),
                     f"{side}.stability.flip_counts_by_label",
                     findings, missing, strict_large_support=True)
+            _harm_breakdowns_by_donor_and_batch(
+                side, "stability flips", stability, manifest,
+                flips, "stability.flip_counts", findings, missing,
+                strict_large_support=True)
         replicates = stability.get("replicates")
         if not _is_int(replicates) or replicates < 2:
             missing.append(f"{side}.stability.replicates_at_least_2")
@@ -2727,8 +3839,13 @@ def _stability_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str =
             if max_diff > tolerance:
                 findings.append(f"{side} repeat difference exceeds its recorded tolerance.")
             else:
-                if _missing(stability.get("tolerance_basis")):
+                basis = stability.get("tolerance_basis")
+                if _missing(basis):
                     missing.append(f"{side}.stability.tolerance_basis")
+                elif len(str(basis).strip()) < 12:
+                    # A one word basis records no basis. The length
+                    # floor is a specificity judgement call.
+                    missing.append(f"{side}.stability.tolerance_basis_identified")
                 bound = stability.get("prespecified_max_tolerance")
                 if _missing(bound):
                     missing.append(f"{side}.stability.prespecified_max_tolerance")
@@ -2740,8 +3857,23 @@ def _stability_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str =
                     # cannot be judged. A self set tolerance of 1000
                     # against a self set bound of 1000 proves nothing.
                     missing.append(f"{side}.stability.embedding_scale")
-                elif tolerance > scale:
+                elif tolerance > (
+                        MAX_TOLERANCE_SHARE_OF_EMBEDDING_SCALE * scale):
+                    # The tolerance is judged against the scale, not
+                    # merely inside it. A tolerance of 999 against a
+                    # self recorded scale of 1000 is not tight, and
+                    # recorded cosines do not rescue it.
                     missing.append(f"{side}.stability.tolerance_within_embedding_scale")
+                scale_basis = stability.get("embedding_scale_basis")
+                if _missing(scale_basis):
+                    missing.append(f"{side}.stability.embedding_scale_basis")
+                elif _norm_token(scale_basis) not in EMBEDDING_SCALE_BASES:
+                    missing.append(
+                        f"{side}.stability.embedding_scale_basis_recognised")
+                elif (_norm_token(scale_basis) == "probability_scale"
+                        and _is_number(scale) and scale != 1):
+                    missing.append(
+                        f"{side}.stability.embedding_scale_consistency")
                 if tolerance > 1 and not cosines:
                     missing.append(f"{side}.stability.tolerance_scale_evidence")
                 if _get(manifest, "artifact.kind") == "probabilities" and tolerance > 0.05:
@@ -2866,18 +3998,76 @@ def _manifest_identity(manifest: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+# Measured fields that can support each gate when the evidence is
+# a structured gate or pretraining record. Manifest and build
+# record evidence carry the recorded fields themselves and are
+# bound against the manifest values instead.
+GATE_EVIDENCE_FIELDS = {
+    "manifest_completeness": {"cell_count", "donor_count",
+                              "vocabulary_size", "accession_ids"},
+    "cell_identity": {"cell_count", "donor_count"},
+    "gene_vocabulary": {"vocabulary_size", "gene_set"},
+    "input_scale": {"cell_count", "vocabulary_size"},
+    "checkpoint": {"checkpoint_sha256", "checkpoint_id",
+                   "embedding_dimension", "vocabulary_size"},
+    "truncation": {"truncated_cells", "total_cells",
+                   "label_flip_cells", "sequence_limit", "cell_count"},
+    "label_compatibility": {"label_set", "label_count"},
+    "label_rejection": {"label_set", "label_count", "cell_count"},
+    "donor_leakage": {"donor_count", "cell_count"},
+    "pretraining_overlap": {"accession_ids", "overlap_level",
+                            "checkpoint_sha256"},
+    "batch_confounders": {"donor_count", "cell_count", "label_set"},
+    "stability": {"replicates", "label_flip_cells", "cell_count"},
+    "artifact_compatibility": {"cell_count", "vocabulary_size",
+                               "embedding_dimension"},
+}
+
+
+def _display_ref(ref: str) -> str:
+    return Path(ref).name if Path(ref).is_absolute() else ref
+
+
 def _evidence_for_manifests(
     reference: Mapping[str, Any],
     candidate: Mapping[str, Any],
     *,
-    evidence_base: str | Path | None,
+    evidence_base: str | Path | Sequence[str | Path] | None,
     extra_records: Sequence[Mapping[str, Any]] = (),
     trust_framework_computed_digests: bool = False,
     now: str | None = None,
+    bound_claims: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     records: list[dict[str, Any]] = []
     refs: list[str] = []
-    for side, manifest in (("reference", reference), ("candidate", candidate)):
+    manifests = {"reference": reference, "candidate": candidate}
+    measured_by_side = {
+        side: manifest_measured_values(manifest)
+        for side, manifest in manifests.items()}
+    # Which sides claim each reference. Evidence claimed by both
+    # sides must measure values matching both manifests. Evidence
+    # claimed by one side is bound to that side only.
+    claimed_sides: dict[str, set[str]] = {}
+    for side, manifest in manifests.items():
+        claimed: set[str] = set()
+        for ref in manifest.get("evidence_refs", []) if isinstance(manifest.get("evidence_refs"), list) else []:
+            claimed.add(str(ref))
+        gate_evidence = manifest.get("gate_evidence")
+        if isinstance(gate_evidence, Mapping):
+            for values in gate_evidence.values():
+                if isinstance(values, list):
+                    claimed.update(str(ref) for ref in values)
+        pretraining = manifest.get("pretraining_overlap")
+        if isinstance(pretraining, Mapping) and isinstance(pretraining.get("evidence_refs"), list):
+            for item in pretraining["evidence_refs"]:
+                if isinstance(item, Mapping) and isinstance(item.get("ref"), str):
+                    claimed.add(item["ref"])
+        for record in manifest.get("evidence_provenance", []) if isinstance(manifest.get("evidence_provenance"), list) else []:
+            if isinstance(record, Mapping) and isinstance(record.get("ref"), str):
+                claimed.add(record["ref"])
+        for ref in claimed:
+            claimed_sides.setdefault(ref.strip(), set()).add(side)
+    for side, manifest in manifests.items():
         provenance_refs = {
             str(record.get("ref")).strip()
             for record in manifest.get("evidence_provenance", [])
@@ -2916,18 +4106,35 @@ def _evidence_for_manifests(
                         "checkpoint_id": _get(manifest, "model.id"),
                         "digest_origin": "supplied_by_source",
                         "side": side,
+                        "kind": "pretraining_overlap",
                     })
     for record in extra_records:
         if isinstance(record, Mapping):
             records.append(dict(record))
+    bound: dict[str, Any] = {
+        ref: [measured_by_side[side] for side in sorted(sides)]
+        for ref, sides in claimed_sides.items()}
+    # Extra records are bound by the caller where their side is
+    # known, for example inspect manifests and supplied files.
+    # Without a caller binding they are bound to both manifests,
+    # so a supplied config or vocabulary still has to measure
+    # values these manifests record.
+    for record in extra_records:
+        if isinstance(record, Mapping) and isinstance(record.get("ref"), str):
+            ref = record["ref"].strip()
+            if bound_claims and ref in bound_claims:
+                bound[ref] = bound_claims[ref]
+            elif ref not in bound:
+                bound[ref] = [measured_by_side["reference"],
+                              measured_by_side["candidate"]]
     return assess_evidence(
         records,
         refs=refs,
         evidence_base=evidence_base,
         trust_framework_computed_digests=trust_framework_computed_digests,
         now=now,
+        bound_claims=bound,
     )
-
 
 def _checkpoint_for_manifests(
     reference: Mapping[str, Any],
@@ -3095,10 +4302,11 @@ def run_preflight(
     candidate: Mapping[str, Any],
     operation: str = "direct_embedding_comparison",
     input_hashes: Mapping[str, str] | None = None,
-    evidence_base: str | Path | None = None,
+    evidence_base: str | Path | Sequence[str | Path] | None = None,
     *,
     generated_at: str | None = None,
     evidence_records: Sequence[Mapping[str, Any]] = (),
+    evidence_bound_claims: Mapping[str, Any] | None = None,
     trust_framework_computed_digests: bool = False,
     checkpoint_verification: Mapping[str, Any] | None = None,
     require_verified_evidence: bool = False,
@@ -3156,7 +4364,8 @@ def run_preflight(
         for side, manifest in (("reference", reference), ("candidate", candidate)):
             gate_evidence = manifest.get("gate_evidence")
             values = gate_evidence.get(gate["gate"]) if isinstance(gate_evidence, Mapping) else None
-            by_side[side] = sorted(set(values)) if isinstance(values, list) else []
+            by_side[side] = sorted(
+                {_display_ref(str(value)) for value in values}) if isinstance(values, list) else []
         gate["evidence_refs_by_side"] = by_side
         gate["evidence_refs"] = sorted(set(by_side["reference"]) | set(by_side["candidate"]))
         if gate["result"] == "PASS":
@@ -3181,7 +4390,63 @@ def run_preflight(
         extra_records=evidence_records,
         trust_framework_computed_digests=trust_framework_computed_digests,
         now=timestamp,
+        bound_claims=evidence_bound_claims,
     )
+    # Structured gate evidence must measure a field the gate it
+    # supports actually needs, on each side claiming it. A donor
+    # count alone does not support the gene vocabulary gate.
+    items_by_ref = {
+        item.get("ref"): item for item in evidence.get("items", [])
+        if isinstance(item, Mapping)}
+    for gate in gates:
+        if gate["result"] != "PASS":
+            continue
+        relevant = GATE_EVIDENCE_FIELDS.get(gate["gate"], set())
+        lacking_binding = []
+        for side in ("reference", "candidate"):
+            # Unverified evidence already caps the overall result
+            # at UNKNOWN. Downgrading the gate itself is for
+            # verified evidence that measures the wrong fields.
+            supported = True
+            verified_structured = False
+            for ref in gate["evidence_refs_by_side"].get(side, []):
+                item = items_by_ref.get(_display_ref(ref))
+                if not item or item.get("status") != "VERIFIED":
+                    continue
+                content = item.get("content_check") or {}
+                kind = content.get("kind") or (
+                    (item.get("provenance") or {}).get("kind"))
+                if kind in ("manifest", "build_record",
+                            "checkpoint_config", "vocabulary",
+                            "checkpoint_vocabulary",
+                            "label_definitions", "gene_mapping",
+                            "checkpoint_file"):
+                    verified_structured = False
+                    supported = True
+                    break
+                verified_structured = True
+                if relevant & set(content.get("cross_checked_fields", [])):
+                    supported = True
+                    break
+                supported = False
+            if verified_structured and not supported:
+                lacking_binding.append(side)
+        if lacking_binding:
+            gate["result"] = "UNKNOWN"
+            gate["findings"] = gate["findings"] + [
+                "Gate evidence does not measure a field this gate "
+                "needs on both sides, so PASS is blocked. Evidence "
+                "measuring unrelated values cannot support a gate."]
+            gate["missing_information"] = sorted(set(
+                gate["missing_information"]
+                + [f"{side}.gate_evidence.{gate['gate']}.measured_fields"
+                   for side in lacking_binding]))
+            if not gate["corrective_actions"]:
+                gate["corrective_actions"] = [
+                    "Supply structured evidence measuring the fields "
+                    "this gate judges, with claims matching the "
+                    "manifest on each side."]
+            gate["reason_codes"] = _gate_reason_codes(gate)
     if checkpoint_verification is not None and (
         not isinstance(checkpoint_verification, Mapping)
         or checkpoint_verification.get("status") not in ("COMPATIBLE", "INCOMPATIBLE", "UNKNOWN")
@@ -3199,7 +4464,7 @@ def run_preflight(
     overall = gate_overall
     disposition_codes: list[str] = []
     joint_harm = _joint_harm_fractions(reference, candidate, kind)
-    joint_budget_exceeded = len(joint_harm) >= JOINT_HARM_MIN_FRACTIONS
+    joint_budget_exceeded = bool(joint_harm)
     if overall == "PASS" and joint_budget_exceeded:
         # Every gate passes alone, but the artifact sits near the
         # cap on several harm axes at once. That conjunction caps
@@ -3235,8 +4500,9 @@ def run_preflight(
         warnings.append(f"Checkpoint compatibility is {checkpoint.get('status')}.")
     if joint_budget_exceeded:
         warnings.append(
-            "Joint harm budget exceeded. These harm fractions each sit "
-            "above 80 percent of their materiality cap at once. "
+            "Joint harm budget exceeded. These harm, coverage loss, "
+            "association or prevalence terms sit near their "
+            "materiality caps at once. "
             + ", ".join(joint_harm)
             + ". Overall PASS is blocked until the combined burden "
             "is reduced or bounded by evidence.")
@@ -3563,7 +4829,11 @@ def validate_report(report: Mapping[str, Any]) -> list[str]:
         expected_basis = (
             "independent_recomputation"
             if item_bases == {"independent_recomputation"}
-            else "self_reported" if "self_reported" in item_bases else "none")
+            else "framework_generated"
+            if item_bases == {"framework_generated"}
+            else "self_reported" if "self_reported" in item_bases
+            else "framework_generated" if "framework_generated" in item_bases
+            else "none")
         if evidence.get("verification_basis") != expected_basis:
             errors.append("evidence verification basis does not match items")
         if evidence.get("self_reported") is not (expected_basis == "self_reported"):
@@ -3597,7 +4867,7 @@ def validate_report(report: Mapping[str, Any]) -> list[str]:
                     errors.append("evidence missing provenance fields do not match provenance")
             if item.get("status") not in ("VERIFIED", "UNVERIFIED", "MISSING", "INVALID"):
                 errors.append("evidence item status is not recognised")
-            if item.get("verification_basis") not in ("independent_recomputation", "self_reported", "none"):
+            if item.get("verification_basis") not in ("independent_recomputation", "framework_generated", "self_reported", "none"):
                 errors.append("evidence item verification basis is not recognised")
             if not _string_list(item.get("reason_codes"), allow_empty=False):
                 errors.append("evidence item must record machine reason codes")

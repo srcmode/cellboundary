@@ -1,4 +1,4 @@
-include README.md LICENSE CITATION.cff pyproject.toml MANIFEST.in SECURITY.md SUPPORT.md
+include README.md LICENSE CITATION.cff pyproject.toml MANIFEST.in SECURITY.md SUPPORT.md .gitignore
 include requirements.txt requirements-preflight.txt
 include requirements-manifest-builder.txt requirements-foundation.txt
 include requirements-parquet.txt requirements-dev.txt
@@ -17,9 +17,9 @@ prune .git
 include CHANGELOG.md docs/release_checklist.md
 include docs/tutorial_anndata.md docs/external_validation.md docs/use_cases.md docs/reuse_audit.md
 include docs/prepared_workflows/ci.yml docs/prepared_workflows/publish.yml
-include docs/gate_validity_protocol.md docs/gate_validity_pairs_template.json
+include docs/gate_validity_protocol.md docs/gate_validity_pairs_template.json docs/gate_validity_frame_template.json
 include scripts/external_validation_kit.py scripts/tutorial_anndata.py scripts/regenerate_sample_report.py
-include scripts/preflight_ci_summary.py scripts/gate_validity_registry.py scripts/performance_evidence.py
+include scripts/preflight_ci_summary.py scripts/gate_validity_registry.py scripts/gate_validity_outcome.py scripts/performance_evidence.py
 recursive-include docs/transfer_preflight *.md
 recursive-include .github/ISSUE_TEMPLATE *.yml
 include .github/workflows/ci.yml .github/pull_request_template.md

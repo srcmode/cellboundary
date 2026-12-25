@@ -2,6 +2,7 @@
   "_template_notice": "SYNTHETIC TEMPLATE. DO NOT SUBMIT. Hashes, dates, frame entries and pairs are invented examples, including the synthetic overall PASS pair. The protocol is prepared, not registered, so outcomes are null. Replace the frame, quotas and every pair with real frozen material before use.",
   "amendments": [],
   "evidence_policy": "complete_all_pairs",
+  "external_pairs": [],
   "frame": {
     "frame_hash": "sha256:2bbd902d6f868de22942e2b566d4d2d9f7ca7b7b3ccfdd118646444f7c22a109",
     "frame_size": 72,
@@ -138,8 +139,8 @@
   "materiality_threshold": 0.05,
   "outcome_script": {
     "frozen_at": "2026-12-20T00:00:00+00:00",
-    "script_hash": "sha256:4ae626fda636980456ee47def1747b054a0cbc40bc6290dad99ef52d38f405f4",
-    "script_version": "gate_validity_outcome_v2"
+    "script_hash": "sha256:709a168fadce2e24dfd2da8cb3ab1fd41020dfc3436f504b420371c0200fdc6f",
+    "script_version": "gate_validity_outcome_v3"
   },
   "pairs": [
     {
@@ -186,10 +187,11 @@
           "documentation": "UNKNOWN",
           "optimism": "UNKNOWN"
         },
-        "freeze_hash": "sha256:3ef990e7db013bcd1a86ddb2bcaf95c7f8b9e733d81c208dd784c8cfcc661142",
+        "freeze_hash": "sha256:2bc69ec597a900cc2afc9c27223ab0472b3c1ddc92891dd778cf7de642126a76",
         "freeze_proof": {
           "proof_at": "2026-12-21T01:00:00+00:00",
           "proof_hash": "e67acbe8bb95a3caa4c323b03f47c412ad7f851b",
+          "proof_locator": "https://example.invalid/commit/e67acbe8bb95a3caa4c323b03f47c412ad7f851b",
           "proof_type": "git_commit"
         },
         "gates": {
@@ -257,10 +259,11 @@
           "documentation": "PASS",
           "optimism": "FAIL"
         },
-        "freeze_hash": "sha256:550a9253f727e183e69866074bd6d2ee76312ebd2c037ed22c7293f4be9e7745",
+        "freeze_hash": "sha256:3567e18bcd9b11d8f61c059c46c9a1a3641dddf03b7937cd1158b07ea9b025d0",
         "freeze_proof": {
           "proof_at": "2026-12-22T01:00:00+00:00",
           "proof_hash": "sha256:8b5d62ec22eb03c97e92e0859aec3bfe625c0abe70743f89f8759241ab843c91",
+          "proof_locator": "https://example.invalid/receipt/synthetic-template",
           "proof_type": "timestamped_store"
         },
         "gates": {
@@ -328,10 +331,11 @@
           "documentation": "PASS",
           "optimism": "PASS"
         },
-        "freeze_hash": "sha256:77426422325f811ee375b0d7c85a63d3d358a4e38df1b2ed59c11bc40c82b9e2",
+        "freeze_hash": "sha256:00d3da2a2afc472515748d0f179e165d13625c1f1b4ce9b8b1cfea52f339c9e8",
         "freeze_proof": {
           "proof_at": "2026-12-23T01:00:00+00:00",
           "proof_hash": "9ccadc10efff83311d8cad8776b8511482379dd5",
+          "proof_locator": "https://example.invalid/commit/9ccadc10efff83311d8cad8776b8511482379dd5",
           "proof_type": "git_commit"
         },
         "gates": {
@@ -356,12 +360,16 @@
       "verdict_flip_direction": "unknown_to_pass"
     }
   ],
-  "protocol_hash": "sha256:6df569978902a0abcd230215fa04263f43d192d9c855b4d9eb0a1d793b046d65",
-  "protocol_id": "gate-validity-prospective-v4",
+  "protocol_hash": "sha256:1cd76766b15a7aae319e7fbd9976d67a5b2e44901009207f7aeec3bce058c50a",
+  "protocol_id": "gate-validity-prospective-v5",
   "registration": {
+    "deposit_bundle_hash": null,
+    "deposited_artifacts": null,
     "registered_at": null,
+    "registration_identifier": null,
     "registration_proof_hash": null,
     "registration_type": null,
+    "registration_url": null,
     "status": "prepared_not_registered"
   },
   "sampling_plan": {
@@ -371,7 +379,7 @@
     "max_sampled_pairs": 72,
     "target_per_group": 23
   },
-  "schema_version": "gate_validity_registry_v4",
+  "schema_version": "gate_validity_registry_v5",
   "unmeasurable_fail_report": {
     "primary_result_flag": "clear",
     "sampled_primary_fail_pairs": 0,

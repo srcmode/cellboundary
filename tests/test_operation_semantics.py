@@ -51,6 +51,14 @@ def new_cohort_candidate():
     candidate["batch"]["batch_by_donor"] = {
         "b3": {f"d{i}": 100 for i in range(11, 16)},
         "b4": {f"d{i}": 100 for i in range(16, 21)}}
+    candidate["batch"]["batch_by_label_by_group"] = {
+        batch: {label: {"g1": 125, "g2": 125} for label in ("A", "B")}
+        for batch in ("b3", "b4")}
+    candidate["labels"]["rejection"].update(
+        accepted_error_counts_by_donor={"d11": 5, "d12": 4},
+        accepted_counts_by_donor={f"d{i}": 95 for i in range(11, 21)},
+        accepted_error_counts_by_batch={"b3": 5, "b4": 4},
+        accepted_counts_by_batch={"b3": 475, "b4": 475})
     return candidate
 
 

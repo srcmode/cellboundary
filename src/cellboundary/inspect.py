@@ -31,6 +31,7 @@ from .evidence_integrity import (
     PASS_SCOPE,
     VERIFIED_SCOPE,
     make_provenance_record,
+    manifest_measured_values,
     utc_now_iso,
     verify_report_evidence,
 )
@@ -86,7 +87,14 @@ def _safe_uns(root: Any, reader: _H5Metadata) -> tuple[dict[str, Any], list[str]
         if shape not in ((), None) or hasattr(obj, "keys"):
             skipped.append("uns input scale entry non scalar value not read")
             continue
-        values = reader.values(f"uns/{key}")
+        try:
+            values = reader.values(f"uns/{key}")
+        except ManifestBuildError:
+            # A scalar variable length string cannot be bounded
+            # before reading, and a virtual or external dataset
+            # must not be followed. The scale stays UNKNOWN.
+            skipped.append("uns input scale entry could not be read safely not retained")
+            continue
         value = values[0] if values else None
         if isinstance(value, str) and value in KNOWN_INPUT_SCALES:
             safe[key] = value
@@ -232,6 +240,10 @@ def inspect_cohort(
     if not source.is_file():
         raise ManifestBuildError("cohort file not found")
     output_dir = Path(out_dir)
+    if output_dir.exists() and not output_dir.is_dir():
+        raise ManifestBuildError(
+            "output directory path is an existing file. "
+            "Choose a directory path for --out-dir.")
     output_names = (
         "candidate_manifest.json", "checkpoint_contract_manifest.json",
         "report.json", "report.md", "inspect_record.json",
@@ -613,6 +625,36 @@ def inspect_cohort(
                 claims=supplied_claims))
             if supplied_path.parent not in evidence_bases:
                 evidence_bases.append(supplied_path.parent)
+    # Write the manifests first, then issue the report through
+    # the same parsed evidence check a later reader runs. Issuance
+    # and after write verification are one check, so VERIFIED at
+    # issuance means the content was parsed and bound to these
+    # manifests. Supplied files are parsed the same way. In
+    # redacted mode a supplied file reference is a pseudonym token
+    # that cannot be looked up, so that evidence caps at
+    # UNVERIFIED at issuance and after write alike.
+    safe_write_bytes(out / "candidate_manifest.json", candidate_bytes, inputs=input_paths)
+    safe_write_bytes(out / "checkpoint_contract_manifest.json", reference_bytes, inputs=input_paths)
+    reference_measured = manifest_measured_values(reference)
+    candidate_measured = manifest_measured_values(candidate)
+    bound_claims: dict[str, Any] = {
+        "candidate_manifest.json": [candidate_measured],
+        "checkpoint_contract_manifest.json": [reference_measured],
+    }
+    for supplied, supplied_kind, _claims in supplied_kinds:
+        if not supplied:
+            continue
+        supplied_ref = (
+            token(Path(supplied).name) if redacted
+            else Path(supplied).name)
+        if supplied_kind == "checkpoint_vocabulary":
+            bound_claims[supplied_ref] = [
+                reference_measured, candidate_measured]
+        elif supplied_kind in ("checkpoint_config", "checkpoint_file"):
+            bound_claims[supplied_ref] = [reference_measured]
+        else:
+            bound_claims[supplied_ref] = [
+                reference_measured, candidate_measured]
     report = run_preflight(
         reference,
         candidate,
@@ -621,9 +663,10 @@ def inspect_cohort(
             "reference_manifest": hashlib.sha256(reference_bytes).hexdigest(),
             "candidate_manifest": hashlib.sha256(candidate_bytes).hexdigest(),
         },
+        evidence_base=evidence_bases,
         generated_at=timestamp,
         evidence_records=evidence_records,
-        trust_framework_computed_digests=True,
+        evidence_bound_claims=bound_claims,
         checkpoint_verification=checkpoint_result,
         require_verified_evidence=require_verified_evidence,
     )
@@ -634,8 +677,6 @@ def inspect_cohort(
         report["checkpoint_compatibility"].setdefault(
             "compatible_scope", COMPATIBLE_SCOPE)
 
-    safe_write_bytes(out / "candidate_manifest.json", candidate_bytes, inputs=input_paths)
-    safe_write_bytes(out / "checkpoint_contract_manifest.json", reference_bytes, inputs=input_paths)
     safe_write_text(
         out / "report.json",
         json.dumps(report, indent=2, sort_keys=True) + "\n", inputs=input_paths)

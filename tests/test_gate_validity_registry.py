@@ -35,7 +35,7 @@ def valid_registry() -> dict:
 
 
 def refreeze(data: dict) -> dict:
-    for pair in data["pairs"]:
+    for pair in list(data["pairs"]) + list(data.get("external_pairs", [])):
         pair["verdict"]["freeze_hash"] = registry.verdict_freeze_hash(
             pair, data["protocol_hash"], data["frame"]["frame_hash"], data
         )
@@ -66,17 +66,33 @@ def registry_with_outcome() -> dict:
     data = valid_registry()
     data["registration"] = {
         "status": "registered",
-        "registration_type": "github",
+        "registration_type": "osf_registries",
         "registered_at": "2026-12-20T12:00:00+00:00",
         "registration_proof_hash": "sha256:"
         + hashlib.sha256(b"synthetic registration").hexdigest(),
+        "registration_identifier": "10.17605/OSF.IO/SYNTHETIC",
+        "registration_url": "https://osf.io/synthetic",
+        "deposit_bundle_hash": "sha256:"
+        + hashlib.sha256(b"synthetic deposit bundle").hexdigest(),
+        "deposited_artifacts": list(registry.DEPOSITED_ARTIFACTS),
     }
     pair = data["pairs"][1]
     outcome = {
         "measured_at": "2026-12-24T00:00:00+00:00",
         "metric": "donor_mean_macro_f1",
         "reference_method": "logistic_regression_cohort_features",
+        "reference_feature_route": registry.REFERENCE_FEATURE_ROUTE,
+        "reference_feature_count": 50,
+        "reference_feature_names_hash": "sha256:" + hashlib.sha256(
+            "\n".join(f"x_pc{index:02d}"
+                      for index in range(1, 51)).encode()).hexdigest(),
+        "embedding_dimension": None,
+        "embedding_names_hash": None,
+        "outcome_input_hash": "sha256:"
+        + hashlib.sha256(b"synthetic outcome input").hexdigest(),
+        "numeric_library_version": "numpy-1.26.4+scipy-1.11.4",
         "label_set_rule": "union_true_and_both_predictions_per_donor",
+        "majority_label_set_rule": registry.MAJORITY_LABEL_SET_RULE,
         "paired_heldout_donors": True,
         "n_folds": 5,
         "n_donors": 24,
@@ -119,6 +135,7 @@ def registry_with_outcome() -> dict:
             "degradation": False,
             "optimism": True,
             "documentation": True,
+            "external_stage2": False,
         },
         "primary_analysis_set": False,
         "primary_overflow_reason": "not_primary_population",
@@ -492,6 +509,10 @@ class GateValidityRegistryTests(unittest.TestCase):
             "registration_type": None,
             "registered_at": None,
             "registration_proof_hash": None,
+            "registration_identifier": None,
+            "registration_url": None,
+            "deposit_bundle_hash": None,
+            "deposited_artifacts": None,
         }
         errors = errors_of(data)
         self.assertTrue(any("not registered" in e for e in errors), errors)
@@ -598,6 +619,18 @@ class GateValidityRegistryTests(unittest.TestCase):
             "pass_to_fail",
             "degradation_severity_inputs",
             "2 to 4, 5 to 9, 10 to 19 and 20 or more classes",
+            "log1p_hvg2000_pca50_v1",
+            "x_pc01",
+            "external_pairs",
+            "external_stage2",
+            "OSF Registries",
+            "registration_identifier",
+            "deposit_bundle_hash",
+            "single_gate_incomplete_dose",
+            "Feasibility is not established",
+            "majority_label_set_rule",
+            "proof_locator",
+            "remote-tracking ref",
         ):
             self.assertIn(required, text)
         for banned in (
@@ -870,6 +903,8 @@ class ReviewTwoDefectTests(unittest.TestCase):
         other["proof_type"] = "timestamped_store"
         other["proof_hash"] = "sha256:" + hashlib.sha256(
             b"synthetic store proof").hexdigest()
+        other["proof_locator"] = (
+            "https://example.invalid/receipt/synthetic")
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             def git(*args):
@@ -889,13 +924,25 @@ class ReviewTwoDefectTests(unittest.TestCase):
                 "proof_type": "git_commit",
                 "proof_hash": commit,
                 "proof_at": committed_at,
+                "proof_locator":
+                    f"https://example.invalid/commit/{commit}",
             }
+            # A local commit alone is not public proof, however
+            # its committer date is set.
+            errors = registry.validate_registry(
+                data, PROTOCOL.read_bytes(), OUTCOME_SCRIPT.read_bytes(),
+                frame_entries(), str(repo))
+            self.assertTrue(
+                any("remote-tracking" in e for e in errors), errors)
+            git("update-ref", "refs/remotes/origin/main", commit)
             errors = registry.validate_registry(
                 data, PROTOCOL.read_bytes(), OUTCOME_SCRIPT.read_bytes(),
                 frame_entries(), str(repo))
             self.assertFalse(
                 any("git freeze proof" in e for e in errors), errors)
             pair["verdict"]["freeze_proof"]["proof_hash"] = "a" * 40
+            pair["verdict"]["freeze_proof"]["proof_locator"] = (
+                "https://example.invalid/commit/" + "a" * 40)
             errors = registry.validate_registry(
                 data, PROTOCOL.read_bytes(), OUTCOME_SCRIPT.read_bytes(),
                 frame_entries(), str(repo))
@@ -1051,6 +1098,185 @@ class ReviewThreeProtocolTests(unittest.TestCase):
         self.assertTrue(
             any("unmeasurable_fail_report does not match" in e
                 for e in errors), errors)
+
+
+class ReviewFourRegistryTests(unittest.TestCase):
+    """External Stage 2, registration bundle, dose, feasibility."""
+
+    def external_registry(self) -> dict:
+        data = registry_with_outcome()
+        pair = copy.deepcopy(data["pairs"][2])
+        del pair["hash_order_rank"]
+        del pair["stratum_rank"]
+        pair["pair_id"] = "EXT-0001"
+        pair["stratum"] = "external"
+        pair["artifact_hash"] = "sha256:" + hashlib.sha256(
+            b"synthetic external artifact").hexdigest()
+        pair["cohort_hash"] = "sha256:" + hashlib.sha256(
+            b"synthetic external cohort").hexdigest()
+        outcome = copy.deepcopy(data["pairs"][1]["outcome"])
+        outcome["analysis_populations"] = {
+            "degradation": False, "optimism": False,
+            "documentation": False, "external_stage2": True}
+        outcome["primary_analysis_set"] = False
+        outcome["primary_overflow_reason"] = "external_stage2"
+        outcome["rerun_overall"] = "PASS"
+        pair["outcome"] = outcome
+        data["external_pairs"] = [pair]
+        return refreeze(data)
+
+    def test_external_pair_representable_and_excluded_primary(self):
+        data = self.external_registry()
+        self.assertEqual(errors_of(data), [])
+        pair = data["external_pairs"][0]
+        populations = registry.expected_populations(
+            pair, pair["outcome"])
+        self.assertFalse(populations["degradation"])
+        self.assertFalse(populations["optimism"])
+        self.assertFalse(populations["documentation"])
+        self.assertTrue(populations["external_stage2"])
+        primary = registry.expected_primary_analysis_set(
+            data["pairs"] + data["external_pairs"])
+        self.assertEqual(primary["EXT-0001"],
+                         (False, "external_stage2"))
+        report = registry.unmeasurable_fail_report(
+            data["pairs"] + data["external_pairs"])
+        self.assertEqual(report["sampled_primary_fail_pairs"], 0)
+
+    def test_external_pair_in_stage1_list_rejected_and_cap(self):
+        data = valid_registry()
+        data["pairs"][2]["stratum"] = "external"
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(
+            any("external_pairs" in e for e in errors), errors)
+        data = self.external_registry()
+        data["external_pairs"] = [
+            copy.deepcopy(data["external_pairs"][0])
+            for _ in range(21)]
+        errors = errors_of(data)
+        self.assertTrue(
+            any("Stage 2 cap of 20" in e for e in errors), errors)
+
+    def test_registration_fields_registrable_not_registered(self):
+        data = valid_registry()
+        self.assertEqual(
+            data["registration"]["status"],
+            "prepared_not_registered")
+        self.assertIsNone(
+            data["registration"]["registration_identifier"])
+        self.assertEqual(errors_of(data), [])
+        data["registration"]["registration_identifier"] = (
+            "10.17605/OSF.IO/SYNTHETIC")
+        errors = errors_of(data)
+        self.assertTrue(any(
+            "prepared_not_registered" in e for e in errors), errors)
+        data = registry_with_outcome()
+        data["registration"]["registration_type"] = "github"
+        data["registration"]["registration_identifier"] = "synthetic"
+        data["registration"]["deposited_artifacts"] = ["protocol"]
+        errors = errors_of(data)
+        self.assertTrue(any(
+            "registration_type" in e for e in errors), errors)
+        self.assertTrue(any(
+            "registration_identifier" in e for e in errors), errors)
+        self.assertTrue(any(
+            "deposited_artifacts" in e for e in errors), errors)
+
+    def test_dose_omission_cannot_make_low_band(self):
+        gates = {gate: "PASS" for gate in registry.GATE_NAMES}
+        gates["truncation"] = "FAIL"
+        severity = {gate: 0 for gate in
+                    registry.GATE_FAMILIES["degradation"]}
+        severity["truncation"] = 0.1
+        partial = {gate: None for gate in
+                   registry.GATE_FAMILIES["degradation"]}
+        partial["truncation"] = {
+            "truncated_fraction": 0.1, "label_flip_fraction": None,
+            "count_mass_lost_fraction": None,
+            "marker_genes_lost_fraction": None}
+        self.assertEqual(
+            registry.dose_band_with_severity(
+                gates, severity, partial),
+            "single_gate_incomplete_dose")
+        complete = copy.deepcopy(partial)
+        complete["truncation"].update({
+            "label_flip_fraction": 0.05,
+            "count_mass_lost_fraction": 0.02,
+            "marker_genes_lost_fraction": 0.01})
+        self.assertEqual(
+            registry.dose_band_with_severity(
+                gates, severity, complete),
+            "single_gate_low")
+        severity["truncation"] = 0.6
+        self.assertEqual(
+            registry.dose_band_with_severity(
+                gates, severity, partial),
+            "single_gate_high")
+
+    def test_feasibility_caps_enforced(self):
+        data = valid_registry()
+        data["sampling_plan"]["max_sampled_pairs"] = 201
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(any(
+            "ceiling of 200" in e for e in errors), errors)
+        entries = [entry for entry in frame_entries()
+                   if entry["checkpoint_contract_id"]
+                   != "geneformer-v2-104m"]
+        errors = registry.validate_registry(
+            valid_registry(), PROTOCOL.read_bytes(),
+            OUTCOME_SCRIPT.read_bytes(), entries)
+        self.assertTrue(any(
+            "cannot fill the design" in e for e in errors), errors)
+
+    def test_outcome_script_output_passes_validator(self):
+        spec_outcome = importlib.util.spec_from_file_location(
+            "gate_validity_outcome_roundtrip", OUTCOME_SCRIPT)
+        outcome_module = importlib.util.module_from_spec(spec_outcome)
+        spec_outcome.loader.exec_module(outcome_module)
+        rows = []
+        for donor in range(24):
+            for cell in range(50):
+                label = "A" if cell % 2 == 0 else "B"
+                row = {"donor_id": f"donor-{donor:02d}",
+                       "label": label,
+                       "donor_clean": "1" if donor % 2 == 0 else "0",
+                       "transfer_pred": label}
+                for index in range(1, 51):
+                    row[f"x_pc{index:02d}"] = (
+                        "1.0" if index == 1 and label == "A"
+                        else "-1.0" if index == 1 else "0.0")
+                rows.append(row)
+        core = outcome_module.measure(
+            rows, "saved_probability_reuse",
+            input_bytes=b"synthetic roundtrip input")
+        data = registry_with_outcome()
+        pair = data["pairs"][1]
+        outcome = {
+            "measured_at": "2026-12-24T00:00:00+00:00",
+            **core,
+            "reproducibility_failure": False,
+            "rerun_overall": "FAIL",
+            "rerun_gates_match": True,
+            "rerun_evidence_hash_match": True,
+            "rerun_report_hash": "sha256:" + hashlib.sha256(
+                b"synthetic rerun").hexdigest(),
+            "rerun_procedure_hash": "sha256:" + hashlib.sha256(
+                b"synthetic rerun procedure").hexdigest(),
+            "outcome_script_hash":
+                data["outcome_script"]["script_hash"],
+            "outcome_script_version": registry.OUTCOME_SCRIPT_VERSION,
+            "verdict_freeze_hash": pair["verdict"]["freeze_hash"],
+            "primary_analysis_set": False,
+            "primary_overflow_reason": "not_primary_population",
+            "outcome_hash": "sha256:" + "0" * 64,
+        }
+        outcome["analysis_populations"] = \
+            registry.expected_populations(pair, outcome)
+        outcome["outcome_hash"] = registry.outcome_hash(outcome)
+        pair["outcome"] = outcome
+        self.assertEqual(errors_of(data), [])
 
 
 if __name__ == "__main__":

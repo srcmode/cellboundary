@@ -291,6 +291,12 @@ class VerifyReportCrossCheckTests(unittest.TestCase):
                 complete_record(first, "first.json"),
                 complete_record(second, "second.json"),
             ]
+            # Structured gate evidence must record the claim it
+            # measures. Without claims it no longer verifies.
+            for record in records:
+                record["kind"] = "gate_evidence"
+                record["subject_id"] = "fixture-dataset"
+                record["claims"] = {"vocabulary_size": 2}
             evidence = assess_evidence(records, evidence_base=tmp)
             report = {
                 "schema_version": "1.3", "run_id": "a" * 64,

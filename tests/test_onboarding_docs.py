@@ -67,46 +67,76 @@ class StartHereTest(unittest.TestCase):
         self.assertIn("git sparse-checkout set", readme)
         self.assertIn("git sparse-checkout disable", readme)
 
-    def test_readme_five_minute_first_run(self):
+    def test_readme_first_run_is_real_cohort(self):
         readme = read("README.md")
-        self.assertIn("## Five minute first run", readme)
-        journey = readme.split("## Five minute first run", 1)[1]
-        journey = journey.split("## Start here", 1)[0]
+        self.assertIn("## First run on a real cohort", readme)
+        self.assertNotIn("Five minute", readme)
+        self.assertNotIn("five minute", readme)
+        self.assertNotIn("star on GitHub", readme)
+        journey = readme.split("## First run on a real cohort", 1)[1]
+        journey = journey.split("## Inspect your own cohort", 1)[0]
         for phrase in (
             "python3 -m venv .venv",
-            "python3 -m pip install .",
-            "cellboundary kit --out-dir first-run-out",
-            "Synthetic planted fixtures matched expected: 18/18",
-            "software mechanics only",
-            "not biological",
-            "no external tester has run the kit yet",
-            "docs/tutorial_anndata.md",
-            "#inspect-your-own-cohort",
-            "exit codes in CI",
+            'python3 -m pip install ".[h5ad]"',
+            "curl -L -o pbmc3k.h5ad https://raw.githubusercontent.com/"
+            "chanzuckerberg/cellxgene/main/example-dataset/"
+            "pbmc3k.h5ad",
+            "sha256sum pbmc3k.h5ad",
+            "0db367b991dd95809732b218539ede489bea99113807f62ebd7ccc"
+            "970025fe38",
+            "cellboundary inspect pbmc3k.h5ad --checkpoint "
+            "scgpt-blood",
+            "cellboundary explain inspect-out/report.json",
+            "exit\n11",
+            "One gate passes, none fail and twelve are UNKNOWN",
+            "PASS\nis not reachable from your side alone",
+            "secondary mechanics checks",
+            "not the first run",
+            "No external\ntester has reported a run yet",
         ):
             self.assertIn(phrase, journey)
-        # The kit success comes before any own-cohort demand.
+        # Real inspect comes before any synthetic kit command.
         self.assertLess(
-            readme.index("cellboundary kit"),
-            readme.index("inspect cohort.h5ad"),
-        )
-        # Buyer positioning sits below the first run, and the
-        # shareable inspect example is redacted.
-        self.assertLess(readme.index("## Five minute first run"),
+            readme.index("cellboundary inspect pbmc3k.h5ad"),
+            readme.index("cellboundary kit"))
+        self.assertLess(readme.index("## First run on a real cohort"),
                         readme.index("## Who this is for"))
         self.assertIn(
             "inspect cohort.h5ad --checkpoint scgpt-blood --redacted",
             readme)
-        # Learn the report installs the h5ad extra before the
-        # tutorial, matching the tutorial page journey.
-        learn = journey.split("Learn the report", 1)[1]
-        self.assertLess(learn.index('pip install ".[h5ad]"'),
-                        learn.index("cellboundary tutorial"))
-        self.assertIn("configs .github", readme)
+        self.assertIn("git sparse-checkout set src docs samples "
+                      "schemas .github", readme)
+        self.assertNotIn("tests scripts configs", readme)
+        self.assertNotIn("few megabytes", readme)
         self.assertIn("#repository-layout-and-reproduce", readme)
         self.assertNotIn("](#reproduce)", readme)
-        # One plain star mention, never repeated prompts.
-        self.assertEqual(readme.lower().count("star on github"), 1)
+
+    def test_real_run_verify_exit_and_counts(self):
+        text = read("docs/real_cohort_run.md")
+        self.assertIn("verify-report 12", text)
+        self.assertIn("CONSISTENT_UNAUTHENTICATED", text)
+        self.assertNotIn("verify-report exited 0", text)
+        self.assertIn("fell from 15 to 14", text)
+        self.assertIn("fell from 8 to\n6", text)
+        self.assertIn("supports explain only", text)
+
+    def test_sample_explain_only_and_verify_bridge(self):
+        text = read("samples/inspect_report.md")
+        self.assertIn("supports explain only", text)
+        self.assertIn("CONSISTENT_UNAUTHENTICATED with exit 12", text)
+        self.assertIn("PASS is not reachable from your side alone",
+                      text)
+        index = read("docs/README.md")
+        self.assertIn("sample supports explain", index)
+
+    def test_external_protocol_centres_real_runs(self):
+        text = read("docs/external_validation.md")
+        self.assertLess(text.index("Run the real cohort first"),
+                        text.index("synthetic kit is a"))
+        self.assertIn("pseudonymization, not anonymization", text)
+        self.assertNotIn("contains no gene, label, donor", text)
+        self.assertIn("Synthetic kit matching is not in the bar",
+                      text)
 
     def test_readme_local_links_resolve(self):
         for target in local_links(read("README.md")):
@@ -144,26 +174,20 @@ class PositioningTest(unittest.TestCase):
         self.assertNotIn("evidence gate for\nbiomedical AI", readme)
         self.assertNotIn("no published price", readme)
 
-    def test_use_cases_synthetic_and_no_customer_claim(self):
+    def test_use_cases_one_buyer_no_invented_outcome(self):
         text = read("docs/use_cases.md")
-        self.assertIn("synthetic worked examples of the free tool", text)
-        self.assertGreaterEqual(text.lower().count("synthetic example"), 3)
-        self.assertIn("No\norganization named by type here has used", text)
-        for phrase in ("CRO client deliverable",
-                       "Biotech platform promotion",
-                       "Research infrastructure or biobank",
-                       "exit code 11", "exit code 10"):
-            self.assertIn(phrase, text)
-        # Producer workflows are free tool examples, not the offer.
-        self.assertEqual(
-            text.count(
-                "Free tool workflow, producer side. "
-                "No commercial claim."),
-            3)
-        self.assertIn("not the commercial offer", text)
-        self.assertIn("not sold\nto the CRO as a way to obtain a PASS",
-                      text)
-        self.assertNotIn("no published price", text)
+        self.assertIn("one commercial hypothesis", text)
+        self.assertIn("client side scientist", text)
+        self.assertIn("contested CRO", text)
+        self.assertIn("invents no outcome", text)
+        self.assertIn("no customers", text)
+        self.assertIn("not sold to the CRO", text)
+        self.assertIn("PASS is never sold", text)
+        self.assertIn("checkpoint_to_cohort", text)
+        self.assertNotIn("direct_embedding_comparison", text)
+        self.assertNotIn("Example result, synthetic", text)
+        self.assertNotIn("Biotech platform promotion", text)
+        self.assertIn("not the pilot buyer", text)
 
     def test_reuse_audit_is_one_buyable_pilot_for_one_buyer(self):
         text = read("docs/reuse_audit.md")
@@ -179,11 +203,14 @@ class PositioningTest(unittest.TestCase):
             "The report.",
             "The explain output.",
             "The written disposition.",
-            "Do not put sensitive\ndata in it",
+            "guynnglen9@gmail.com",
+            "public GitHub issue is the wrong place",
+            "how the\nfee is invoiced and paid",
+            "signatory is not named on\nthis public page",
             "No data moves until written terms are agreed",
             "PASS is never sold",
             "Gate validity is unproven",
-            "not a\ncryptographic signature, not a professional "
+            "not a cryptographic signature, not a professional\n"
             "certification",
             "no track record of prior audits",
         ):
@@ -205,7 +232,7 @@ class PositioningTest(unittest.TestCase):
             '"cohort_id"',
             '"operation"',
             '"report_run_id"',
-            "requester and the approver must differ",
+            "Owner, requester and approver must all differ",
             "waiver never turns UNKNOWN into PASS",
             "exit code stays 11",
             "sidecar file, not part of the report schema",

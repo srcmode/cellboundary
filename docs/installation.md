@@ -1,6 +1,8 @@
 # Installation
 
-CellBoundary needs Python 3.11 or newer. The core install has no
+CellBoundary declares Python 3.11 or newer. Only Python 3.12 on
+Ubuntu is proven by CI today, and the package classifiers name
+only 3.12 for that reason. The core install has no
 third-party dependencies. Transfer Preflight and the `cellboundary`
 command line tool run on the standard library alone. Everything heavier
 is an optional extra, so you only install what your work needs.
@@ -83,9 +85,13 @@ The pinned requirements files record versions used together on
 CPython 3.12. They were not re-verified in a clean environment
 for every release, so treat a resolution failure there as a
 finding to report, not as a surprise to hide. CI today is one
-Ubuntu Python 3.12 job. The classifiers name Python 3.11 to 3.13
-as supported, but only 3.12 on Ubuntu is proven by CI until the
-owner activates the prepared matrix workflow.
+Ubuntu Python 3.12 job. The package classifiers name only Python
+3.12, the version active CI proves. `requires-python` allows 3.11
+or newer as a compatibility floor, which is not a CI claim.
+Python 3.11 and 3.13 may work. Nothing here proves it yet. The
+3.11 and 3.13 classifiers return only after the owner activates
+the prepared matrix workflow and a run passes on those versions
+and on macOS.
 
 ## Building distributions
 
@@ -96,17 +102,29 @@ owner activates the prepared matrix workflow.
 
 That writes a wheel and a source distribution to `dist/`. The wheel holds
 the `cellboundary` package, including the `kit` and `tutorial`
-commands and the packaged schemas. Kit and tutorial need no data
-files beyond the packaged schemas, their fixtures are built in
-code, so a clean wheel install runs the whole first run with no
-checkout. That is readiness only. No wheel is published yet, so
-today the wheel exists only if you build it. The source
+commands and the packaged schemas. It does not hold the docs,
+the sample report, the real cohort run page, the audit page or
+the external usability protocol. A wheel only user gets commands
+and help text, not the guided first run. That guidance stays in
+the repository. This is readiness only. No wheel is published
+yet, so today the wheel exists only if you build it. The source
 distribution also holds the README, licence, citation file,
-requirements files, this guide, schemas, samples, configs and
-tests. Experiment outputs, results and raw data stay out.
+requirements files, this guide, schemas, samples, configs, tests,
+the gate-validity protocol with both templates, and both
+gate-validity scripts, so the shipped protocol can be run from an
+unpacked sdist. The outcome script needs numpy and scipy, from
+the `science` extra. Experiment outputs, results and raw data
+stay out.
 
-With setuptools and wheel already installed, both distributions build
-with no network access.
+Building from a checkout normally uses pip build isolation,
+which downloads setuptools 77 or newer and wheel 0.42 or newer
+as declared in `pyproject.toml`. That download needs network
+access even though the core package has no runtime dependencies.
+With setuptools 77 or newer and wheel already installed, both
+distributions build with no network access. An older setuptools
+will fail the offline build. That is the declared floor, not a
+broken package. Check it with `python3 -c "import setuptools;
+print(setuptools.__version__)"` before blaming the build.
 
 ```bash
 python3 -m pip wheel . --no-deps --no-build-isolation -w dist
@@ -115,27 +133,32 @@ python3 -c "from setuptools import setup; setup()" sdist --dist-dir dist
 
 ## Checking an install
 
-The fastest proof is the validation kit. It needs only the core
-install and finishes in seconds.
+Check the command runs, then run it on a real cohort file. The
+README first run downloads the public PBMC3k file, checks its
+SHA-256, inspects it and explains the result. That is the check
+that matters. It ends UNKNOWN with exit 11, and that is the
+correct result on that file today.
 
 ```bash
-cellboundary kit --out-dir first-run-out
-```
-
-A good run ends with `Synthetic planted fixtures matched expected: 18/18`
-and exit code 0. Those fixtures are synthetic software checks. They
-prove the install and gate behaviour on your machine, not any
-biological claim. The full first run, with the three next steps
-after it, is in the README five minute first run section.
-
-```bash
+cellboundary --version
 cellboundary --help
-cellboundary kit --help
-cellboundary tutorial --help
 cellboundary inspect --help
-cellboundary explain report.json
+cellboundary explain --help
 ```
 
-All three work on a core install. Actually inspecting an h5ad cohort needs the
-`h5ad` extra, because reading h5ad metadata needs h5py. Inspect fails
-with a clear message when h5py is missing rather than guessing.
+Inspecting an h5ad cohort needs the `h5ad` extra, because
+reading h5ad metadata needs h5py. Inspect fails with a clear
+message when h5py is missing rather than guessing.
+
+The synthetic kit is a secondary mechanics check only. It proves
+the software matches fixtures this project invented. It is not
+the first run and it is not biological evidence.
+
+```bash
+cellboundary kit --out-dir mechanics-out
+```
+
+A good mechanics run ends with
+`Synthetic planted fixtures matched expected: 18/18` and exit
+code 0. No time is claimed for any of this. No external tester
+has timed an install yet.

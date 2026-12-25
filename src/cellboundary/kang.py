@@ -8,7 +8,7 @@ import gzip, hashlib, io, tarfile
 from pathlib import Path
 import numpy as np, pandas as pd
 from scipy.io import mmread
-from .data import download, sha256
+from .data import download, read_tar_member_bounded, sha256
 
 BASE = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE96nnn/GSE96583/suppl/"
 FILES = {
@@ -16,6 +16,26 @@ FILES = {
     "genes": "GSE96583_batch2.genes.tsv.gz",
     "metadata": "GSE96583_batch2.total.tsne.df.tsv.gz",
 }
+# Pins and caps from the recorded experiment manifest. Caps sit
+# above the recorded sizes. Changed bytes fail closed.
+FILE_PINS = {
+    "raw_tar": ("e5d41a3248a813f99d68fd5c9eb9773de7f46a83680a67f4a02d683b8955fe80", 128 * 1024 * 1024),
+    "genes": ("93aa4e9b530ef9d6411ca129b416324c5cc1cc5a01a1fa6ed4f4a845480ed3ca", 4 * 1024 * 1024),
+    "metadata": ("1d57e72e92ca8695250e88cc0f1c3fa8c0be1175d974f8b427c58f1274dc6c09", 4 * 1024 * 1024),
+}
+_MAX_MEMBER_COMPRESSED_BYTES = 128 * 1024 * 1024
+_MAX_MEMBER_BYTES = 512 * 1024 * 1024
+
+
+def _download_files(data_dir):
+    return {
+        key: download(
+            BASE + name, data_dir / name,
+            expected_sha256=FILE_PINS[key][0],
+            max_bytes=FILE_PINS[key][1])
+        for key, name in FILES.items()}
+
+
 CONTROL_MATRIX = "GSM2560248_2.1.mtx.gz"
 CONTROL_BARCODES = "GSM2560248_barcodes.tsv.gz"
 
@@ -81,15 +101,22 @@ def _validate_retained(meta, source):
 
 
 def _read_tar_member(tf, name):
-    member = tf.extractfile(name)
-    if member is None:
-        raise ValueError(f"{name} is not a readable file in {FILES['raw_tar']}")
-    return gzip.decompress(member.read())
+    compressed = read_tar_member_bounded(
+        tf, name, max_bytes=_MAX_MEMBER_COMPRESSED_BYTES)
+    # Decompress with the output size capped while reading, so a
+    # small gzip member cannot expand without bound in memory.
+    with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as handle:
+        data = handle.read(_MAX_MEMBER_BYTES + 1)
+    if len(data) > _MAX_MEMBER_BYTES:
+        raise ValueError(
+            f"tar member {name} expands above the "
+            f"{_MAX_MEMBER_BYTES} byte cap")
+    return data
 
 
 def load_kang_control(data_dir):
     data_dir = Path(data_dir)
-    paths = {k: download(BASE + v, data_dir / v) for k, v in FILES.items()}
+    paths = _download_files(data_dir)
     genes = pd.read_csv(paths["genes"], sep="\t", header=None, names=["gene_id", "gene_symbol"])
     _validate_genes(genes)
     meta_all = pd.read_csv(paths["metadata"], sep="\t", index_col=0)
@@ -156,7 +183,7 @@ def load_kang_stim(data_dir):
     barcode order exactly (verified, asserted here).
     """
     data_dir = Path(data_dir)
-    paths = {k: download(BASE + v, data_dir / v) for k, v in FILES.items()}
+    paths = _download_files(data_dir)
     genes = pd.read_csv(paths["genes"], sep="\t", header=None, names=["gene_id", "gene_symbol"])
     _validate_genes(genes)
     meta_all = pd.read_csv(paths["metadata"], sep="\t", index_col=0)

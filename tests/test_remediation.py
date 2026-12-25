@@ -47,6 +47,15 @@ class RemediationTests(unittest.TestCase):
         items = remediation_items(report)
         text = render_remediation(report)
         self.assertIn("UNKNOWN is the work queue", text)
+        self.assertIn("Missing fields, each named once", text)
+        # A field blocking several gates is named once in the
+        # default compact queue.
+        self.assertEqual(text.count("candidate.cells.donor_ids"), 1)
+        self.assertNotIn("Waiver disposition:", text)
+        verbose = render_remediation(report, verbose=True)
+        self.assertIn("Waiver disposition: waiver owner unassigned",
+                      verbose)
+        self.assertIn("Decision risk:", verbose)
         self.assertIn(f"UNKNOWN gates: {len(items)}", text)
         # One ranked list only. The immediate decision ranks the
         # three actions, the queue below is grouped, not reranked.
@@ -54,11 +63,7 @@ class RemediationTests(unittest.TestCase):
         self.assertIn("not a second ranking", text)
         self.assertIn("unique missing field", text)
         self.assertIn("known limit of that contract", text)
-        self.assertIn("Waiver disposition: waiver owner unassigned",
-                      text)
         self.assertIn("1. ", text)
-        self.assertIn("Decision risk:", text)
-        self.assertIn("Resolvable from:", text)
         for item in items:
             self.assertTrue(item["decision_risk"])
             self.assertTrue(item["priority_action"])
@@ -70,7 +75,7 @@ class RemediationTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertTrue(first)
         self.assertTrue(all(item["missing"] or True for item in first))
-        text = render_remediation(report)
+        text = render_remediation(report, verbose=True)
         self.assertIn("not a soft pass", text)
         self.assertIn("blocks PASS", text)
         self.assertIn("--checkpoint-vocab", text)
@@ -101,6 +106,14 @@ class RemediationTests(unittest.TestCase):
         self.assertEqual(payload["immediate_decision"], decision)
         markdown = render_immediate_decision(report, "markdown")
         self.assertTrue(markdown.startswith("## Immediate decision"))
+        self.assertIn("will not by itself approve reuse", markdown)
+        self.assertIn("PASS is not reachable from your side alone",
+                      markdown)
+        self.assertIn("work queue and the risk record", markdown)
+        self.assertEqual(
+            decision["approval_reachability"],
+            "PASS is not reachable from your side alone on "
+            "this report.")
 
     def test_immediate_decision_real_truncation_shape(self):
         report = sample_report()
@@ -226,6 +239,28 @@ class RemediationTests(unittest.TestCase):
                              entry["unique_missing_fields"])
             self.assertGreaterEqual(entry["field_mentions"],
                                     entry["missing_fields"])
+
+    def test_waiver_owner_cannot_approve_own_gap(self):
+        from cellboundary.remediation import unknown_disposition
+        record = {
+            "owner": "quality owner",
+            "requester": "study scientist",
+            "approver": "quality owner",
+            "waiver_status": "approved",
+            "waiver_reason": "no training record exists",
+            "decided_on": "2026-12-01",
+            "expiry": "2027-03-01",
+            "artifact_id": "artifact-a",
+            "cohort_id": "cohort-a",
+            "operation": "same_cells",
+            "report_run_id": "run-a",
+        }
+        result = unknown_disposition(
+            "pretraining_overlap",
+            {"pretraining_overlap": record})
+        self.assertTrue(result["blocking"])
+        self.assertIn("owner and approver must differ",
+                      result["waiver_errors"])
 
     def test_sample_report_markdown_matches_current_renderer(self):
         from cellboundary.transfer_preflight import render_markdown

@@ -332,3 +332,10 @@ the owner adding the wider workflow file.
 External validation still has not happened. No external tester
 has run the kit, and internal runs of the synthetic fixtures are
 not external validation.
+
+Verify-report exit codes have also changed since the run above.
+A consistent unsigned report with no trusted digest now returns
+CONSISTENT_UNAUTHENTICATED with exit 12. Exit 0 needs a trusted
+report digest supplied out of band, or the consistency only
+flag. The older exit 0 lines above are history, not the current
+contract.

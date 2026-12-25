@@ -8,9 +8,13 @@ input. UNKNOWN blocks the pipeline exactly like FAIL does for exit
 purposes, but with its own code so CI can tell "evidence missing"
 apart from "evidence says no". UNKNOWN is not a soft pass.
 
-Standard library only. No network call. The report is read, never
-modified. A report claiming overall PASS while any gate is FAIL or
-UNKNOWN is treated as invalid input, not trusted.
+No network call. The report is read, never modified. The report
+must pass the same strict report contract that explain and
+verify-report enforce, loaded through the cellboundary package.
+Run it from a checkout or with cellboundary installed. A tampered
+report, one with gate results edited, extra fields added, or an
+overall PASS its gates do not support, is invalid input here too,
+never printed as a gate table a reader might trust.
 
 Usage in GitHub Actions:
 
@@ -29,14 +33,11 @@ Otherwise the markdown is printed to stdout after the text summary.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 from pathlib import Path
 
-RESULTS = ("PASS", "FAIL", "UNKNOWN")
 EXIT_CODES = {"PASS": 0, "FAIL": 10, "UNKNOWN": 11}
-GATE_NAMES = ("manifest_completeness", "cell_identity", "gene_vocabulary", "input_scale", "checkpoint", "truncation", "label_compatibility", "label_rejection", "donor_leakage", "pretraining_overlap", "batch_confounders", "stability", "artifact_compatibility")
 
 
 class InvalidReport(ValueError):
@@ -44,46 +45,36 @@ class InvalidReport(ValueError):
 
 
 def load_report(path: Path) -> dict:
+    """Load a report under the full report contract.
+
+    This is the same loader explain and verify-report use, with
+    its size cap, strict JSON parsing, and validate_report checks
+    on every gate, reason code, and top level field. Anything
+    less let a tampered report print an all PASS gate table in
+    CI while the product itself rejected the same file.
+    """
+    # A checkout run finds the package under src beside this
+    # script. An installed package is found the usual way. If
+    # neither is available the summary fails closed rather than
+    # falling back to a weaker check of its own.
+    src = Path(__file__).resolve().parents[1] / "src"
+    if src.is_dir() and str(src) not in sys.path:
+        sys.path.insert(0, str(src))
     try:
-        text = path.read_text()
-    except OSError as exc:
-        raise InvalidReport(f"cannot read report: {exc}") from exc
-    try:
-        report = json.loads(text)
-    except json.JSONDecodeError as exc:
-        raise InvalidReport(f"report is not valid JSON: {exc}") from exc
-    if not isinstance(report, dict):
-        raise InvalidReport("report must be a JSON object")
-    overall = report.get("overall_disposition")
-    if overall not in RESULTS:
+        from cellboundary.transfer_preflight import (
+            load_report as _load_report)
+    except ImportError as error:
         raise InvalidReport(
-            f"overall_disposition must be one of {RESULTS}, got {overall!r}")
-    gates = report.get("gates")
-    if not isinstance(gates, list) or not gates:
-        raise InvalidReport("gates must be a non-empty list")
-    for gate in gates:
-        if not isinstance(gate, dict):
-            raise InvalidReport("each gate must be an object")
-        if not isinstance(gate.get("gate"), str) or not gate["gate"]:
-            raise InvalidReport("each gate needs a gate name")
-        if gate.get("result") not in RESULTS:
-            raise InvalidReport(
-                f"gate {gate.get('gate')!r} result must be one of {RESULTS}")
-    if overall == "PASS":
-        # Fail closed: an internally inconsistent PASS is never trusted.
-        if any(g["result"] != "PASS" for g in gates):
-            raise InvalidReport(
-                "overall_disposition is PASS but at least one gate is not PASS")
-        if tuple(g["gate"] for g in gates) != GATE_NAMES:
-            raise InvalidReport("PASS report must list the thirteen gates once each")
-        evidence = report.get("evidence_integrity")
-        if isinstance(evidence, dict) and evidence.get("status") != "VERIFIED":
-            raise InvalidReport("PASS report evidence is not VERIFIED")
-        checkpoint = report.get("checkpoint_compatibility")
-        status = checkpoint.get("status") if isinstance(checkpoint, dict) else checkpoint
-        if checkpoint is not None and status != "COMPATIBLE":
-            raise InvalidReport("PASS report checkpoint is not COMPATIBLE")
-    return report
+            "the cellboundary package is not available, so the "
+            "report cannot be validated. Run this script from a "
+            "checkout or install cellboundary first.") from error
+    try:
+        return _load_report(path)
+    except (OSError, ValueError) as error:
+        message = str(error)
+        if message.startswith("invalid report: "):
+            message = message.removeprefix("invalid report: ")
+        raise InvalidReport(message) from error
 
 
 def _next_step(gate: dict) -> str:
@@ -158,8 +149,14 @@ def main(argv: list[str] | None = None) -> int:
     if summary_path is None and os.environ.get("GITHUB_STEP_SUMMARY"):
         summary_path = Path(os.environ["GITHUB_STEP_SUMMARY"])
     if summary_path is not None:
-        with summary_path.open("a") as handle:
-            handle.write(markdown)
+        try:
+            with summary_path.open("a") as handle:
+                handle.write(markdown)
+        except OSError as error:
+            reason = error.strerror or "the file could not be written"
+            print(f"summary file could not be written. {reason}.",
+                  file=sys.stderr)
+            return 2
     else:
         print()
         print(markdown)

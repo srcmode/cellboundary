@@ -6,7 +6,9 @@ migrate-report, with verify and migrate as short aliases, explain
 for UNKNOWN remediation, kit for the external validation kit,
 tutorial for the AnnData tutorial, plus schemas to list or export
 the packaged JSON schemas. Kit and tutorial live in the package, so
-a wheel install carries the whole first run with no checkout.
+a wheel install carries the commands and packaged schemas with
+no checkout. It does not carry the docs, the sample report or the
+audit page. Those stay in the repository.
 
 Exit codes. PASS 0, FAIL 10, UNKNOWN 11, invalid input 2.
 verify-report also uses 12 for a consistent but unauthenticated
@@ -31,6 +33,7 @@ from .evidence_integrity import (
     VERIFIED_SCOPE,
     crosscheck_manifest_provenance,
     make_provenance_record,
+    manifest_measured_values,
     utc_now_iso,
     verify_report_evidence,
 )
@@ -298,12 +301,26 @@ def run_auto_pair(args: argparse.Namespace) -> int:
     candidate_bytes = (json.dumps(candidate, indent=2, sort_keys=True) + "\n").encode()
     safe_write_bytes(out / "reference_manifest.json", reference_bytes, inputs=input_paths)
     safe_write_bytes(out / "candidate_manifest.json", candidate_bytes, inputs=input_paths)
+    # Measured values both manifests agree on. The build record
+    # evidence measures these, and its provenance claims them, so
+    # the evidence is bound to the manifests it supports instead
+    # of measuring unrelated values.
+    reference_measured = manifest_measured_values(reference)
+    candidate_measured = manifest_measured_values(candidate)
+    agreed_measured = {
+        field: value for field, value in reference_measured.items()
+        if candidate_measured.get(field) == value
+        and field in ("vocabulary_size", "donor_count", "cell_count",
+                      "label_set", "label_count", "accession_ids",
+                      "checkpoint_sha256", "embedding_dimension",
+                      "sequence_limit", "overlap_level", "replicates")}
     build_record = {
         "local_only": True,
         "network_used": False,
         "telemetry_used": False,
         "raw_counts_read": False,
         "hash_key_exported": False,
+        "measured": agreed_measured,
         "reference": reference_record,
         "candidate": candidate_record,
     }
@@ -321,6 +338,7 @@ def run_auto_pair(args: argparse.Namespace) -> int:
         checkpoint_id=provenance.get("checkpoint_id"),
         evidence_id="auto-manifest-build-record",
         kind="build_record",
+        claims=agreed_measured or None,
     )
     report = run_preflight(
         reference,
@@ -330,9 +348,12 @@ def run_auto_pair(args: argparse.Namespace) -> int:
             "reference_manifest": hashlib.sha256(reference_bytes).hexdigest(),
             "candidate_manifest": hashlib.sha256(candidate_bytes).hexdigest(),
         },
-        evidence_base=[out, Path.cwd()],
+        evidence_base=[out, Path.cwd()] + [
+            Path(path).parent for path in (
+                args.gene_mapping, args.label_definitions,
+                args.checkpoint_file, args.pretraining_evidence)
+            if path],
         evidence_records=[evidence_record],
-        trust_framework_computed_digests=True,
     )
     errors = validate_report(report)
     if errors:
@@ -362,6 +383,14 @@ def run_auto_pair(args: argparse.Namespace) -> int:
             render_markdown(report),
             inputs=input_paths)
     print("\n".join(gate_summary_lines(report)))
+    if args.redacted:
+        print(
+            "Redacted shareable files are report.redacted.json and "
+            "report.redacted.md only. The manifests and build record "
+            "in the same folder are local only pseudonymised detail, "
+            "including per cell hashed identifiers in order and donor "
+            "partitions. Do not share the whole folder as the "
+            "redacted export.")
     print(f"Wrote manifests build record and reports to {out}. No raw counts were read and no network was used.")
     return EXIT_CODES[report["overall_disposition"]]
 
@@ -430,9 +459,10 @@ def _load_dispositions(path: Path) -> dict:
         fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
     except OSError as error:
         raise ValueError("dispositions file could not be read") from error
+    if not stat_module.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise ValueError("dispositions path is not a regular file")
     with os.fdopen(fd, "rb") as handle:
-        if not stat_module.S_ISREG(os.fstat(handle.fileno()).st_mode):
-            raise ValueError("dispositions path is not a regular file")
         raw = handle.read(_MAX_DISPOSITIONS_BYTES + 1)
     if len(raw) > _MAX_DISPOSITIONS_BYTES:
         raise ValueError("dispositions file exceeds the size cap")
@@ -513,7 +543,7 @@ def build_parser() -> argparse.ArgumentParser:
     auto.add_argument("--candidate", required=True, type=Path, help="Candidate h5ad csv npz or parquet file.")
     auto.add_argument("--out-dir", type=Path, default=Path("preflight-out"), help="Output directory. Default preflight-out.")
     auto.add_argument("--operation", default="cohort_to_cohort", choices=OPERATIONS, help="Named reuse operation. Default cohort_to_cohort. This differs from preflight, which defaults to same_cells.")
-    auto.add_argument("--redacted", action="store_true", help="Write only a redacted report (no unredacted report.json) and and pseudonymize gene, label, column name and source identity strings with keyed tokens. Pseudonymization is not anonymization.")
+    auto.add_argument("--redacted", action="store_true", help="Write only a redacted report (no unredacted report.json) and pseudonymize gene, label, column name and source identity strings with keyed tokens. Only report.redacted.json and report.redacted.md are the shareable export. Manifests and the build record stay local only pseudonymised detail. Pseudonymization is not anonymization.")
     add_builder_arguments(auto)
 
     manifest = sub.add_parser(
@@ -531,7 +561,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     verify = sub.add_parser(
         "verify-report", aliases=["verify"],
-        help="Recompute evidence digests for a saved report and detect modified or missing evidence.",
+        help="Recompute evidence digests for a saved report and detect modified or missing evidence. "
+             "Pointing this at an untrusted report tells its author which referenced files exist "
+             "locally and which digests match, so only run it on reports you already trust to that extent.",
     )
     verify.add_argument("report", type=Path, help="Saved Transfer Preflight report JSON.")
     verify.add_argument(
@@ -569,14 +601,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="Explain a saved report. Prints the immediate decision first, then the UNKNOWN work queue with the owner and exact evidence for each missing field. UNKNOWN stays blocking and the exit code follows the report.",
     )
     explain.add_argument("report", type=Path, help="Saved Transfer Preflight or inspect report JSON.")
-    explain.add_argument("--format", choices=("text", "markdown", "json"), default="text", help="Output format. Default text.")
-    explain.add_argument("--dispositions", type=Path, help="Optional JSON sidecar keyed by gate name. An approved waiver record needs owner, requester, approver, waiver_status, waiver_reason, decided_on, expiry, artifact_id, cohort_id, operation and report_run_id. Requester and approver must differ, identities must not be placeholders, decided_on must not be in the future, expiry must be at most 180 days after decided_on, and the scope fields must match the report. A waiver records acceptance until expiry. It never turns UNKNOWN into PASS and never changes the exit code.")
+    explain.add_argument("--format", choices=("text", "markdown", "json"), default="text", help="Output format. Default text, a compact deduplicated work queue. Markdown and JSON carry the full per gate rationale.")
+    explain.add_argument("--verbose", action="store_true", help="With text format, print the full per gate rationale, decision risk and waiver disposition instead of the compact queue.")
+    explain.add_argument("--dispositions", type=Path, help="Optional JSON sidecar keyed by gate name. An approved waiver record needs owner, requester, approver, waiver_status, waiver_reason, decided_on, expiry, artifact_id, cohort_id, operation and report_run_id. Owner, requester and approver must all differ, identities must not be placeholders, decided_on must not be in the future, expiry must be at most 180 days after decided_on, and the scope fields must match the report. A waiver records acceptance until expiry. It never turns UNKNOWN into PASS and never changes the exit code.")
 
     kit = sub.add_parser(
         "kit",
-        help="Run the external validation kit. Synthetic planted "
-             "fixtures, plus optional redacted inspect of your own "
-             "cohort.",
+        help="Mechanics check only. Run the synthetic planted "
+             "fixture kit, plus optional redacted inspect of your "
+             "own cohort. Not a first run and not biological "
+             "evidence.",
     )
     kit.add_argument("--out-dir", type=Path,
                      default=Path("external-validation-out"),
@@ -589,8 +623,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     tutorial = sub.add_parser(
         "tutorial",
-        help="Run the AnnData tutorial. Inspect a cohort, or a "
-             "labelled synthetic one, and read the gates.",
+        help="Guided lesson on a real cohort. Pass --cohort with "
+             "your h5ad file or the public PBMC3k file. Without "
+             "one it runs a labelled synthetic mechanics fixture "
+             "only.",
     )
     tutorial.add_argument("--out-dir", type=Path,
                           default=Path("tutorial-out"),
@@ -660,7 +696,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.dispositions:
                 dispositions = _load_dispositions(args.dispositions)
                 report = {**report, "unknown_dispositions": dispositions}
-            print(render_remediation(report, args.format), end="")
+            print(render_remediation(report, args.format, verbose=args.verbose), end="")
             return EXIT_CODES[report["overall_disposition"]]
         if command == "kit":
             from .validation_kit import main as kit_main
@@ -720,6 +756,8 @@ def main(argv: list[str] | None = None) -> int:
             for item in result["items"]:
                 print(f"{item.get('ref') or 'UNKNOWN'} {item['status']} " + ", ".join(item["reason_codes"]))
             print("SHA-256 proves integrity against the recorded digest, not truth of the contents.")
+            print("This check is an existence and digest match signal for the referenced files. "
+                  "That signal is inherent in reporting the result.")
             print(result["verification_scope"])
             print(VERIFIED_SCOPE)
             print(PASS_SCOPE)
@@ -749,8 +787,25 @@ def main(argv: list[str] | None = None) -> int:
             print(VERIFIED_SCOPE)
             print(COMPATIBLE_SCOPE)
             return 0
-    except (ManifestBuildError, OSError, ValueError) as error:
+    except (ManifestBuildError, ValueError) as error:
         print(f"{command} failed. {error}", file=sys.stderr)
+        return 2
+    except OSError as error:
+        # Raw OS errors carry errno text, and for a directory
+        # passed where a file is expected the filename slot holds
+        # a descriptor number. Neither helps the user. The plain
+        # reason, such as Is a directory or Permission denied, is
+        # the part worth printing.
+        if error.strerror:
+            reason = (f"{error.strerror}. Check the paths supplied "
+                      "and try again")
+        elif str(error) and "Errno" not in str(error):
+            # Loaders raise OSError with a plain written message
+            # and no errno. That message is the useful part.
+            reason = str(error)
+        else:
+            reason = "the file could not be accessed"
+        print(f"{command} failed. {reason}.", file=sys.stderr)
         return 2
     return 2
 

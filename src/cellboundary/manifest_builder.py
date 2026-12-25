@@ -39,6 +39,7 @@ from .evidence_integrity import (
     PASS_SCOPE,
     VERIFIED_SCOPE,
     assess_evidence,
+    json_element_cap_exceeded,
     make_provenance_record,
     sha256_file,
     utc_now_iso,
@@ -74,6 +75,44 @@ MAX_HDF5_FORBIDDEN_OBJECTS = 100_000
 MAX_CSV_HEADER_BYTES = 16 * 1024 * 1024
 MAX_NPZ_TOTAL_HEADER_BYTES = 16 * 1024 * 1024
 MAX_NPZ_MEMBER_NAME_BYTES = 1024 * 1024
+# Manifest field names that may stay as keys in a redacted
+# supplied record. Any other key is a supplied string and is
+# tokenised, so a secret used as a key cannot survive redaction.
+_SUPPLIED_FIELD_NAMES = {
+    "status", "corpus_name", "corpus_version", "accessions_checked",
+    "cutoff_date", "checked_by", "method", "overlap_level",
+    "evidence_refs", "ref", "sha256", "sequence_limit", "rule",
+    "truncated_cells", "total_cells", "label_flip_cells",
+    "measurement_basis", "prespecified_max_truncated_fraction",
+    "prespecified_max_label_flip_fraction", "excess_genes_median",
+    "count_mass_lost_fraction", "count_mass_lost_numerator",
+    "count_mass_lost_denominator",
+    "prespecified_max_count_mass_lost_fraction",
+    "marker_genes_lost_fraction", "marker_genes_lost_numerator",
+    "marker_genes_lost_denominator",
+    "prespecified_max_marker_genes_lost_fraction",
+    "flip_counts_by_label", "truncated_counts_by_label",
+    "exact_equal", "maximum_absolute_difference", "tolerance",
+    "tolerance_basis", "cosine_threshold", "replicates",
+    "median_cosine", "minimum_cosine", "any_replicate_flip_rate",
+    "perturbation", "prespecified_max_flip_rate",
+    "prespecified_max_tolerance", "embedding_scale", "supported",
+    "threshold", "coverage_fraction", "coverage_numerator",
+    "coverage_denominator", "accepted_error_rate",
+    "accepted_error_numerator", "accepted_error_denominator",
+    "accepted_error_counts_by_label", "accepted_counts_by_label",
+    "prespecified_max_error_rate", "prespecified_min_coverage_fraction",
+    "normalisation", "feature_selection",
+    "accepted_error_counts_by_donor", "accepted_counts_by_donor",
+    "accepted_error_counts_by_batch", "accepted_counts_by_batch",
+    "flip_counts_by_donor", "truncated_counts_by_donor",
+    "flip_counts_by_batch", "truncated_counts_by_batch",
+    "donor_comparison", "candidate_donors_checked",
+    "corpus_donors_checked", "overlapping_donors",
+    "donor_identity_namespace", "corpus_release_id",
+    "corpus_release_date", "excess_genes_p95", "total_counts",
+    "perturbation_magnitude", "embedding_scale_basis",
+}
 
 
 class ManifestBuildError(ValueError):
@@ -127,6 +166,8 @@ class BuilderOptions:
     taxon_id: str | None = None
     genome_build: str | None = None
     median_genes_per_cell: float | None = None
+    median_genes_per_cell_basis: str | None = None
+    dataset_release_date: str | None = None
     fit_scope: Mapping[str, str] | None = None
     fit_scope_reasons: Mapping[str, str] | None = None
     donor_identity_basis: str | None = None
@@ -139,6 +180,8 @@ class BuilderOptions:
     expressed_coverage_fraction: float | None = None
     expressed_coverage_numerator: int | None = None
     expressed_coverage_denominator: int | None = None
+    marker_universe_size: int | None = None
+    expressed_universe_size: int | None = None
     min_candidate_coverage_fraction: float | None = None
     min_reference_coverage_fraction: float | None = None
     min_marker_coverage_fraction: float | None = None
@@ -598,7 +641,57 @@ class _H5Metadata:
                 raise ManifestBuildError(
                     "HDF5 metadata path could not be opened") from error
             self._check_address(current, purpose)
+            self._check_dataset_storage(current)
         return current
+
+    @staticmethod
+    def _check_dataset_storage(obj: Any) -> None:
+        """Refuse virtual, external storage and plugin datasets.
+
+        A virtual dataset is a new object whose values are read
+        from another dataset, in this file or another file. An
+        external storage dataset reads its bytes from a named
+        external file. Both bypass the metadata only boundary and
+        the hard link address check, because the dataset object
+        itself is new. A dataset with a filter outside the built
+        in allowlist can make HDF5 search for a filter plugin
+        before any value is read, so it is refused too. Only
+        compact, contiguous and chunked storage with no external
+        file and built in filters may be read.
+        """
+        if hasattr(obj, "keys") or not hasattr(obj, "dtype"):
+            return
+        obj_id = getattr(obj, "id", None)
+        if obj_id is None:
+            return
+        try:
+            plist = obj_id.get_create_plist()
+            layout = plist.get_layout()
+            external_count = plist.get_external_count()
+            filters = [plist.get_filter(index)[0]
+                       for index in range(plist.get_nfilters())]
+        except Exception as error:
+            raise ManifestBuildError(
+                "HDF5 dataset storage layout could not be verified") from error
+        # Layout values are the HDF5 constants compact 0,
+        # contiguous 1, chunked 2 and virtual 3.
+        if layout not in (0, 1, 2):
+            raise ManifestBuildError(
+                "refusing HDF5 virtual dataset in metadata. Virtual "
+                "datasets read values from another dataset or file, "
+                "outside the metadata only boundary.")
+        if external_count:
+            raise ManifestBuildError(
+                "refusing HDF5 dataset with external storage in "
+                "metadata. Its values live in another file.")
+        # Built in HDF5 filters: deflate, shuffle, fletcher32,
+        # szip, nbit and scale offset. Anything else needs a
+        # plugin this reader will not load.
+        if any(filter_id not in (1, 2, 3, 4, 5, 6)
+               for filter_id in filters):
+            raise ManifestBuildError(
+                "refusing HDF5 dataset with a non built in filter "
+                "in metadata. Filter plugins are not loaded.")
 
     def _object(
             self, path: str, allowed_roots: set[str],
@@ -642,6 +735,16 @@ class _H5Metadata:
         shape = tuple(getattr(obj, "shape", ()) or ())
         dtype = getattr(obj, "dtype", None)
         kind = getattr(dtype, "kind", None)
+        if not shape and kind == "O":
+            # A scalar variable length string reports a pointer
+            # sized itemsize and its real length cannot be known
+            # before reading it, so one scalar could allocate far
+            # beyond the byte cap. Refuse it. Callers that only
+            # wanted a short documented value treat this as
+            # not read and stay UNKNOWN.
+            raise ManifestBuildError(
+                "refusing scalar variable length HDF5 string. Its "
+                "length cannot be bounded before reading it.")
         if shape and kind == "O":
             # Read variable length data in chunks and charge the
             # actual string bytes before reading more, so a dataset
@@ -650,7 +753,13 @@ class _H5Metadata:
             row_elements = 1
             for dimension in shape[1:]:
                 row_elements *= int(dimension)
-            chunk_rows = max(1, 65536 // max(1, row_elements))
+            # Small chunks. Variable length bytes are charged
+            # after each chunk is decoded, because HDF5 does not
+            # report their length in advance. A chunk is therefore
+            # the allocation bound, and one single very long
+            # string can still exceed the cap before it is
+            # charged. That residual is stated plainly.
+            chunk_rows = max(1, 1024 // max(1, row_elements))
             decoded: list[Any] = []
             for start in range(0, int(shape[0]), chunk_rows):
                 chunk = _decode_hdf5_values(
@@ -732,7 +841,7 @@ class _H5Metadata:
                 raise ManifestBuildError(f"{name} index metadata not found")
             self._check_size(obj)
             self.read_paths.append(f"{name}/{index_name}")
-            return _decode_hdf5_values(obj.fields(index_name)[()])
+            return self._read_values(obj.fields(index_name))
         for candidate_name in (index_name, "_index", "index"):
             self._validate_component(candidate_name)
             if self._object(f"{name}/{candidate_name}", self._VALUE_ROOTS) is not None:
@@ -747,7 +856,7 @@ class _H5Metadata:
                 raise ManifestBuildError(f"{name} column not found")
             self._check_size(obj)
             self.read_paths.append(f"{name}/{column}")
-            return _decode_hdf5_values(obj.fields(column)[()])
+            return self._read_values(obj.fields(column))
         path = f"{name}/{column}"
         obj = self._object(path, self._VALUE_ROOTS)
         if obj is None:
@@ -830,7 +939,7 @@ def _extract_h5ad(path: Path, options: BuilderOptions) -> Extracted:
             donor_ids=donor, labels=labels, batch_values=batch, group_values=group,
             partition_values=partitions, gene_ids=gene_ids, gene_id_source=gene_source,
             genes_per_cell=genes_per_cell, read_paths=reader.read_paths,
-            not_read=["X values", "raw values", "layers values", "obsm values", "obsp values", "uns values", "unselected obs columns", "unselected var columns"],
+            not_read=["X values", "raw values", "layers values", "obsm values", "obsp values", "uns values not named as a metadata column", "unselected obs columns", "unselected var columns"],
             available_columns={"obs": obs_columns, "var": var_columns},
             metadata_keys={"uns": uns_keys, "obsm": obsm_keys},
             notes=["Shape came from obs and var index lengths. X was not opened."],
@@ -1160,8 +1269,13 @@ def _extract_parquet(path: Path, options: BuilderOptions) -> Extracted:
                 "selected parquet metadata exceeds the cumulative byte cap")
     except ManifestBuildError:
         raise
-    except Exception:
-        pass
+    except Exception as error:
+        # Fail closed. If the recorded uncompressed size cannot
+        # be established, the byte cap cannot be enforced before
+        # pyarrow materialises the columns.
+        raise ManifestBuildError(
+            "parquet selected column size could not be established, "
+            "so the metadata byte cap cannot be enforced") from error
     table = parquet.read(columns=selected) if selected else None
     raw_columns = (
         {name: table.column(name).to_pylist() for name in selected}
@@ -1264,6 +1378,73 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     data = _extract(source, options)
     key = options.hash_key
     redacted = options.redact_source_identity or options.redact_genes_and_labels
+    # Supplied strings are tokenised in redacted mode, not only
+    # gene and label strings. A sidecar can carry a secret in any
+    # free text field, and the manifests sit beside the redacted
+    # report in an auto bundle. Recognised enum values are kept,
+    # because the gates judge them and they carry no identity. A
+    # supplied value outside the enum is tokenised and the gate
+    # then stays UNKNOWN, which is the honest result.
+    _enum_values = {
+        "train_only", "reference_only", "frozen_external",
+        "not_applicable", "all_cells", "train_and_test",
+        "candidate_cohort", "evaluation_donors", "unknown",
+        "confirmed_overlap", "evidence_no_overlap",
+        "potential_overlap", "none", "same_cells", "same_donor",
+        "same_study", "near_duplicate_library",
+        "same_consortium_tissue", "measured_after_vocabulary_mapping",
+        "upper_bound_pre_vocabulary", "exposure_only",
+        "no_truncation_possible", "cross_batch", "within_cohort",
+        "raw_counts", "normalized_counts", "log1p_normalized",
+        "scaled", "rank_value_encoding", "quantile_binned_log1p",
+        "other_documented", "threshold", "accession_list_comparison",
+        "corpus_manifest_search", "donor_identifier_comparison",
+        "study_accession_comparison", "gene_dropout_resampling",
+        "count_downsampling", "sequencing_depth_downsampling",
+        "cell_order_permutation", "gene_order_permutation",
+        "deterministic_rerun", "exact_rerun",
+        "preprocessing", "feature_selection", "integration",
+        "clustering", "labels", "head", "calibration", "thresholds",
+        "panel_detected_genes", "transcriptome_detected_genes",
+        "measured_embedding_norm", "measured_coordinate_range",
+        "probability_scale", "recorded_donor_identifier_column",
+        "recorded donor identifier column", "study_donor_registry",
+        "biobank_donor_identifier",
+        "genotype_verified_donor_identity",
+        "site_donor_registry_with_shared_namespace",
+    }
+
+    def _tok(value: Any) -> Any:
+        return (_redacted_token(value, key)
+                if redacted and isinstance(value, str) else value)
+
+    def _tok_enum(value: Any) -> Any:
+        return value if value in _enum_values else _tok(value)
+
+    def _scrub_supplied(value: Any) -> Any:
+        if not redacted:
+            return copy.deepcopy(value)
+        if isinstance(value, Mapping):
+            return {
+                (name if name in _enum_values or (
+                    isinstance(name, str) and (
+                        re.fullmatch(r"[0-9a-fA-F]{64}", name)
+                        or (re.fullmatch(r"[a-z][a-z0-9_]*", name)
+                            and name in _SUPPLIED_FIELD_NAMES)))
+                 else _redacted_token(name, key)): _scrub_supplied(item)
+                for name, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [_scrub_supplied(item) for item in value]
+        if isinstance(value, str):
+            if value in _enum_values:
+                return value
+            if re.fullmatch(r"[0-9a-fA-F]{64}", value):
+                return value
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+                return value
+            return _redacted_token(value, key)
+        return value
+
     created_at = options.evidence_created_at or utc_now_iso()
     source_label = _redacted_token(source.name, key) if options.redact_source_identity else source.name
     artifact_identity = (
@@ -1292,7 +1473,7 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         "labels": {},
         "preprocessing": {},
         "model": {},
-        "pretraining_overlap": {"status": options.pretraining_status or "unknown"},
+        "pretraining_overlap": {"status": _tok_enum(options.pretraining_status or "unknown")},
         "artifact": {"kind": data.artifact_kind, "shape": data.shape},
         "provenance": {
             "source_refs": [f"local file {source_label} metadata only"],
@@ -1303,7 +1484,11 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             "dataset_id": dataset_identity,
             "checkpoint_id": checkpoint_identity,
         },
-        "evidence_refs": [options.evidence_ref],
+        "evidence_refs": [
+            options.evidence_ref
+            if options.evidence_ref in {
+                "auto_manifest_build_record.json", "inspect_record.json"}
+            else _tok(options.evidence_ref)],
         "gate_evidence": {},
         # Supplied records are filtered to known provenance fields.
         # Unknown fields are never copied into a manifest, and every
@@ -1312,11 +1497,12 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             {
                 name: (
                     _redacted_token(value, key)
-                    if options.redact_source_identity
+                    if redacted
                     and name in {
                         "ref", "source_identity", "dataset_id",
                         "checkpoint_id", "software_name",
-                        "software_version", "media_type"}
+                        "software_version", "media_type",
+                        "evidence_id", "subject_id"}
                     and isinstance(value, str)
                     else value)
                 for name, value in dict(record).items()
@@ -1338,13 +1524,19 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         ("tissue", options.tissue), ("accession", options.accession),
         ("study_accession", options.study_accession),
         ("taxon_id", options.taxon_id), ("genome_build", options.genome_build),
+        ("release_date", options.dataset_release_date),
     ):
         if value:
             manifest["dataset"][field_name] = (
-                _redacted_token(value, key)
-                if options.redact_source_identity
-                and field_name in ("id", "version", "provenance", "accession", "study_accession", "organism", "assay", "chemistry", "tissue", "genome_build")
-                else value)
+                value if isinstance(value, str) and (
+                    (field_name == "taxon_id"
+                     and re.fullmatch(r"NCBITaxon:\d+", value))
+                    or (field_name == "release_date"
+                        and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)))
+                else _tok(value))
+    if options.median_genes_per_cell_basis:
+        manifest["dataset"]["median_genes_per_cell_basis"] = _tok_enum(
+            options.median_genes_per_cell_basis)
     if options.median_genes_per_cell is not None:
         manifest["dataset"]["median_genes_per_cell"] = options.median_genes_per_cell
     elif data.genes_per_cell:
@@ -1381,20 +1573,44 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
                         key=lambda value: (type(value).__name__, str(value))),
                 }
             manifest["cells"]["partitions"] = partitions
+            if data.labels is not None:
+                # Partition by label counts are derived from the
+                # partition and label columns already read, with
+                # the same partition and label token rules.
+                table: dict[str, dict[str, int]] = {}
+                for name in sorted(set(data.partition_values)):
+                    partition_key = (
+                        _hash_value(key, "partition", name)
+                        if options.identity_mode == "hashed"
+                        and name not in {
+                            "train", "test", "validation", "val", "dev",
+                            "development", "holdout", "eval",
+                            "evaluation", "calibration",
+                        }
+                        else name)
+                    counts = Counter(
+                        _hash_value(key, "label", label)
+                        if options.redact_genes_and_labels else label
+                        for partition, label in zip(
+                            data.partition_values, data.labels)
+                        if partition == name)
+                    table[partition_key] = dict(sorted(counts.items()))
+                manifest["cells"]["partition_by_label"] = table
     if options.fit_scope:
-        manifest["cells"]["fit_scope"] = dict(options.fit_scope)
+        manifest["cells"]["fit_scope"] = _scrub_supplied(options.fit_scope)
     if options.fit_scope_reasons:
-        manifest["cells"]["fit_scope_reasons"] = dict(options.fit_scope_reasons)
+        manifest["cells"]["fit_scope_reasons"] = _scrub_supplied(
+            options.fit_scope_reasons)
     if data.donor_ids is not None and options.identity_mode != "omit":
         # The builder read a named donor column, so the basis is a
         # fact about the build, not a claim supplied after the fact.
-        manifest["cells"]["donor_identity_basis"] = (
+        manifest["cells"]["donor_identity_basis"] = _tok(
             options.donor_identity_basis
             or "recorded donor identifier column")
         if options.donor_identity_namespace:
             manifest["cells"]["donor_identity_namespace"] = (
                 _redacted_token(options.donor_identity_namespace, key)
-                if options.redact_source_identity
+                if redacted
                 else options.donor_identity_namespace)
         elif options.identity_mode == "hashed":
             # Tokens from separate builds use different keys and must
@@ -1422,14 +1638,27 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             manifest["genes"]["vocabulary_version"] = (
                 _redacted_token(options.gene_vocabulary_version, key)
                 if options.redact_source_identity else options.gene_vocabulary_version)
+    # Blank gene identifiers stay in genes.ids as found. The gene
+    # vocabulary gate fails on them by name, and a descriptive
+    # unresolved entry per blank feature keeps the count visible
+    # even when redaction hashes the identifier itself into a
+    # token. The position is feature metadata, not an identifier.
+    blank_gene_entries = [
+        f"blank gene identifier at feature position {position}"
+        for position, gene in enumerate(data.gene_ids)
+        if not str(gene).strip()
+    ]
+    if blank_gene_entries:
+        gene_record["blank_gene_identifiers"] = len(blank_gene_entries)
     if options.gene_mapping:
         mapping = _load_gene_mapping(options.gene_mapping)
         mapped = [gene for gene in data.gene_ids if len(mapping.get(gene, set())) == 1]
         ambiguous = [gene for gene in data.gene_ids if len(mapping.get(gene, set())) > 1]
-        unmapped = [gene for gene in data.gene_ids if gene not in mapping]
+        unmapped = [gene for gene in data.gene_ids
+                    if gene not in mapping and str(gene).strip()]
         manifest["genes"]["unresolved_mappings"] = (
             _hash_list(key, "gene", unmapped + ambiguous) if options.redact_genes_and_labels else unmapped + ambiguous
-        )
+        ) + blank_gene_entries
         gene_record["mapping"] = {
             "source": _redacted_token(options.gene_mapping.name, key) if redacted else options.gene_mapping.name, "mapped": len(mapped),
             "unmapped": len(unmapped), "ambiguous": len(ambiguous),
@@ -1437,6 +1666,8 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
                 1 for gene in mapped if ENSEMBL_RE.match(gene) and next(iter(mapping[gene])) != gene
             ),
         }
+    elif blank_gene_entries:
+        manifest["genes"]["unresolved_mappings"] = blank_gene_entries
     for field_name, value in (
         ("panel_provenance", options.panel_provenance),
         ("panel_selection_scope", options.panel_selection_scope),
@@ -1446,6 +1677,8 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         ("expressed_coverage_fraction", options.expressed_coverage_fraction),
         ("expressed_coverage_numerator", options.expressed_coverage_numerator),
         ("expressed_coverage_denominator", options.expressed_coverage_denominator),
+        ("marker_universe_size", options.marker_universe_size),
+        ("expressed_universe_size", options.expressed_universe_size),
         ("min_candidate_coverage_fraction", options.min_candidate_coverage_fraction),
         ("min_reference_coverage_fraction", options.min_reference_coverage_fraction),
         ("min_marker_coverage_fraction", options.min_marker_coverage_fraction),
@@ -1453,7 +1686,10 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         ("unmatched_policy", options.unmatched_policy),
     ):
         if value is not None:
-            manifest["genes"][field_name] = value
+            manifest["genes"][field_name] = (
+                _tok_enum(value)
+                if field_name == "panel_selection_scope"
+                else _tok(value))
     vocabulary = data.label_vocabulary
     if vocabulary is None and data.labels is not None:
         vocabulary = sorted(set(data.labels))
@@ -1515,28 +1751,72 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
                 name: label_counts.get(name, 0) for name in vocabulary}
     if options.ontology_ids:
         manifest["labels"]["ontology_ids"] = (
-            {_hash_value(key, "label", name): value
+            {_hash_value(key, "label", name): _tok(value)
              for name, value in options.ontology_ids.items()}
-            if options.redact_genes_and_labels
+            if redacted
             else dict(options.ontology_ids))
     if options.annotation_provenance:
-        manifest["labels"]["annotation_provenance"] = options.annotation_provenance
+        manifest["labels"]["annotation_provenance"] = _tok(
+            options.annotation_provenance)
     if options.excluded_labels is not None:
-        manifest["labels"]["excluded"] = list(options.excluded_labels)
+        manifest["labels"]["excluded"] = [
+            _hash_value(key, "label", value) if redacted else value
+            for value in options.excluded_labels]
     if options.unlisted_labels is not None:
-        manifest["labels"]["unlisted"] = list(options.unlisted_labels)
+        manifest["labels"]["unlisted"] = [
+            _hash_value(key, "label", value) if redacted else value
+            for value in options.unlisted_labels]
     if options.excluded_scope:
-        manifest["labels"]["excluded_scope"] = options.excluded_scope
+        manifest["labels"]["excluded_scope"] = _tok_enum(
+            options.excluded_scope)
     if options.label_mapping:
-        manifest["labels"]["label_mapping"] = dict(options.label_mapping)
+        manifest["labels"]["label_mapping"] = (
+            {_hash_value(key, "label", name):
+             _hash_value(key, "label", value)
+             for name, value in options.label_mapping.items()}
+            if redacted else dict(options.label_mapping))
+    def _tokenise_breakdown_keys(record):
+        # Supplied harm breakdowns name raw donors, batches and
+        # labels. Hash those keys with the same domains as the
+        # identity and vocabulary tables, or the breakdowns would
+        # name donors, batches and labels the manifest does not
+        # record, and would not match the recorded tables. The
+        # scrub after this tokenises every other supplied string
+        # and keeps the hashed keys and field names.
+        record = dict(record)
+        fields = []
+        if options.identity_mode in {"hashed", "omit"}:
+            fields += [
+                ("accepted_error_counts_by_donor", "donor"),
+                ("accepted_counts_by_donor", "donor"),
+                ("flip_counts_by_donor", "donor"),
+                ("truncated_counts_by_donor", "donor"),
+                ("accepted_error_counts_by_batch", "batch"),
+                ("accepted_counts_by_batch", "batch"),
+                ("flip_counts_by_batch", "batch"),
+                ("truncated_counts_by_batch", "batch")]
+        if options.redact_genes_and_labels:
+            fields += [
+                ("accepted_error_counts_by_label", "label"),
+                ("accepted_counts_by_label", "label"),
+                ("flip_counts_by_label", "label"),
+                ("truncated_counts_by_label", "label")]
+        for field, domain in fields:
+            value = record.get(field)
+            if isinstance(value, Mapping):
+                record[field] = {
+                    _hash_value(key, domain, name): count
+                    for name, count in value.items()}
+        return record
     if options.rejection:
-        manifest["labels"]["rejection"] = dict(options.rejection)
+        manifest["labels"]["rejection"] = _scrub_supplied(
+            _tokenise_breakdown_keys(options.rejection))
     if options.input_scale:
         manifest["preprocessing"]["input_scale"] = options.input_scale
     if options.scale_detail:
-        manifest["preprocessing"]["scale_detail"] = options.scale_detail
+        manifest["preprocessing"]["scale_detail"] = _tok(options.scale_detail)
     if options.preprocessing_parameters:
-        manifest["preprocessing"]["parameters"] = dict(
+        manifest["preprocessing"]["parameters"] = _scrub_supplied(
             options.preprocessing_parameters)
     if options.preprocessing_steps:
         manifest["preprocessing"]["steps"] = (
@@ -1557,12 +1837,15 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     }
     manifest["model"] = {name: value for name, value in model_values.items() if value is not None}
     if options.model_label_vocabulary:
-        manifest["model"]["label_vocabulary"] = list(options.model_label_vocabulary)
+        manifest["model"]["label_vocabulary"] = (
+            _hash_list(key, "label", list(options.model_label_vocabulary))
+            if redacted else list(options.model_label_vocabulary))
     if options.truncation_record:
         # A measured truncation record supplied by the caller replaces
         # the upper bound exposure count. The gate judges it as
         # recorded, including its basis.
-        manifest["truncation"] = dict(options.truncation_record)
+        manifest["truncation"] = _scrub_supplied(
+            _tokenise_breakdown_keys(options.truncation_record))
     elif options.sequence_limit is not None and data.genes_per_cell is not None:
         manifest["truncation"] = {
             "sequence_limit": options.sequence_limit,
@@ -1594,22 +1877,62 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
                 if redacted else options.group_column or options.label_column),
             # Naming a batch and group column for a transfer check is
             # a cross batch claim unless the caller says otherwise.
-            "claim_scope": options.batch_claim_scope or "cross_batch",
+            "claim_scope": _tok_enum(options.batch_claim_scope or "cross_batch"),
         }
         if data.labels is not None:
             manifest["batch"]["batch_by_label"] = _batch_table(
                 data.labels, "label", options.redact_genes_and_labels)
-        if data.donor_ids is not None:
+        if data.donor_ids is not None and options.identity_mode != "omit":
+            # Omit mode leaves donor identifiers out. A per donor
+            # batch table would export the same hashed donor under
+            # each batch and keep the linkage omit promises to drop.
             manifest["batch"]["batch_by_donor"] = _batch_table(
                 data.donor_ids, "donor",
                 options.identity_mode in {"hashed", "omit"})
+        if data.labels is not None:
+            three_way: dict[str, dict[str, Counter[str]]] = defaultdict(
+                lambda: defaultdict(Counter))
+            for batch, label, group in zip(
+                    data.batch_values, data.labels, data.group_values):
+                batch_key = (
+                    _hash_value(key, "batch", batch)
+                    if options.identity_mode in {"hashed", "omit"}
+                    else batch)
+                label_key = (
+                    _hash_value(key, "label", label)
+                    if options.redact_genes_and_labels else str(label))
+                group_key = (
+                    _hash_value(key, "label", group)
+                    if options.redact_genes_and_labels else str(group))
+                three_way[batch_key][label_key][group_key] += 1
+            manifest["batch"]["batch_by_label_by_group"] = {
+                batch: {
+                    label: dict(sorted(groups.items()))
+                    for label, groups in sorted(labels.items())}
+                for batch, labels in sorted(three_way.items())}
     if options.pretraining_record:
-        manifest["pretraining_overlap"].update(dict(options.pretraining_record))
+        record = _scrub_supplied(options.pretraining_record)
+        comparison = record.get("donor_comparison")
+        if isinstance(comparison, Mapping):
+            comparison = dict(comparison)
+            # The namespace is a fact about this build. Fill it from
+            # the manifest when the supplied comparison omits it,
+            # after scrubbing, so the filled value matches the
+            # namespace recorded in cells exactly.
+            namespace = manifest["cells"].get("donor_identity_namespace")
+            if namespace and not comparison.get(
+                    "donor_identity_namespace"):
+                comparison["donor_identity_namespace"] = namespace
+            record["donor_comparison"] = comparison
+        manifest["pretraining_overlap"].update(record)
     if options.stability_record:
-        manifest["stability"] = dict(options.stability_record)
+        manifest["stability"] = _scrub_supplied(
+            _tokenise_breakdown_keys(options.stability_record))
     if options.pretraining_evidence:
         manifest["pretraining_overlap"]["evidence_refs"] = [{
-            "ref": _redacted_token(str(options.pretraining_evidence), key) if options.redact_source_identity else str(options.pretraining_evidence),
+            # Name only. An absolute path echoes a local username
+            # and directory layout into a shared manifest.
+            "ref": _redacted_token(options.pretraining_evidence.name, key) if redacted else options.pretraining_evidence.name,
             "sha256": _file_sha256(options.pretraining_evidence),
         }]
     # Provenance is recorded only for local files this builder hashed.
@@ -1620,11 +1943,29 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         if path_value is None:
             return
         record_ref = ref or path_value.name
-        if options.redact_source_identity:
+        if redacted:
             record_ref = _redacted_token(record_ref, key)
         claims = None
         if kind == "checkpoint_file":
             claims = {"checkpoint_sha256": _file_sha256(path_value)}
+        elif kind == "pretraining_overlap" and not redacted:
+            # Claims derived from the manifest, so deleting them
+            # cannot make irrelevant evidence verify. In redacted
+            # mode the accession strings are tokenised in the
+            # manifest and cannot be claimed in plain text, so
+            # redacted pretraining evidence stays UNVERIFIED.
+            pretraining = manifest.get("pretraining_overlap", {})
+            derived = {}
+            checked = pretraining.get("accessions_checked")
+            if isinstance(checked, list) and checked:
+                derived["accession_ids"] = list(checked)
+            if pretraining.get("overlap_level"):
+                derived["overlap_level"] = pretraining["overlap_level"]
+            checkpoint_digest = manifest.get("model", {}).get(
+                "checkpoint_sha256")
+            if checkpoint_digest:
+                derived["checkpoint_sha256"] = checkpoint_digest
+            claims = derived or None
         manifest["evidence_provenance"].append(make_provenance_record(
             record_ref,
             path=path_value,
@@ -1643,13 +1984,13 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     _record_for(options.checkpoint_file, kind="checkpoint_file")
     if options.pretraining_evidence:
         _record_for(options.pretraining_evidence,
-                    ref=str(options.pretraining_evidence),
+                    ref=options.pretraining_evidence.name,
                     kind="pretraining_overlap")
     # Evidence is claimed only for facts this builder derived or the
     # caller supplied through options or the sidecar. The build record
     # is the evidence file. Its provenance still has to verify before
     # any gate can PASS.
-    evidence = [options.evidence_ref]
+    evidence = list(manifest["evidence_refs"])
     manifest["gate_evidence"]["artifact_compatibility"] = evidence
     if manifest["cells"].get("ids") and manifest["cells"].get("donor_ids"):
         manifest["gate_evidence"]["cell_identity"] = evidence
@@ -1820,10 +2161,12 @@ def redact_report(
     known field such as operation or a reason code, is tokenised
     rather than retained. Retained digests
     are a confirmation oracle for a reader who already holds a
-    candidate manifest or evidence file. Corrective actions are
-    generic templates and are retained after scrubbing any collected
-    identifying substring, including short identifiers matched as
-    whole words. Fields this function does not recognise are stripped
+    candidate manifest or evidence file. Free text fields such as
+    warnings and corrective actions are retained only when they
+    match a known template exactly. Anything else is tokenised
+    whole, because a secret that appears only in that field was
+    never collected for scrubbing. Fields this function does not
+    recognise are stripped
     rather than passed through, so a future report field cannot leak
     by being added to the report before it is added here.
     """
@@ -2097,29 +2440,104 @@ def redact_report(
             "manifest_schema_versions_supported", "migrated_from",
             "original_overall_disposition", "original_run_id"})
 
+    # One combined pattern for every sensitive string, built
+    # once. Scanning the text once per secret made redaction
+    # quadratic in the number of collected strings.
+    _scrub_patterns: list[tuple[Any, dict[str, str]]] = []
+    _normalised_secrets: dict[str, str] = {}
+    for secret in sensitive:
+        normalised = unicodedata.normalize("NFKC", secret)
+        if normalised:
+            _normalised_secrets.setdefault(normalised.casefold(), secret)
+    if _normalised_secrets:
+        long_secrets = sorted(
+            (name for name in _normalised_secrets if len(name) >= 4),
+            key=len, reverse=True)
+        short_secrets = sorted(
+            (name for name in _normalised_secrets if len(name) < 4),
+            key=len, reverse=True)
+        if long_secrets:
+            _scrub_patterns.append((
+                re.compile(
+                    "|".join(re.escape(name) for name in long_secrets),
+                    re.IGNORECASE),
+                _normalised_secrets))
+        if short_secrets:
+            _scrub_patterns.append((
+                re.compile(
+                    r"(?<![A-Za-z0-9])(?:"
+                    + "|".join(re.escape(name) for name in short_secrets)
+                    + r")(?![A-Za-z0-9])",
+                    re.IGNORECASE),
+                _normalised_secrets))
+
     def scrub_text(text: Any) -> Any:
         if not isinstance(text, str):
             return text
-        # Normalise unicode so a compatibility variant of a secret
-        # does not survive, and match case insensitively. Short
-        # identifiers are matched with non alphanumeric boundaries,
-        # so an underscore wrapped code is still removed.
         result = unicodedata.normalize("NFKC", text)
-        for secret in sorted(sensitive, key=len, reverse=True):
-            normalised = unicodedata.normalize("NFKC", secret)
-            if not normalised:
-                continue
-            if normalised.casefold() not in result.casefold():
-                continue
-            if len(normalised) >= 4:
-                pattern = re.escape(normalised)
-            else:
-                pattern = (
-                    r"(?<![A-Za-z0-9])" + re.escape(normalised)
-                    + r"(?![A-Za-z0-9])")
-            result = re.sub(
-                pattern, token(secret), result, flags=re.IGNORECASE)
+        for pattern, lookup in _scrub_patterns:
+            result = pattern.sub(
+                lambda match: token(
+                    lookup.get(match.group(0).casefold(),
+                               match.group(0))),
+                result)
         return result
+
+    # Free text fields are templates. A value that is not a known
+    # template is tokenised whole, because a secret that appears
+    # only in that field was never collected for scrubbing.
+    _known_warnings = {
+        "Overall disposition does not conceal individual FAIL or UNKNOWN gates.",
+        "Compatibility on recorded fields is not proof of biological validity.",
+        "No numerical trust score is produced.",
+        "SHA-256 proves integrity against the recorded digest, not truth of the contents.",
+        "Report quality reason codes record any PASS blocked by evidence or checkpoint status.",
+        "Legacy report migrated to schema 1.3 without inventing evidence provenance, checkpoint compatibility, identities, or timestamp.",
+        "Synthetic tutorial fixture. Mechanics only. This report is not a biological cohort verdict and is not biological evidence.",
+    }
+    _warning_patterns = [
+        re.compile(r"Evidence integrity is (?:VERIFIED|UNVERIFIED|MISSING|INVALID) on a (?:independent_recomputation|framework_generated|self_reported|none) basis\."),
+        re.compile(r"Checkpoint compatibility is (?:COMPATIBLE|INCOMPATIBLE|UNKNOWN)\."),
+        re.compile(r"Joint harm budget exceeded\. These harm fractions each sit above 80 percent of their materiality cap at once\. [a-z_, ]+\. Overall PASS is blocked until the combined burden is reduced or bounded by evidence\."),
+        re.compile(r"Provenance cross check [A-Z_]+\. [A-Za-z0-9 ,.]+ PASS is capped at UNKNOWN until the provenance record agrees with the evidence list\."),
+    ]
+    _known_actions = {
+        "Record complete evidence provenance with digest, creation time, source identity, software version, dataset identity, and checkpoint identity.",
+        "Restore the referenced evidence file or rerun the report so the evidence set is complete.",
+        "Treat the evidence as modified. Restore the original bytes or rerun and issue a new report.",
+        "Verify the report against the evidence directory so digests are independently recomputed.",
+        "Reference evidence by a path inside the evidence directory.",
+        "Correct the provenance record from source evidence. Do not edit a digest to match changed bytes.",
+        "Supply structured evidence. A JSON record with kind, subject_id, and measured values, or a recognised structured artifact such as a manifest, build record, checkpoint config, or vocabulary. Free text cannot support VERIFIED.",
+        "Treat the evidence content as contradicting the recorded claims. Restore the original evidence or rerun and issue a new report with claims the evidence actually measures.",
+        "Supply evidence that measures the manifest fields it supports, with recorded claims for those fields. Evidence measuring unrelated values cannot support PASS.",
+        "Reduce the evidence set to the files the decision needs, or raise the hashing budget knowingly for large checkpoint files.",
+        "Point every provenance field_sources entry at an evidence_id that exists in the evidence list, and keep evidence ids unique.",
+        "Record gate evidence references from both artifacts with complete provenance inside the evidence base.",
+        "Supply structured evidence measuring the fields this gate judges, with claims matching the manifest on each side.",
+    }
+
+    def scrub_warning(text: Any) -> Any:
+        if not isinstance(text, str):
+            return token(text) if text is not None else text
+        scrubbed = scrub_text(text)
+        if scrubbed in _known_warnings or any(
+                pattern.fullmatch(scrubbed)
+                for pattern in _warning_patterns):
+            return scrubbed
+        return token(text)
+
+    def scrub_action(text: Any) -> Any:
+        if not isinstance(text, str):
+            return token(text) if text is not None else text
+        scrubbed = scrub_text(text)
+        return scrubbed if scrubbed in _known_actions else token(text)
+
+    def scrub_template(text: Any, known: set[str]) -> Any:
+        if not isinstance(text, str):
+            return token(text) if text is not None else text
+        scrubbed = scrub_text(text)
+        return scrubbed if scrubbed in known else token(text)
 
     inputs = redacted.get("inputs")
     if isinstance(inputs, dict):
@@ -2177,7 +2595,7 @@ def redact_report(
                 set(gate["evidence_refs_by_side"].get("reference", []))
                 | set(gate["evidence_refs_by_side"].get("candidate", [])))
         gate["corrective_actions"] = [
-            scrub_text(action) for action in gate.get("corrective_actions", [])]
+            scrub_action(action) for action in gate.get("corrective_actions", [])]
 
     if isinstance(redacted.get("missing_information"), list):
         redacted["missing_information"] = sorted(
@@ -2239,10 +2657,10 @@ def redact_report(
                 }
             if isinstance(item.get("corrective_actions"), list):
                 item["corrective_actions"] = [
-                    scrub_text(action) for action in item["corrective_actions"]]
+                    scrub_action(action) for action in item["corrective_actions"]]
         if isinstance(evidence.get("corrective_actions"), list):
             evidence["corrective_actions"] = [
-                scrub_text(action) for action in evidence["corrective_actions"]]
+                scrub_action(action) for action in evidence["corrective_actions"]]
 
     if isinstance(checkpoint, dict):
         if isinstance(checkpoint.get("checkpoint_id"), str):
@@ -2259,7 +2677,7 @@ def redact_report(
                     token(item) for item in check["missing_information"]]
             if isinstance(check.get("corrective_actions"), list):
                 check["corrective_actions"] = [
-                    scrub_text(action) for action in check["corrective_actions"]]
+                    scrub_action(action) for action in check["corrective_actions"]]
         for field in ("candidate_vocabulary", "checkpoint_vocabulary"):
             section = checkpoint.get(field)
             if isinstance(section, dict):
@@ -2272,7 +2690,7 @@ def redact_report(
                 }
         if isinstance(checkpoint.get("corrective_actions"), list):
             checkpoint["corrective_actions"] = [
-                scrub_text(action) for action in checkpoint["corrective_actions"]]
+                scrub_action(action) for action in checkpoint["corrective_actions"]]
         if isinstance(checkpoint.get("missing_information"), list):
             checkpoint["missing_information"] = [
                 token(item) for item in checkpoint["missing_information"]]
@@ -2327,28 +2745,39 @@ def redact_report(
                    for item in gate.get("missing_information", [])})
         if isinstance(quality.get("corrective_actions"), list):
             quality["corrective_actions"] = [
-                scrub_text(action) for action in quality["corrective_actions"]]
+                scrub_action(action) for action in quality["corrective_actions"]]
 
     if isinstance(evidence, dict) and isinstance(evidence.get("digest_meaning"), str):
-        evidence["digest_meaning"] = scrub_text(evidence["digest_meaning"])
+        evidence["digest_meaning"] = scrub_template(
+            evidence["digest_meaning"],
+            {"SHA-256 proves integrity against the recorded digest, not truth of the contents."})
     if isinstance(evidence, dict):
-        for scope_field in ("pass_scope", "verified_scope",
-                            "compatible_scope"):
+        for scope_field, scope_text in (
+                ("pass_scope", PASS_SCOPE),
+                ("verified_scope", VERIFIED_SCOPE),
+                ("compatible_scope", COMPATIBLE_SCOPE)):
             if isinstance(evidence.get(scope_field), str):
-                evidence[scope_field] = scrub_text(evidence[scope_field])
+                evidence[scope_field] = scrub_template(
+                    evidence[scope_field], {scope_text})
     if isinstance(checkpoint, dict) and isinstance(
             checkpoint.get("compatible_scope"), str):
-        checkpoint["compatible_scope"] = scrub_text(
-            checkpoint["compatible_scope"])
+        checkpoint["compatible_scope"] = scrub_template(
+            checkpoint["compatible_scope"], {COMPATIBLE_SCOPE})
     if isinstance(checkpoint, dict) and isinstance(checkpoint.get("meaning"), str):
-        checkpoint["meaning"] = scrub_text(checkpoint["meaning"])
+        checkpoint["meaning"] = scrub_template(
+            checkpoint["meaning"],
+            {COMPATIBLE_SCOPE,
+             "Checkpoint compatibility covers recorded metadata only.",
+             "COMPATIBLE requires every critical metadata check to pass on comparable values. Metadata existing alone is UNKNOWN."})
     reproducibility = redacted.get("reproducibility")
     if isinstance(reproducibility, dict) and isinstance(
             reproducibility.get("deterministic_run_id"), str):
-        reproducibility["deterministic_run_id"] = scrub_text(
-            reproducibility["deterministic_run_id"])
+        reproducibility["deterministic_run_id"] = scrub_template(
+            reproducibility["deterministic_run_id"],
+            {"sha256 of canonical manifests, operation, input hashes, engine and schema versions, resolved pretraining evidence content hashes, evidence status and digests, checkpoint status and reason codes, and overall disposition. Generated timestamp is excluded.",
+             "sha256 of canonical manifests, operation, input hashes and engine version"})
 
-    warnings = [scrub_text(warning) for warning in redacted.get("warnings", [])]
+    warnings = [scrub_warning(warning) for warning in redacted.get("warnings", [])]
     warning = (
         "Redacted report. Identifying strings in every section were replaced "
         "with keyed pseudonym tokens. This is pseudonymization, not "
@@ -2386,6 +2815,13 @@ def redact_report(
         "EMBEDDING_DIMENSION_MATCHES", "EMBEDDING_DIMENSION_MISMATCH", "EMBEDDING_DIMENSION_UNESTABLISHED",
         "DUPLICATE_EVIDENCE_ID", "EVIDENCE_CONTENT_CLAIM_MISMATCH", "EVIDENCE_CONTENT_CLAIM_NOT_MEASURED",
         "EVIDENCE_CONTENT_CHECKPOINT_SHA256_MALFORMED", "EVIDENCE_CONTENT_IDENTITY_MISMATCH",
+        "EVIDENCE_CONTENT_CLAIMS_MISSING", "EVIDENCE_CONTENT_EXPECTED_CLAIM_NOT_MEASURED",
+        "EVIDENCE_CONTENT_MANIFEST_MISMATCH", "EVIDENCE_CONTENT_NO_BINDING_CLAIM",
+        "EVIDENCE_CONTENT_NOT_BOUND_TO_MANIFEST", "EVIDENCE_CONTENT_NOT_PARSED_AT_ISSUANCE",
+        "EVIDENCE_HASH_BUDGET_EXCEEDED", "EVIDENCE_ITEM_COUNT_CAP_EXCEEDED",
+        "DUPLICATE_PROVENANCE_CONFLICT", "PROVENANCE_FIELD_SOURCE_CYCLE",
+        "PROVENANCE_FIELD_SOURCE_SELF_REFERENCE",
+        "PROVENANCE_SOURCE_IDENTITY_PLACEHOLDER",
         "EVIDENCE_CONTENT_KIND_MISMATCH", "EVIDENCE_CONTENT_NOT_STRUCTURED",
         "EVIDENCE_CONTENT_PARSED_AND_CROSS_CHECKED", "EVIDENCE_CONTENT_SUBJECT_MISMATCH",
         "EVIDENCE_CONTENT_TOO_LARGE_TO_PARSE", "EVIDENCE_CONTENT_UNREADABLE",
@@ -2506,8 +2942,10 @@ def redact_report(
             reproducibility.get("status"),
             {"REPRODUCIBLE", "PARTIALLY_REPRODUCIBLE", "UNKNOWN"})
         if isinstance(reproducibility.get("deterministic_run_id"), str):
-            reproducibility["deterministic_run_id"] = scrub_text(
-                reproducibility["deterministic_run_id"])
+            reproducibility["deterministic_run_id"] = scrub_template(
+                reproducibility["deterministic_run_id"],
+                {"sha256 of canonical manifests, operation, input hashes, engine and schema versions, resolved pretraining evidence content hashes, evidence status and digests, checkpoint status and reason codes, and overall disposition. Generated timestamp is excluded.",
+                 "sha256 of canonical manifests, operation, input hashes and engine version"})
     for gate in redacted.get("gates", []):
         if not isinstance(gate, dict):
             continue
@@ -2522,7 +2960,7 @@ def redact_report(
             {"VERIFIED", "UNVERIFIED", "MISSING", "INVALID"})
         evidence["verification_basis"] = clean_choice(
             evidence.get("verification_basis"),
-            {"independent_recomputation", "self_reported", "none"})
+            {"independent_recomputation", "framework_generated", "self_reported", "none"})
         if evidence.get("schema_version") not in (None, "1.0"):
             evidence["schema_version"] = token(evidence["schema_version"])
         if "reason_codes" in evidence:
@@ -2536,7 +2974,7 @@ def redact_report(
                 {"VERIFIED", "UNVERIFIED", "MISSING", "INVALID"})
             item["verification_basis"] = clean_choice(
                 item.get("verification_basis"),
-                {"independent_recomputation", "self_reported", "none"})
+                {"independent_recomputation", "framework_generated", "self_reported", "none"})
             if "reason_codes" in item:
                 item["reason_codes"] = clean_reason_codes(item["reason_codes"])
             item["expected_sha256"] = clean_digest(item.get("expected_sha256"))
@@ -2572,7 +3010,11 @@ def redact_report(
             {"recorded_manifest_comparison",
               "observed_checkpoint_metadata"})
         if isinstance(checkpoint.get("meaning"), str):
-            checkpoint["meaning"] = scrub_text(checkpoint["meaning"])
+            checkpoint["meaning"] = scrub_template(
+                checkpoint["meaning"],
+                {COMPATIBLE_SCOPE,
+                 "Checkpoint compatibility covers recorded metadata only.",
+             "COMPATIBLE requires every critical metadata check to pass on comparable values. Metadata existing alone is UNKNOWN."})
         if "reason_codes" in checkpoint:
             checkpoint["reason_codes"] = clean_reason_codes(
                 checkpoint["reason_codes"])
@@ -2610,7 +3052,7 @@ def redact_report(
             {"VERIFIED", "UNVERIFIED", "MISSING", "INVALID"})
         quality["evidence_verification_basis"] = clean_choice(
             quality.get("evidence_verification_basis"),
-            {"independent_recomputation", "self_reported", "none"})
+            {"independent_recomputation", "framework_generated", "self_reported", "none"})
         quality["checkpoint_compatibility_status"] = clean_choice(
             quality.get("checkpoint_compatibility_status"),
             {"COMPATIBLE", "INCOMPATIBLE", "UNKNOWN"})
@@ -2664,6 +3106,23 @@ def redact_report(
                         and re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", value)
                         else token(value)
                         for value in migration[field]]
+    # Count keys are a fixed vocabulary. A secret used as a count
+    # key is tokenised, and non integer count values are dropped
+    # to a token rather than retained.
+    if isinstance(evidence, dict) and isinstance(evidence.get("counts"), dict):
+        evidence["counts"] = {
+            (name if name in {"VERIFIED", "UNVERIFIED", "MISSING", "INVALID"}
+             else token(name)): (
+                value if isinstance(value, int)
+                and not isinstance(value, bool) else token(value))
+            for name, value in evidence["counts"].items()}
+    if isinstance(quality, dict) and isinstance(quality.get("gate_counts"), dict):
+        quality["gate_counts"] = {
+            (name if name in {"PASS", "FAIL", "UNKNOWN"}
+             else token(name)): (
+                value if isinstance(value, int)
+                and not isinstance(value, bool) else token(value))
+            for name, value in quality["gate_counts"].items()}
     return redacted
 
 def gate_summary_lines(report: Mapping[str, Any]) -> list[str]:
@@ -2695,7 +3154,7 @@ def add_builder_arguments(parser: Any) -> None:
     parser.add_argument("--sequence-limit", type=int, help="Model sequence limit used with genes per cell metadata.")
     parser.add_argument("--embedding-key", help="h5ad obsm key. Shape only is read. Values are never read.")
     parser.add_argument("--artifact-kind", choices=("embedding", "probabilities", "expression_matrix"))
-    parser.add_argument("--identity-mode", choices=("hashed", "raw", "omit"), default="hashed", help="How cell, donor and batch identifiers are written. hashed is the default. raw writes real identifiers into outputs, so only use it where sharing them is intended. omit leaves them out.")
+    parser.add_argument("--identity-mode", choices=("hashed", "raw", "omit"), default="hashed", help="How cell, donor and batch identifiers are written. hashed is the default. raw writes real identifiers into outputs, so only use it where sharing them is intended. omit leaves cell and donor identifiers and per donor tables out. Hashed batch counts remain.")
     parser.add_argument("--redact-genes-and-labels", action="store_true", help="Pseudonymize gene and label strings and column names in manifests and records with keyed tokens.")
     parser.add_argument("--redact-source-identity", action="store_true", help="Pseudonymize source and supplied file names, dataset identity and preprocessing steps in manifests and records with keyed tokens. Pseudonymization is not anonymization.")
     parser.add_argument("--gene-mapping", type=Path, help="Optional local CSV with source and target gene identifier columns.")
@@ -2720,6 +3179,8 @@ def add_builder_arguments(parser: Any) -> None:
     parser.add_argument("--study-accession")
     parser.add_argument("--taxon-id", help="For example NCBITaxon:9606.")
     parser.add_argument("--genome-build")
+    parser.add_argument("--median-genes-per-cell-basis", choices=("panel_detected_genes", "transcriptome_detected_genes"), help="What the median detected genes value counts.")
+    parser.add_argument("--dataset-release-date", help="Dataset release date, for example 2019-06-01.")
     parser.add_argument("--batch-claim-scope", choices=("cross_batch", "within_cohort"))
     parser.add_argument("--panel-provenance", help="Recorded source of the gene panel. The builder does not invent it.")
     parser.add_argument("--panel-selection-scope", help="How the gene panel was selected, for example frozen_external.")
@@ -2729,6 +3190,8 @@ def add_builder_arguments(parser: Any) -> None:
     parser.add_argument("--expressed-coverage-fraction", type=float, help="Measured expressed gene coverage fraction from source evidence.")
     parser.add_argument("--expressed-coverage-numerator", type=int, help="Expressed genes covered, the numerator behind the expressed coverage fraction.")
     parser.add_argument("--expressed-coverage-denominator", type=int, help="Expressed genes assessed, the denominator behind the expressed coverage fraction.")
+    parser.add_argument("--marker-universe-size", type=int, help="Recorded marker universe the marker denominator was assessed against.")
+    parser.add_argument("--expressed-universe-size", type=int, help="Recorded expressed gene universe the expressed denominator was assessed against.")
     parser.add_argument("--min-marker-coverage-fraction", type=float, help="Recorded minimum marker coverage bound.")
     parser.add_argument("--min-expressed-coverage-fraction", type=float, help="Recorded minimum expressed gene coverage bound.")
     parser.add_argument("--min-candidate-coverage-fraction", type=float, help="Recorded minimum candidate panel coverage bound.")
@@ -2766,6 +3229,8 @@ def options_from_args(args: Any, **overrides: Any) -> BuilderOptions:
         study_accession=getattr(args, "study_accession", None),
         taxon_id=getattr(args, "taxon_id", None),
         genome_build=getattr(args, "genome_build", None),
+        median_genes_per_cell_basis=getattr(args, "median_genes_per_cell_basis", None),
+        dataset_release_date=getattr(args, "dataset_release_date", None),
         batch_claim_scope=getattr(args, "batch_claim_scope", None),
         panel_provenance=getattr(args, "panel_provenance", None),
         panel_selection_scope=getattr(args, "panel_selection_scope", None),
@@ -2775,6 +3240,8 @@ def options_from_args(args: Any, **overrides: Any) -> BuilderOptions:
         expressed_coverage_fraction=getattr(args, "expressed_coverage_fraction", None),
         expressed_coverage_numerator=getattr(args, "expressed_coverage_numerator", None),
         expressed_coverage_denominator=getattr(args, "expressed_coverage_denominator", None),
+        marker_universe_size=getattr(args, "marker_universe_size", None),
+        expressed_universe_size=getattr(args, "expressed_universe_size", None),
         min_marker_coverage_fraction=getattr(args, "min_marker_coverage_fraction", None),
         min_expressed_coverage_fraction=getattr(args, "min_expressed_coverage_fraction", None),
         min_candidate_coverage_fraction=getattr(args, "min_candidate_coverage_fraction", None),
@@ -2783,9 +3250,58 @@ def options_from_args(args: Any, **overrides: Any) -> BuilderOptions:
     )
     sidecar_path = getattr(args, "evidence_sidecar", None)
     if sidecar_path is not None:
+        # Same discipline as every other JSON input. Capped,
+        # regular file only so a FIFO cannot hang the build,
+        # duplicate keys and non standard constants refused.
+        import os as _os
+        import stat as _stat
+
+        max_sidecar_bytes = 10 * 1024 * 1024
         try:
-            sidecar = json.loads(Path(sidecar_path).read_text(encoding="utf-8"))
-        except (OSError, ValueError) as error:
+            fd = _os.open(
+                Path(sidecar_path),
+                _os.O_RDONLY | getattr(_os, "O_NONBLOCK", 0))
+        except OSError as error:
+            raise ManifestBuildError(
+                "evidence sidecar could not be read as JSON") from error
+        try:
+            with _os.fdopen(fd, "rb") as handle:
+                if not _stat.S_ISREG(_os.fstat(handle.fileno()).st_mode):
+                    raise ManifestBuildError(
+                        "evidence sidecar is not a regular file")
+                raw_sidecar = handle.read(max_sidecar_bytes + 1)
+        except ManifestBuildError:
+            raise
+        except OSError as error:
+            raise ManifestBuildError(
+                "evidence sidecar is not a regular file") from error
+        if len(raw_sidecar) > max_sidecar_bytes:
+            raise ManifestBuildError(
+                "evidence sidecar exceeds the size cap")
+        if json_element_cap_exceeded(raw_sidecar):
+            raise ManifestBuildError(
+                "evidence sidecar exceeds the element cap")
+
+        def _reject_sidecar_duplicates(pairs):
+            data = {}
+            for name, value in pairs:
+                if name in data:
+                    raise ValueError("duplicate evidence sidecar key")
+                data[name] = value
+            return data
+
+        def _reject_sidecar_constant(value):
+            raise ValueError("non standard JSON constant in evidence sidecar")
+
+        try:
+            sidecar = json.loads(
+                raw_sidecar.decode("utf-8"),
+                object_pairs_hook=_reject_sidecar_duplicates,
+                parse_constant=_reject_sidecar_constant)
+        except RecursionError as error:
+            raise ManifestBuildError(
+                "evidence sidecar JSON is nested too deeply") from error
+        except (ValueError, UnicodeDecodeError) as error:
             raise ManifestBuildError("evidence sidecar could not be read as JSON") from error
         if not isinstance(sidecar, dict):
             raise ManifestBuildError("evidence sidecar must be a JSON object")

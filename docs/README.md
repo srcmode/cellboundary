@@ -8,23 +8,27 @@ using CellBoundary does not require reading the research record first.
 - [Installation](installation.md), extras, pinned requirements, and
   building distributions. The core install has no third-party
   dependencies.
-- [Use cases](use_cases.md), synthetic free tool workflows on the
-  producer side for a CRO deliverable, a biotech platform promotion
-  gate, and a biobank or atlas handoff. Examples only, no
-  organization is claimed as a user and no commercial claim is made.
+- [The one buyer workflow](use_cases.md), the receiving side
+  audit decision for a client side scientist accepting a
+  contested CRO deliverable. Hypothetical, no invented outcome,
+  no organization claimed as a user and no customer claim made.
 - [Independent reuse audit](reuse_audit.md), the single buyable
   pilot, for a client side scientist accepting a contested CRO
   deliverable. Fixed fee of 2,500 dollars as a test ask. No
   customers, no revenue, no paid pilot, gate validity unproven.
 - [Transfer Preflight guide](transfer_preflight/guide.md), the full
   guide to comparing two saved artifacts.
-- [AnnData tutorial](tutorial_anndata.md), inspect a cohort and read
-  what each UNKNOWN is asking for.
-- [External validation](external_validation.md), the tester protocol
-  and the synthetic planted defect kit. The kit checks software
-  behaviour only. It is not biological proof.
+- [AnnData tutorial](tutorial_anndata.md), inspect a real cohort,
+  the public PBMC3k file or your own, and read what each UNKNOWN
+  is asking for.
+- [External usability protocol](external_validation.md), the
+  tester protocol built on a real PBMC3k run and own cohort runs.
+  The synthetic kit is a secondary mechanics check only. It is
+  not biological proof.
 - [PBMC3k pilot inspect report](../samples/inspect_report.md), output format only, not gate validation, what a report
-  looks like before you run anything.
+  looks like before you run anything. The sample supports explain
+  only. Its evidence manifests are not shipped beside it, so
+  verify needs a fresh inspect run with its evidence directory.
 - [Real cohort run](real_cohort_run.md), current inspect, preflight,
   explain and verify on the public PBMC3k file, truncation exposure
   UNKNOWN as an unmapped upper bound, twelve UNKNOWN gates and one passing gate, and

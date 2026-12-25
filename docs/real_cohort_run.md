@@ -57,7 +57,20 @@ echo "verify exit $?"
 ```
 
 Expected exits, in order. Inspect 11, explain 11, preflight 11,
-verify-report 0. The first lines of `inspect-out/report.md` and
+verify-report 12. Verify-report exits 12 because the report is
+unsigned. Its verdict is CONSISTENT_UNAUTHENTICATED. The evidence
+files match the digests recorded in the report, and their parsed
+values match the recorded claims. That does not authenticate the
+report itself. A forged report with forged evidence would look
+the same, which is why verify does not call this VERIFIED and
+does not exit 0. Exit 12 here is the expected result, not a
+failed run. Passing `--consistency-only` exits 0 on the same
+internal consistency while still printing
+CONSISTENT_UNAUTHENTICATED, and still does not claim the report
+is authentic. A VERIFIED verdict with exit 0 needs
+`--expected-report-sha256` with a trusted digest of the report
+file obtained out of band. The first lines of
+`inspect-out/report.md` and
 of the explain output should read like this, so you can compare
 your run against this page without reading the whole report.
 
@@ -71,7 +84,7 @@ Do these three things next:
 2. Record the cohort input scale from preprocessing provenance. Owner: you, the candidate cohort or artifact holder.
 3. Add checkpoint identity evidence from your own copy of the model. Owner: you, the candidate cohort or artifact holder.
 
-12 UNKNOWN gates are provenance gaps. They are the blocker. Supplying the named evidence is what moves this decision.
+12 UNKNOWN gates are provenance gaps. They are the blocker. Supplying the named evidence is what moves this decision. Completing the actions above will not by itself approve reuse. 5 reference side field(s), 1 third party field(s), 1 artifact producer field(s) in this queue are not fixable from your cohort file. Reference side fields on a built in contract are a maintainer limit with no date promised, and pretraining evidence may stay UNKNOWN permanently if no training record exists. PASS is not reachable from your side alone on this report. The deliverable today is the work queue and the risk record, not approval.
 ```
 
 The executive summary below it should say operation
@@ -81,6 +94,12 @@ is this same run, so your report and the sample should agree on
 the verdict and the three actions. Run identifiers, redaction
 tokens and timestamps will differ. Those are per run values, not
 verdicts.
+
+The recorded sample in `samples/` supports explain only. Its
+evidence manifests are not shipped beside it, so verify-report
+on the sample alone reports the evidence as missing. That is a
+limit of the sample bundle, not corruption. Verify needs a
+fresh inspect run with its evidence directory, as above.
 
 Operation checkpoint_to_cohort is the current name for checking
 one cohort against a checkpoint contract. The older sample used
@@ -97,14 +116,19 @@ An earlier run under the old semantics headlined FAIL on
 truncation, and an earlier version of this page said thirteen
 UNKNOWN gates. Both were wrong against the current engine. The
 counts here were rerun and match the sample report.
-Evidence integrity was VERIFIED by independent recomputation, and
-verify-report exited 0. Checkpoint compatibility stayed UNKNOWN.
+Evidence digests matched the digests recorded in the report on
+independent recomputation, and the parsed evidence values matched
+the recorded claims. The report is unsigned, so verify-report
+reported CONSISTENT_UNAUTHENTICATED and exited 12, not VERIFIED,
+because consistency inside an unsigned report does not
+authenticate it. Checkpoint compatibility stayed UNKNOWN.
 
 The report and the explain output open with an immediate
 decision section. It states that proof is missing, the three things
 to do next, and that the UNKNOWN gates are provenance gaps that
-block PASS. Each UNKNOWN also carries a waiver disposition in the explain
-output. The evidence owner named above each gate is who can
+block PASS. Each UNKNOWN also carries a waiver disposition in the verbose
+explain output and in markdown and JSON formats. The default
+text explain queue names each missing field once. The evidence owner named above each gate is who can
 supply the proof. The waiver owner is a different thing, a person
 who accepts the gap, and the default is waiver owner unassigned,
 no waiver, blocking. A waiver records acceptance until its
@@ -159,10 +183,15 @@ Expect exit 11 again. The verdict did not move. Overall stayed
 UNKNOWN, with one gate passing and twelve unknown, because the
 remaining proof is still missing and truncation exposure is
 still an unmapped upper bound. What changed is the size of the
-ask. Missing manifest completeness fields fell from 14 to 13,
-and missing label compatibility fields fell from 8 to 7.
-Supplied evidence shrinks the unknown list. It does not buy a
-PASS.
+ask. Counting candidate side fields only, missing manifest
+completeness fields fell from 15 to 14. Counting candidate side
+fields only, missing label compatibility fields fell from 8 to
+6, because the label column supplied both the label vocabulary
+and the label counts. Counting both sides, label compatibility
+missing fields fell from 9 to 7. An earlier version of this page
+mixed those counting rules and said 14 to 13 and 8 to 7. That
+was wrong. Supplied evidence shrinks the unknown list. It does
+not buy a PASS.
 
 ## What this does and does not show
 
@@ -172,7 +201,8 @@ it shows the remediation loop shrinking missing evidence on real
 metadata. It does not show that the gates predict downstream
 failure. That needs the prospective gate validity protocol with
 verdicts frozen before outcomes are measured. It does not show
-external adoption. No external tester has run the kit yet. One
+external adoption. No external tester report has been received
+yet. One
 donor with silver labels cannot carry a cross donor claim.
 
 The next evidence that would change this report is a checkpoint

@@ -57,6 +57,10 @@ def legacy(reference, candidate):
 
 
 def provenance(ref, path):
+    # A record with no kind, subject or claims cannot verify.
+    # The claims repeat the measured values in the evidence file,
+    # so content parsing can cross check them.
+    pretraining = ref == PRETRAINING_EVIDENCE_REF
     return make_provenance_record(
         ref,
         path=path,
@@ -66,6 +70,20 @@ def provenance(ref, path):
         software_version="1.0",
         dataset_id="fixture",
         checkpoint_id="fixture-model",
+        evidence_id=ref,
+        kind="pretraining_overlap" if pretraining else "gate_evidence",
+        subject_id="fixture",
+        claims=({"accession_ids": ["FIXTURE-ACC-1"],
+                 "overlap_level": "none",
+                 "checkpoint_sha256": "a" * 64}
+                if pretraining else
+                {"vocabulary_size": 100, "donor_count": 10,
+                 "cell_count": 1000, "label_set": ["A", "B"],
+                 "accession_ids": ["FIXTURE-ACC-1"],
+                 "checkpoint_sha256": "a" * 64}),
+        field_sources=(
+            {"pretraining_overlap.accessions_checked": ref}
+            if pretraining else {"genes.ids": ref}),
     )
 
 
