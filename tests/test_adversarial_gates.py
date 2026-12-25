@@ -30,12 +30,23 @@ from cellboundary.transfer_preflight import (
     validate_report,
 )
 
-EVIDENCE_TEXT = "fixture evidence bytes for pretraining overlap\n"
+EVIDENCE_TEXT = json.dumps({
+    "kind": "pretraining_overlap", "subject_id": "fixture",
+    "measured": {"accession_ids": ["FIXTURE-ACC-1"],
+                 "overlap_level": "none",
+                 "checkpoint_sha256": "a" * 64},
+}, indent=2, sort_keys=True) + "\n"
 EVIDENCE_SHA = hashlib.sha256(EVIDENCE_TEXT.encode()).hexdigest()
-GATE_EVIDENCE_REF = "fixture-gate-evidence.txt"
-GATE_EVIDENCE_TEXT = "gate evidence\n"
+GATE_EVIDENCE_REF = "fixture-gate-evidence.json"
+GATE_EVIDENCE_TEXT = json.dumps({
+    "kind": "gate_evidence", "subject_id": "fixture",
+    "measured": {"vocabulary_size": 100, "donor_count": 10,
+                 "cell_count": 1000, "label_set": ["A", "B"],
+                 "accession_ids": ["FIXTURE-ACC-1"],
+                 "checkpoint_sha256": "a" * 64},
+}, indent=2, sort_keys=True) + "\n"
 GATE_EVIDENCE_SHA = hashlib.sha256(GATE_EVIDENCE_TEXT.encode()).hexdigest()
-PRETRAINING_EVIDENCE_REF = "pretraining-evidence.txt"
+PRETRAINING_EVIDENCE_REF = "pretraining-evidence.json"
 
 
 def provenance_record(ref, sha256):
@@ -51,6 +62,19 @@ def provenance_record(ref, sha256):
         "dataset_id": "fixture",
         "checkpoint_id": "fixture-model",
         "digest_origin": "supplied_by_source",
+        "evidence_id": ref,
+        "kind": ("pretraining_overlap"
+                 if ref == PRETRAINING_EVIDENCE_REF else "gate_evidence"),
+        "subject_id": "fixture",
+        "claims": ({"accession_ids": ["FIXTURE-ACC-1"],
+                    "overlap_level": "none",
+                    "checkpoint_sha256": "a" * 64}
+                   if ref == PRETRAINING_EVIDENCE_REF else
+                   {"vocabulary_size": 100, "donor_count": 10,
+                    "cell_count": 1000, "label_set": ["A", "B"],
+                    "accession_ids": ["FIXTURE-ACC-1"],
+                    "checkpoint_sha256": "a" * 64}),
+        "field_sources": {"genes.ids": GATE_EVIDENCE_REF},
     }
 
 
@@ -68,6 +92,9 @@ def complete_manifest():
     write_evidence_files to create them. Without those files, or with
     the provenance records removed, overall PASS is blocked.
     """
+    # Realistic denominators. A 12 cell fixture cannot certify the
+    # recorded rates, so the PASS fixture carries 1000 cells, 100
+    # genes and recorded numerators and denominators throughout.
     return {
         "schema_version": "1.1",
         "artifact_id": "fixture-a",
@@ -77,11 +104,13 @@ def complete_manifest():
                     "accession": "FIXTURE-ACC-1", "taxon_id": "NCBITaxon:9606",
                     "genome_build": "GRCh38", "median_genes_per_cell": 2000},
         "cells": {
-            "ids": [f"c{i}" for i in range(1, 13)],
-            "donor_ids": [f"d{i // 2 + 1}" for i in range(12)],
+            "ids": [f"c{i}" for i in range(1, 1001)],
+            "donor_ids": [f"d{i // 100 + 1}" for i in range(1000)],
             "partitions": {
-                "train": {"cell_ids": [f"c{i}" for i in range(1, 7)], "donor_ids": ["d1", "d2", "d3"]},
-                "test": {"cell_ids": [f"c{i}" for i in range(7, 13)], "donor_ids": ["d4", "d5", "d6"]},
+                "train": {"cell_ids": [f"c{i}" for i in range(1, 501)],
+                          "donor_ids": [f"d{i}" for i in range(1, 6)]},
+                "test": {"cell_ids": [f"c{i}" for i in range(501, 1001)],
+                         "donor_ids": [f"d{i}" for i in range(6, 11)]},
             },
             "fit_scope": {name: "train_only" for name in (
                 "preprocessing", "feature_selection", "integration",
@@ -90,13 +119,20 @@ def complete_manifest():
             "donor_identity_namespace": "fixture-donor-namespace",
         },
         "genes": {"namespace": "ensembl", "vocabulary_version": "fixture-v1",
-                  "ids": ["ENSG1", "ENSG2"], "unresolved_mappings": [],
+                  "ids": [f"ENSG{i}" for i in range(1, 101)],
+                  "unresolved_mappings": [],
                   "panel_provenance": "fixture panel record",
                   "panel_selection_scope": "frozen_external",
-                  "marker_coverage_fraction": 1.0,
-                  "expressed_coverage_fraction": 1.0,
+                  "marker_coverage_fraction": 0.95,
+                  "marker_coverage_numerator": 95,
+                  "marker_coverage_denominator": 100,
+                  "expressed_coverage_fraction": 0.95,
+                  "expressed_coverage_numerator": 950,
+                  "expressed_coverage_denominator": 1000,
                   "min_candidate_coverage_fraction": 0.9,
-                  "min_reference_coverage_fraction": 0.5,
+                  "min_reference_coverage_fraction": 0.8,
+                  "min_marker_coverage_fraction": 0.8,
+                  "min_expressed_coverage_fraction": 0.8,
                   "unmatched_policy": "drop unmatched genes and record count"},
         "labels": {
             "vocabulary": ["A", "B"],
@@ -106,10 +142,16 @@ def complete_manifest():
             "unlisted": [],
             "ontology_ids": {"A": "CL:0000001", "B": "CL:0000002"},
             "annotation_provenance": "fixture marker gating record",
-            "counts": {"A": 6, "B": 6},
-            "rejection": {"supported": True, "method": "fixture threshold",
+            "counts": {"A": 500, "B": 500},
+            "rejection": {"supported": True, "method": "threshold",
                           "threshold": 0.5, "coverage_fraction": 0.95,
-                          "accepted_error_rate": 0.01,
+                          "coverage_numerator": 950,
+                          "coverage_denominator": 1000,
+                          "accepted_error_rate": 9 / 950,
+                          "accepted_error_numerator": 9,
+                          "accepted_error_denominator": 950,
+                          "accepted_error_counts_by_label": {"A": 5, "B": 4},
+                          "accepted_counts_by_label": {"A": 475, "B": 475},
                           "prespecified_max_error_rate": 0.05,
                           "prespecified_min_coverage_fraction": 0.9},
         },
@@ -121,35 +163,44 @@ def complete_manifest():
             "checkpoint_sha256": "a" * 64, "training_vocabulary": "fixture-v1",
             "input_dimension": 2, "label_vocabulary": ["A", "B"],
         },
-        "truncation": {"sequence_limit": 10, "rule": "top expressed genes by rank",
-                       "truncated_cells": 0, "total_cells": 12,
-                       "label_flip_cells": 0,
+        "truncation": {"sequence_limit": 2048,
+                       "rule": "top expressed genes by rank",
+                       "truncated_cells": 0, "total_cells": 1000,
+                       "label_flip_cells": 0, "excess_genes_median": 0,
                        "measurement_basis": "measured_after_vocabulary_mapping",
                        "prespecified_max_truncated_fraction": 0.05,
                        "prespecified_max_label_flip_fraction": 0.01,
                        "count_mass_lost_fraction": 0.0,
-                       "marker_genes_lost_fraction": 0.0},
+                       "count_mass_lost_numerator": 0,
+                       "count_mass_lost_denominator": 2000000,
+                       "prespecified_max_count_mass_lost_fraction": 0.05,
+                       "marker_genes_lost_fraction": 0.0,
+                       "marker_genes_lost_numerator": 0,
+                       "marker_genes_lost_denominator": 100,
+                       "prespecified_max_marker_genes_lost_fraction": 0.05},
         "pretraining_overlap": {
             "status": "evidence_no_overlap",
             "corpus_name": "fixture corpus", "corpus_version": "1",
             "accessions_checked": ["FIXTURE-ACC-1"],
             "cutoff_date": "2020-01-01", "checked_by": "fixture checker",
             "method": "accession list comparison", "overlap_level": "none",
-            "evidence_refs": [{"ref": "pretraining-evidence.txt",
+            "evidence_refs": [{"ref": PRETRAINING_EVIDENCE_REF,
                                "sha256": EVIDENCE_SHA}],
         },
-        "batch": {"batch_by_group": {"b1": {"g1": 3, "g2": 3},
-                                     "b2": {"g1": 3, "g2": 3}},
-                  "batch_by_label": {"b1": {"A": 3, "B": 3},
-                                     "b2": {"A": 3, "B": 3}},
-                  "batch_by_donor": {"b1": {"d1": 2, "d2": 2, "d3": 2},
-                                     "b2": {"d4": 2, "d5": 2, "d6": 2}},
-                  "batch_field": "batch", "group_field": "group", "claim_scope": "cross_batch"},
+        "batch": {"batch_by_group": {"b1": {"g1": 250, "g2": 250},
+                                     "b2": {"g1": 250, "g2": 250}},
+                  "batch_by_label": {"b1": {"A": 250, "B": 250},
+                                     "b2": {"A": 250, "B": 250}},
+                  "batch_by_donor": {
+                      "b1": {f"d{i}": 100 for i in range(1, 6)},
+                      "b2": {f"d{i}": 100 for i in range(6, 11)}},
+                  "batch_field": "batch", "group_field": "group",
+                  "claim_scope": "cross_batch"},
         "stability": {"exact_equal": True, "maximum_absolute_difference": 0.0,
                       "label_flip_cells": 0, "replicates": 2,
                       "perturbation": "cell_order_permutation",
                       "prespecified_max_flip_rate": 0.01},
-        "artifact": {"kind": "embedding", "shape": [12, 2]},
+        "artifact": {"kind": "embedding", "shape": [1000, 2]},
         "provenance": {"source_refs": ["fixture-source"]},
         "evidence_refs": [GATE_EVIDENCE_REF],
         "gate_evidence": {name: [GATE_EVIDENCE_REF] for name in GATE_NAMES},
@@ -338,7 +389,7 @@ class AdversarialGateTests(unittest.TestCase):
 
     def test_cell_duplicate_ids_fail(self):
         def mutate(r, c):
-            c["cells"]["ids"] = ["c1", "c1"] + [f"c{i}" for i in range(3, 13)]
+            c["cells"]["ids"] = ["c1", "c1"] + [f"c{i}" for i in range(3, 1001)]
         report = self.pair(mutate)
         self.assert_scenario(report, "cell_identity", "FAIL",
                              also_nonpass=("donor_leakage",),
@@ -346,7 +397,7 @@ class AdversarialGateTests(unittest.TestCase):
 
     def test_cell_reorder_only_fails_identity_not_donor(self):
         def mutate(r, c):
-            ids = [f"c{i}" for i in range(1, 13)]
+            ids = [f"c{i}" for i in range(1, 1001)]
             ids[0], ids[1] = ids[1], ids[0]
             c["cells"]["ids"] = ids
         report = self.pair(mutate)
@@ -355,13 +406,16 @@ class AdversarialGateTests(unittest.TestCase):
 
     def test_cell_donor_remapping_fails(self):
         def mutate(r, c):
-            c["cells"]["donor_ids"] = [f"x{i // 2 + 1}" for i in range(12)]
+            c["cells"]["donor_ids"] = [f"x{i // 100 + 1}" for i in range(1000)]
             c["cells"]["partitions"] = {
-                "train": {"cell_ids": [f"c{i}" for i in range(1, 7)],
-                          "donor_ids": ["x1", "x2", "x3"]},
-                "test": {"cell_ids": [f"c{i}" for i in range(7, 13)],
-                         "donor_ids": ["x4", "x5", "x6"]},
+                "train": {"cell_ids": [f"c{i}" for i in range(1, 501)],
+                          "donor_ids": [f"x{i}" for i in range(1, 6)]},
+                "test": {"cell_ids": [f"c{i}" for i in range(501, 1001)],
+                         "donor_ids": [f"x{i}" for i in range(6, 11)]},
             }
+            c["batch"]["batch_by_donor"] = {
+                "b1": {f"x{i}": 100 for i in range(1, 6)},
+                "b2": {f"x{i}": 100 for i in range(6, 11)}}
         report = self.pair(mutate)
         self.assert_scenario(report, "cell_identity", "FAIL")
 
@@ -374,10 +428,10 @@ class AdversarialGateTests(unittest.TestCase):
 
     def test_cell_set_difference_fails(self):
         def mutate(r, c):
-            c["cells"]["ids"] = [f"c{i}" for i in range(1, 12)] + ["c99"]
+            c["cells"]["ids"] = [f"c{i}" for i in range(1, 1000)] + ["c9999"]
             c["cells"]["partitions"]["test"] = {
-                "cell_ids": [f"c{i}" for i in range(7, 12)] + ["c99"],
-                "donor_ids": ["d4", "d5", "d6"]}
+                "cell_ids": [f"c{i}" for i in range(501, 1000)] + ["c9999"],
+                "donor_ids": [f"d{i}" for i in range(6, 11)]}
         report = self.pair(mutate)
         self.assert_scenario(report, "cell_identity", "FAIL",
                              also_nonpass=("donor_leakage",))
@@ -509,7 +563,8 @@ class AdversarialGateTests(unittest.TestCase):
 
     def test_truncation_burden_and_flips_fail(self):
         report = self.pair(lambda r, c: c["truncation"].update(
-            truncated_cells=1))
+            truncated_cells=100, excess_genes_median=10,
+            truncated_counts_by_label={"A": 50, "B": 50}))
         self.assert_scenario(report, "truncation", "FAIL",
                              action_substring="Report truncation burden")
         report = self.pair(lambda r, c: c["truncation"].update(
@@ -524,8 +579,8 @@ class AdversarialGateTests(unittest.TestCase):
     def test_truncation_conflicting_totals_rejected(self):
         for mutate in (
                 lambda c: c["truncation"].update(total_cells=99),
-                lambda c: c["truncation"].update(truncated_cells=99),
-                lambda c: c["truncation"].update(label_flip_cells=99),
+                lambda c: c["truncation"].update(truncated_cells=1001),
+                lambda c: c["truncation"].update(label_flip_cells=1001),
                 lambda c: c["truncation"].update(sequence_limit=0),
         ):
             reference, candidate = complete_manifest(), complete_manifest()
@@ -553,9 +608,13 @@ class AdversarialGateTests(unittest.TestCase):
             lambda c: c["labels"].update(
                 definitions={"A": "fixture A", "C": "fixture C"}),
         ]
-        for mutate in cases:
+        for index, mutate in enumerate(cases):
             report = self.pair(lambda r, c, m=mutate: m(c))
-            self.assert_scenario(report, "label_compatibility", "FAIL")
+            # The duplicate vocabulary case also breaks the rejection
+            # breakdown, whose keys must be vocabulary labels.
+            also = ("label_rejection",) if index == 2 else ()
+            self.assert_scenario(report, "label_compatibility", "FAIL",
+                                 also_nonpass=also)
         # An excluded label caps at UNKNOWN with or without a stated
         # scope. The bound does not travel into a PASS disposition.
         report = self.pair(lambda r, c: c["labels"].update(
@@ -593,14 +652,18 @@ class AdversarialGateTests(unittest.TestCase):
 
     def test_donor_overlap_within_artifact_fails(self):
         def mutate(r, c):
-            c["cells"]["donor_ids"] = (["d1"] * 7
-                                       + [f"d{i // 2 + 4}" for i in range(5)])
+            c["cells"]["donor_ids"] = ["d1"] * 501 + [
+                f"d{i // 100 + 6}" for i in range(1, 500)]
             c["cells"]["partitions"] = {
-                "train": {"cell_ids": [f"c{i}" for i in range(1, 7)],
+                "train": {"cell_ids": [f"c{i}" for i in range(1, 501)],
                           "donor_ids": ["d1"]},
-                "test": {"cell_ids": [f"c{i}" for i in range(7, 13)],
-                         "donor_ids": ["d1", "d4", "d5", "d6"]},
+                "test": {"cell_ids": [f"c{i}" for i in range(501, 1001)],
+                         "donor_ids": ["d1", "d6", "d7", "d8", "d9", "d10"]},
             }
+            c["batch"]["batch_by_donor"] = {
+                "b1": {"d1": 500},
+                "b2": {"d1": 1, "d6": 99, "d7": 100, "d8": 100,
+                       "d9": 100, "d10": 100}}
         report = self.pair(mutate)
         self.assert_scenario(report, "donor_leakage", "FAIL",
                              also_nonpass=("cell_identity",),
@@ -621,8 +684,8 @@ class AdversarialGateTests(unittest.TestCase):
         def empty_test(r, c):
             for manifest in (r, c):
                 manifest["cells"]["partitions"] = {
-                    "train": {"cell_ids": [f"c{i}" for i in range(1, 13)],
-                              "donor_ids": [f"d{i}" for i in range(1, 7)]},
+                    "train": {"cell_ids": [f"c{i}" for i in range(1, 1001)],
+                              "donor_ids": [f"d{i}" for i in range(1, 11)]},
                     "test": {"cell_ids": [], "donor_ids": []},
                 }
         self.assert_scenario(self.pair(empty_test), "donor_leakage",
@@ -651,7 +714,7 @@ class AdversarialGateTests(unittest.TestCase):
     def test_pretraining_confirmed_fails_unknown_states_unknown(self):
         report = self.pair(lambda r, c: c.update(pretraining_overlap={
             "status": "confirmed_overlap",
-            "evidence_refs": [{"ref": "pretraining-evidence.txt",
+            "evidence_refs": [{"ref": PRETRAINING_EVIDENCE_REF,
                                "sha256": EVIDENCE_SHA}]}))
         self.assert_scenario(report, "pretraining_overlap", "FAIL",
                              action_substring="clean unseen")
@@ -675,7 +738,7 @@ class AdversarialGateTests(unittest.TestCase):
 
     def test_pretraining_modified_evidence_fails(self):
         # Evidence bytes change after the digest was recorded.
-        (self.base / "pretraining-evidence.txt").write_text("tampered\n")
+        (self.base / "pretraining-evidence.json").write_text("tampered\n")
         report = self.pair()
         self.assert_scenario(report, "pretraining_overlap", "FAIL",
                              action_substring="clean unseen")
@@ -723,7 +786,10 @@ class AdversarialGateTests(unittest.TestCase):
                              missing_substring="candidate.batch")
         def one_batch(r, c):
             for manifest in (r, c):
-                manifest["batch"]["batch_by_group"] = {"b1": {"g1": 6, "g2": 6}}
+                manifest["batch"]["batch_by_group"] = {"b1": {"g1": 500, "g2": 500}}
+                manifest["batch"]["batch_by_label"] = {"b1": {"A": 500, "B": 500}}
+                manifest["batch"]["batch_by_donor"] = {
+                    "b1": {f"d{i}": 100 for i in range(1, 11)}}
         self.assert_scenario(self.pair(one_batch), "batch_confounders",
                              "UNKNOWN")
 
@@ -732,9 +798,17 @@ class AdversarialGateTests(unittest.TestCase):
             lambda c: c["batch"].update(batch_field="other_batch"),
             lambda c: c["batch"].update(group_field="other_group"),
             lambda c: c["batch"].update(batch_by_group={
-                "b1": {"h1": 3, "h2": 3}, "b2": {"h1": 3, "h2": 3}}),
-            lambda c: c["batch"].update(batch_by_group={
-                "x1": {"g1": 3, "g2": 3}, "x2": {"g1": 3, "g2": 3}}),
+                "b1": {"h1": 250, "h2": 250}, "b2": {"h1": 250, "h2": 250}}),
+            lambda c: c["batch"].update(
+                batch_by_group={
+                    "x1": {"g1": 250, "g2": 250},
+                    "x2": {"g1": 250, "g2": 250}},
+                batch_by_label={
+                    "x1": {"A": 250, "B": 250},
+                    "x2": {"A": 250, "B": 250}},
+                batch_by_donor={
+                    "x1": {f"d{i}": 100 for i in range(1, 6)},
+                    "x2": {f"d{i}": 100 for i in range(6, 11)}}),
         ]
         for mutate in cases:
             report = self.pair(lambda r, c, m=mutate: m(c))
@@ -814,7 +888,7 @@ class AdversarialGateTests(unittest.TestCase):
     # Gate 13 artifact compatibility and dimensions
 
     def test_artifact_shape_and_kind_by_operation(self):
-        report = self.pair(lambda r, c: c["artifact"].update(shape=[12, 3]))
+        report = self.pair(lambda r, c: c["artifact"].update(shape=[1000, 3]))
         self.assert_scenario(report, "artifact_compatibility", "FAIL")
         report = self.pair(lambda r, c: c["artifact"].update(
             kind="probabilities"))
@@ -830,14 +904,14 @@ class AdversarialGateTests(unittest.TestCase):
 
     def test_artifact_probability_reuse_requires_probabilities(self):
         def mutate(r, c):
-            r["artifact"] = {"kind": "probabilities", "shape": [12, 2]}
+            r["artifact"] = {"kind": "probabilities", "shape": [1000, 2]}
         report = self.pair(mutate, operation="saved_probability_reuse")
         self.assert_scenario(report, "artifact_compatibility", "FAIL")
 
     def test_artifact_probability_width_conflicts_label_vocabulary(self):
         reference, candidate = complete_manifest(), complete_manifest()
         for manifest in (reference, candidate):
-            manifest["artifact"] = {"kind": "probabilities", "shape": [12, 99]}
+            manifest["artifact"] = {"kind": "probabilities", "shape": [1000, 99]}
         with self.assertRaises(ValueError):
             run_preflight(reference, candidate,
                           operation="saved_probability_reuse",
@@ -1049,18 +1123,26 @@ class EvidenceIntegrityModuleTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name) / "evidence"
         self.base.mkdir()
-        (self.base / "a.txt").write_text("hello evidence\n")
+        (self.base / "a.json").write_text(json.dumps({
+            "kind": "gate_evidence", "subject_id": "fixture",
+            "measured": {"vocabulary_size": 2}}) + "\n")
         try:
             from cellboundary import evidence_integrity
         except ImportError as error:
             self.fail(f"evidence_integrity module is absent. {error}")
         self.mod = evidence_integrity
 
-    def record(self, ref="a.txt", data=b"hello evidence\n", **overrides):
+    def record(self, ref="a.json", data=None, **overrides):
+        if data is None:
+            data = (json.dumps({
+                "kind": "gate_evidence", "subject_id": "fixture",
+                "measured": {"vocabulary_size": 2}}) + "\n").encode()
         values = dict(created_at="2026-01-01T00:00:00Z",
                       source_identity="fixture source",
                       software_name="fixture", software_version="1",
-                      dataset_id="fixture", checkpoint_id="fixture-ckpt")
+                      dataset_id="fixture", checkpoint_id="fixture-ckpt",
+                      kind="gate_evidence", subject_id="fixture",
+                      claims={"vocabulary_size": 2})
         values.update(overrides)
         return self.mod.make_provenance_record(ref, data=data, **values)
 
@@ -1083,14 +1165,14 @@ class EvidenceIntegrityModuleTests(unittest.TestCase):
         result = self.assess([self.record()], base=None)
         self.assertEqual(result["status"], "UNVERIFIED")
         self.assertFalse(result["independently_verified"])
-        result = self.assess(refs=["a.txt"])
+        result = self.assess(refs=["a.json"])
         self.assertEqual(result["status"], "UNVERIFIED")
         self.assertIn("EVIDENCE_REF_WITHOUT_PROVENANCE",
                       result["reason_codes"])
         self.assertTrue(result["corrective_actions"])
 
     def test_modified_missing_and_conflicting_evidence(self):
-        (self.base / "a.txt").write_text("tampered\n")
+        (self.base / "a.json").write_text("tampered\n")
         result = self.assess([self.record()])
         self.assertEqual(result["status"], "INVALID")
         self.assertTrue(any("DIGEST_MISMATCH" in code
@@ -1103,7 +1185,7 @@ class EvidenceIntegrityModuleTests(unittest.TestCase):
 
     def test_path_escape_and_symlink_escape_invalid(self):
         outside = Path(self.tmp.name) / "outside.txt"
-        outside.write_text("hello evidence\n")
+        outside.write_text((self.base / "a.json").read_text())
         link = self.base / "link.txt"
         try:
             link.symlink_to(outside)
@@ -1138,17 +1220,17 @@ class EvidenceIntegrityModuleTests(unittest.TestCase):
         # A legacy report with bare gate references can never verify.
         legacy = {"run_id": "a" * 64, "schema_version": "1.2",
                   "gates": [{"gate": "stability",
-                             "evidence_refs": ["a.txt"]}]}
+                             "evidence_refs": ["a.json"]}]}
         result = self.mod.verify_report_evidence(legacy, self.base)
         self.assertNotEqual(result["status"], "VERIFIED")
         # A report carrying provenance detects bytes changed afterwards.
         report = {"run_id": "b" * 64, "schema_version": "1.2",
                   "evidence_integrity": {"items": [
-                      {"ref": "a.txt", "provenance": self.record()}]}}
+                      {"ref": "a.json", "provenance": self.record()}]}}
         self.assertEqual(
             self.mod.verify_report_evidence(report, self.base)["status"],
             "VERIFIED")
-        (self.base / "a.txt").write_text("changed after report\n")
+        (self.base / "a.json").write_text("changed after report\n")
         self.assertEqual(
             self.mod.verify_report_evidence(report, self.base)["status"],
             "INVALID")

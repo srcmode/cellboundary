@@ -59,6 +59,12 @@ Reproducibility status PARTIALLY_REPRODUCIBLE.
 Framework cellboundary.transfer\_preflight version 1.3. Generated at 2026-12-25T05:05:41.971225Z.
 Reason codes ARCHITECTURE_UNVERIFIED, ARTIFACT_COMPATIBILITY_PASS, BATCH_CONFOUNDERS_UNKNOWN, CELL_IDENTITY_UNKNOWN, CHECKPOINT_CONFIG_UNAVAILABLE, CHECKPOINT_IDENTITY_UNESTABLISHED, CHECKPOINT_UNKNOWN, CHECKPOINT_VERSION_UNESTABLISHED, CRITICAL_INFORMATION_MISSING, DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES, DONOR_LEAKAGE_UNKNOWN, DUPLICATE_CHECK_INCOMPLETE, EMBEDDING_DIMENSION_UNESTABLISHED, GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION, GENE_VOCABULARY_UNKNOWN, INPUT_SCALE_UNKNOWN, LABEL_COMPATIBILITY_UNKNOWN, LABEL_REJECTION_UNKNOWN, MANIFEST_COMPLETENESS_UNKNOWN, OVERALL_UNKNOWN, PREPROCESSING_CONTRACT_UNESTABLISHED, PRETRAINING_OVERLAP_UNKNOWN, STABILITY_UNKNOWN, TRUNCATION_UNKNOWN, VOCABULARY_LIST_UNAVAILABLE, VOCABULARY_OVERLAP_UNESTABLISHED, VOCABULARY_VERSION_UNESTABLISHED.
 
+## Scope of PASS, VERIFIED, and COMPATIBLE
+
+- PASS covers the recorded fields only. It is not biological safety, it does not prove the gates predict transfer failure, and gate validity is unproven.
+- VERIFIED means the evidence files present locally match the recorded hashes and their parsed measured values match the recorded claims. The report itself is unsigned unless a trusted digest supplied out of band matches it.
+- COMPATIBLE covers recorded metadata only. It is not proof that the checkpoint and cohort are biologically compatible.
+
 ## Inputs inspected
 
 Reference artifact scgpt-blood-contract.
@@ -294,6 +300,8 @@ Missing critical information candidate.batch.batch\_by\_donor, candidate.batch.b
 - Warning Checkpoint compatibility is UNKNOWN.
 
 ## How to resolve UNKNOWN
+
+PASS covers the recorded fields only. It is not biological safety, it does not prove the gates predict transfer failure, and gate validity is unproven. VERIFIED means the evidence files present locally match the recorded hashes and their parsed measured values match the recorded claims. The report itself is unsigned unless a trusted digest supplied out of band matches it. COMPATIBLE covers recorded metadata only. It is not proof that the checkpoint and cohort are biologically compatible.
 
 Overall disposition UNKNOWN. UNKNOWN means the proof is not there. It is not a soft pass, and it blocks PASS until the named evidence is supplied from source records. Nothing below is inferred or auto-filled. UNKNOWN is the work queue. It tells you exactly what evidence must be supplied before the artifact can be approved for reuse.
 

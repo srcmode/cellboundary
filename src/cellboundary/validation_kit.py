@@ -8,9 +8,12 @@ Run this locally. It never uploads anything and makes no network call.
 
 Part 1 runs planted-defect scenarios: synthetic manifest pairs with a
 known expected outcome (clean PASS, one defect per scenario, missing
-evidence, tampered evidence). If the tool disagrees with the expected
-outcome on your machine, that is a defect signal worth reporting
-exactly as recorded.
+evidence, tampered evidence). The clean pair is an invented 1000 cell
+fixture, sized so the recorded rates have denominators that can
+certify them on mechanics. A PASS there is synthetic mechanics only, recorded fields
+only, not biological safety and not evidence about any real cohort.
+If the tool disagrees with the expected outcome on your machine, that
+is a defect signal worth reporting exactly as recorded.
 
 Part 2 is optional. With --cohort it runs `cellboundary inspect
 --redacted` on your own h5ad file and records only the exit code, the
@@ -51,18 +54,44 @@ import time
 from pathlib import Path
 
 from ._safe_output import check_output_paths, ensure_output_dir, safe_write_text
+from .evidence_integrity import COMPATIBLE_SCOPE, PASS_SCOPE, VERIFIED_SCOPE
 from .transfer_preflight import GATE_NAMES, run_preflight, validate_report
 
 KIT_VERSION = "1.1"
 
-EVIDENCE_TEXT = "external validation kit fixture evidence\n"
-GATE_EVIDENCE_REF = "kit-gate-evidence.txt"
+# Structured evidence records. The measured values match the
+# invented fixture manifest, so content parsing and cross checks
+# pass on mechanics. That still says nothing biological.
+EVIDENCE_TEXT = json.dumps({
+    "kind": "gate_evidence",
+    "subject_id": "kit-fixture",
+    "measured": {
+        "vocabulary_size": 100,
+        "donor_count": 10,
+        "cell_count": 1000,
+        "label_set": ["A", "B"],
+        "accession_ids": ["FIXTURE-ACC-1"],
+        "checkpoint_sha256": "a" * 64,
+    },
+}, indent=2, sort_keys=True) + "\n"
+PRETRAINING_EVIDENCE_TEXT = json.dumps({
+    "kind": "pretraining_overlap",
+    "subject_id": "kit-fixture",
+    "measured": {
+        "accession_ids": ["FIXTURE-ACC-1"],
+        "overlap_level": "none",
+        "checkpoint_sha256": "a" * 64,
+    },
+}, indent=2, sort_keys=True) + "\n"
+GATE_EVIDENCE_REF = "kit-gate-evidence.json"
 GATE_EVIDENCE_SHA = hashlib.sha256(EVIDENCE_TEXT.encode()).hexdigest()
-PRETRAINING_EVIDENCE_REF = "kit-pretraining-evidence.txt"
-PRETRAINING_EVIDENCE_SHA = GATE_EVIDENCE_SHA
+PRETRAINING_EVIDENCE_REF = "kit-pretraining-evidence.json"
+PRETRAINING_EVIDENCE_SHA = hashlib.sha256(
+    PRETRAINING_EVIDENCE_TEXT.encode()).hexdigest()
 
 
-def _provenance(ref: str, sha256: str) -> dict:
+def _provenance(ref: str, sha256: str, kind: str,
+                claims: dict) -> dict:
     return {
         "schema_version": "1.0",
         "ref": ref,
@@ -74,14 +103,24 @@ def _provenance(ref: str, sha256: str) -> dict:
         "dataset_id": "kit-fixture",
         "checkpoint_id": "kit-fixture-model",
         "digest_origin": "supplied_by_source",
+        "evidence_id": ref,
+        "kind": kind,
+        "subject_id": "kit-fixture",
+        "claims": claims,
+        "field_sources": {"genes.ids": GATE_EVIDENCE_REF,
+                          "pretraining_overlap.accessions_checked":
+                          PRETRAINING_EVIDENCE_REF},
     }
 
 
 def complete_manifest() -> dict:
-    """A synthetic schema 1.1 manifest pair member that can earn PASS.
+    """Invented 1000 cell synthetic manifest that can earn PASS.
 
-    PASS still requires the evidence files written by write_evidence
-    to exist unchanged under the evidence base.
+    Realistic denominators, so the recorded rates can be certified
+    on mechanics. It is still invented. PASS here is synthetic
+    mechanics only, recorded fields only, not biological evidence.
+    PASS also requires the evidence files to exist unchanged under
+    the evidence base.
     """
     return {
         "schema_version": "1.1",
@@ -94,11 +133,13 @@ def complete_manifest() -> dict:
                     "taxon_id": "NCBITaxon:9606", "genome_build": "GRCh38",
                     "median_genes_per_cell": 2000},
         "cells": {
-            "ids": [f"c{i}" for i in range(1, 13)],
-            "donor_ids": [f"d{i // 2 + 1}" for i in range(12)],
+            "ids": [f"c{i}" for i in range(1, 1001)],
+            "donor_ids": [f"d{i // 100 + 1}" for i in range(1000)],
             "partitions": {
-                "train": {"cell_ids": [f"c{i}" for i in range(1, 7)], "donor_ids": ["d1", "d2", "d3"]},
-                "test": {"cell_ids": [f"c{i}" for i in range(7, 13)], "donor_ids": ["d4", "d5", "d6"]},
+                "train": {"cell_ids": [f"c{i}" for i in range(1, 501)],
+                          "donor_ids": [f"d{i}" for i in range(1, 6)]},
+                "test": {"cell_ids": [f"c{i}" for i in range(501, 1001)],
+                         "donor_ids": [f"d{i}" for i in range(6, 11)]},
             },
             "fit_scope": {name: "train_only" for name in (
                 "preprocessing", "feature_selection", "integration",
@@ -107,13 +148,20 @@ def complete_manifest() -> dict:
             "donor_identity_namespace": "fixture-donor-namespace",
         },
         "genes": {"namespace": "ensembl", "vocabulary_version": "kit-v1",
-                  "ids": ["ENSG1", "ENSG2"], "unresolved_mappings": [],
+                  "ids": [f"ENSG{i}" for i in range(1, 101)],
+                  "unresolved_mappings": [],
                   "panel_provenance": "fixture panel record",
                   "panel_selection_scope": "frozen_external",
-                  "marker_coverage_fraction": 1.0,
-                  "expressed_coverage_fraction": 1.0,
+                  "marker_coverage_fraction": 0.95,
+                  "marker_coverage_numerator": 95,
+                  "marker_coverage_denominator": 100,
+                  "expressed_coverage_fraction": 0.95,
+                  "expressed_coverage_numerator": 950,
+                  "expressed_coverage_denominator": 1000,
                   "min_candidate_coverage_fraction": 0.9,
-                  "min_reference_coverage_fraction": 0.5,
+                  "min_reference_coverage_fraction": 0.8,
+                  "min_marker_coverage_fraction": 0.8,
+                  "min_expressed_coverage_fraction": 0.8,
                   "unmatched_policy": "drop unmatched genes and record count"},
         "labels": {
             "vocabulary": ["A", "B"],
@@ -123,10 +171,16 @@ def complete_manifest() -> dict:
             "unlisted": [],
             "ontology_ids": {"A": "CL:0000001", "B": "CL:0000002"},
             "annotation_provenance": "fixture marker gating record",
-            "counts": {"A": 6, "B": 6},
-            "rejection": {"supported": True, "method": "fixture threshold",
+            "counts": {"A": 500, "B": 500},
+            "rejection": {"supported": True, "method": "threshold",
                           "threshold": 0.5, "coverage_fraction": 0.95,
-                          "accepted_error_rate": 0.01,
+                          "coverage_numerator": 950,
+                          "coverage_denominator": 1000,
+                          "accepted_error_rate": 9 / 950,
+                          "accepted_error_numerator": 9,
+                          "accepted_error_denominator": 950,
+                          "accepted_error_counts_by_label": {"A": 5, "B": 4},
+                          "accepted_counts_by_label": {"A": 475, "B": 475},
                           "prespecified_max_error_rate": 0.05,
                           "prespecified_min_coverage_fraction": 0.9},
         },
@@ -140,14 +194,21 @@ def complete_manifest() -> dict:
             "training_vocabulary": "kit-v1",
             "input_dimension": 2, "label_vocabulary": ["A", "B"],
         },
-        "truncation": {"sequence_limit": 10, "rule": "top expressed genes by rank",
-                       "truncated_cells": 0, "total_cells": 12,
-                       "label_flip_cells": 0,
+        "truncation": {"sequence_limit": 2048,
+                       "rule": "top expressed genes by rank",
+                       "truncated_cells": 0, "total_cells": 1000,
+                       "label_flip_cells": 0, "excess_genes_median": 0,
                        "measurement_basis": "measured_after_vocabulary_mapping",
                        "prespecified_max_truncated_fraction": 0.05,
                        "prespecified_max_label_flip_fraction": 0.01,
                        "count_mass_lost_fraction": 0.0,
-                       "marker_genes_lost_fraction": 0.0},
+                       "count_mass_lost_numerator": 0,
+                       "count_mass_lost_denominator": 2000000,
+                       "prespecified_max_count_mass_lost_fraction": 0.05,
+                       "marker_genes_lost_fraction": 0.0,
+                       "marker_genes_lost_numerator": 0,
+                       "marker_genes_lost_denominator": 100,
+                       "prespecified_max_marker_genes_lost_fraction": 0.05},
         "pretraining_overlap": {
             "status": "evidence_no_overlap",
             "corpus_name": "fixture corpus", "corpus_version": "1",
@@ -157,25 +218,38 @@ def complete_manifest() -> dict:
             "evidence_refs": [{"ref": PRETRAINING_EVIDENCE_REF,
                                "sha256": PRETRAINING_EVIDENCE_SHA}],
         },
-        "batch": {"batch_by_group": {"b1": {"g1": 3, "g2": 3},
-                                     "b2": {"g1": 3, "g2": 3}},
-                  "batch_by_label": {"b1": {"A": 3, "B": 3},
-                                     "b2": {"A": 3, "B": 3}},
-                  "batch_by_donor": {"b1": {"d1": 2, "d2": 2, "d3": 2},
-                                     "b2": {"d4": 2, "d5": 2, "d6": 2}},
-                  "batch_field": "batch", "group_field": "group", "claim_scope": "cross_batch"},
+        "batch": {"batch_by_group": {"b1": {"g1": 250, "g2": 250},
+                                     "b2": {"g1": 250, "g2": 250}},
+                  "batch_by_label": {"b1": {"A": 250, "B": 250},
+                                     "b2": {"A": 250, "B": 250}},
+                  "batch_by_donor": {
+                      "b1": {f"d{i}": 100 for i in range(1, 6)},
+                      "b2": {f"d{i}": 100 for i in range(6, 11)}},
+                  "batch_field": "batch", "group_field": "group",
+                  "claim_scope": "cross_batch"},
         "stability": {"exact_equal": True,
                       "maximum_absolute_difference": 0.0,
+                      "embedding_scale": 1.0,
                       "label_flip_cells": 0, "replicates": 2,
                       "perturbation": "cell_order_permutation",
                       "prespecified_max_flip_rate": 0.01},
-        "artifact": {"kind": "embedding", "shape": [12, 2]},
+        "artifact": {"kind": "embedding", "shape": [1000, 2]},
         "provenance": {"source_refs": ["kit-fixture-source"]},
         "evidence_refs": [GATE_EVIDENCE_REF],
         "gate_evidence": {name: [GATE_EVIDENCE_REF] for name in GATE_NAMES},
         "evidence_provenance": [
-            _provenance(GATE_EVIDENCE_REF, GATE_EVIDENCE_SHA),
-            _provenance(PRETRAINING_EVIDENCE_REF, PRETRAINING_EVIDENCE_SHA),
+            _provenance(GATE_EVIDENCE_REF, GATE_EVIDENCE_SHA,
+                        "gate_evidence",
+                        {"vocabulary_size": 100, "donor_count": 10,
+                         "cell_count": 1000, "label_set": ["A", "B"],
+                         "accession_ids": ["FIXTURE-ACC-1"],
+                         "checkpoint_sha256": "a" * 64}),
+            _provenance(PRETRAINING_EVIDENCE_REF,
+                        PRETRAINING_EVIDENCE_SHA,
+                        "pretraining_overlap",
+                        {"accession_ids": ["FIXTURE-ACC-1"],
+                         "overlap_level": "none",
+                         "checkpoint_sha256": "a" * 64}),
         ],
     }
 
@@ -183,7 +257,8 @@ def complete_manifest() -> dict:
 def write_evidence(base: Path, inputs=()) -> None:
     safe_write_text(base / GATE_EVIDENCE_REF, EVIDENCE_TEXT, inputs=inputs)
     safe_write_text(
-        base / PRETRAINING_EVIDENCE_REF, EVIDENCE_TEXT, inputs=inputs)
+        base / PRETRAINING_EVIDENCE_REF, PRETRAINING_EVIDENCE_TEXT,
+        inputs=inputs)
 
 
 # Each scenario: name, what was planted, expected overall disposition,
@@ -191,7 +266,7 @@ def write_evidence(base: Path, inputs=()) -> None:
 # verified against the engine before the kit shipped; a mismatch on a
 # tester machine is a finding, not a kit error to edit away.
 SCENARIOS = [
-    ("clean_pair", "No defect. Identical complete manifests with verified evidence.",
+    ("clean_pair", "No defect. Identical invented 1000 cell fixture manifests with structured verified evidence. PASS here is synthetic mechanics only, not biological.",
      "PASS", {}),
     ("input_scale_mismatch", "Candidate input scale changed to log1p_normalized.",
      "FAIL", {"input_scale": "FAIL"}),
@@ -201,7 +276,7 @@ SCENARIOS = [
      "FAIL", {"donor_leakage": "FAIL"}),
     ("label_definition_drift", "Candidate definition of label B changed.",
      "FAIL", {"label_compatibility": "FAIL"}),
-    ("truncation_label_flips", "Candidate records truncated cells with label flips.",
+    ("truncation_label_flips", "Candidate records 100 truncated cells and 20 label flips of 1000.",
      "FAIL", {"truncation": "FAIL"}),
     ("checkpoint_mismatch", "Candidate checkpoint hash differs.",
      "FAIL", {"checkpoint": "FAIL"}),
@@ -216,7 +291,7 @@ SCENARIOS = [
      "Candidate records confirmed pretraining overlap at donor level.",
      "FAIL", {"pretraining_overlap": "FAIL"}),
     ("stability_label_flips",
-     "Candidate replicates flip labels on half the cells.",
+     "Candidate replicates flip labels on 100 of 1000 cells.",
      "FAIL", {"stability": "FAIL"}),
     ("artifact_shape_mismatch",
      "Candidate embedding width differs from the model dimension.",
@@ -225,11 +300,11 @@ SCENARIOS = [
      "Candidate forces classification with no rejection path.",
      "FAIL", {"label_rejection": "FAIL"}),
     ("benign_identical_pair",
-     "Benign variation. Candidate differs only in artifact identifier.",
+     "Benign variation. Candidate differs only in artifact identifier. PASS here is synthetic mechanics only, not biological.",
      "PASS", {}),
     ("graded_truncation_small",
-     "Graded severity. One truncated cell and no label flips, against "
-     "the larger truncation scenario above.",
+     "Graded severity. Sixty truncated cells and no label flips, "
+     "against the larger truncation scenario above.",
      "FAIL", {"truncation": "FAIL"}),
     ("missing_genes", "Candidate gene vocabulary removed entirely.",
      "UNKNOWN", {"manifest_completeness": "UNKNOWN",
@@ -243,35 +318,45 @@ def _mutate(name: str, reference: dict, candidate: dict) -> None:
     if name == "input_scale_mismatch":
         candidate["preprocessing"]["input_scale"] = "log1p_normalized"
     elif name == "gene_vocabulary_mismatch":
-        candidate["genes"]["ids"] = ["ENSG1", "ENSG3"]
+        candidate["genes"]["ids"] = candidate["genes"]["ids"][:-1] + ["ENSG101"]
     elif name == "donor_leakage":
-        candidate["cells"]["partitions"]["test"]["donor_ids"] = ["d1"]
+        candidate["cells"]["partitions"]["test"]["donor_ids"] = ["d1", "d7", "d8", "d9", "d10"]
     elif name == "label_definition_drift":
         candidate["labels"]["definitions"]["B"] = "a different B"
     elif name == "truncation_label_flips":
-        candidate["truncation"].update(truncated_cells=2, label_flip_cells=1)
+        candidate["truncation"].update(
+            truncated_cells=100, label_flip_cells=20,
+            excess_genes_median=10,
+            truncated_counts_by_label={"A": 50, "B": 50},
+            flip_counts_by_label={"A": 10, "B": 10})
     elif name == "checkpoint_mismatch":
         candidate["model"]["checkpoint_sha256"] = "b" * 64
     elif name == "batch_confounding":
-        candidate["batch"]["batch_by_group"] = {"b1": {"g1": 2},
-                                                "b2": {"g2": 2}}
+        candidate["batch"]["batch_by_group"] = {"b1": {"g1": 500},
+                                                "b2": {"g2": 500}}
     elif name == "manifest_organism_mismatch":
         candidate["dataset"]["organism"] = "mouse"
     elif name == "cell_identity_donor_mapping":
-        candidate["cells"]["donor_ids"] = ["d2", "d2", "d1", "d1", "d4", "d4", "d3", "d3", "d6", "d6", "d5", "d5"]
+        candidate["cells"]["donor_ids"] = [f"d{(i // 100 + 5) % 10 + 1}" for i in range(1000)]
     elif name == "pretraining_overlap_confirmed":
         candidate["pretraining_overlap"].update(
             status="confirmed_overlap", overlap_level="same_donor")
     elif name == "stability_label_flips":
         candidate["stability"].update(
             exact_equal=False, maximum_absolute_difference=0.2,
-            label_flip_cells=2)
+            tolerance=0.25, tolerance_basis="fixture basis",
+            prespecified_max_tolerance=0.25,
+            label_flip_cells=100,
+            flip_counts_by_label={"A": 50, "B": 50})
     elif name == "artifact_shape_mismatch":
-        candidate["artifact"]["shape"] = [12, 3]
+        candidate["artifact"]["shape"] = [1000, 3]
     elif name == "label_rejection_unsupported":
         candidate["labels"]["rejection"]["supported"] = False
     elif name == "graded_truncation_small":
-        candidate["truncation"].update(truncated_cells=1, label_flip_cells=0)
+        candidate["truncation"].update(
+            truncated_cells=60, label_flip_cells=0,
+            excess_genes_median=10,
+            truncated_counts_by_label={"A": 30, "B": 30})
     elif name == "missing_genes":
         candidate.pop("genes")
 
@@ -297,6 +382,9 @@ def run_scenarios(out_dir: Path, inputs=()) -> list[dict]:
             evidence_base=scenario_dir,
         )
         elapsed = time.perf_counter() - started
+        if isinstance(report.get("checkpoint_compatibility"), dict):
+            report["checkpoint_compatibility"].setdefault(
+                "compatible_scope", COMPATIBLE_SCOPE)
         safe_write_text(
             scenario_dir / "report.json",
             json.dumps(report, indent=2, sort_keys=True) + "\n",
@@ -404,9 +492,15 @@ def render_markdown(report: dict) -> str:
         "",
         "Planted scenarios below are synthetic software fixtures.",
         "Matching them checks installation and gate behaviour only.",
-        "It is not biological evidence and not proof that gate",
-        "verdicts predict transfer failure. Own cohort results,",
-        "when present, are reported separately below.",
+        "The clean pair is an invented 1000 cell fixture. PASS there",
+        "is synthetic mechanics only, not biological. It is not",
+        "biological evidence and not proof that gate verdicts",
+        "predict transfer failure. Own cohort results, when",
+        "present, are reported separately below.",
+        "",
+        PASS_SCOPE,
+        VERIFIED_SCOPE,
+        COMPATIBLE_SCOPE,
         "",
         f"- Kit version: {report['kit_version']}",
         f"- CellBoundary: {report['cellboundary_version']}",
@@ -435,7 +529,9 @@ def render_markdown(report: dict) -> str:
         "",
         "Note the tampered-evidence row: every gate can pass and the "
         "overall result still stays UNKNOWN, because overall PASS "
-        "requires VERIFIED evidence. UNKNOWN is not a soft pass.",
+        "requires VERIFIED evidence. UNKNOWN is not a soft pass. "
+        "A PASS in this kit is synthetic mechanics only, not "
+        "biological.",
     ]
     own = report["own_cohort"]
     lines += ["", "## Own cohort (optional)", ""]
@@ -520,6 +616,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     report = {
         "kit_version": KIT_VERSION,
+        "synthetic_mechanics_only": True,
+        "pass_scope": PASS_SCOPE,
+        "verified_scope": VERIFIED_SCOPE,
+        "compatible_scope": COMPATIBLE_SCOPE,
         "cellboundary_version": _package_version(),
         "environment": {
             "python": platform.python_version(),
@@ -549,6 +649,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     print(f"Synthetic planted fixtures matched expected: "
           f"{report['scenarios_matched']}/{len(scenarios)}")
+    print("PASS in this kit is synthetic mechanics only, not biological.")
+    print(PASS_SCOPE)
     print(f"Wrote {args.out_dir}/tester_report.md and "
           f"{args.out_dir}/tester_report.json. The scenarios folder "
           "beside them holds one report per synthetic fixture, so "

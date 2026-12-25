@@ -5,7 +5,12 @@ Stdlib only, no network. Implements the registry rules in
 docs/gate_validity_protocol.md. The materiality threshold, outcome
 metric, reference method, label set rule, fold count, and evidence
 policy are fixed by the protocol and fixed here, so a registry
-cannot move them after outcomes are seen. Unknown fields are
+cannot move them after outcomes are seen. Severity is recomputed
+from recorded manifest quantities, verdict flips under evidence
+completion are logged by direction rather than forbidden, the
+clean contrast is the undiluted overlap-minus-clean difference,
+and the unmeasurable FAIL report is recomputed from the pairs.
+Unknown fields are
 rejected at every level. Every pair needs external freeze proof
 recorded before its outcome. A registry whose protocol is only
 prepared, not registered, may not contain measured outcomes.
@@ -119,8 +124,8 @@ EXCLUSION_REASONS = {
 }
 EXCLUSION_STAGES = {"before_verdict", "after_verdict_before_outcome"}
 
-SCHEMA_VERSION = "gate_validity_registry_v3"
-PROTOCOL_ID = "gate-validity-prospective-v3"
+SCHEMA_VERSION = "gate_validity_registry_v4"
+PROTOCOL_ID = "gate-validity-prospective-v4"
 MATERIALITY_THRESHOLD = 0.05
 EVIDENCE_POLICY = "complete_all_pairs"
 TASK = "cell_type_annotation"
@@ -135,14 +140,18 @@ MAX_CLASSES = 100
 NEAR_CHANCE_MARGIN = 0.10
 REFERENCE_CEILING = 0.95
 TARGET_PER_GROUP = 23
-CONTRACT_CAP_PER_GROUP = 12
+CONTRACT_CAP_PER_GROUP = 6
 FEASIBILITY_CHECK_AFTER = 12
 BOOTSTRAP_RESAMPLES = 10000
 BOOTSTRAP_SEED = 20261225
-OUTCOME_SCRIPT_VERSION = "gate_validity_outcome_v1"
+OUTCOME_SCRIPT_VERSION = "gate_validity_outcome_v2"
 MIN_CELLS_PER_DONOR = 50
 MIN_CLASSES = 2
 MAX_PAIRS_PER_HASH = 2
+MIN_CLEAN_DONORS = 10
+MIN_OVERLAP_DONORS = 5
+MIN_OVERLAP_FRACTION = 0.20
+UNMEASURABLE_FAIL_RATE_BOUND = 0.25
 
 HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 GIT_HASH_RE = re.compile(r"^([0-9a-f]{40}|[0-9a-f]{64})$")
@@ -175,7 +184,14 @@ ROOT_FIELDS = {
     "sampling_plan",
     "outcome_script",
     "amendments",
+    "unmeasurable_fail_report",
     "pairs",
+}
+UNMEASURABLE_REPORT_FIELDS = {
+    "sampled_primary_fail_pairs",
+    "unmeasurable_primary_fail_pairs",
+    "unmeasurable_rate",
+    "primary_result_flag",
 }
 REGISTRATION_FIELDS = {
     "status",
@@ -211,6 +227,7 @@ PAIR_FIELDS = {
     "stratum_rank",
     "evidence_completion",
     "as_found_overall",
+    "verdict_flip_direction",
     "same_analyst",
     "exclusion",
     "verdict",
@@ -225,6 +242,7 @@ VERDICT_FIELDS = {
     "gates",
     "family_verdicts",
     "degradation_severity",
+    "degradation_severity_inputs",
     "degradation_dose_band",
     "report_hash",
     "freeze_hash",
@@ -256,6 +274,8 @@ OUTCOME_FIELDS = {
     "clean_transfer_performance",
     "clean_n_donors",
     "overlap_donor_fraction",
+    "overlap_transfer_performance",
+    "diluted_optimism_gap",
     "optimism_gap",
     "material_optimism",
     "majority_baseline_macro_f1",
@@ -282,6 +302,36 @@ OVERFLOW_REASONS = {"group_full", "contract_cap", "artifact_cohort_cap",
                     "not_primary_population"}
 DOSE_BANDS = {"none", "single_gate_low", "single_gate_high",
               "multi_gate", "unknown"}
+# Severity is recomputed from these recorded manifest quantities,
+# never asserted as analyst judgement after the verdict. Fraction
+# inputs may be null when the manifest does not record that
+# quantity, but at least one quantity behind the FAIL must be
+# present. Input scale and artifact compatibility are categorical
+# defects, so their severity is 1 when the recorded mismatch holds.
+SEVERITY_INPUT_FIELDS = {
+    "gene_vocabulary": {
+        "reference_coverage_fraction",
+        "marker_coverage_fraction",
+        "unresolved_mapping_fraction",
+    },
+    "input_scale": {"scale_mismatch"},
+    "truncation": {
+        "truncated_fraction",
+        "label_flip_fraction",
+        "count_mass_lost_fraction",
+        "marker_genes_lost_fraction",
+    },
+    "batch_confounders": {"cramers_v", "max_group_exclusivity_share"},
+    "stability": {"flip_rate", "min_cosine"},
+    "artifact_compatibility": {"operation_supported"},
+    "label_rejection": {
+        "rejection_supported",
+        "accepted_error_rate",
+        "coverage_fraction",
+    },
+}
+SEVERITY_BOOLEAN_INPUTS = {
+    "scale_mismatch", "operation_supported", "rejection_supported"}
 ALL_FIELDS = (
     ROOT_FIELDS
     | REGISTRATION_FIELDS
@@ -296,7 +346,9 @@ ALL_FIELDS = (
     | FREEZE_PROOF_FIELDS
     | OUTCOME_FIELDS
     | POPULATION_FIELDS
+    | UNMEASURABLE_REPORT_FIELDS
     | set(GATE_NAMES)
+    | set().union(*SEVERITY_INPUT_FIELDS.values())
 )
 
 
@@ -435,6 +487,103 @@ def dose_band_with_severity(gates: dict, severity: dict) -> str:
     if _is_number(value) and float(value) >= 0.5:
         return "single_gate_high"
     return "single_gate_low"
+
+
+def severity_from_inputs(gate: str, inputs: dict) -> float | None:
+    """Recompute one failing gate severity from recorded quantities.
+
+    Returns None when no quantity behind the FAIL is recorded, so
+    the validator can refuse a severity it cannot check.
+    """
+    def available(*fields):
+        return [float(inputs[field]) for field in fields
+                if _is_number(inputs.get(field))]
+
+    if gate == "gene_vocabulary":
+        values = []
+        for field in ("reference_coverage_fraction",
+                      "marker_coverage_fraction"):
+            if _is_number(inputs.get(field)):
+                values.append(1.0 - float(inputs[field]))
+        values += available("unresolved_mapping_fraction")
+        return max(values) if values else None
+    if gate == "input_scale":
+        if isinstance(inputs.get("scale_mismatch"), bool):
+            return 1.0 if inputs["scale_mismatch"] else 0.0
+        return None
+    if gate == "truncation":
+        values = available("truncated_fraction", "label_flip_fraction",
+                           "count_mass_lost_fraction",
+                           "marker_genes_lost_fraction")
+        return max(values) if values else None
+    if gate == "batch_confounders":
+        values = available("cramers_v", "max_group_exclusivity_share")
+        return min(1.0, max(values)) if values else None
+    if gate == "stability":
+        values = available("flip_rate")
+        if _is_number(inputs.get("min_cosine")):
+            values.append(1.0 - float(inputs["min_cosine"]))
+        return max(values) if values else None
+    if gate == "artifact_compatibility":
+        if isinstance(inputs.get("operation_supported"), bool):
+            return 0.0 if inputs["operation_supported"] else 1.0
+        return None
+    if gate == "label_rejection":
+        if not isinstance(inputs.get("rejection_supported"), bool):
+            return None
+        if not inputs["rejection_supported"]:
+            return 1.0
+        values = available("accepted_error_rate")
+        if _is_number(inputs.get("coverage_fraction")):
+            values.append(1.0 - float(inputs["coverage_fraction"]))
+        return max(values) if values else None
+    return None
+
+
+def expected_flip_direction(pair: dict) -> str | None:
+    """Direction of any verdict change under evidence completion."""
+    as_found = pair.get("as_found_overall")
+    overall = (pair.get("verdict") or {}).get("overall")
+    if as_found not in RESULTS or overall not in RESULTS \
+            or as_found == overall:
+        return None
+    return f"{as_found.lower()}_to_{overall.lower()}"
+
+
+def unmeasurable_fail_report(pairs: list[dict]) -> dict:
+    """Count sampled primary FAIL pairs with no measurable outcome.
+
+    Replacement sampling keeps drawing pairs until 23 FAIL pairs
+    have outcomes. Pairs whose artifact cannot support the named
+    operation can never enter that group, so the analysed group is
+    selected toward measurable failures. This report makes the
+    selection rate impossible to leave out. Above the prespecified
+    bound the primary result is flagged selected and inconclusive,
+    whatever the Fisher test on the measured pairs says.
+    """
+    sampled = 0
+    unmeasurable = 0
+    for pair in pairs:
+        if not isinstance(pair, dict) or pair.get("stratum") == "synthetic":
+            continue
+        if not is_degradation_fail_clean_elsewhere(pair):
+            continue
+        exclusion = pair.get("exclusion") or {}
+        if isinstance(pair.get("outcome"), dict):
+            sampled += 1
+        elif exclusion.get("reason") == "outcome_not_measurable":
+            sampled += 1
+            unmeasurable += 1
+    rate = unmeasurable / sampled if sampled else None
+    return {
+        "sampled_primary_fail_pairs": sampled,
+        "unmeasurable_primary_fail_pairs": unmeasurable,
+        "unmeasurable_rate": rate,
+        "primary_result_flag": (
+            "selected_inconclusive"
+            if rate is not None and rate > UNMEASURABLE_FAIL_RATE_BOUND
+            else "clear"),
+    }
 
 
 def bootstrap_ci(values: list[float]) -> tuple[float, float]:
@@ -587,6 +736,7 @@ def verdict_freeze_hash(pair: dict, protocol_hash: object = None,
         "stratum_rank": pair.get("stratum_rank"),
         "evidence_completion": pair.get("evidence_completion"),
         "as_found_overall": pair.get("as_found_overall"),
+        "verdict_flip_direction": pair.get("verdict_flip_direction"),
         "same_analyst": pair.get("same_analyst"),
         "recorded_at": verdict.get("recorded_at"),
         "overall": verdict.get("overall"),
@@ -595,6 +745,8 @@ def verdict_freeze_hash(pair: dict, protocol_hash: object = None,
         "gates": verdict.get("gates"),
         "family_verdicts": verdict.get("family_verdicts"),
         "degradation_severity": verdict.get("degradation_severity"),
+        "degradation_severity_inputs": verdict.get(
+            "degradation_severity_inputs"),
         "degradation_dose_band": verdict.get("degradation_dose_band"),
         "report_hash": verdict.get("report_hash"),
     }
@@ -1306,6 +1458,61 @@ def validate_registry(data: object,
                             f"{where}: severity for failing gate "
                             f"{member} must be a number in (0, 1], "
                             "the recorded dose of that defect")
+                severity_inputs = verdict.get(
+                    "degradation_severity_inputs")
+                if not isinstance(severity_inputs, dict) \
+                        or set(severity_inputs) != members:
+                    errors.append(
+                        f"{where}: degradation_severity_inputs must "
+                        "cover exactly the seven degradation gates; "
+                        "severity is recomputed from recorded "
+                        "manifest quantities, not asserted")
+                else:
+                    for member in sorted(members):
+                        inputs = severity_inputs[member]
+                        result = gates.get(member)
+                        if result != "FAIL":
+                            if inputs is not None:
+                                errors.append(
+                                    f"{where}: severity inputs for "
+                                    f"{result} gate {member} must be "
+                                    "null; dose is recorded for "
+                                    "failing gates only")
+                            continue
+                        if not isinstance(inputs, dict) or set(inputs) \
+                                != SEVERITY_INPUT_FIELDS[member]:
+                            errors.append(
+                                f"{where}: severity inputs for "
+                                f"failing gate {member} must record "
+                                f"exactly {sorted(SEVERITY_INPUT_FIELDS[member])}")
+                            continue
+                        bad_input = False
+                        for field, value in inputs.items():
+                            if field in SEVERITY_BOOLEAN_INPUTS:
+                                if not isinstance(value, bool):
+                                    bad_input = True
+                            elif value is not None and (
+                                    not _is_number(value)
+                                    or not -1.0 <= float(value) <= 1.0
+                                    or (field != "min_cosine"
+                                        and float(value) < 0)):
+                                bad_input = True
+                        recomputed = severity_from_inputs(member, inputs)
+                        if bad_input or recomputed is None:
+                            errors.append(
+                                f"{where}: severity inputs for "
+                                f"failing gate {member} record no "
+                                "usable manifest quantity, so its "
+                                "severity cannot be recomputed")
+                        elif _is_number(severity.get(member)) and abs(
+                                float(severity[member])
+                                - recomputed) > 1e-9:
+                            errors.append(
+                                f"{where}: severity for failing gate "
+                                f"{member} does not match the "
+                                "recorded manifest quantities; "
+                                "severity is recomputed, not "
+                                "analyst judgement after the verdict")
                 band = verdict.get("degradation_dose_band")
                 if band not in DOSE_BANDS:
                     errors.append(
@@ -1318,13 +1525,21 @@ def validate_registry(data: object,
                         "match the gates and severities; dose band "
                         "is derived, not asserted")
             if overall in RESULTS:
-                as_found = pair.get("as_found_overall")
-                if as_found in ("PASS", "FAIL") and overall != as_found:
+                # Evidence completion can move a settled verdict in
+                # either direction. The engine has no monotonicity
+                # property that forbids it, and forbidding flips
+                # would reward completing evidence in ways that
+                # avoid them. Flips are allowed, recorded with
+                # their direction, and analysed.
+                if pair.get("verdict_flip_direction") != \
+                        expected_flip_direction(pair):
                     errors.append(
-                        f"{where}: as-found {as_found} became frozen "
-                        f"{overall}; evidence completion adds missing "
-                        "evidence only, so a settled PASS or FAIL "
-                        "cannot flip during completion")
+                        f"{where}: verdict_flip_direction must "
+                        "record the direction of any verdict change "
+                        "under evidence completion, or null when "
+                        "the verdict did not move; settled PASS and "
+                        "FAIL verdicts may flip, but the flip is "
+                        "logged, never hidden")
             _check_hash(verdict.get("report_hash"), f"{where}.verdict.report_hash", errors)
             freeze = verdict.get("freeze_hash")
             _check_hash(freeze, f"{where}.verdict.freeze_hash", errors)
@@ -1625,16 +1840,25 @@ def validate_registry(data: object,
                     "the donor bootstrap recomputed from the "
                     "donor-level values; the interval must contain "
                     "the estimate and carry the recorded precision")
-        # Clean contrast. Material optimism is transfer on all
-        # donors minus transfer on verified clean donors. It is
-        # null, never false, when no clean subset exists.
+        # Clean contrast. The estimand is the undiluted
+        # overlap-minus-clean difference. The diluted gap, transfer
+        # on all donors minus transfer on clean donors, equals the
+        # overlap fraction times that difference, so thresholding
+        # the diluted gap would mostly test how much overlap there
+        # was. Both gaps are recorded and the undiluted gap is
+        # recomputed. It is null, never false, when the clean
+        # subset is missing or overlap is too small to estimate it.
         clean_transfer = outcome.get("clean_transfer_performance")
         clean_n = outcome.get("clean_n_donors")
         overlap = outcome.get("overlap_donor_fraction")
+        overlap_transfer = outcome.get("overlap_transfer_performance")
+        diluted_gap = outcome.get("diluted_optimism_gap")
         gap = outcome.get("optimism_gap")
         material_optimism = outcome.get("material_optimism")
         if clean_n is None:
             if clean_transfer is not None or gap is not None \
+                    or diluted_gap is not None \
+                    or overlap_transfer is not None \
                     or material_optimism is not None \
                     or overlap is not None:
                 errors.append(
@@ -1655,32 +1879,79 @@ def validate_registry(data: object,
                 errors.append(
                     f"{where}: overlap_donor_fraction must equal "
                     "one minus clean donors over eligible donors")
-            if _is_int(clean_n) and clean_n >= 10:
+            if _is_int(clean_n) and clean_n >= MIN_CLEAN_DONORS:
                 if not _is_number(clean_transfer) \
                         or not 0.0 <= float(clean_transfer) <= 1.0:
                     errors.append(
                         f"{where}: clean_transfer_performance must "
                         "be a number in [0, 1] when at least 10 "
                         "clean donors exist")
-                elif "transfer_performance" in numbers:
-                    expected_gap = (numbers["transfer_performance"]
-                                    - float(clean_transfer))
-                    if not _is_number(gap) or abs(
-                            float(gap) - expected_gap) > 1e-9:
+                elif "transfer_performance" in numbers \
+                        and _is_int(n_donors):
+                    expected_diluted = (
+                        numbers["transfer_performance"]
+                        - float(clean_transfer))
+                    if not _is_number(diluted_gap) or abs(
+                            float(diluted_gap)
+                            - expected_diluted) > 1e-9:
                         errors.append(
-                            f"{where}: optimism_gap must equal "
-                            "transfer on all donors minus transfer "
-                            "on verified clean donors")
-                    elif not isinstance(material_optimism, bool) \
-                            or material_optimism != (
-                                float(gap) >= MATERIALITY_THRESHOLD):
+                            f"{where}: diluted_optimism_gap must "
+                            "equal transfer on all donors minus "
+                            "transfer on verified clean donors")
+                    overlap_n = n_donors - clean_n
+                    if overlap_n > 0:
+                        expected_overlap_transfer = (
+                            n_donors * numbers["transfer_performance"]
+                            - clean_n * float(clean_transfer)) / overlap_n
+                        if not _is_number(overlap_transfer) or not \
+                                0.0 <= float(overlap_transfer) <= 1.0 \
+                                or abs(float(overlap_transfer)
+                                       - expected_overlap_transfer) > 1e-9:
+                            errors.append(
+                                f"{where}: "
+                                "overlap_transfer_performance must "
+                                "match the donor-weighted mean over "
+                                "overlapping donors")
+                    elif overlap_transfer is not None:
                         errors.append(
-                            f"{where}: material_optimism must record "
-                            "whether the clean contrast gap reaches "
-                            f"{MATERIALITY_THRESHOLD}; beating the "
-                            "logistic reference is not material "
-                            "optimism")
+                            f"{where}: with no overlapping donors "
+                            "overlap_transfer_performance must be null")
+                    estimable = (
+                        overlap_n >= MIN_OVERLAP_DONORS
+                        and _is_number(overlap)
+                        and float(overlap) >= MIN_OVERLAP_FRACTION)
+                    if estimable:
+                        expected_gap = expected_diluted / float(overlap)
+                        if not _is_number(gap) or abs(
+                                float(gap) - expected_gap) > 1e-9:
+                            errors.append(
+                                f"{where}: optimism_gap must equal "
+                                "the diluted gap divided by the "
+                                "overlap fraction, the undiluted "
+                                "overlap-minus-clean difference")
+                        elif not isinstance(material_optimism, bool) \
+                                or material_optimism != (
+                                    float(gap)
+                                    >= MATERIALITY_THRESHOLD):
+                            errors.append(
+                                f"{where}: material_optimism must "
+                                "record whether the undiluted clean "
+                                "contrast gap reaches "
+                                f"{MATERIALITY_THRESHOLD}; beating "
+                                "the logistic reference is not "
+                                "material optimism")
+                    elif gap is not None or material_optimism is not None:
+                        errors.append(
+                            f"{where}: overlap below "
+                            f"{MIN_OVERLAP_FRACTION} of donors or "
+                            f"fewer than {MIN_OVERLAP_DONORS} "
+                            "overlapping donors cannot support the "
+                            "undiluted contrast, so optimism_gap "
+                            "and material_optimism must be null "
+                            "and the contrast inconclusive")
             elif clean_transfer is not None or gap is not None \
+                    or diluted_gap is not None \
+                    or overlap_transfer is not None \
                     or material_optimism is not None:
                 errors.append(
                     f"{where}: fewer than 10 clean donors cannot "
@@ -1822,6 +2093,39 @@ def validate_registry(data: object,
                 "cannot be false")
     if git_repo is not None:
         _verify_git_proofs(data, git_repo, errors)
+    report = data.get("unmeasurable_fail_report")
+    if not isinstance(report, dict):
+        errors.append(
+            "unmeasurable_fail_report object is required; sampled "
+            "FAIL pairs with no measurable outcome are reported "
+            "with the same prominence as the primary result, "
+            "because replacement sampling selects the analysed "
+            "FAIL group toward measurable failures")
+    else:
+        _check_unknown(report, UNMEASURABLE_REPORT_FIELDS,
+                       "unmeasurable_fail_report", errors)
+        expected_report = unmeasurable_fail_report(
+            [pair for pair in pairs if isinstance(pair, dict)])
+        rate_matches = (
+            report.get("unmeasurable_rate") is None
+            and expected_report["unmeasurable_rate"] is None) or (
+            _is_number(report.get("unmeasurable_rate"))
+            and expected_report["unmeasurable_rate"] is not None
+            and abs(float(report["unmeasurable_rate"])
+                    - expected_report["unmeasurable_rate"]) <= 1e-9)
+        if report.get("sampled_primary_fail_pairs") != \
+                expected_report["sampled_primary_fail_pairs"] \
+                or report.get("unmeasurable_primary_fail_pairs") != \
+                expected_report["unmeasurable_primary_fail_pairs"] \
+                or not rate_matches \
+                or report.get("primary_result_flag") != \
+                expected_report["primary_result_flag"]:
+            errors.append(
+                "unmeasurable_fail_report does not match the "
+                "sampled pairs; the unmeasurable FAIL count and "
+                "rate are derived, and a rate above "
+                f"{UNMEASURABLE_FAIL_RATE_BOUND} flags the primary "
+                "result selected_inconclusive")
     for field, counts in (("cohort_hash", cohort_counts),
                           ("artifact_hash", artifact_counts)):
         for value, count in counts.items():

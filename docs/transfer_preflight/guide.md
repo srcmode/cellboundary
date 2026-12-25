@@ -124,7 +124,7 @@ The preflight command defaults to same_cells. The auto command defaults to cohor
 
 FAIL requires measured incompatibility. Missing evidence is UNKNOWN and blocks PASS. Truncation counted before vocabulary mapping is exposure, an upper bound that caps at UNKNOWN, but a recorded label flip count is measured harm and is judged under every basis. Recorded bounds have materiality floors. A bound that would ratify total truncation, total label flips, zero rejection coverage or zero marker coverage cannot support PASS, and a measured value beyond the floor fails however weak the recorded bound is. The floors are judgement calls. No cohort outcome data in this project validates them, and the timing of a recorded bound is not verified, so findings call it a recorded bound. Batch confounding is measured in proportions and in per group concentration, so one confounded group cannot be diluted by crossed groups, and a within cohort claim scope cannot certify a cross cohort operation. Gene coverage is judged against the reference vocabulary under both cohort operations, and marker and expressed coverage values are judged, not only recorded. Pretraining PASS needs the checked accession list to cover the dataset accession, a real cutoff date and a recognised method, and it records a declaration rather than proving absence. Donor PASS needs fit scope, a recognised donor identity basis, a shared donor identity namespace and at least three donors in each of train and test. Label PASS needs ontology identifiers that identify distinct labels, and excluded labels cap the gate at UNKNOWN. Stability PASS needs a recognised perturbation, flip count and rate that reconcile, and exact equality only where the perturbation should not change the result. Assay, chemistry, tissue, taxon, genome build and median genes per cell are recorded context fields. Absent fields are UNKNOWN. A recorded difference is named as a difference, not as missing paperwork.
 
-The manifest builder can emit the fields a PASS needs. Label counts and batch by label and batch by donor tables are derived from columns the builder already reads. Context, fit scope, panel coverage, ontology identifiers, rejection, measured truncation, structured pretraining and stability records are supplied through builder options or a JSON evidence sidecar with `--evidence-sidecar`. Anything not supplied stays UNKNOWN. The builder does not invent it.
+The manifest builder can emit the fields a PASS needs. Label counts and batch by label and batch by donor tables are derived from columns the builder already reads. Context, fit scope, panel coverage with its numerators, denominators and recorded bounds, ontology identifiers, rejection, measured truncation, structured pretraining and stability records are supplied through builder options, command line flags such as `--marker-coverage-numerator` and `--min-marker-coverage-fraction`, or a JSON evidence sidecar with `--evidence-sidecar`. Anything not supplied stays UNKNOWN. The builder does not invent it.
 
 Exit code is 0 for PASS, 10 for FAIL, 11 for UNKNOWN and 2 for invalid input. Input and output paths must be distinct. Outputs must not overwrite inputs or evidence files.
 
@@ -159,9 +159,14 @@ limitations, corrective actions, reproducibility, and overall result.
 
 Each provenance record carries the evidence reference, SHA-256
 digest, creation time with timezone, source identity, software name,
-software version, dataset identity, and checkpoint identity. The
-record schema is `schemas/evidence_provenance_v1.schema.json`.
-Missing fields stay null. Missing provenance is never VERIFIED.
+software version, dataset identity, and checkpoint identity. It may
+also carry an evidence_id, a kind, a subject_id, claims naming the
+measured values the evidence must show, and field_sources mapping
+manifest fields to evidence ids. The record schema is
+`schemas/evidence_provenance_v1.schema.json`. Missing fields stay
+null. Missing provenance is never VERIFIED. Evidence ids must be
+unique and every field_sources target must exist in the evidence
+list. A dangling reference caps PASS at UNKNOWN.
 
 SHA proves integrity not truth. A matching SHA-256 digest proves the
 bytes match the recorded digest. It does not prove the contents are
@@ -171,9 +176,22 @@ Evidence states are VERIFIED, UNVERIFIED, MISSING, and INVALID.
 Overall PASS requires VERIFIED evidence for every manifest schema
 version, legacy schema 1.0 included. Gate evidence and pretraining
 evidence files must be real files under the evidence base.
-VERIFIED requires complete provenance and independent recomputation
-of the digest from the referenced local file. A digest carried in a
-manifest or report is self reported until that recomputation happens.
+VERIFIED requires complete provenance, independent recomputation
+of the digest from the referenced local file, and evidence content
+that parses into measured values matching the recorded claims. A
+structured evidence record is a JSON object with kind, subject_id,
+and a measured object. The subject_id must be the dataset or
+checkpoint identity recorded in the provenance record. Measured
+values include checkpoint_sha256,
+vocabulary_size, donor_count, label_set, and accession_ids.
+Recognised structured artifacts such as a manifest, a build record,
+a checkpoint config, a vocabulary, label definitions, or a gene
+mapping are parsed in their own shape. A checkpoint file must look
+like binary checkpoint bytes. One line of free text cannot support
+VERIFIED, however well its hash matches. Measured values that
+contradict the claims, the subject, or the recorded dataset and
+checkpoint identities are INVALID. A digest carried in a manifest
+or report is self reported until recomputation happens.
 A bare evidence reference without provenance is UNVERIFIED. No
 evidence referenced is MISSING. A referenced file that is absent is
 MISSING. A digest mismatch is INVALID because the evidence was
@@ -191,8 +209,13 @@ files live in other directories. Only local files under an explicit
 evidence directory are read.
 
 The report itself is unsigned. Verification recomputes evidence
-bytes against digests recorded in the report. It does not
-authenticate the report or its gate results. A fully forged
+bytes and parsed measured values against the report, and recomputes
+the overall disposition from the gate results, the recomputed
+evidence status, and checkpoint compatibility. Editing gate
+verdicts to PASS in an unsigned report does not verify, because
+the stored overall then disagrees with the gates or the evidence
+does not support the PASS. Verification does not authenticate the
+report or its gate results. A fully forged
 consistent report with fake evidence passes the same internal
 checks. Consistency alone is therefore reported as
 CONSISTENT_UNAUTHENTICATED with exit 12. Supply
@@ -274,7 +297,28 @@ Each gate judges recorded evidence for the named operation. PASS means the recor
 
 ## Limits
 
+PASS covers the recorded fields only. It is not biological safety,
+it does not prove the gates predict transfer failure, and gate
+validity is unproven. VERIFIED means the evidence files present
+locally match the recorded hashes and their parsed measured values
+match the recorded claims. The report itself is unsigned unless a
+trusted digest supplied out of band matches it. COMPATIBLE covers
+recorded metadata only. It is not proof that the checkpoint and
+cohort are biologically compatible. These qualifiers travel with
+the tokens in CLI output, report Markdown, and the pass_scope,
+verified_scope, and compatible_scope fields in report JSON. Exit
+codes are unchanged.
+
 A PASS is limited to recorded fields and the named operation. It is not proof of biological validity, correct labels, absent batch effects, absent pretraining overlap beyond recorded evidence, or commercial value. A FAIL for direct embedding comparison does not forbid a separately bounded pipeline comparison. UNKNOWN blocks a PASS disposition.
+
+A waiver record in an explain dispositions sidecar never turns
+UNKNOWN into PASS and never changes the exit code. Owner,
+requester, and approver must be non trivial identity strings, not
+placeholders such as test, admin, or x. Requester and approver
+must differ. The decision date must not be in the future and
+expiry must be at most 180 days after it, so a year 9999 expiry is
+rejected. The scope gate must be a known gate. An expired waiver
+shows blocking in explain, consistent with exit code 11.
 
 ## Reproduction
 

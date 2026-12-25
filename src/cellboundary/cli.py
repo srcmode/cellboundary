@@ -25,7 +25,15 @@ from pathlib import Path
 
 from . import __version__
 from .checkpoint_registry import CHECKPOINTS
-from .evidence_integrity import make_provenance_record, utc_now_iso, verify_report_evidence
+from .evidence_integrity import (
+    COMPATIBLE_SCOPE,
+    PASS_SCOPE,
+    VERIFIED_SCOPE,
+    crosscheck_manifest_provenance,
+    make_provenance_record,
+    utc_now_iso,
+    verify_report_evidence,
+)
 from ._safe_output import check_output_paths, ensure_output_dir, safe_write_bytes, safe_write_text
 from .inspect import inspect_cohort, inspect_summary_lines
 from .remediation import render_remediation
@@ -53,6 +61,56 @@ from .transfer_preflight import (
 EXIT_CODES = {"PASS": 0, "FAIL": 10, "UNKNOWN": 11}
 
 
+def _annotate_scopes(report: dict) -> dict:
+    """Attach scope qualifiers inside the existing report sections.
+
+    The top level report keys are a fixed contract, so pass_scope
+    and verified_scope ride in the evidence section and
+    compatible_scope rides in the checkpoint section. Every PASS,
+    VERIFIED, and COMPATIBLE token in the JSON then carries its
+    recorded fields only qualifier with it.
+    """
+    evidence = report.get("evidence_integrity")
+    if isinstance(evidence, dict):
+        evidence.setdefault("pass_scope", PASS_SCOPE)
+        evidence.setdefault("verified_scope", VERIFIED_SCOPE)
+        evidence.setdefault("compatible_scope", COMPATIBLE_SCOPE)
+    checkpoint = report.get("checkpoint_compatibility")
+    if isinstance(checkpoint, dict):
+        checkpoint.setdefault("compatible_scope", COMPATIBLE_SCOPE)
+    return report
+
+
+def _cap_pass_for_provenance(report: dict, findings: list) -> dict:
+    """Cap PASS at UNKNOWN when manifest provenance disagrees.
+
+    Findings are code and text pairs from
+    crosscheck_manifest_provenance. The finding text travels in the
+    warnings list and its report quality mirror, so the saved
+    report stays inside the report contract.
+    """
+    if not findings:
+        return report
+    for code, finding in findings:
+        warning = f"Provenance cross check {code}. {finding} PASS is capped at UNKNOWN until the provenance record agrees with the evidence list."
+        for holder in (report, report.get("report_quality") or {}):
+            warnings = holder.get("warnings")
+            if isinstance(warnings, list) and warning not in warnings:
+                warnings.append(warning)
+    if report.get("overall_disposition") == "PASS":
+        report["overall_disposition"] = "UNKNOWN"
+        quality = report.get("report_quality")
+        if isinstance(quality, dict):
+            quality["overall_disposition"] = "UNKNOWN"
+        for holder in (report, quality or {}):
+            codes = holder.get("reason_codes")
+            if isinstance(codes, list):
+                holder["reason_codes"] = sorted(
+                    "OVERALL_UNKNOWN" if code == "OVERALL_PASS" else code
+                    for code in codes)
+    return report
+
+
 def _package_version() -> str:
     try:
         return metadata.version("cellboundary")
@@ -70,6 +128,48 @@ def _distinct_paths(paths: list[Path]) -> bool:
     )
 
 
+def _extract_field_sources(raw: bytes) -> tuple[dict, object]:
+    """Load a manifest, extracting provenance.field_sources first.
+
+    The manifest schema does not carry field_sources yet, so a
+    manifest that records it would fail schema validation before
+    the provenance cross check could cap PASS at UNKNOWN. Parsing
+    here is as strict as the manifest loader. Duplicate keys and
+    non standard constants are rejected, and the stripped manifest
+    still goes through load_manifest_bytes validation.
+    """
+    def reject_duplicates(pairs):
+        data = {}
+        for key, value in pairs:
+            if key in data:
+                raise ValueError("duplicate JSON key in manifest")
+            data[key] = value
+        return data
+
+    def reject_constant(value):
+        raise ValueError("non standard JSON constant in manifest")
+
+    try:
+        data = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=reject_duplicates,
+            parse_constant=reject_constant)
+    except RecursionError as error:
+        raise ValueError("manifest JSON is nested too deeply") from error
+    except (ValueError, UnicodeDecodeError):
+        # Let the manifest loader produce its own error for input
+        # that is not a JSON object at all.
+        return load_manifest_bytes(raw), None
+    if not isinstance(data, dict):
+        return load_manifest_bytes(raw), None
+    provenance = data.get("provenance")
+    sources = None
+    if isinstance(provenance, dict) and "field_sources" in provenance:
+        sources = provenance.pop("field_sources")
+        raw = json.dumps(data).encode()
+    return load_manifest_bytes(raw), sources
+
+
 def run_preflight_pair(args: argparse.Namespace) -> int:
     """Two manifest preflight. Invalid input raises ValueError."""
     paths = [args.reference, args.candidate, args.json_out, args.markdown_out]
@@ -81,8 +181,27 @@ def run_preflight_pair(args: argparse.Namespace) -> int:
     input_bytes = {
         path: read_manifest_bytes(path)
         for path in (args.reference, args.candidate)}
-    reference = load_manifest_bytes(input_bytes[args.reference])
-    candidate = load_manifest_bytes(input_bytes[args.candidate])
+    # Provenance cross check at issuance. Dangling field_sources,
+    # duplicate evidence ids, malformed hashes, and claims that
+    # disagree with the manifest cap PASS at UNKNOWN below. The
+    # manifest schema does not carry provenance.field_sources yet,
+    # so it is extracted before schema validation, checked here,
+    # and removed from the copy the gates judge. The recorded
+    # input hash still covers the file as read.
+    reference, reference_sources = _extract_field_sources(
+        input_bytes[args.reference])
+    candidate, candidate_sources = _extract_field_sources(
+        input_bytes[args.candidate])
+    provenance_findings = []
+    for manifest, sources in ((reference, reference_sources),
+                              (candidate, candidate_sources)):
+        checked = dict(manifest)
+        if sources is not None:
+            provenance = manifest.get("provenance")
+            checked["provenance"] = {
+                **(provenance if isinstance(provenance, dict) else {}),
+                "field_sources": sources}
+        provenance_findings += crosscheck_manifest_provenance(checked)
     report = run_preflight(
         reference,
         candidate,
@@ -96,6 +215,8 @@ def run_preflight_pair(args: argparse.Namespace) -> int:
     errors = validate_report(report)
     if errors:
         raise ValueError("invalid report: " + "; ".join(errors))
+    _annotate_scopes(report)
+    _cap_pass_for_provenance(report, provenance_findings)
     evidence_paths = set()
     for manifest in (reference, candidate):
         refs = list(manifest.get("evidence_refs", []))
@@ -130,6 +251,9 @@ def run_preflight_pair(args: argparse.Namespace) -> int:
         args.markdown_out, render_markdown(report),
         inputs=[args.reference, args.candidate, *sorted(evidence_paths)])
     print(report["overall_disposition"])
+    print(PASS_SCOPE)
+    print(VERIFIED_SCOPE)
+    print(COMPATIBLE_SCOPE)
     return EXIT_CODES[report["overall_disposition"]]
 
 
@@ -195,6 +319,8 @@ def run_auto_pair(args: argparse.Namespace) -> int:
         software_version=str(reference_record.get("builder_version", "")) or None,
         dataset_id=provenance.get("dataset_id"),
         checkpoint_id=provenance.get("checkpoint_id"),
+        evidence_id="auto-manifest-build-record",
+        kind="build_record",
     )
     report = run_preflight(
         reference,
@@ -211,6 +337,11 @@ def run_auto_pair(args: argparse.Namespace) -> int:
     errors = validate_report(report)
     if errors:
         raise ValueError("invalid report. " + "; ".join(errors))
+    _annotate_scopes(report)
+    _cap_pass_for_provenance(
+        report,
+        crosscheck_manifest_provenance(reference)
+        + crosscheck_manifest_provenance(candidate))
     if args.redacted:
         redacted = redact_report(report, hash_key=key)
         safe_write_text(
@@ -218,7 +349,8 @@ def run_auto_pair(args: argparse.Namespace) -> int:
             json.dumps(redacted, indent=2, sort_keys=True) + "\n",
             inputs=input_paths)
         safe_write_text(
-            out / "report.redacted.md", render_markdown(redacted),
+            out / "report.redacted.md",
+            render_markdown(redacted),
             inputs=input_paths)
     else:
         safe_write_text(
@@ -226,7 +358,9 @@ def run_auto_pair(args: argparse.Namespace) -> int:
             json.dumps(report, indent=2, sort_keys=True) + "\n",
             inputs=input_paths)
         safe_write_text(
-            out / "report.md", render_markdown(report), inputs=input_paths)
+            out / "report.md",
+            render_markdown(report),
+            inputs=input_paths)
     print("\n".join(gate_summary_lines(report)))
     print(f"Wrote manifests build record and reports to {out}. No raw counts were read and no network was used.")
     return EXIT_CODES[report["overall_disposition"]]
@@ -436,7 +570,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     explain.add_argument("report", type=Path, help="Saved Transfer Preflight or inspect report JSON.")
     explain.add_argument("--format", choices=("text", "markdown", "json"), default="text", help="Output format. Default text.")
-    explain.add_argument("--dispositions", type=Path, help="Optional JSON sidecar keyed by gate name. An approved waiver record needs owner, requester, approver, waiver_status, waiver_reason, decided_on, expiry, artifact_id, cohort_id, operation and report_run_id. Requester and approver must differ and the scope fields must match the report. A waiver records acceptance until expiry. It never turns UNKNOWN into PASS and never changes the exit code.")
+    explain.add_argument("--dispositions", type=Path, help="Optional JSON sidecar keyed by gate name. An approved waiver record needs owner, requester, approver, waiver_status, waiver_reason, decided_on, expiry, artifact_id, cohort_id, operation and report_run_id. Requester and approver must differ, identities must not be placeholders, decided_on must not be in the future, expiry must be at most 180 days after decided_on, and the scope fields must match the report. A waiver records acceptance until expiry. It never turns UNKNOWN into PASS and never changes the exit code.")
 
     kit = sub.add_parser(
         "kit",
@@ -587,6 +721,9 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{item.get('ref') or 'UNKNOWN'} {item['status']} " + ", ".join(item["reason_codes"]))
             print("SHA-256 proves integrity against the recorded digest, not truth of the contents.")
             print(result["verification_scope"])
+            print(VERIFIED_SCOPE)
+            print(PASS_SCOPE)
+            print(COMPATIBLE_SCOPE)
             if verdict == "CONSISTENT_UNAUTHENTICATED":
                 print(
                     "The report is unsigned and was not authenticated. "
@@ -608,6 +745,9 @@ def main(argv: list[str] | None = None) -> int:
                 f"Evidence {migrated['evidence_integrity']['status']}. "
                 f"Checkpoint {migrated['checkpoint_compatibility']['status']}."
             )
+            print(PASS_SCOPE)
+            print(VERIFIED_SCOPE)
+            print(COMPATIBLE_SCOPE)
             return 0
     except (ManifestBuildError, OSError, ValueError) as error:
         print(f"{command} failed. {error}", file=sys.stderr)

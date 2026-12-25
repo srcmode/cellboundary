@@ -16,10 +16,21 @@ from cellboundary.transfer_preflight import (
 )
 
 
-GATE_EVIDENCE_REF = "fixture-evidence.txt"
-GATE_EVIDENCE_TEXT = "fixture gate evidence\n"
-PRETRAINING_EVIDENCE_REF = "pretraining-evidence.txt"
-PRETRAINING_EVIDENCE_TEXT = "fixture pretraining evidence\n"
+GATE_EVIDENCE_REF = "fixture-evidence.json"
+GATE_EVIDENCE_TEXT = json.dumps({
+    "kind": "gate_evidence", "subject_id": "fixture",
+    "measured": {"vocabulary_size": 100, "donor_count": 10,
+                 "cell_count": 1000, "label_set": ["A", "B"],
+                 "accession_ids": ["FIXTURE-ACC-1"],
+                 "checkpoint_sha256": "a" * 64},
+}, indent=2, sort_keys=True) + "\n"
+PRETRAINING_EVIDENCE_REF = "pretraining-evidence.json"
+PRETRAINING_EVIDENCE_TEXT = json.dumps({
+    "kind": "pretraining_overlap", "subject_id": "fixture",
+    "measured": {"accession_ids": ["FIXTURE-ACC-1"],
+                 "overlap_level": "none",
+                 "checkpoint_sha256": "a" * 64},
+}, indent=2, sort_keys=True) + "\n"
 
 
 def _sha(text):
@@ -39,6 +50,19 @@ def provenance_record(ref, text):
         "dataset_id": "fixture",
         "checkpoint_id": "fixture-model",
         "digest_origin": "supplied_by_source",
+        "evidence_id": ref,
+        "kind": ("pretraining_overlap"
+                 if ref == PRETRAINING_EVIDENCE_REF else "gate_evidence"),
+        "subject_id": "fixture",
+        "claims": ({"accession_ids": ["FIXTURE-ACC-1"],
+                    "overlap_level": "none",
+                    "checkpoint_sha256": "a" * 64}
+                   if ref == PRETRAINING_EVIDENCE_REF else
+                   {"vocabulary_size": 100, "donor_count": 10,
+                    "cell_count": 1000, "label_set": ["A", "B"],
+                    "accession_ids": ["FIXTURE-ACC-1"],
+                    "checkpoint_sha256": "a" * 64}),
+        "field_sources": {"genes.ids": GATE_EVIDENCE_REF},
     }
 
 
@@ -51,18 +75,25 @@ def write_evidence_files(base):
 
 def complete_manifest():
     """Schema 1.1 fixture. PASS needs the evidence files under the base."""
+    # Realistic denominators. A 12 cell fixture cannot certify the
+    # recorded rates, so the PASS fixture carries 1000 cells, 100
+    # genes and recorded numerators and denominators throughout.
     return {
         "schema_version": "1.1",
         "artifact_id": "fixture-a",
-        "dataset": {"id": "fixture", "version": "1", "organism": "human", "provenance": "fixture", "assay": "scRNA-seq", "chemistry": "3prime", "tissue": "blood",
+        "dataset": {"id": "fixture", "version": "1", "organism": "human",
+                    "provenance": "fixture source", "assay": "scRNA-seq",
+                    "chemistry": "3prime", "tissue": "blood",
                     "accession": "FIXTURE-ACC-1", "taxon_id": "NCBITaxon:9606",
                     "genome_build": "GRCh38", "median_genes_per_cell": 2000},
         "cells": {
-            "ids": [f"c{i}" for i in range(1, 13)],
-            "donor_ids": [f"d{i // 2 + 1}" for i in range(12)],
+            "ids": [f"c{i}" for i in range(1, 1001)],
+            "donor_ids": [f"d{i // 100 + 1}" for i in range(1000)],
             "partitions": {
-                "train": {"cell_ids": [f"c{i}" for i in range(1, 7)], "donor_ids": ["d1", "d2", "d3"]},
-                "test": {"cell_ids": [f"c{i}" for i in range(7, 13)], "donor_ids": ["d4", "d5", "d6"]},
+                "train": {"cell_ids": [f"c{i}" for i in range(1, 501)],
+                          "donor_ids": [f"d{i}" for i in range(1, 6)]},
+                "test": {"cell_ids": [f"c{i}" for i in range(501, 1001)],
+                         "donor_ids": [f"d{i}" for i in range(6, 11)]},
             },
             "fit_scope": {name: "train_only" for name in (
                 "preprocessing", "feature_selection", "integration",
@@ -70,13 +101,21 @@ def complete_manifest():
             "donor_identity_basis": "recorded donor identifier column",
             "donor_identity_namespace": "fixture-donor-namespace",
         },
-        "genes": {"namespace": "ensembl", "vocabulary_version": "fixture-v1", "ids": ["ENSG1", "ENSG2"], "unresolved_mappings": [],
+        "genes": {"namespace": "ensembl", "vocabulary_version": "fixture-v1",
+                  "ids": [f"ENSG{i}" for i in range(1, 101)],
+                  "unresolved_mappings": [],
                   "panel_provenance": "fixture panel record",
                   "panel_selection_scope": "frozen_external",
-                  "marker_coverage_fraction": 1.0,
-                  "expressed_coverage_fraction": 1.0,
+                  "marker_coverage_fraction": 0.95,
+                  "marker_coverage_numerator": 95,
+                  "marker_coverage_denominator": 100,
+                  "expressed_coverage_fraction": 0.95,
+                  "expressed_coverage_numerator": 950,
+                  "expressed_coverage_denominator": 1000,
                   "min_candidate_coverage_fraction": 0.9,
-                  "min_reference_coverage_fraction": 0.5,
+                  "min_reference_coverage_fraction": 0.8,
+                  "min_marker_coverage_fraction": 0.8,
+                  "min_expressed_coverage_fraction": 0.8,
                   "unmatched_policy": "drop unmatched genes and record count"},
         "labels": {
             "vocabulary": ["A", "B"],
@@ -86,26 +125,65 @@ def complete_manifest():
             "unlisted": [],
             "ontology_ids": {"A": "CL:0000001", "B": "CL:0000002"},
             "annotation_provenance": "fixture marker gating record",
-            "counts": {"A": 6, "B": 6},
-            "rejection": {"supported": True, "method": "fixture threshold",
+            "counts": {"A": 500, "B": 500},
+            "rejection": {"supported": True, "method": "threshold",
                           "threshold": 0.5, "coverage_fraction": 0.95,
-                          "accepted_error_rate": 0.01,
+                          "coverage_numerator": 950,
+                          "coverage_denominator": 1000,
+                          "accepted_error_rate": 9 / 950,
+                          "accepted_error_numerator": 9,
+                          "accepted_error_denominator": 950,
+                          "accepted_error_counts_by_label": {"A": 5, "B": 4},
+                          "accepted_counts_by_label": {"A": 475, "B": 475},
                           "prespecified_max_error_rate": 0.05,
                           "prespecified_min_coverage_fraction": 0.9},
         },
-        "preprocessing": {"input_scale": "raw_counts", "steps": ["fixture raw counts"], "parameters": {"normalisation": "none", "feature_selection": "all_genes"}},
+        "preprocessing": {"input_scale": "raw_counts",
+                          "steps": ["fixture raw counts"],
+                          "parameters": {"normalisation": "none", "feature_selection": "all_genes"}},
         "model": {
             "id": "fixture-model", "version": "1", "architecture": "fixture",
             "checkpoint_sha256": "a" * 64, "training_vocabulary": "fixture-v1",
             "input_dimension": 2, "label_vocabulary": ["A", "B"],
         },
-        "truncation": {"sequence_limit": 10, "rule": "top expressed genes by rank", "truncated_cells": 0, "total_cells": 12, "label_flip_cells": 0, "measurement_basis": "measured_after_vocabulary_mapping", "prespecified_max_truncated_fraction": 0.05, "prespecified_max_label_flip_fraction": 0.01,
+        "truncation": {"sequence_limit": 2048,
+                       "rule": "top expressed genes by rank",
+                       "truncated_cells": 0, "total_cells": 1000,
+                       "label_flip_cells": 0, "excess_genes_median": 0,
+                       "measurement_basis": "measured_after_vocabulary_mapping",
+                       "prespecified_max_truncated_fraction": 0.05,
+                       "prespecified_max_label_flip_fraction": 0.01,
                        "count_mass_lost_fraction": 0.0,
-                       "marker_genes_lost_fraction": 0.0},
-        "pretraining_overlap": {"status": "evidence_no_overlap", "corpus_name": "fixture corpus", "corpus_version": "1", "accessions_checked": ["FIXTURE-ACC-1"], "cutoff_date": "2020-01-01", "checked_by": "fixture checker", "method": "accession list comparison", "overlap_level": "none", "evidence_refs": [{"ref": PRETRAINING_EVIDENCE_REF, "sha256": _sha(PRETRAINING_EVIDENCE_TEXT)}]},
-        "batch": {"batch_by_group": {"b1": {"g1": 3, "g2": 3}, "b2": {"g1": 3, "g2": 3}}, "batch_by_label": {"b1": {"A": 3, "B": 3}, "b2": {"A": 3, "B": 3}}, "batch_by_donor": {"b1": {"d1": 2, "d2": 2, "d3": 2}, "b2": {"d4": 2, "d5": 2, "d6": 2}}, "batch_field": "batch", "group_field": "group", "claim_scope": "cross_batch"},
-        "stability": {"exact_equal": True, "maximum_absolute_difference": 0.0, "label_flip_cells": 0, "replicates": 2, "perturbation": "cell_order_permutation", "prespecified_max_flip_rate": 0.01},
-        "artifact": {"kind": "embedding", "shape": [12, 2]},
+                       "count_mass_lost_numerator": 0,
+                       "count_mass_lost_denominator": 2000000,
+                       "prespecified_max_count_mass_lost_fraction": 0.05,
+                       "marker_genes_lost_fraction": 0.0,
+                       "marker_genes_lost_numerator": 0,
+                       "marker_genes_lost_denominator": 100,
+                       "prespecified_max_marker_genes_lost_fraction": 0.05},
+        "pretraining_overlap": {
+            "status": "evidence_no_overlap",
+            "corpus_name": "fixture corpus", "corpus_version": "1",
+            "accessions_checked": ["FIXTURE-ACC-1"],
+            "cutoff_date": "2020-01-01", "checked_by": "fixture checker",
+            "method": "accession list comparison", "overlap_level": "none",
+            "evidence_refs": [{"ref": PRETRAINING_EVIDENCE_REF,
+                               "sha256": _sha(PRETRAINING_EVIDENCE_TEXT)}],
+        },
+        "batch": {"batch_by_group": {"b1": {"g1": 250, "g2": 250},
+                                     "b2": {"g1": 250, "g2": 250}},
+                  "batch_by_label": {"b1": {"A": 250, "B": 250},
+                                     "b2": {"A": 250, "B": 250}},
+                  "batch_by_donor": {
+                      "b1": {f"d{i}": 100 for i in range(1, 6)},
+                      "b2": {f"d{i}": 100 for i in range(6, 11)}},
+                  "batch_field": "batch", "group_field": "group",
+                  "claim_scope": "cross_batch"},
+        "stability": {"exact_equal": True, "maximum_absolute_difference": 0.0,
+                      "label_flip_cells": 0, "replicates": 2,
+                      "perturbation": "cell_order_permutation",
+                      "prespecified_max_flip_rate": 0.01},
+        "artifact": {"kind": "embedding", "shape": [1000, 2]},
         "provenance": {"source_refs": ["fixture-source"]},
         "evidence_refs": [GATE_EVIDENCE_REF],
         "gate_evidence": {name: [GATE_EVIDENCE_REF] for name in ("manifest_completeness", "cell_identity", "gene_vocabulary", "input_scale", "checkpoint", "truncation", "label_compatibility", "label_rejection", "donor_leakage", "pretraining_overlap", "batch_confounders", "stability", "artifact_compatibility")},
@@ -154,6 +232,15 @@ class TransferPreflightTests(unittest.TestCase):
         markdown = render_markdown(report)
         for heading in ("Executive summary", "Failed checks", "Unknown checks", "Final disposition"):
             self.assertIn(heading, markdown)
+        # PASS never travels without its scope qualifier. The top
+        # level report keys are a fixed contract, so pass_scope
+        # rides inside evidence_integrity, not at the top level.
+        self.assertIn("## Scope of PASS, VERIFIED, and COMPATIBLE", markdown)
+        self.assertIn("recorded fields only", markdown)
+        self.assertIn("gate validity is unproven", markdown)
+        self.assertNotIn("pass_scope", report)
+        self.assertIn("recorded fields only",
+                      report["evidence_integrity"]["pass_scope"])
 
     def test_missing_metadata_is_unknown_not_pass(self):
         report = self.pair(lambda r, c: c.pop("genes"))
@@ -161,7 +248,7 @@ class TransferPreflightTests(unittest.TestCase):
         self.assertEqual(report["overall_disposition"], "UNKNOWN")
 
     def test_duplicate_cell_identity_fails(self):
-        report = self.pair(lambda r, c: c["cells"].update(ids=["c1", "c1"] + [f"c{i}" for i in range(3, 13)]))
+        report = self.pair(lambda r, c: c["cells"].update(ids=["c1", "c1"] + [f"c{i}" for i in range(3, 1001)]))
         self.assertEqual(gate(report, "cell_identity")["result"], "FAIL")
 
     def test_vocabulary_namespace_and_order_mismatch_fail(self):
@@ -183,8 +270,11 @@ class TransferPreflightTests(unittest.TestCase):
 
     def test_truncation_and_label_flips_fail(self):
         def mutate(r, c):
-            c["truncation"]["truncated_cells"] = 2
-            c["truncation"]["label_flip_cells"] = 1
+            c["truncation"].update(
+                truncated_cells=100, label_flip_cells=20,
+                excess_genes_median=10,
+                truncated_counts_by_label={"A": 50, "B": 50},
+                flip_counts_by_label={"A": 10, "B": 10})
         report = self.pair(mutate)
         self.assertEqual(gate(report, "truncation")["result"], "FAIL")
 
@@ -289,7 +379,10 @@ class TransferPreflightTests(unittest.TestCase):
     def test_one_batch_both_groups_is_unknown_not_perfect_association(self):
         def mutate(r, c):
             for manifest in (r, c):
-                manifest["batch"]["batch_by_group"] = {"b1": {"g1": 6, "g2": 6}}
+                manifest["batch"]["batch_by_group"] = {"b1": {"g1": 500, "g2": 500}}
+                manifest["batch"]["batch_by_label"] = {"b1": {"A": 500, "B": 500}}
+                manifest["batch"]["batch_by_donor"] = {
+                    "b1": {f"d{i}": 100 for i in range(1, 11)}}
         self.assertEqual(gate(self.pair(mutate), "batch_confounders")["result"], "UNKNOWN")
 
 
@@ -299,14 +392,21 @@ class TransferPreflightTests(unittest.TestCase):
         self.assertEqual(gate(self.pair(mutate), "label_compatibility")["result"], "FAIL")
         reference = complete_manifest(); candidate = complete_manifest()
         for manifest in (reference, candidate):
-            manifest["artifact"] = {"kind": "probabilities", "shape": [12, 99]}
+            manifest["artifact"] = {"kind": "probabilities", "shape": [1000, 99]}
         with self.assertRaises(ValueError):
             run_preflight(reference, candidate, operation="saved_probability_reuse")
 
     def test_donor_remapping_same_cells_fails(self):
         def mutate(r, c):
-            c["cells"]["donor_ids"] = [f"x{i // 2 + 1}" for i in range(12)]
-            c["cells"]["partitions"] = {"train": {"cell_ids": [f"c{i}" for i in range(1, 7)], "donor_ids": ["x1", "x2", "x3"]}, "test": {"cell_ids": [f"c{i}" for i in range(7, 13)], "donor_ids": ["x4", "x5", "x6"]}}
+            c["cells"]["donor_ids"] = [f"x{i // 100 + 1}" for i in range(1000)]
+            c["cells"]["partitions"] = {
+                "train": {"cell_ids": [f"c{i}" for i in range(1, 501)],
+                          "donor_ids": [f"x{i}" for i in range(1, 6)]},
+                "test": {"cell_ids": [f"c{i}" for i in range(501, 1001)],
+                         "donor_ids": [f"x{i}" for i in range(6, 11)]}}
+            c["batch"]["batch_by_donor"] = {
+                "b1": {f"x{i}": 100 for i in range(1, 6)},
+                "b2": {f"x{i}": 100 for i in range(6, 11)}}
         report = self.pair(mutate)
         self.assertEqual(gate(report, "cell_identity")["result"], "FAIL")
 
@@ -373,7 +473,7 @@ class TransferPreflightTests(unittest.TestCase):
         for mutate in (
             lambda r, c: c["batch"].update(batch_field="other_batch"),
             lambda r, c: c["batch"].update(group_field="other_group"),
-            lambda r, c: c["batch"].update(batch_by_group={"b1": {"h1": 3, "h2": 3}, "b2": {"h1": 3, "h2": 3}}),
+            lambda r, c: c["batch"].update(batch_by_group={"b1": {"h1": 250, "h2": 250}, "b2": {"h1": 250, "h2": 250}}),
         ):
             report = self.pair(mutate)
             self.assertEqual(gate(report, "batch_confounders")["result"], "UNKNOWN")
@@ -419,11 +519,11 @@ class TransferPreflightTests(unittest.TestCase):
             return mutate
         cases = (
             # I55. Empty train and test, all cells in validation.
-            partitions([], [], [], [], {"validation": {"cell_ids": [f"c{i}" for i in range(1, 13)], "donor_ids": [f"d{i}" for i in range(1, 7)]}}),
+            partitions([], [], [], [], {"validation": {"cell_ids": [f"c{i}" for i in range(1, 1001)], "donor_ids": [f"d{i}" for i in range(1, 11)]}}),
             # I56. Empty test, all cells in train.
-            partitions([f"c{i}" for i in range(1, 13)], [f"d{i}" for i in range(1, 7)], [], []),
+            partitions([f"c{i}" for i in range(1, 1001)], [f"d{i}" for i in range(1, 11)], [], []),
             # Empty train, all cells in test.
-            partitions([], [], [f"c{i}" for i in range(1, 13)], [f"d{i}" for i in range(1, 7)]),
+            partitions([], [], [f"c{i}" for i in range(1, 1001)], [f"d{i}" for i in range(1, 11)]),
         )
         for mutate in cases:
             report = self.pair(mutate)
@@ -487,8 +587,10 @@ class TransferPreflightTests(unittest.TestCase):
             report=self.pair(lambda r,c,st=stability:(r.update(stability=dict(st)),c.update(stability=dict(st))))
             self.assertEqual(gate(report,"stability")["result"],"FAIL")
     def test_second_review_batch_zero_vocabulary_and_markdown_details(self):
+        # An all zero group is phantom structure. It is dropped
+        # before judging, so it cannot dilute or block the verdict.
         report=self.pair(lambda r,c:c["batch"]["batch_by_group"]["b1"].update(g3=0))
-        self.assertEqual(gate(report,"batch_confounders")["result"],"UNKNOWN")
+        self.assertEqual(gate(report,"batch_confounders")["result"],"PASS")
         report=self.pair(lambda r,c:c["batch"].update(batch_field="[x](https://example.invalid) <b>bold</b>"))
         md=render_markdown(report); self.assertIn("\\[x\\]",md); self.assertNotIn("[x](https://example.invalid)",md)
     def test_second_review_evidence_base_and_report_whitespace(self):

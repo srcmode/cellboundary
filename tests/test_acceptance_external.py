@@ -162,7 +162,7 @@ class ManifestPairAcceptanceTests(unittest.TestCase):
     def test_output_must_not_overwrite_input_or_evidence(self):
         self.write_pair()
         for output in (self.dir / "ref.json",
-                       self.dir / "pretraining-evidence.txt",
+                       self.dir / "pretraining-evidence.json",
                        self.dir / GATE_EVIDENCE_REF):
             result = run(
                 [sys.executable,
@@ -179,7 +179,7 @@ class ManifestPairAcceptanceTests(unittest.TestCase):
             json.loads((self.dir / "ref.json").read_text())["artifact_id"],
             "fixture-a")
         self.assertEqual(
-            (self.dir / "pretraining-evidence.txt").read_text(),
+            (self.dir / "pretraining-evidence.json").read_text(),
             EVIDENCE_TEXT)
 
     def test_tampered_evidence_and_manifest_change_outcome(self):
@@ -188,13 +188,13 @@ class ManifestPairAcceptanceTests(unittest.TestCase):
         self.assertEqual(first.returncode, 0, first.stderr)
         first_report = self.assert_report_files("PASS")
         # Tamper with the evidence bytes after the report was issued.
-        (self.dir / "pretraining-evidence.txt").write_text("tampered\n")
+        (self.dir / "pretraining-evidence.json").write_text("tampered\n")
         second = self.run_pair()
         self.assertEqual(second.returncode, 10, second.stderr)
         second_report = self.assert_report_files("FAIL")
         self.assertNotEqual(first_report["run_id"], second_report["run_id"])
         # Restore evidence, then tamper with the candidate manifest.
-        (self.dir / "pretraining-evidence.txt").write_text(EVIDENCE_TEXT)
+        (self.dir / "pretraining-evidence.json").write_text(EVIDENCE_TEXT)
         candidate = json.loads((self.dir / "cand.json").read_text())
         candidate["dataset"]["version"] = "tampered"
         (self.dir / "cand.json").write_text(json.dumps(candidate))
@@ -235,7 +235,7 @@ class ManifestPairAcceptanceTests(unittest.TestCase):
                          result.stdout + result.stderr)
         self.assertIn("Evidence integrity VERIFIED", result.stdout)
         # Tamper with evidence bytes after the PASS report was issued.
-        (self.dir / "pretraining-evidence.txt").write_text("tampered\n")
+        (self.dir / "pretraining-evidence.json").write_text("tampered\n")
         result = run(command, cwd=self.dir)
         self.assertEqual(result.returncode, 10,
                          result.stdout + result.stderr)

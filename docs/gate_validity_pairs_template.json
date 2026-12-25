@@ -138,8 +138,8 @@
   "materiality_threshold": 0.05,
   "outcome_script": {
     "frozen_at": "2026-12-20T00:00:00+00:00",
-    "script_hash": "sha256:3d7174642e21e24065d21a1f6b9625e38498ccf1167ce2dc003d63326bf2bc8b",
-    "script_version": "gate_validity_outcome_v1"
+    "script_hash": "sha256:4ae626fda636980456ee47def1747b054a0cbc40bc6290dad99ef52d38f405f4",
+    "script_version": "gate_validity_outcome_v2"
   },
   "pairs": [
     {
@@ -171,13 +171,22 @@
           "stability": null,
           "truncation": 0
         },
+        "degradation_severity_inputs": {
+          "artifact_compatibility": null,
+          "batch_confounders": null,
+          "gene_vocabulary": null,
+          "input_scale": null,
+          "label_rejection": null,
+          "stability": null,
+          "truncation": null
+        },
         "evidence_integrity": "UNVERIFIED",
         "family_verdicts": {
           "degradation": "UNKNOWN",
           "documentation": "UNKNOWN",
           "optimism": "UNKNOWN"
         },
-        "freeze_hash": "sha256:d796bb76604b2e1cb15d2b0b755aad04222ba06f1a985dd2c269185d5f09a5e0",
+        "freeze_hash": "sha256:3ef990e7db013bcd1a86ddb2bcaf95c7f8b9e733d81c208dd784c8cfcc661142",
         "freeze_proof": {
           "proof_at": "2026-12-21T01:00:00+00:00",
           "proof_hash": "e67acbe8bb95a3caa4c323b03f47c412ad7f851b",
@@ -201,7 +210,8 @@
         "overall": "UNKNOWN",
         "recorded_at": "2026-12-21T00:00:00+00:00",
         "report_hash": "sha256:5644242cbca795cb69a66b4420f9066777432a267abcc05d6408385be2aad32e"
-      }
+      },
+      "verdict_flip_direction": null
     },
     {
       "artifact_hash": "sha256:58a5e59b3450fe44876c57e6f2f407b27d34ff11e426f3c77a7a43174cd55be1",
@@ -232,13 +242,22 @@
           "stability": 0,
           "truncation": 0
         },
+        "degradation_severity_inputs": {
+          "artifact_compatibility": null,
+          "batch_confounders": null,
+          "gene_vocabulary": null,
+          "input_scale": null,
+          "label_rejection": null,
+          "stability": null,
+          "truncation": null
+        },
         "evidence_integrity": "VERIFIED",
         "family_verdicts": {
           "degradation": "PASS",
           "documentation": "PASS",
           "optimism": "FAIL"
         },
-        "freeze_hash": "sha256:837f03bc910c51ef5f1f8d96b1605d3c2bd90dbd3a7354accb8f9df594eece67",
+        "freeze_hash": "sha256:550a9253f727e183e69866074bd6d2ee76312ebd2c037ed22c7293f4be9e7745",
         "freeze_proof": {
           "proof_at": "2026-12-22T01:00:00+00:00",
           "proof_hash": "sha256:8b5d62ec22eb03c97e92e0859aec3bfe625c0abe70743f89f8759241ab843c91",
@@ -262,7 +281,8 @@
         "overall": "FAIL",
         "recorded_at": "2026-12-22T00:00:00+00:00",
         "report_hash": "sha256:a489a235f747cd740a14ac4a3f7e78d4ce5efc385865f9a459dac675e5a0e6d1"
-      }
+      },
+      "verdict_flip_direction": "unknown_to_fail"
     },
     {
       "artifact_hash": "sha256:ef1b43bbb70270a21b442e0f138f566259375594b8a107eba13a0397a3bf6aa4",
@@ -293,13 +313,22 @@
           "stability": 0,
           "truncation": 0
         },
+        "degradation_severity_inputs": {
+          "artifact_compatibility": null,
+          "batch_confounders": null,
+          "gene_vocabulary": null,
+          "input_scale": null,
+          "label_rejection": null,
+          "stability": null,
+          "truncation": null
+        },
         "evidence_integrity": "VERIFIED",
         "family_verdicts": {
           "degradation": "PASS",
           "documentation": "PASS",
           "optimism": "PASS"
         },
-        "freeze_hash": "sha256:86cc5b3bc4044675bfcd0f5fa43286309efb54a3b03ee1a5ca5396fa993d2ad0",
+        "freeze_hash": "sha256:77426422325f811ee375b0d7c85a63d3d358a4e38df1b2ed59c11bc40c82b9e2",
         "freeze_proof": {
           "proof_at": "2026-12-23T01:00:00+00:00",
           "proof_hash": "9ccadc10efff83311d8cad8776b8511482379dd5",
@@ -323,11 +352,12 @@
         "overall": "PASS",
         "recorded_at": "2026-12-23T00:00:00+00:00",
         "report_hash": "sha256:69df98920a42f82ca9c07201da41cea0d5b6258e20b947d9ecc52d0b57a8e374"
-      }
+      },
+      "verdict_flip_direction": "unknown_to_pass"
     }
   ],
-  "protocol_hash": "sha256:5a78945d160f208118da52ebcaa346b0e552adeb087ccb60efab6e625e801d90",
-  "protocol_id": "gate-validity-prospective-v3",
+  "protocol_hash": "sha256:6df569978902a0abcd230215fa04263f43d192d9c855b4d9eb0a1d793b046d65",
+  "protocol_id": "gate-validity-prospective-v4",
   "registration": {
     "registered_at": null,
     "registration_proof_hash": null,
@@ -336,10 +366,16 @@
   },
   "sampling_plan": {
     "artifact_cohort_cap": 2,
-    "contract_cap_per_group": 12,
+    "contract_cap_per_group": 6,
     "feasibility_check_after": 12,
     "max_sampled_pairs": 72,
     "target_per_group": 23
   },
-  "schema_version": "gate_validity_registry_v3"
+  "schema_version": "gate_validity_registry_v4",
+  "unmeasurable_fail_report": {
+    "primary_result_flag": "clear",
+    "sampled_primary_fail_pairs": 0,
+    "unmeasurable_primary_fail_pairs": 0,
+    "unmeasurable_rate": null
+  }
 }

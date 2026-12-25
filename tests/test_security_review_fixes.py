@@ -280,20 +280,23 @@ class VerifyReportCrossCheckTests(unittest.TestCase):
 
     def test_duplicate_item_and_extra_provenance_item(self):
         with tempfile.TemporaryDirectory() as tmp:
-            first = Path(tmp) / "first.txt"
-            second = Path(tmp) / "second.txt"
-            first.write_text("first")
-            second.write_text("second")
+            first = Path(tmp) / "first.json"
+            second = Path(tmp) / "second.json"
+            for path in (first, second):
+                path.write_text(json.dumps({
+                    "kind": "gate_evidence",
+                    "subject_id": "fixture-dataset",
+                    "measured": {"vocabulary_size": 2}}) + "\n")
             records = [
-                complete_record(first, "first.txt"),
-                complete_record(second, "second.txt"),
+                complete_record(first, "first.json"),
+                complete_record(second, "second.json"),
             ]
             evidence = assess_evidence(records, evidence_base=tmp)
             report = {
                 "schema_version": "1.3", "run_id": "a" * 64,
                 "evidence_integrity": evidence,
                 "gates": [{"gate": "cell_identity",
-                           "evidence_refs": ["first.txt"]}],
+                           "evidence_refs": ["first.json"]}],
             }
             # Supplied file provenance beyond gate claims is legitimate
             # in inspect bundles and is still recomputed.

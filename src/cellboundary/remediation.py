@@ -20,6 +20,8 @@ from collections.abc import Mapping
 from datetime import date
 from typing import Any
 
+from .evidence_integrity import COMPATIBLE_SCOPE, PASS_SCOPE, VERIFIED_SCOPE
+
 # Category order is fixed so output is deterministic.
 CATEGORIES = (
     "Cohort metadata",
@@ -447,6 +449,33 @@ WAIVER_RECORD_FIELDS = (
     "report_run_id",
 )
 
+# A waiver is a short lived acceptance, not a permanent exemption.
+# Expiry may be at most this many days after the decision date. A
+# year 9999 expiry is rejected, not honoured.
+WAIVER_MAX_DAYS = 180
+
+# Identity strings that carry no identity. A waiver signed by test,
+# admin, or x records nobody accepting anything.
+_PLACEHOLDER_IDENTITIES = {
+    "test", "admin", "administrator", "x", "xx", "xxx", "tbd",
+    "todo", "unknown", "none", "n/a", "na", "user", "owner",
+    "approver", "requester", "name", "placeholder", "example",
+    "foo", "bar", "aaa", "abc", "me", "someone", "anyone",
+    "unassigned", "system", "root", "default",
+}
+
+
+def _identity_error(name: str, value: str | None) -> str | None:
+    """Error text when a waiver identity is trivial or placeholder."""
+    if value is None:
+        return None
+    text = value.strip()
+    if len(text) < 3 or not any(char.isalpha() for char in text) \
+            or len(set(text.casefold())) == 1 \
+            or text.casefold() in _PLACEHOLDER_IDENTITIES:
+        return f"{name} identity is trivial or a placeholder"
+    return None
+
 
 def unknown_disposition(gate: str, dispositions: Any = None,
                         today: date | None = None,
@@ -457,9 +486,16 @@ def unknown_disposition(gate: str, dispositions: Any = None,
     A waiver never turns UNKNOWN into PASS and never changes the
     exit code. It records who asked to accept the gap, who approved
     that, why, when, and until when, for one named artifact, cohort,
-    operation and report. The requester and approver must differ.
-    An incomplete, self approved, expired or undated record does
-    not cover the gate. Default is unassigned, no waiver, blocking.
+    operation and report. The requester and approver must differ,
+    and owner, requester, and approver must be non trivial identity
+    strings, not placeholders such as test, admin, or x. The
+    decision date must not be in the future and expiry must be at
+    most 180 days after it. The gate must be a known gate, and a
+    scope_gates list in the record, when present, must name known
+    gates including this one. An incomplete, self approved,
+    expired, undated, or over long record does not cover the gate.
+    Default is unassigned, no waiver, blocking. An expired waiver
+    is blocking, the same state the UNKNOWN exit code reports.
 
     This is a sidecar record, not part of the report schema. It is
     not hashed into evidence integrity and it is not signed. The
@@ -485,10 +521,27 @@ def unknown_disposition(gate: str, dispositions: Any = None,
         except ValueError:
             expired = True
             waiver_status = "invalid_expiry"
+    scope_gates = record.get("scope_gates", record.get("gates"))
     if waiver_status in ("approved", "invalid_expiry"):
         for name in WAIVER_RECORD_FIELDS:
             if fields[name] is None:
                 errors.append(f"missing {name}")
+        if gate not in GATE_GUIDANCE:
+            errors.append("waiver scope gate is not a known gate")
+        if scope_gates is not None:
+            if not isinstance(scope_gates, list) or not scope_gates \
+                    or not all(isinstance(item, str)
+                               and item in GATE_GUIDANCE
+                               for item in scope_gates):
+                errors.append(
+                    "waiver scope_gates must list known gates")
+            elif gate not in scope_gates:
+                errors.append(
+                    "waiver scope_gates does not include this gate")
+        for name in ("owner", "requester", "approver"):
+            identity_error = _identity_error(name, fields[name])
+            if identity_error:
+                errors.append(identity_error)
         requester = fields["requester"]
         approver = fields["approver"]
         if requester and approver and \
@@ -507,6 +560,11 @@ def unknown_disposition(gate: str, dispositions: Any = None,
         if decided is not None and expiry_date is not None and \
                 expiry_date < decided:
             errors.append("expiry is before decided_on")
+        if decided is not None and expiry_date is not None and \
+                (expiry_date - decided).days > WAIVER_MAX_DAYS:
+            errors.append(
+                f"expiry is more than {WAIVER_MAX_DAYS} days after "
+                "decided_on")
         if expired and expiry_date is not None:
             errors.append("waiver has expired")
         if report is not None:
@@ -535,6 +593,8 @@ def unknown_disposition(gate: str, dispositions: Any = None,
         "cohort_id": fields["cohort_id"],
         "operation": fields["operation"],
         "report_run_id": fields["report_run_id"],
+        "scope_gates": list(scope_gates) if isinstance(scope_gates, list)
+        and all(isinstance(item, str) for item in scope_gates) else [gate],
         "waiver_errors": errors,
         "expired": expired,
         "waived": waived,
@@ -740,12 +800,14 @@ def immediate_decision(report):
     else:
         status = "APPROVED FOR THE NAMED OPERATION"
         headline = ("Every gate passed on the recorded evidence. "
-                    "This covers the named operation only, not "
-                    "biological or clinical truth.")
-        remaining = "No UNKNOWN gates remain."
+                    + PASS_SCOPE)
+        remaining = "No UNKNOWN gates remain. " + PASS_SCOPE
     return {
         "status": status,
         "overall_disposition": overall,
+        "pass_scope": PASS_SCOPE,
+        "verified_scope": VERIFIED_SCOPE,
+        "compatible_scope": COMPATIBLE_SCOPE,
         "blocked_reasons": reasons,
         "headline": headline,
         "next_actions": actions,
@@ -793,6 +855,9 @@ def render_remediation(report: Mapping[str, Any],
     if fmt == "json":
         return json.dumps({
             "overall_disposition": overall,
+            "pass_scope": PASS_SCOPE,
+            "verified_scope": VERIFIED_SCOPE,
+            "compatible_scope": COMPATIBLE_SCOPE,
             "immediate_decision": immediate_decision(report),
             "unknown_blocks_pass": True,
             "unknown_owners": owner_summary(items),
@@ -805,6 +870,9 @@ def render_remediation(report: Mapping[str, Any],
         lines.append("")
     title = "How to resolve UNKNOWN"
     lines.append(f"## {title}" if markdown else title)
+    lines.append("")
+    lines.append(PASS_SCOPE + " " + VERIFIED_SCOPE + " "
+                 + COMPATIBLE_SCOPE)
     lines.append("")
     lines.append(
         f"Overall disposition {overall}. UNKNOWN means the proof is "

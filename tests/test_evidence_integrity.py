@@ -1,5 +1,6 @@
 """Software fixture tests only. These are not biological evidence."""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -30,9 +31,16 @@ def complete_record(path, ref="evidence.txt", **overrides):
 class EvidenceIntegrityTests(unittest.TestCase):
     def test_verified_requires_independent_recomputation(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "evidence.txt"
-            path.write_text("fixture evidence\n")
-            record = complete_record(path)
+            path = Path(tmp) / "evidence.json"
+            path.write_text(json.dumps({
+                "kind": "gate_evidence",
+                "subject_id": "fixture-dataset",
+                "measured": {"vocabulary_size": 2, "donor_count": 6},
+            }) + "\n")
+            record = complete_record(
+                path, ref="evidence.json", kind="gate_evidence",
+                subject_id="fixture-dataset",
+                claims={"vocabulary_size": 2})
             self.assertEqual(validate_provenance_record(record), [])
             self_reported = assess_evidence([record])
             self.assertEqual(self_reported["status"], "UNVERIFIED")
@@ -62,9 +70,16 @@ class EvidenceIntegrityTests(unittest.TestCase):
 
     def test_missing_and_modified_evidence_after_report(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "evidence.txt"
-            path.write_text("original")
-            record = complete_record(path)
+            path = Path(tmp) / "evidence.json"
+            path.write_text(json.dumps({
+                "kind": "gate_evidence",
+                "subject_id": "fixture-dataset",
+                "measured": {"vocabulary_size": 2},
+            }) + "\n")
+            record = complete_record(
+                path, ref="evidence.json", kind="gate_evidence",
+                subject_id="fixture-dataset",
+                claims={"vocabulary_size": 2})
             report = {
                 "schema_version": "1.3",
                 "run_id": "a" * 64,

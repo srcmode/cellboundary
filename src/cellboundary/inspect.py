@@ -26,7 +26,14 @@ from .checkpoint_verification import (
     normalize_gene_id,
     verify_checkpoint_compatibility,
 )
-from .evidence_integrity import make_provenance_record, utc_now_iso, verify_report_evidence
+from .evidence_integrity import (
+    COMPATIBLE_SCOPE,
+    PASS_SCOPE,
+    VERIFIED_SCOPE,
+    make_provenance_record,
+    utc_now_iso,
+    verify_report_evidence,
+)
 from .manifest_builder import (
     BuilderOptions,
     ManifestBuildError,
@@ -563,7 +570,10 @@ def inspect_cohort(
     candidate_bytes = (json.dumps(candidate, indent=2, sort_keys=True) + "\n").encode()
     reference_bytes = (json.dumps(reference, indent=2, sort_keys=True) + "\n").encode()
 
-    def _evidence_record(ref: str, *, data: bytes | None = None, path: Path | None = None) -> dict[str, Any]:
+    def _evidence_record(ref: str, *, data: bytes | None = None,
+                         path: Path | None = None,
+                         kind: str | None = None,
+                         claims: dict[str, Any] | None = None) -> dict[str, Any]:
         return make_provenance_record(
             ref,
             data=data,
@@ -574,18 +584,33 @@ def inspect_cohort(
             software_version=INSPECT_VERSION,
             dataset_id=dataset_identity,
             checkpoint_id=contract["id"],
+            evidence_id=ref,
+            kind=kind,
+            claims=claims,
         )
 
     evidence_records = [
-        _evidence_record("candidate_manifest.json", data=candidate_bytes),
-        _evidence_record("checkpoint_contract_manifest.json", data=reference_bytes),
+        _evidence_record("candidate_manifest.json", data=candidate_bytes,
+                         kind="manifest"),
+        _evidence_record("checkpoint_contract_manifest.json",
+                         data=reference_bytes, kind="manifest"),
     ]
     evidence_bases: list[Path] = [out]
-    for supplied in (checkpoint_vocab, gene_mapping, checkpoint_config, checkpoint_file):
+    supplied_kinds = (
+        (checkpoint_vocab, "checkpoint_vocabulary", None),
+        (gene_mapping, "gene_mapping", None),
+        (checkpoint_config, "checkpoint_config", None),
+        (checkpoint_file, "checkpoint_file",
+         {"checkpoint_sha256": checkpoint_file_metadata["file_sha256"]}
+         if checkpoint_file_metadata else None),
+    )
+    for supplied, supplied_kind, supplied_claims in supplied_kinds:
         if supplied:
             supplied_path = Path(supplied)
             supplied_ref = token(supplied_path.name) if redacted else supplied_path.name
-            evidence_records.append(_evidence_record(supplied_ref, path=supplied_path))
+            evidence_records.append(_evidence_record(
+                supplied_ref, path=supplied_path, kind=supplied_kind,
+                claims=supplied_claims))
             if supplied_path.parent not in evidence_bases:
                 evidence_bases.append(supplied_path.parent)
     report = run_preflight(
@@ -605,13 +630,19 @@ def inspect_cohort(
     errors = validate_report(report)
     if errors:
         raise ManifestBuildError("generated report is invalid. " + "; ".join(errors))
+    if isinstance(report.get("checkpoint_compatibility"), dict):
+        report["checkpoint_compatibility"].setdefault(
+            "compatible_scope", COMPATIBLE_SCOPE)
 
     safe_write_bytes(out / "candidate_manifest.json", candidate_bytes, inputs=input_paths)
     safe_write_bytes(out / "checkpoint_contract_manifest.json", reference_bytes, inputs=input_paths)
     safe_write_text(
         out / "report.json",
         json.dumps(report, indent=2, sort_keys=True) + "\n", inputs=input_paths)
-    safe_write_text(out / "report.md", render_markdown(report), inputs=input_paths)
+    safe_write_text(
+        out / "report.md",
+        render_markdown(report),
+        inputs=input_paths)
     # Independent after write recomputation. This is the check that
     # later detects evidence modified or removed after the report.
     evidence_verification = verify_report_evidence(report, evidence_bases)
@@ -724,6 +755,9 @@ def inspect_cohort(
         },
         "build_record": build_record,
         "overall_disposition": report["overall_disposition"],
+        "pass_scope": PASS_SCOPE,
+        "verified_scope": VERIFIED_SCOPE,
+        "compatible_scope": COMPATIBLE_SCOPE,
         "exit_code": {"PASS": 0, "FAIL": 10, "UNKNOWN": 11}[report["overall_disposition"]],
         "limitations": [
             "Reference manifest is the checkpoint contract only. It is not cloned from the candidate and carries no candidate cells, labels, batches or truncation counts.",
@@ -733,7 +767,7 @@ def inspect_cohort(
             "Pretraining overlap for this cohort is UNKNOWN without cohort level evidence.",
             "Checkpoint compatibility is UNKNOWN unless vocabulary, config, checkpoint digest, version, dimensionality, and preprocessing are established from comparable metadata. Metadata existing alone is not compatibility.",
             "SHA-256 proves integrity against the recorded digest, not truth of the contents.",
-            "A PASS would cover recorded contract fields only. It would not prove biological validity.",
+            "A PASS would cover recorded contract fields only. It would not prove biological validity, and gate validity is unproven.",
             "Redacted exports are pseudonymized with keyed tokens, not anonymized. Do not share them as if reidentification were impossible.",
         ],
     }
@@ -803,5 +837,8 @@ def inspect_summary_lines(report: Mapping[str, Any], record: Mapping[str, Any], 
     for gate in report.get("gates", []):
         lines.append(f"{gate['gate']} {gate['result']}.")
     lines.append(f"Overall {report['overall_disposition']}. Exit code {record['exit_code']}.")
+    lines.append(PASS_SCOPE)
+    lines.append(VERIFIED_SCOPE)
+    lines.append(COMPATIBLE_SCOPE)
     lines.append(f"Wrote candidate_manifest.json checkpoint_contract_manifest.json inspect_record.json report.json report.md evidence_integrity.json to {out}.")
     return lines

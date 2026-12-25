@@ -58,8 +58,10 @@ def registry_with_outcome() -> dict:
     GV-0002 is degradation PASS, optimism FAIL, documentation PASS.
     It is contaminated for the primary contrast, so it enters the
     exploratory optimism and documentation populations only. The
-    clean contrast gap is 0.09, so material optimism is true even
-    though the reference contrast alone would not define it.
+    diluted clean contrast gap is 0.09 at an overlap fraction of
+    0.5, so the undiluted gap is 0.18 and material optimism is
+    true even though the reference contrast alone would not
+    define it.
     """
     data = valid_registry()
     data["registration"] = {
@@ -95,7 +97,9 @@ def registry_with_outcome() -> dict:
         "clean_transfer_performance": 0.80,
         "clean_n_donors": 12,
         "overlap_donor_fraction": 0.5,
-        "optimism_gap": 0.09,
+        "overlap_transfer_performance": 0.98,
+        "diluted_optimism_gap": 0.09,
+        "optimism_gap": 0.18,
         "material_optimism": True,
         "majority_baseline_macro_f1": 0.30,
         "reference_near_chance": False,
@@ -577,6 +581,23 @@ class GateValidityRegistryTests(unittest.TestCase):
             "preprints",
             "claims that CellBoundary gates predict transfer failure",
             "no prospective result",
+            "probability-ordering definition",
+            "Newcombe method 10",
+            "at most about 0.026",
+            "design effect of 4.3",
+            "cap of 6 pairs per contract per group",
+            "scoped to the checkpoint contracts sampled",
+            "supported with probability 0.420",
+            "inconclusive 0.703",
+            "inconclusive 0.470",
+            "undiluted",
+            "overlap fraction of at least 0.20",
+            "selected_inconclusive",
+            "unmeasurable FAIL rate",
+            "verdict_flip_direction",
+            "pass_to_fail",
+            "degradation_severity_inputs",
+            "2 to 4, 5 to 9, 10 to 19 and 20 or more classes",
         ):
             self.assertIn(required, text)
         for banned in (
@@ -674,7 +695,9 @@ class ReviewTwoDefectTests(unittest.TestCase):
         data = registry_with_outcome()
         outcome = data["pairs"][1]["outcome"]
         outcome["clean_transfer_performance"] = 0.88
-        outcome["optimism_gap"] = 0.01
+        outcome["overlap_transfer_performance"] = 0.90
+        outcome["diluted_optimism_gap"] = 0.01
+        outcome["optimism_gap"] = 0.02
         outcome["material_optimism"] = True
         outcome["outcome_hash"] = registry.outcome_hash(outcome)
         errors = errors_of(data)
@@ -684,7 +707,9 @@ class ReviewTwoDefectTests(unittest.TestCase):
         data = registry_with_outcome()
         outcome = data["pairs"][1]["outcome"]
         for field in ("clean_transfer_performance", "clean_n_donors",
-                      "overlap_donor_fraction", "optimism_gap"):
+                      "overlap_donor_fraction",
+                      "overlap_transfer_performance",
+                      "diluted_optimism_gap", "optimism_gap"):
             outcome[field] = None
         outcome["material_optimism"] = False
         outcome["analysis_populations"]["optimism"] = False
@@ -725,6 +750,12 @@ class ReviewTwoDefectTests(unittest.TestCase):
             pair["verdict"]["gates"])
         pair["verdict"]["overall"] = "FAIL"
         pair["verdict"]["degradation_severity"]["gene_vocabulary"] = 0.1
+        pair["verdict"]["degradation_severity_inputs"][
+            "gene_vocabulary"] = {
+                "reference_coverage_fraction": 0.9,
+                "marker_coverage_fraction": 0.95,
+                "unresolved_mapping_fraction": 0.02,
+            }
         pair["verdict"]["degradation_dose_band"] = "single_gate_high"
         refreeze(data)
         errors = errors_of(data)
@@ -738,12 +769,21 @@ class ReviewTwoDefectTests(unittest.TestCase):
         errors = errors_of(data)
         self.assertTrue(any("recorded dose" in e for e in errors), errors)
 
-    def test_as_found_settled_verdict_cannot_flip(self) -> None:
+    def test_as_found_settled_verdict_flip_is_logged_not_forbidden(
+            self) -> None:
+        # GV-0002 freezes FAIL. An as-found PASS flipping to FAIL
+        # under completion is allowed when the direction is logged.
         data = valid_registry()
         data["pairs"][1]["as_found_overall"] = "PASS"
+        data["pairs"][1]["verdict_flip_direction"] = "pass_to_fail"
+        refreeze(data)
+        self.assertEqual(errors_of(data), [])
+        data["pairs"][1]["verdict_flip_direction"] = None
         refreeze(data)
         errors = errors_of(data)
-        self.assertTrue(any("cannot flip" in e for e in errors), errors)
+        self.assertTrue(
+            any("verdict_flip_direction must record" in e
+                for e in errors), errors)
 
     def test_exclusion_timing_and_hash(self) -> None:
         data = valid_registry()
@@ -788,7 +828,8 @@ class ReviewTwoDefectTests(unittest.TestCase):
                 "pair_id": f"GV-{index + 1:04d}",
                 "hash_order_rank": index + 1,
                 "checkpoint_contract_id": (
-                    "scgpt-blood" if index % 2 == 0 else "scgpt-human"),
+                    "scgpt-blood", "scgpt-human", "geneformer-v1-10m",
+                    "geneformer-v2-104m")[index % 4],
                 "artifact_hash": f"artifact-{index}",
                 "cohort_hash": f"cohort-{index}",
                 "verdict": {"overall": "PASS"},
@@ -860,6 +901,156 @@ class ReviewTwoDefectTests(unittest.TestCase):
                 frame_entries(), str(repo))
             self.assertTrue(
                 any("does not exist" in e for e in errors), errors)
+
+
+class ReviewThreeProtocolTests(unittest.TestCase):
+    """Protocol holes from the third review, as regressions."""
+
+    def test_contract_cap_is_six_per_group(self) -> None:
+        self.assertEqual(registry.CONTRACT_CAP_PER_GROUP, 6)
+        data = valid_registry()
+        data["sampling_plan"]["contract_cap_per_group"] = 12
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(
+            any("contract_cap_per_group is fixed at 6" in e
+                for e in errors), errors)
+        pairs = []
+        for index in range(10):
+            pairs.append({
+                "pair_id": f"GV-{index + 1:04d}",
+                "hash_order_rank": index + 1,
+                "checkpoint_contract_id": "scgpt-blood",
+                "artifact_hash": f"artifact-{index}",
+                "cohort_hash": f"cohort-{index}",
+                "verdict": {"overall": "PASS"},
+                "outcome": {"analysis_populations": {
+                    "degradation": True, "optimism": False,
+                    "documentation": True}},
+            })
+        result = registry.expected_primary_analysis_set(pairs)
+        included = [pid for pid, (inside, _r) in result.items() if inside]
+        self.assertEqual(len(included), 6)
+        self.assertEqual(result["GV-0007"], (False, "contract_cap"))
+
+    def test_severity_recomputed_from_recorded_quantities(self) -> None:
+        data = valid_registry()
+        pair = data["pairs"][2]
+        pair["verdict"]["gates"]["gene_vocabulary"] = "FAIL"
+        pair["verdict"]["family_verdicts"] = registry.family_verdicts(
+            pair["verdict"]["gates"])
+        pair["verdict"]["overall"] = "FAIL"
+        pair["verdict_flip_direction"] = "unknown_to_fail"
+        pair["verdict"]["degradation_severity"]["gene_vocabulary"] = 0.5
+        pair["verdict"]["degradation_severity_inputs"][
+            "gene_vocabulary"] = {
+                "reference_coverage_fraction": 0.9,
+                "marker_coverage_fraction": 0.95,
+                "unresolved_mapping_fraction": 0.02,
+            }
+        pair["verdict"]["degradation_dose_band"] = "single_gate_low"
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(
+            any("does not match the recorded manifest quantities" in e
+                for e in errors), errors)
+        pair["verdict"]["degradation_severity"]["gene_vocabulary"] = 0.1
+        refreeze(data)
+        self.assertEqual(errors_of(data), [])
+        # No recorded quantity behind the FAIL means no checkable dose.
+        pair["verdict"]["degradation_severity_inputs"][
+            "gene_vocabulary"] = {
+                "reference_coverage_fraction": None,
+                "marker_coverage_fraction": None,
+                "unresolved_mapping_fraction": None,
+            }
+        refreeze(data)
+        errors = errors_of(data)
+        self.assertTrue(
+            any("cannot be recomputed" in e for e in errors), errors)
+
+    def test_categorical_severity_inputs(self) -> None:
+        self.assertEqual(
+            registry.severity_from_inputs(
+                "artifact_compatibility",
+                {"operation_supported": False}), 1.0)
+        self.assertEqual(
+            registry.severity_from_inputs(
+                "label_rejection",
+                {"rejection_supported": False,
+                 "accepted_error_rate": None,
+                 "coverage_fraction": None}), 1.0)
+        self.assertAlmostEqual(
+            registry.severity_from_inputs(
+                "label_rejection",
+                {"rejection_supported": True,
+                 "accepted_error_rate": 0.2,
+                 "coverage_fraction": 0.9}), 0.2)
+
+    def test_undiluted_gap_and_small_overlap_inconclusive(self) -> None:
+        data = registry_with_outcome()
+        outcome = data["pairs"][1]["outcome"]
+        outcome["optimism_gap"] = outcome["diluted_optimism_gap"]
+        outcome["outcome_hash"] = registry.outcome_hash(outcome)
+        errors = errors_of(data)
+        self.assertTrue(
+            any("undiluted overlap-minus-clean" in e for e in errors),
+            errors)
+        # Overlap of 2 of 24 donors is below the estimable floor.
+        data = registry_with_outcome()
+        outcome = data["pairs"][1]["outcome"]
+        outcome["clean_n_donors"] = 22
+        outcome["overlap_donor_fraction"] = 2 / 24
+        outcome["clean_transfer_performance"] = 0.885
+        outcome["diluted_optimism_gap"] = 0.005
+        outcome["overlap_transfer_performance"] = 0.945
+        outcome["optimism_gap"] = None
+        outcome["material_optimism"] = None
+        outcome["analysis_populations"]["optimism"] = False
+        outcome["outcome_hash"] = registry.outcome_hash(outcome)
+        self.assertEqual(errors_of(data), [])
+        outcome["material_optimism"] = False
+        outcome["outcome_hash"] = registry.outcome_hash(outcome)
+        errors = errors_of(data)
+        self.assertTrue(
+            any("contrast inconclusive" in e for e in errors), errors)
+
+    def test_unmeasurable_fail_report_derived_and_flagged(self) -> None:
+        gates = {name: "PASS" for name in registry.GATE_NAMES}
+        gates["truncation"] = "FAIL"
+
+        def fail_pair(outcome=None, exclusion=None):
+            return {
+                "stratum": "public",
+                "exclusion": exclusion,
+                "outcome": outcome,
+                "verdict": {
+                    "overall": "FAIL",
+                    "gates": dict(gates),
+                    "checkpoint_compatibility": "COMPATIBLE",
+                    "evidence_integrity": "VERIFIED",
+                },
+            }
+
+        pairs = [fail_pair(outcome={}) for _ in range(3)]
+        pairs.append(fail_pair(exclusion={
+            "reason": "outcome_not_measurable"}))
+        report = registry.unmeasurable_fail_report(pairs)
+        self.assertEqual(report["sampled_primary_fail_pairs"], 4)
+        self.assertEqual(report["unmeasurable_rate"], 0.25)
+        self.assertEqual(report["primary_result_flag"], "clear")
+        pairs.append(fail_pair(exclusion={
+            "reason": "outcome_not_measurable"}))
+        report = registry.unmeasurable_fail_report(pairs)
+        self.assertEqual(report["primary_result_flag"],
+                         "selected_inconclusive")
+        data = valid_registry()
+        data["unmeasurable_fail_report"][
+            "unmeasurable_primary_fail_pairs"] = 3
+        errors = errors_of(data)
+        self.assertTrue(
+            any("unmeasurable_fail_report does not match" in e
+                for e in errors), errors)
 
 
 if __name__ == "__main__":

@@ -173,9 +173,14 @@ values.
 
 The requester and the approver must differ. A record where the same
 person asks and approves does not cover the gate, and explain says
-why. The reason, decision date and expiry are required. An expired
-record does not cover the gate. The artifact, cohort, operation and
-report fields must match the report the record is filed with.
+why. The reason, decision date and expiry are required. Owner,
+requester and approver must be non trivial identity strings, not
+placeholders such as test, admin or x, and requester and approver
+must differ. The decision date must not be in the future and
+expiry must be at most 180 days after it. A year 9999 expiry is
+rejected. An expired record does not cover the gate and shows
+blocking in explain. The artifact, cohort, operation and report
+fields must match the report the record is filed with.
 
 A waiver never turns UNKNOWN into PASS. The gate stays UNKNOWN, the
 headline stays NOT APPROVED, and the exit code stays 11. The waiver
