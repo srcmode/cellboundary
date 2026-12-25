@@ -492,6 +492,18 @@ def inspect_cohort(
             "registry_vocabulary_size": contract["vocabulary_size"],
         }
 
+    # The dropping declaration belongs in the candidate manifest,
+    # not only in the checkpoint verification call, so the gene
+    # gate can see that unmatched genes are declared dropped.
+    # No coverage bound is set here by default. In particular no
+    # min_reference_coverage_fraction is invented for the
+    # checkpoint contract, because reference coverage against a
+    # full checkpoint vocabulary is descriptive only and a
+    # default floor would fail ordinary panels by construction.
+    if allow_unmatched_genes:
+        candidate["genes"]["unmatched_policy"] = (
+            "drop unmatched genes and record count")
+
     alias: dict[str, Any]
     if gene_mapping:
         mapping = _load_gene_mapping(Path(gene_mapping))

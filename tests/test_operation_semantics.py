@@ -6,6 +6,8 @@ count cannot FAIL, and recorded strings alone cannot buy PASS.
 """
 
 import copy
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -96,11 +98,43 @@ class OperationSemanticsTests(unittest.TestCase):
             reference.pop(section)
         reference["dataset"] = {"organism": "human", "taxon_id": "NCBITaxon:9606", "genome_build": "GRCh38"}
         reference["truncation"] = {"sequence_limit": 2048}
+        # The reference gene list is a checkpoint vocabulary, a
+        # dictionary of 20000 genes, not an input panel. The
+        # candidate panel of 1838 genes matches 1686 of them, so
+        # candidate coverage is 0.9173 and reference coverage is
+        # 0.0843. Reference coverage is descriptive only for this
+        # operation and does not block PASS. No reference coverage
+        # bound is recorded, because the user set none.
+        reference["genes"]["ids"] = [f"ENSG{i}" for i in range(1, 20001)]
         candidate = new_cohort_candidate()
+        candidate["genes"]["ids"] = (
+            [f"ENSG{i}" for i in range(1, 1687)]
+            + [f"ENSG{i}" for i in range(20001, 20153)])
+        candidate["genes"]["unresolved_mappings"] = [
+            f"ENSG{i}" for i in range(20001, 20153)]
+        candidate["genes"].pop("min_reference_coverage_fraction")
         # Candidate records the target checkpoint it will be checked
         # against. Without that, or strict observed checkpoint
         # metadata, the checkpoint gate stays UNKNOWN.
-        candidate["artifact"] = {"kind": "expression_matrix", "shape": [1000, 90]}
+        candidate["artifact"] = {"kind": "expression_matrix", "shape": [1000, 1838]}
+        # The gate evidence fixture measures a vocabulary of 100.
+        # Record evidence for the 20000 gene vocabulary actually
+        # used here, with matching digest and claims, so evidence
+        # integrity stays VERIFIED on its own terms.
+        evidence_text = json.dumps({
+            "kind": "gate_evidence", "subject_id": "fixture",
+            "measured": {"vocabulary_size": 20000, "donor_count": 10,
+                         "cell_count": 1000, "label_set": ["A", "B"],
+                         "accession_ids": ["FIXTURE-ACC-1"],
+                         "checkpoint_sha256": "a" * 64},
+        }, indent=2, sort_keys=True) + "\n"
+        (self.base / "fixture-gate-evidence.json").write_text(evidence_text)
+        evidence_sha = hashlib.sha256(evidence_text.encode()).hexdigest()
+        for manifest in (reference, candidate):
+            for record in manifest["evidence_provenance"]:
+                if record["ref"] == "fixture-gate-evidence.json":
+                    record["sha256"] = evidence_sha
+                    record["claims"]["vocabulary_size"] = 20000
         report = self.run_pair(reference, candidate, "checkpoint_to_cohort")
         self.assertEqual(gate(report, "gene_vocabulary")["result"], "PASS")
         self.assertEqual(gate(report, "cell_identity")["result"], "PASS")

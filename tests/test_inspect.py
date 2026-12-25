@@ -106,10 +106,13 @@ class InspectTests(unittest.TestCase):
             self.assertEqual(overlap["unmatched_candidate_genes"], 1)
             self.assertEqual(record["hgnc_alias_mapping"]["ambiguous"], 1)
             gates = {gate["gate"]: gate["result"] for gate in report["gates"]}
-            # One unmatched gene in a three gene panel is a third
-            # of the panel unresolved, above the materiality cap,
-            # so the gate fails rather than shrugging.
-            self.assertEqual(gates["gene_vocabulary"], "FAIL")
+            # Two of three candidate genes match, so candidate
+            # coverage is 0.667 and only two genes match in
+            # absolute terms. That is the UNKNOWN band for a
+            # checkpoint vocabulary, and no unmatched dropping
+            # policy was declared. Reference coverage against
+            # the vocabulary does not fail the gate on its own.
+            self.assertEqual(gates["gene_vocabulary"], "UNKNOWN")
 
     def test_supplied_preprocessing_steps_survive_into_candidate_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
