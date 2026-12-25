@@ -1,20 +1,37 @@
 name: External validation report
-description: Return an external validation kit run, with or without your own cohort
+description: Return a run under the external usability protocol, with or without your own cohort
 title: "[external-validation] "
 labels: []
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for testing. Please do not attach raw patient data.
-        The kit report contains no gene, label, donor or file identity
-        strings from a real cohort. Protocol and predeclared success
-        criteria: docs/external_validation.md
+        Thank you for testing. Please do not attach raw patient data,
+        your cohort file or anything under a confidentiality agreement.
+        Attach only a redacted report you have reviewed. Redacted mode
+        pseudonymizes identity strings with keyed tokens. That is
+        pseudonymization, not anonymization. Protocol and predeclared
+        success criteria: docs/external_validation.md. The same fields
+        as a copyable template: docs/external_evaluator_feedback.md
   - type: textarea
-    id: tester_report
+    id: setup
     attributes:
-      label: tester_report.md
-      description: Paste the full report the kit wrote, including your feedback answers.
+      label: Your setup
+      description: Operating system and version, Python version, how you installed CellBoundary, the commit or version you ran if you know it, and whether you had seen the project before.
+    validations:
+      required: true
+  - type: textarea
+    id: install
+    attributes:
+      label: Install
+      description: How long install took, where you got stuck, and whether you needed maintainer help. Help is allowed. Record it plainly, including what the help was.
+    validations:
+      required: true
+  - type: textarea
+    id: pbmc3k_run
+    attributes:
+      label: Public PBMC3k run
+      description: The checksum you measured, the inspect and explain exit codes, and how many gates passed, failed and were unknown. If your run differed from the protocol page, give your values exactly as produced.
     validations:
       required: true
   - type: dropdown
@@ -22,16 +39,44 @@ body:
     attributes:
       label: Did you run your own cohort?
       options:
-        - "Yes, gate results are in the report"
-        - "No, planted scenarios only"
+        - "Yes, interpretation is below"
+        - "No"
         - "Tried, but could not complete it"
     validations:
       required: true
   - type: textarea
-    id: surprising
+    id: own_cohort_interpretation
     attributes:
-      label: Anything surprising, wrong, or hard to interpret?
-      description: Name the gate and the evidence that supports a different result, if you have it. UNKNOWN means the proof is not there.
+      label: Your own cohort interpretation
+      description: The overall result and exit code, then for each gate that did not pass, what you understood it to mean and who owns supplying the missing evidence. Say whether PASS looked reachable from your side alone, and why. If you did not run your own cohort, say why.
+    validations:
+      required: false
+  - type: textarea
+    id: reading_the_result
+    attributes:
+      label: Reading the result
+      description: Did UNKNOWN read as proof missing or as a soft pass? Name any gate result that surprised you or looked wrong, and the evidence that supports a different result if you have it.
+    validations:
+      required: true
+  - type: textarea
+    id: decision_change
+    attributes:
+      label: Would it change a decision?
+      description: Whether the result would change a real decision of yours, yes or no, with the reason. A plain no with a reason is as useful as a yes.
+    validations:
+      required: true
+  - type: textarea
+    id: missing_for_real_use
+    attributes:
+      label: What is missing for real use?
+      description: What you would need before running this in a real pipeline, in the order it blocks you.
+    validations:
+      required: false
+  - type: textarea
+    id: kit_run
+    attributes:
+      label: Synthetic kit, if you ran it
+      description: The line the kit ended with and its exit code, or paste tester_report.md. The kit is a mechanics check on invented fixtures, not biological evidence. If you did not run it, say so.
     validations:
       required: false
   - type: dropdown

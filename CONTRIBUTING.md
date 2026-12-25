@@ -12,7 +12,9 @@ request makes review much faster.
   Heavier dependencies belong in an optional extra in `pyproject.toml`.
 - **Research:** `experiments/`, `results/`, `configs/`, the experiment
   runners in `scripts/`, and the research documentation. Start from the
-  [experiment index](experiments/README.md).
+  [experiment index](https://github.com/srcmode/cellboundary/blob/main/experiments/README.md).
+  That archive is repository only. It is not in the source
+  distribution.
 - **Both:** a change to a gate, schema or report format usually needs a
   tool change, a test, and a note in the relevant validation document.
 
@@ -63,7 +65,7 @@ PYTHONPATH=src .venv/bin/python -m unittest discover -s tests
   expression values, embedding values or unallowlisted `uns` entries to
   make a gate easier to pass.
 - **Keep the indexes complete.** A new experiment folder needs a line
-  in [experiments/README.md](experiments/README.md); a new document
+  in the experiment index linked above. A new document
   needs a line in [docs/README.md](docs/README.md). Tests check this.
 
 ## Pull requests

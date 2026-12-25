@@ -1,7 +1,6 @@
-"""Regression tests for security review 4.
+"""Security probe tests.
 
-Every fixture here is a defect probe. Synthetic mechanics only.
-These tests are not biological evidence.
+Synthetic mechanics only. These tests are not biological evidence.
 """
 
 import copy
@@ -65,7 +64,7 @@ def write_json(path, value):
     return path
 
 
-class EvidenceBindingDefectProbes(unittest.TestCase):
+class EvidenceBindingTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -94,7 +93,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
         return run_preflight(reference, candidate, evidence_base=self.base)
 
     def test_gate_evidence_measuring_only_replicates_does_not_pass(self):
-        # Defect probe. Evidence measuring nothing the manifest
+        # Evidence measuring nothing the manifest
         # records must not verify or support PASS.
         report = self.pair_with_gate_evidence({"replicates": 1}, None)
         self.assertNotEqual(report["overall_disposition"], "PASS")
@@ -102,7 +101,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
             report["evidence_integrity"]["status"], "VERIFIED")
 
     def test_gate_evidence_with_wrong_checkpoint_does_not_pass(self):
-        # Defect probe. Measured checkpoint differs from manifest.
+        # Measured checkpoint differs from manifest.
         measured = {"checkpoint_sha256": "b" * 64, "donor_count": 10}
         report = self.pair_with_gate_evidence(measured, dict(measured))
         self.assertNotEqual(report["overall_disposition"], "PASS")
@@ -110,7 +109,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
             report["evidence_integrity"]["status"], "VERIFIED")
 
     def test_gate_evidence_with_wrong_counts_does_not_pass(self):
-        # Defect probe. Claims agree with the evidence file but
+        # Claims agree with the evidence file but
         # contradict the manifest counts.
         measured = {"donor_count": 999, "cell_count": 5}
         report = self.pair_with_gate_evidence(measured, dict(measured))
@@ -119,7 +118,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
             report["evidence_integrity"]["status"], "VERIFIED")
 
     def test_pretraining_evidence_measuring_replicates_does_not_verify(self):
-        # Defect probe. Pretraining evidence with no accession,
+        # Pretraining evidence with no accession,
         # overlap or checkpoint measurement is not bound.
         path = write_json(self.base / "pre.json", {
             "kind": "pretraining_overlap", "subject_id": "fixture",
@@ -133,7 +132,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
         self.assertNotEqual(result["status"], "VERIFIED")
 
     def test_arbitrary_binary_is_not_checkpoint_evidence(self):
-        # Defect probe. NUL bytes with a matching hash claim do
+        # NUL bytes with a matching hash claim do
         # not make a checkpoint file.
         path = self.base / "weights.bin"
         path.write_bytes(b"\x00\x01\x02not a checkpoint" * 8)
@@ -147,7 +146,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
         self.assertNotEqual(result["status"], "VERIFIED")
 
     def test_placeholder_and_self_reference_do_not_verify(self):
-        # Defect probe. Placeholder source identity, a distinct
+        # Placeholder source identity, a distinct
         # evidence id naming itself as its own field source.
         path = write_json(self.base / "evidence.json", {
             "kind": "gate_evidence", "subject_id": "fixture",
@@ -165,7 +164,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
             result["reason_codes"])
 
     def test_expected_claim_not_measured_caps_unverified(self):
-        # Defect probe. An expected claim the evidence never
+        # An expected claim the evidence never
         # measures cannot be ignored.
         path = write_json(self.base / "evidence.json", {
             "kind": "gate_evidence", "subject_id": "fixture",
@@ -182,7 +181,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
             result["reason_codes"])
 
     def test_duplicate_records_must_agree_in_either_order(self):
-        # Defect probe. A second record for one file with a
+        # A second record for one file with a
         # different subject cannot hide behind the first.
         path = write_json(self.base / "evidence.json", {
             "kind": "gate_evidence", "subject_id": "fixture",
@@ -201,7 +200,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
                 "DUPLICATE_PROVENANCE_CONFLICT", result["reason_codes"])
 
     def test_duplicate_json_keys_do_not_verify(self):
-        # Defect probe. Duplicate measured keys, last value wins
+        # Duplicate measured keys, last value wins
         # in a naive parser and hides the first.
         path = self.base / "evidence.json"
         path.write_text(
@@ -215,7 +214,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
         self.assertNotEqual(result["status"], "VERIFIED")
 
     def test_value_matching_is_exact_and_typed(self):
-        # Defect probe. Large integers distinct in exact terms
+        # Large integers distinct in exact terms
         # collapse through float. Integer 1 is not string "1".
         big = 2 ** 70
         self.assertFalse(_values_match("cell_count", big, big + 1))
@@ -224,7 +223,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
         self.assertFalse(_values_match("label_set", ["A", "A"], ["A"]))
 
     def test_evidence_item_and_hash_caps(self):
-        # Defect probe. Unbounded evidence lists and hashing.
+        # Unbounded evidence lists and hashing.
         path = write_json(self.base / "evidence.json", {
             "kind": "gate_evidence", "subject_id": "fixture",
             "measured": {"donor_count": 10}})
@@ -240,7 +239,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
         self.assertIn("EVIDENCE_HASH_BUDGET_EXCEEDED", result["reason_codes"])
 
     def test_absolute_evidence_ref_does_not_leak_path(self):
-        # Defect probe. An absolute ref carries the local user
+        # An absolute ref carries the local user
         # name and directory layout into the report.
         path = write_json(self.base / "evidence.json", {
             "kind": "gate_evidence", "subject_id": "fixture",
@@ -255,7 +254,7 @@ class EvidenceBindingDefectProbes(unittest.TestCase):
         self.assertIn("evidence.json", text)
 
     def test_json_element_cap_refuses_tiny_value_flood(self):
-        # Defect probe. Millions of tiny integers in a small file.
+        # Millions of tiny integers in a small file.
         raw = b"[" + b"0," * 8_000_001 + b"0]"
         self.assertTrue(json_element_cap_exceeded(raw))
         self.assertFalse(json_element_cap_exceeded(b'{"a": [1, 2, 3]}'))
@@ -294,7 +293,7 @@ def write_cohort(path, donor_dataset=None):
 
 
 @unittest.skipIf(h5py is None, "h5py optional dependency not installed")
-class Hdf5StorageDefectProbes(unittest.TestCase):
+class Hdf5StorageTests(unittest.TestCase):
     def options(self):
         return BuilderOptions(
             donor_column="donor_id", label_column="cell_type",
@@ -303,7 +302,7 @@ class Hdf5StorageDefectProbes(unittest.TestCase):
             hash_key=b"fixture-key")
 
     def test_virtual_dataset_sourced_from_x_refused(self):
-        # Defect probe. A virtual donor column reading X values
+        # A virtual donor column reading X values
         # bypasses the metadata only boundary.
         def add_virtual(root):
             layout = h5py.VirtualLayout(shape=(4,), dtype="S8")
@@ -318,7 +317,7 @@ class Hdf5StorageDefectProbes(unittest.TestCase):
                 build_manifest(path, self.options())
 
     def test_virtual_dataset_sourced_from_other_file_refused(self):
-        # Defect probe. A virtual donor column reading another
+        # A virtual donor column reading another
         # file entirely.
         with tempfile.TemporaryDirectory() as tmp:
             other = Path(tmp) / "other.h5"
@@ -339,7 +338,7 @@ class Hdf5StorageDefectProbes(unittest.TestCase):
                 build_manifest(path, self.options())
 
     def test_external_storage_dataset_refused(self):
-        # Defect probe. External storage reads bytes from a named
+        # External storage reads bytes from a named
         # file outside the cohort.
         def add_external(root):
             root["obs"].create_dataset(
@@ -353,7 +352,7 @@ class Hdf5StorageDefectProbes(unittest.TestCase):
                 build_manifest(path, self.options())
 
     def test_unknown_filter_dataset_refused(self):
-        # Defect probe. A non built in filter id would make HDF5
+        # A non built in filter id would make HDF5
         # look for a plugin. A fake object stands in because
         # creating one needs the plugin itself.
         class FakePlist:
@@ -381,7 +380,7 @@ class Hdf5StorageDefectProbes(unittest.TestCase):
             _H5Metadata._check_dataset_storage(FakeDataset())
 
     def test_inspect_invalid_supplied_config_not_verified(self):
-        # Defect probe. Inspect issuance must parse supplied
+        # Inspect issuance must parse supplied
         # evidence. An unrelated config cannot issue VERIFIED,
         # and after write verification must agree.
         with tempfile.TemporaryDirectory() as tmp:
@@ -404,7 +403,7 @@ class Hdf5StorageDefectProbes(unittest.TestCase):
                 self.assertNotEqual(after.get("status"), "VERIFIED")
 
     def test_inspect_redacted_supplied_file_not_verified(self):
-        # Defect probe. A token reference in a redacted bundle
+        # A token reference in a redacted bundle
         # cannot be looked up, so it must not claim VERIFIED.
         with tempfile.TemporaryDirectory() as tmp:
             cohort = Path(tmp) / "cohort.h5ad"
@@ -422,9 +421,9 @@ class Hdf5StorageDefectProbes(unittest.TestCase):
 
 
 @unittest.skipIf(h5py is None, "h5py optional dependency not installed")
-class AutoRedactedDefectProbes(unittest.TestCase):
+class AutoRedactedTests(unittest.TestCase):
     def test_sidecar_secrets_absent_from_every_output(self):
-        # Defect probe. Supplied sidecar strings beside a redacted
+        # Supplied sidecar strings beside a redacted
         # report must not leak into manifests or build record.
         secrets = {
             "excluded_labels": ["SECRETEXCLUDED"],
@@ -473,9 +472,9 @@ class AutoRedactedDefectProbes(unittest.TestCase):
                 self.assertNotIn(secret, combined)
 
 
-class SafeWriterDefectProbes(unittest.TestCase):
+class SafeWriterTests(unittest.TestCase):
     def test_symlinked_parent_refused_and_victim_unchanged(self):
-        # Defect probe. Writing through a linked parent would
+        # Writing through a linked parent would
         # overwrite the victim directory report.
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
@@ -499,7 +498,7 @@ class SafeWriterDefectProbes(unittest.TestCase):
             self.assertEqual((victim / "allowed.txt").read_text(), "allowed")
 
 
-class SidecarDefectProbes(unittest.TestCase):
+class SidecarTests(unittest.TestCase):
     def args_for(self, sidecar):
         from cellboundary.cli import build_parser
         parser = build_parser()
@@ -508,7 +507,7 @@ class SidecarDefectProbes(unittest.TestCase):
             "--evidence-sidecar", str(sidecar)])
 
     def test_sidecar_duplicate_keys_and_non_regular_refused(self):
-        # Defect probe. Duplicate sidecar keys and a directory
+        # Duplicate sidecar keys and a directory
         # standing in for the sidecar file.
         with tempfile.TemporaryDirectory() as tmp:
             sidecar = Path(tmp) / "sidecar.json"
@@ -520,7 +519,7 @@ class SidecarDefectProbes(unittest.TestCase):
                 options_from_args(self.args_for(Path(tmp)))
 
     def test_sidecar_oversize_refused(self):
-        # Defect probe. A sidecar above the size cap.
+        # A sidecar above the size cap.
         with tempfile.TemporaryDirectory() as tmp:
             sidecar = Path(tmp) / "sidecar.json"
             sidecar.write_bytes(b'{"panel_provenance": "' + b"x" * (
@@ -548,7 +547,7 @@ def waiver_record(**overrides):
     return {"cell_identity": record}
 
 
-class WaiverDefectProbes(unittest.TestCase):
+class WaiverTests(unittest.TestCase):
     def disposition(self, **overrides):
         return unknown_disposition(
             "cell_identity", waiver_record(**overrides),
@@ -574,7 +573,7 @@ class WaiverDefectProbes(unittest.TestCase):
         self.assertTrue(self.disposition()["waived"])
 
     def test_waiver_markdown_and_ansi_injection_escaped(self):
-        # Defect probe. Waiver text claiming PASS with a heading
+        # Waiver text claiming PASS with a heading
         # and an ANSI clear screen sequence.
         report = json.loads(
             (ROOT / "samples" / "inspect_report.json").read_text())
@@ -595,9 +594,9 @@ class WaiverDefectProbes(unittest.TestCase):
         self.assertNotIn("[click](https://example.invalid)", rendered)
 
 
-class RedactionDefectProbes(unittest.TestCase):
+class RedactionTests(unittest.TestCase):
     def test_free_text_only_secrets_and_count_keys_removed(self):
-        # Defect probe. Secrets that appear only in free text
+        # Secrets that appear only in free text
         # fields or as count keys were never collected.
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
@@ -619,7 +618,7 @@ class RedactionDefectProbes(unittest.TestCase):
         self.assertNotIn(secret, json.dumps(redacted))
 
     def test_redaction_with_many_secrets_completes(self):
-        # Defect probe. Redaction used to scan every text once
+        # Redaction used to scan every text once
         # per collected secret.
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
@@ -640,7 +639,7 @@ class RedactionDefectProbes(unittest.TestCase):
 
     @unittest.skipIf(h5py is None, "h5py optional dependency not installed")
     def test_omit_mode_has_no_donor_linkage_table(self):
-        # Defect probe. Omit mode kept batch by donor counts,
+        # Omit mode kept batch by donor counts,
         # which link donors to batches without identifiers.
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "cohort.h5ad"
@@ -672,9 +671,9 @@ class FakeResponse:
         return self.chunks.pop(0) if self.chunks else b""
 
 
-class DownloadDefectProbes(unittest.TestCase):
+class DownloadTests(unittest.TestCase):
     def test_cached_wrong_hash_refused(self):
-        # Defect probe. A non empty cache was trusted as is.
+        # A non empty cache was trusted as is.
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / "dataset.h5ad"
             dest.write_bytes(b"changed bytes")
@@ -685,7 +684,7 @@ class DownloadDefectProbes(unittest.TestCase):
                     expected_sha256=pin, max_bytes=1024)
 
     def test_download_wrong_hash_and_oversize_refused(self):
-        # Defect probe. Downloaded bytes that differ from the pin
+        # Downloaded bytes that differ from the pin
         # or exceed the cap leave no destination file.
         pin = hashlib.sha256(b"recorded bytes").hexdigest()
         with tempfile.TemporaryDirectory() as tmp:
@@ -725,7 +724,7 @@ class DownloadDefectProbes(unittest.TestCase):
             self.assertEqual(result.read_bytes(), b"recorded bytes")
 
     def test_tar_member_over_cap_refused(self):
-        # Defect probe. A tar member expands beyond the cap.
+        # A tar member expands beyond the cap.
         buffer = io.BytesIO()
         with tarfile.open(fileobj=buffer, mode="w") as archive:
             payload = b"x" * 4096
@@ -739,9 +738,9 @@ class DownloadDefectProbes(unittest.TestCase):
                     archive, "member.bin", max_bytes=1024)
 
 
-class FoundationDefectProbes(unittest.TestCase):
+class FoundationTests(unittest.TestCase):
     def test_embedding_cache_key_binds_model_digest(self):
-        # Defect probe. Same sequences under different weights
+        # Same sequences under different weights
         # reused cached embeddings.
         if np is None:
             self.skipTest("numpy optional dependency not installed")
@@ -755,7 +754,7 @@ class FoundationDefectProbes(unittest.TestCase):
             self.assertIsNone(model_identity_digest(Path(tmp)))
 
     def test_geneformer_config_ranges(self):
-        # Defect probe. A hostile config requesting a huge model.
+        # A hostile config requesting a huge model.
         good = {
             "hidden_size": 256, "num_hidden_layers": 6,
             "num_attention_heads": 4, "vocab_size": 25426,
@@ -772,7 +771,7 @@ class FoundationDefectProbes(unittest.TestCase):
                 validate_geneformer_config({**good, **change})
 
     def test_scgpt_config_ranges_when_stack_present(self):
-        # Defect probe. scGPT config values cast without ranges.
+        # scGPT config values cast without ranges.
         try:
             from cellboundary.scgpt import validate_scgpt_config
         except ImportError as error:

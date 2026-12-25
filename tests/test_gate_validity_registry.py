@@ -309,7 +309,7 @@ class GateValidityRegistryTests(unittest.TestCase):
                 ),
             )
 
-    # Mutations the adversarial review showed were accepted before.
+    # Mutations that were accepted before.
 
     def test_mutated_threshold_rejected(self) -> None:
         data = registry_with_outcome()
@@ -641,7 +641,7 @@ class GateValidityRegistryTests(unittest.TestCase):
             self.assertNotIn(banned, text)
 
 
-class ReviewTwoDefectTests(unittest.TestCase):
+class RegistryDefectTests(unittest.TestCase):
     """Probes from the second statistics review, as regressions."""
 
     def test_provenance_inputs_required(self) -> None:
@@ -950,7 +950,7 @@ class ReviewTwoDefectTests(unittest.TestCase):
                 any("does not exist" in e for e in errors), errors)
 
 
-class ReviewThreeProtocolTests(unittest.TestCase):
+class ProtocolTests(unittest.TestCase):
     """Protocol holes from the third review, as regressions."""
 
     def test_contract_cap_is_six_per_group(self) -> None:
@@ -1100,7 +1100,7 @@ class ReviewThreeProtocolTests(unittest.TestCase):
                 for e in errors), errors)
 
 
-class ReviewFourRegistryTests(unittest.TestCase):
+class RegistryTests(unittest.TestCase):
     """External Stage 2, registration bundle, dose, feasibility."""
 
     def external_registry(self) -> dict:

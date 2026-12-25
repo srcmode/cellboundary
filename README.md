@@ -28,7 +28,7 @@ recorded hashes and their parsed measured values match the recorded
 claims, with the report unsigned unless a trusted digest matches it.
 COMPATIBLE covers recorded metadata only.
 
-## Status, stated once
+## Status
 
 Early research software, with no external users yet and no
 external tester report received. Gate validity,
@@ -40,18 +40,14 @@ against a built in checkpoint contract will usually end UNKNOWN or
 FAIL today, because reference side and pretraining evidence often
 does not exist in the cohort file. The PBMC3k pilot report is
 UNKNOWN overall, 1 gate passing, 0 failing, 12 unknown. The one
-passing gate is artifact compatibility. An earlier sample
-headlined FAIL on a truncation upper bound counted before
-vocabulary mapping. That headline was wrong and has been
-replaced. UNKNOWN is the honest shape of a first real run, not a
-defect to hide. See the
+passing gate is artifact compatibility. See the
 [sample report](samples/inspect_report.md), output format only,
 not gate validation, and the
 [real cohort run](docs/real_cohort_run.md) for how to rerun it.
 There is no PyPI package and no tagged release yet, and CI today
 is one Ubuntu Python 3.12 job. A wider CI matrix and the PyPI
-publish workflow are prepared for the owner to activate. They
-are not active, so other platforms and Pythons are unproven.
+publish workflow are written but not active, so other
+platforms and Pythons are unproven.
 
 ## First run on a real cohort
 
@@ -103,12 +99,10 @@ is not reachable from your side alone on this report. The
 deliverable today is the work queue and the risk record, not
 approval.
 
-That result is the product evidence we have. It shows what the
-tool says on real metadata and what proof it asks for next. It
-is not gate validation, not an external user result and not
-proof that any verdict predicts transfer failure. No external
-tester has reported a run yet. Your run can be the first one
-reported. The
+That run shows what the tool says on real metadata and what
+proof it asks for next. It is not gate validation and not an
+external user result. No external
+tester has reported a run yet. The
 [external usability protocol](docs/external_validation.md) says
 what to send back. Never attach raw patient data.
 
@@ -151,7 +145,7 @@ maintainer, and are not fixable from your cohort file.
 Pretraining overlap belongs to whoever holds the training record
 and may stay UNKNOWN permanently if no record exists. Supply what
 you can source, run inspect again, and the list should shrink. It
-will not turn into PASS by guessing, and neither will we. With a
+will not turn into PASS by guessing. With a
 built in checkpoint contract today, PASS is usually not reachable
 from your side alone, because reference side fields are a
 maintainer limit with no date promised and pretraining evidence
@@ -230,7 +224,7 @@ The free tool is for a single cell researcher checking their own
 cohort against a checkpoint before reuse. That is a user, not a
 buyer, and the distinction matters.
 
-The commercial hypothesis, untested, has one buyer. A client side
+The possible paid use, still untested, has one buyer. A client side
 scientist accepting a contested CRO deliverable that reuses a saved
 artifact on a new cohort. The buyable pilot for that buyer is one
 fixed scope [independent reuse audit](docs/reuse_audit.md). One
@@ -246,8 +240,7 @@ institution or track record behind it yet. PASS is never sold and
 gate validity is still unproven. The audit page states the full
 terms and limits.
 
-There is one buyer workflow, not three markets. It is the
-receiving side audit above, described in
+That receiving side audit is described in
 [docs/use_cases.md](docs/use_cases.md) as a hypothetical
 workflow with no invented outcome and no customer claim. No
 organization is claimed as a user today.
@@ -271,14 +264,9 @@ it. You do not need the second to use the first.
   `scripts/`.
 
 A full clone carries `experiments/` and `results/`. The sparse
-checkout above skips that archive and also skips tests, scripts
-and configs, which the first run does not need. It does include
-`.github`, so the issue templates and the active CI workflow are
-in the checkout you were told to make. No checkout size is
-claimed here because none was measured for this page. Links into
-the experiment archive point at GitHub because the archive is
-not in the sparse checkout. To add the research record later,
-run `git sparse-checkout disable`.
+checkout above skips that archive, tests, scripts and configs.
+Links into the experiment archive point at GitHub. To add the
+research record later, run `git sparse-checkout disable`.
 
 ## Why we built it
 
@@ -293,7 +281,7 @@ identifiers are shared with the earlier pilot, so this is new
 donor evidence inside the same asset, not an independent cohort.
 See the [provenance reconciliation](docs/provenance_reconciliation.md).
 
-The lesson is hard to ignore. A foundation model embedding is not
+A foundation model embedding is not
 automatically better than a simple count baseline, and a saved
 artifact is not automatically safe to reuse somewhere else. You
 need the evidence about genes, labels, checkpoint, preprocessing,

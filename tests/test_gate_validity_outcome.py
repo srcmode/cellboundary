@@ -181,7 +181,7 @@ class OutcomeScriptTests(unittest.TestCase):
                          template["outcome_script"]["script_hash"])
 
 
-class ReviewThreeAnalysisTests(unittest.TestCase):
+class AnalysisTests(unittest.TestCase):
     """Named test variants and corrected region probabilities."""
 
     def test_fisher_probability_ordering_and_newcombe_method_10(
@@ -268,7 +268,7 @@ class ReviewThreeAnalysisTests(unittest.TestCase):
                          "reference_at_least_0_80")
 
 
-class ReviewFourOutcomeTests(unittest.TestCase):
+class OutcomeTests(unittest.TestCase):
     """Feature route, finite values, clean flags, majority pairing."""
 
     def test_nonfinite_values_rejected_everywhere(self) -> None:

@@ -2459,10 +2459,17 @@ def _load_frame(path: str) -> list:
     data = _load(path)
     if isinstance(data, dict):
         entries = data.get("frame_entries")
-        if set(data) != {"frame_entries"} or not isinstance(entries, list):
+        # A frame template may carry a synthetic notice beside the
+        # entries so the file labels itself. The notice is not part
+        # of the frame hash, which covers the entries only.
+        if not set(data) <= {"frame_entries", "_template_notice"} \
+                or not isinstance(entries, list) \
+                or ("_template_notice" in data
+                    and not isinstance(data["_template_notice"], str)):
             raise ValueError(
-                "frame file must be an object holding only "
-                "frame_entries, or a bare list of entries")
+                "frame file must be an object holding frame_entries "
+                "and optionally a _template_notice string, or a bare "
+                "list of entries")
         return entries
     if isinstance(data, list):
         return data

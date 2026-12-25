@@ -187,7 +187,7 @@
           "documentation": "UNKNOWN",
           "optimism": "UNKNOWN"
         },
-        "freeze_hash": "sha256:2bc69ec597a900cc2afc9c27223ab0472b3c1ddc92891dd778cf7de642126a76",
+        "freeze_hash": "sha256:793900bc622366e13cd3e75148d0ee04de70f1ffb8320f70000b3547c715aa9f",
         "freeze_proof": {
           "proof_at": "2026-12-21T01:00:00+00:00",
           "proof_hash": "e67acbe8bb95a3caa4c323b03f47c412ad7f851b",
@@ -259,7 +259,7 @@
           "documentation": "PASS",
           "optimism": "FAIL"
         },
-        "freeze_hash": "sha256:3567e18bcd9b11d8f61c059c46c9a1a3641dddf03b7937cd1158b07ea9b025d0",
+        "freeze_hash": "sha256:657946e15a8132fe21ddd1152dc22cb7ee6febaf62efec1153e12345c570585e",
         "freeze_proof": {
           "proof_at": "2026-12-22T01:00:00+00:00",
           "proof_hash": "sha256:8b5d62ec22eb03c97e92e0859aec3bfe625c0abe70743f89f8759241ab843c91",
@@ -331,7 +331,7 @@
           "documentation": "PASS",
           "optimism": "PASS"
         },
-        "freeze_hash": "sha256:00d3da2a2afc472515748d0f179e165d13625c1f1b4ce9b8b1cfea52f339c9e8",
+        "freeze_hash": "sha256:8360a2a3be8e45141db6ae65c310b39673e0bce3e07fb6a5a5957186755b4c92",
         "freeze_proof": {
           "proof_at": "2026-12-23T01:00:00+00:00",
           "proof_hash": "9ccadc10efff83311d8cad8776b8511482379dd5",
@@ -360,7 +360,7 @@
       "verdict_flip_direction": "unknown_to_pass"
     }
   ],
-  "protocol_hash": "sha256:1cd76766b15a7aae319e7fbd9976d67a5b2e44901009207f7aeec3bce058c50a",
+  "protocol_hash": "sha256:73e89e80a75f02d7b5a60088947aa19d37e02c42f18d198674542256f65e4a76",
   "protocol_id": "gate-validity-prospective-v5",
   "registration": {
     "deposit_bundle_hash": null,

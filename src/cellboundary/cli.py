@@ -39,7 +39,7 @@ from .evidence_integrity import (
 )
 from ._safe_output import check_output_paths, ensure_output_dir, safe_write_bytes, safe_write_text
 from .inspect import inspect_cohort, inspect_summary_lines
-from .remediation import render_remediation
+from .remediation import _escape_rendered, render_remediation
 from .manifest_builder import (
     ManifestBuildError,
     add_builder_arguments,
@@ -754,7 +754,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Evidence integrity {verdict}. Verification basis {result['verification_basis']}.")
             print("Reason codes " + ", ".join(result["reason_codes"]) + ".")
             for item in result["items"]:
-                print(f"{item.get('ref') or 'UNKNOWN'} {item['status']} " + ", ".join(item["reason_codes"]))
+                print(
+                    f"{_escape_rendered(item.get('ref') or 'UNKNOWN', False)} "
+                    f"{item['status']} "
+                    + ", ".join(item["reason_codes"]))
             print("SHA-256 proves integrity against the recorded digest, not truth of the contents.")
             print("This check is an existence and digest match signal for the referenced files. "
                   "That signal is inherent in reporting the result.")
@@ -787,6 +790,10 @@ def main(argv: list[str] | None = None) -> int:
             print(VERIFIED_SCOPE)
             print(COMPATIBLE_SCOPE)
             return 0
+    except RecursionError:
+        print(f"{command} failed. Input is nested too deeply.",
+              file=sys.stderr)
+        return 2
     except (ManifestBuildError, ValueError) as error:
         print(f"{command} failed. {error}", file=sys.stderr)
         return 2

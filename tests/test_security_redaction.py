@@ -1,4 +1,4 @@
-"""Regression tests for the second security review.
+"""Redaction and parser security tests.
 
 Software fixtures only, in disposable directories. These are not
 biological evidence.
@@ -43,12 +43,12 @@ from cellboundary.validation_kit import (
 )
 
 try:
-    from test_adversarial_gates import (
+    from test_gate_edge_cases import (
         complete_manifest as passable_manifest,
         write_evidence_files as write_passable_evidence,
     )
 except ModuleNotFoundError:
-    from tests.test_adversarial_gates import (
+    from tests.test_gate_edge_cases import (
         complete_manifest as passable_manifest,
         write_evidence_files as write_passable_evidence,
     )
@@ -342,7 +342,7 @@ class SafeWriterTests(unittest.TestCase):
             self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
 
 
-class RedactionReview2Tests(unittest.TestCase):
+class RedactionTests(unittest.TestCase):
     def _report(self):
         manifest = {
             "schema_version": "1.0",
@@ -421,7 +421,7 @@ class RedactionReview2Tests(unittest.TestCase):
             self.assertNotIn("SECRETGENECOLUMN", combined)
 
 
-class ParserCapReview2Tests(unittest.TestCase):
+class ParserCapTests(unittest.TestCase):
     def test_preflight_cli_manifest_cap(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
@@ -512,7 +512,7 @@ class ParserCapReview2Tests(unittest.TestCase):
                 sha256_file(fifo)
 
 
-class EvidenceReview2Tests(unittest.TestCase):
+class EvidenceTests(unittest.TestCase):
     def test_incomplete_and_future_duplicates_not_hidden(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "evidence.txt"
@@ -584,7 +584,7 @@ class EvidenceReview2Tests(unittest.TestCase):
             self.assertFalse(result["report_authenticated"])
 
 
-class GeneformerReview2Tests(unittest.TestCase):
+class GeneformerTests(unittest.TestCase):
     def test_wrong_dictionary_types_refused(self):
         from cellboundary import geneformer
 

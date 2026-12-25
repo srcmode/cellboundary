@@ -461,7 +461,9 @@ def _resolve_under_base(ref: str, base: Path) -> Path | None:
     try:
         resolved_base = base.resolve()
         resolved = candidate.resolve() if candidate.is_absolute() else (resolved_base / candidate).resolve()
-    except (OSError, RuntimeError):
+    except (OSError, RuntimeError, ValueError):
+        # A reference carrying a NUL byte or a lone surrogate is an
+        # unsafe reference, not a crash. It resolves nowhere.
         return None
     if resolved != resolved_base and resolved_base not in resolved.parents:
         return None

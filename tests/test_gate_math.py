@@ -1,7 +1,7 @@
-"""Regression tests for the third review gate math findings.
+"""Gate maths tests.
 
-Software fixtures only. These are not biological evidence. Each test
-names the hole it closes. UNKNOWN stays blocking throughout.
+Software fixtures only. These are not biological evidence. UNKNOWN
+stays blocking throughout.
 """
 
 import copy
@@ -21,10 +21,10 @@ from cellboundary.transfer_preflight import (
 from cellboundary.validation_kit import complete_manifest as kit_manifest
 
 try:
-    from test_adversarial_gates import complete_manifest, write_evidence_files
+    from test_gate_edge_cases import complete_manifest, write_evidence_files
     from test_operation_semantics import new_cohort_candidate
 except ModuleNotFoundError:
-    from tests.test_adversarial_gates import (
+    from tests.test_gate_edge_cases import (
         complete_manifest, write_evidence_files)
     from tests.test_operation_semantics import new_cohort_candidate
 
@@ -33,7 +33,7 @@ def gate(report, name):
     return next(item for item in report["gates"] if item["gate"] == name)
 
 
-class Review3GateTests(unittest.TestCase):
+class GateMathTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -79,7 +79,7 @@ class Review3GateTests(unittest.TestCase):
                 for batch, row in (
                     (batches[0], half), (batches[1], rest))}
 
-    # Finding 1. Cramer's V dilution, exclusivity and margins.
+    # Cramer's V dilution, exclusivity and margins.
 
     def test_cramers_v_ignores_empty_rows_and_columns(self):
         table = {"b1": {"g1": 90, "g2": 10}, "b2": {"g1": 10, "g2": 90}}
@@ -176,7 +176,7 @@ class Review3GateTests(unittest.TestCase):
             self.assertEqual(
                 gate(report, "batch_confounders")["result"], "FAIL")
 
-    # Finding 2. Conditional harm and the joint budget.
+    # Conditional harm and the joint budget.
 
     def test_truncation_subgroup_harm(self):
         def setup(reference, candidate):

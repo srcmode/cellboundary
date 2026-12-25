@@ -202,7 +202,7 @@ is not PASS is rejected as invalid, never trusted.
   only. It is not biological evidence and validates no
   scientific claim.
 - Gate thresholds rest on the project's recorded reasoning and
-  adversarial fixtures. Prospective proof that gate verdicts predict
+  edge case fixtures. Prospective proof that gate verdicts predict
   downstream transfer failure is separate, ongoing work. Treat a
   PASS as "admissible to compare", not "guaranteed to transfer".
 - If most gates return UNKNOWN on your cohort, that is a finding

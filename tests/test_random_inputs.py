@@ -1,8 +1,6 @@
-"""Regression tests for the fourth review, random inputs lane.
+"""Malformed and mutated input tests.
 
-Each test names the finding it covers. Probes are malformed or
-mutated inputs made for the review. No biological claim rests on
-them.
+No biological claim rests on these fixtures.
 """
 
 import json
@@ -37,14 +35,14 @@ def run_cli(*args, cwd=None):
         check=False, timeout=120)
 
 
-class Review4RandomInputsTests(unittest.TestCase):
+class RandomInputsTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.dir = Path(self.tmp.name)
 
     def test_real_cohort_doc_verify_expectation(self):
-        # Finding 2. The doc promised verify exit 0 and VERIFIED.
+        # The doc promised verify exit 0 and VERIFIED.
         # An unsigned report is CONSISTENT_UNAUTHENTICATED, exit 12.
         text = (ROOT / "docs" / "real_cohort_run.md").read_text()
         self.assertIn("verify-report 12", text)
@@ -55,7 +53,7 @@ class Review4RandomInputsTests(unittest.TestCase):
         self.assertNotIn("VERIFIED by independent recomputation", text)
 
     def test_json_vocabulary_with_text_suffix_is_rejected(self):
-        # Finding 3. Identical bytes, wrong suffix, used to match
+        # Identical bytes, wrong suffix, used to match
         # nothing and fail the cohort. Now the format problem is
         # named before any verdict.
         for name, content in (
@@ -83,7 +81,7 @@ class Review4RandomInputsTests(unittest.TestCase):
                          ["ENSG1", "ENSG2"])
 
     def test_invalid_waiver_dispositions_are_named(self):
-        # Finding 4. A bare string record, an unrecognised status,
+        # A bare string record, an unrecognised status,
         # and a record under an unknown gate name all used to be
         # dropped in silence.
         disposition = unknown_disposition(
@@ -128,7 +126,7 @@ class Review4RandomInputsTests(unittest.TestCase):
         self.assertIn("not an object", result.stdout)
 
     def test_blank_gene_identifier_produces_a_report(self):
-        # Finding 5. One blank gene identifier used to kill the
+        # One blank gene identifier used to kill the
         # build with no report. Now the manifest records it as
         # found and the gene vocabulary gate fails by name.
         cohort = self.dir / "cohort.csv"
@@ -153,7 +151,7 @@ class Review4RandomInputsTests(unittest.TestCase):
         self.assertNotEqual(report["overall_disposition"], "PASS")
 
     def test_directory_and_file_paths_have_plain_errors(self):
-        # Finding 6. No errno text and no descriptor number.
+        # No errno text and no descriptor number.
         manifest = self.dir / "ref.json"
         manifest.write_text("{}")
         cases = [
@@ -183,7 +181,7 @@ class Review4RandomInputsTests(unittest.TestCase):
         self.assertIn("existing file", result.stderr)
 
     def test_kit_rejects_bad_checkpoint_before_fixtures(self):
-        # Finding 7. No synthetic PASS summary ahead of the error,
+        # No synthetic PASS summary ahead of the error,
         # and no output directory created for a run that never ran.
         cohort = self.dir / "cohort.h5ad"
         cohort.write_text("not a cohort")

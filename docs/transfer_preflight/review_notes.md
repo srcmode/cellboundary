@@ -10,7 +10,7 @@ Fixes added strict typed validation, finite and consistency checks, donor partit
 
 Verdict FAIL. Prior fixes held and real cases reproduced exactly. Remaining high severity false PASS cases were label order and probability width, donor remapping for the same cells, and manifest validation weaker than the published schema.
 
-Fixes added label order failure, probability width consistency, same cell donor mapping failure, unknown field rejection, strict string and provenance types, batch crossed requirements, stability contradiction checks, stricter report validation, hard link overwrite protection, clean CLI input errors, complete per gate evidence in validation cases and adversarial tests for the named probes.
+Fixes added label order failure, probability width consistency, same cell donor mapping failure, unknown field rejection, strict string and provenance types, batch crossed requirements, stability contradiction checks, stricter report validation, hard link overwrite protection, clean CLI input errors, complete per gate evidence in validation cases and edge case tests for the named probes.
 
 ## Residual limits
 

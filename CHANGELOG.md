@@ -10,12 +10,35 @@ issues and preregistrations, not here.
 Version stays 0.1.0 with no tag and no release until the owner
 cuts one. Everything below is unreleased. No PyPI package exists
 and no CI matrix beyond one Ubuntu Python 3.12 job is active.
-The prepared workflows in `docs/prepared_workflows/` are not in
+The workflow files in `docs/workflows/` are not in
 `.github/workflows/` and claim nothing until the owner copies
 them and a matrix run is green.
 
 ### Added
 
+- Redacted manifests and reports no longer carry supplied free
+  text in fields that should hold known values, crafted reports
+  cannot inject markup or terminal escapes into the markdown
+  report, explain and verify output is safe for one terminal
+  line, and malformed evidence references and deeply nested
+  inputs fail closed with a plain message instead of a crash.
+- The external evaluator package is complete on paper. A feedback
+  template and matching issue template ask the nine questions the
+  success criteria need, and the protocol now covers prerequisites,
+  reading UNKNOWN, reproducing a run, limitations and contact.
+  No tester has run it yet.
+- The CI and publish workflow files now fail loudly when an
+  optional stack is missing instead of passing on skips, use
+  current action versions, and the publish build runs tests and
+  checks the built files before any upload. Neither workflow is
+  active. Draft 0.1.0 release notes state plainly that no
+  release, tag or PyPI package exists yet.
+- The experiment index links in the contributing guide and the
+  documentation index now point at the repository copy. The
+  archive is pruned from the source distribution, so the old
+  relative links broke for a reader who unpacked it. A packaging
+  test now checks that every relative link in a shipped markdown
+  file resolves inside the source distribution.
 - The source distribution now carries every document the README
   and the documentation index link to, including the provenance
   reconciliation, acceptance test report, research program,
@@ -48,10 +71,10 @@ them and a matrix run is green.
   because no release exists, and package classifiers name only
   the CI-proven Python 3.12. Kit and tutorial install guidance
   detects a checkout instead of printing a current-directory
-  install command to wheel users. The prepared CI workflow now
+  install command to wheel users. The CI workflow in docs/workflows now
   installs the built wheel into a clean venv and runs the kit
-  and tutorial outside the checkout. It remains owner-copy only, not
-  active, and no CI matrix is claimed.
+  and tutorial outside the checkout. It is not active, and no
+  CI matrix is claimed.
 
 - The validation kit and tutorial clean pairs are now invented
   1000 cell fixtures with 10 donors, 100 genes and recorded
@@ -118,7 +141,7 @@ them and a matrix run is green.
   missing field named once. Full rationale is behind verbose
   text, markdown and JSON.
 - Prepared CI matrix and PyPI publish workflows at
-  `docs/prepared_workflows/` for the owner to copy into
+  `docs/workflows/` for the owner to copy into
   `.github/workflows/`. They are not active, no CI matrix is
   claimed. No PyPI package has been published yet. The publish
   workflow is release only, OIDC, tag checked against the
@@ -190,7 +213,7 @@ them and a matrix run is green.
   documentation families are never pooled, power is exact
   Fisher, and the registry validator rejects mutated
   registries. Prepared, not registered, not run.
-- Gate validity protocol tightened after adversarial review.
+- Gate validity protocol tightened after review.
   Sampling frame file with stratum quotas and a sampling cap,
   executable outcome script with fixed transfer routes and a
   clean-donor optimism contrast, clean PASS primary group with

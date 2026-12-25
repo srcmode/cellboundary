@@ -22,7 +22,7 @@ scGPT and Geneformer direct embedding comparison failed. Pairwise mismatch gates
 
 The failed real checks are intentional detections. CB011 truncation and stability failed. Cross model direct comparison failed. Identity case overall disposition failed because truncation and excluded labels bound unrestricted reuse, while cell identity itself passed.
 
-Initial independent review failed the engine for false PASS risks. Reaudit failed remaining label order, donor remapping and schema divergence cases. Those cases were fixed and covered by adversarial fixture tests.
+Review found false PASS risks in label order, donor remapping and schema divergence. Those cases were fixed and covered by fixture tests.
 
 ## E. Unknowns
 

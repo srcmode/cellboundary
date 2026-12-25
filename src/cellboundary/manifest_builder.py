@@ -1336,7 +1336,9 @@ def _extract(path: Path, options: BuilderOptions) -> Extracted:
         # failure class only, never the underlying message.
         raise ManifestBuildError(
             "artifact metadata could not be read safely") from error
-    raise ManifestBuildError(f"unsupported artifact format {suffix or 'none'}. Supported formats are h5ad csv npz parquet.")
+    raise ManifestBuildError(
+        "unsupported artifact format. Supported formats are "
+        "h5ad csv npz parquet.")
 
 
 def _file_sha256(path: Path) -> str:
@@ -1360,7 +1362,9 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         for name, value in options.evidence_sidecar.items():
             if name not in BuilderOptions.__dataclass_fields__ or name in (
                     "evidence_sidecar", "hash_key"):
-                raise ManifestBuildError(f"unknown evidence sidecar field {name}")
+                raise ManifestBuildError(
+                    "unknown evidence sidecar field. Field names "
+                    "must be BuilderOptions fields.")
             if getattr(options, name) is None:
                 updates[name] = value
         options = replace(options, **updates)
@@ -1372,6 +1376,24 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         raise ManifestBuildError(
             "raw identity mode cannot be combined with redaction. "
             "Raw mode writes real cell, donor and batch identifiers.")
+    if options.evidence_created_at is not None:
+        # A creation time is a timestamp, not free text. Refusing a
+        # value that is not one keeps an arbitrary supplied string
+        # out of provenance in plain and redacted exports alike.
+        from datetime import datetime as _datetime
+
+        _created = options.evidence_created_at
+        try:
+            _parsed = _datetime.fromisoformat(
+                _created[:-1] + "+00:00"
+                if isinstance(_created, str)
+                and _created.endswith(("Z", "z")) else _created)
+        except (TypeError, ValueError):
+            _parsed = None
+        if _parsed is None or _parsed.tzinfo is None:
+            raise ManifestBuildError(
+                "evidence created at must be an ISO 8601 timestamp "
+                "with timezone")
     source = Path(path)
     if not source.is_file():
         raise ManifestBuildError("artifact file not found")
@@ -1447,6 +1469,14 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
 
     created_at = options.evidence_created_at or utc_now_iso()
     source_label = _redacted_token(source.name, key) if options.redact_source_identity else source.name
+    # A supplied artifact kind outside the known kinds is a supplied
+    # string. Tokenise it in redacted mode like every other supplied
+    # string, so it cannot carry a secret into a shareable bundle.
+    artifact_kind_label = (
+        data.artifact_kind
+        if data.artifact_kind in {
+            "embedding", "probabilities", "expression_matrix"}
+        else _tok(data.artifact_kind))
     artifact_identity = (
         _redacted_token(options.artifact_id, key)
         if options.artifact_id and options.redact_source_identity
@@ -1474,7 +1504,7 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         "preprocessing": {},
         "model": {},
         "pretraining_overlap": {"status": _tok_enum(options.pretraining_status or "unknown")},
-        "artifact": {"kind": data.artifact_kind, "shape": data.shape},
+        "artifact": {"kind": artifact_kind_label, "shape": data.shape},
         "provenance": {
             "source_refs": [f"local file {source_label} metadata only"],
             "created_at": created_at,
@@ -1812,7 +1842,8 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         manifest["labels"]["rejection"] = _scrub_supplied(
             _tokenise_breakdown_keys(options.rejection))
     if options.input_scale:
-        manifest["preprocessing"]["input_scale"] = options.input_scale
+        manifest["preprocessing"]["input_scale"] = _tok_enum(
+            options.input_scale)
     if options.scale_detail:
         manifest["preprocessing"]["scale_detail"] = _tok(options.scale_detail)
     if options.preprocessing_parameters:
@@ -2067,7 +2098,7 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         "raw_batch_ids_exported": options.identity_mode == "raw" and data.batch_values is not None,
         "hash_key_exported": False,
         "shape": data.shape,
-        "artifact_kind": data.artifact_kind,
+        "artifact_kind": artifact_kind_label,
         "cell_count": len(data.cell_ids),
         "cell_order_sha256": _digest(manifest["cells"].get("ids", [])),
         "donor_count": len(set(data.donor_ids)) if data.donor_ids is not None else None,
@@ -2658,6 +2689,15 @@ def redact_report(
             if isinstance(item.get("corrective_actions"), list):
                 item["corrective_actions"] = [
                     scrub_action(action) for action in item["corrective_actions"]]
+            if isinstance(item.get("missing_provenance_fields"), list):
+                item["missing_provenance_fields"] = [
+                    field if field in {
+                        "ref", "sha256", "created_at",
+                        "source_identity", "software_name",
+                        "software_version", "dataset_id",
+                        "checkpoint_id"}
+                    else token(field)
+                    for field in item["missing_provenance_fields"]]
         if isinstance(evidence.get("corrective_actions"), list):
             evidence["corrective_actions"] = [
                 scrub_action(action) for action in evidence["corrective_actions"]]
@@ -2855,6 +2895,12 @@ def redact_report(
         "VOCABULARY_VERSION_MATCHES", "VOCABULARY_VERSION_MISMATCH", "VOCABULARY_VERSION_UNESTABLISHED",
     }
 
+    def clean_bool(value: Any, expected: bool | None = None) -> Any:
+        if isinstance(value, bool) and (
+                expected is None or value is expected):
+            return value
+        return token(value) if value is not None else value
+
     def clean_reason_codes(value: Any) -> Any:
         if not isinstance(value, list):
             return token(value) if value is not None else value
@@ -2941,6 +2987,10 @@ def redact_report(
         reproducibility["status"] = clean_choice(
             reproducibility.get("status"),
             {"REPRODUCIBLE", "PARTIALLY_REPRODUCIBLE", "UNKNOWN"})
+        for field in ("foundation_inference_run", "network_used"):
+            if field in reproducibility:
+                reproducibility[field] = clean_bool(
+                    reproducibility[field], False)
         if isinstance(reproducibility.get("deterministic_run_id"), str):
             reproducibility["deterministic_run_id"] = scrub_template(
                 reproducibility["deterministic_run_id"],
@@ -2949,12 +2999,17 @@ def redact_report(
     for gate in redacted.get("gates", []):
         if not isinstance(gate, dict):
             continue
+        if "critical" in gate:
+            gate["critical"] = clean_bool(gate["critical"], True)
         gate["gate"] = clean_choice(gate.get("gate"), set(GATE_NAMES))
         gate["result"] = clean_choice(
             gate.get("result"), {"PASS", "FAIL", "UNKNOWN"})
         if "reason_codes" in gate:
             gate["reason_codes"] = clean_reason_codes(gate["reason_codes"])
     if isinstance(evidence, dict):
+        for field in ("independently_verified", "self_reported"):
+            if field in evidence:
+                evidence[field] = clean_bool(evidence[field])
         evidence["status"] = clean_choice(
             evidence.get("status"),
             {"VERIFIED", "UNVERIFIED", "MISSING", "INVALID"})
@@ -2997,6 +3052,13 @@ def redact_report(
                     provenance["kind"] = clean_choice(
                         provenance.get("kind"), set(EVIDENCE_KINDS))
     if isinstance(checkpoint, dict):
+        if "metadata_only" in checkpoint:
+            checkpoint["metadata_only"] = clean_bool(
+                checkpoint["metadata_only"], True)
+        for field in ("downloads_used", "untrusted_code_executed",
+                      "weights_loaded"):
+            if field in checkpoint:
+                checkpoint[field] = clean_bool(checkpoint[field], False)
         checkpoint["status"] = clean_choice(
             checkpoint.get("status"),
             {"COMPATIBLE", "INCOMPATIBLE", "UNKNOWN"})
@@ -3021,6 +3083,8 @@ def redact_report(
         for check in checkpoint.get("checks", []):
             if not isinstance(check, dict):
                 continue
+            if "critical" in check:
+                check["critical"] = clean_bool(check["critical"], True)
             if not (isinstance(check.get("check"), str)
                     and re.fullmatch(r"[a-z][a-z0-9_]*", check["check"])):
                 if check.get("check") is not None:

@@ -1,4 +1,4 @@
-"""Adversarial Transfer Preflight gate tests.
+"""Transfer Preflight gate edge case tests.
 
 Software fixtures only. These are not biological evidence.
 
@@ -240,7 +240,7 @@ def gate(report, name):
     return next(item for item in report["gates"] if item["gate"] == name)
 
 
-class AdversarialGateTests(unittest.TestCase):
+class GateEdgeCaseTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)

@@ -1,4 +1,4 @@
-"""Regression tests for the security review fixes.
+"""Security hardening tests.
 
 Software fixtures only. These are not biological evidence.
 """

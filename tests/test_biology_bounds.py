@@ -1,7 +1,7 @@
-"""Regression tests for the biology review probes.
+"""Biology bound tests.
 
-Software fixtures only. These are not biological evidence. Each test
-names the probe it closes. UNKNOWN stays blocking throughout.
+Software fixtures only. These are not biological evidence. UNKNOWN
+stays blocking throughout.
 """
 
 import copy
@@ -16,10 +16,10 @@ from cellboundary.manifest_builder import BuilderOptions, build_manifest
 from cellboundary.transfer_preflight import run_preflight, validate_report
 
 try:
-    from test_adversarial_gates import complete_manifest, write_evidence_files
+    from test_gate_edge_cases import complete_manifest, write_evidence_files
     from test_operation_semantics import new_cohort_candidate
 except ModuleNotFoundError:
-    from tests.test_adversarial_gates import complete_manifest, write_evidence_files
+    from tests.test_gate_edge_cases import complete_manifest, write_evidence_files
     from tests.test_operation_semantics import new_cohort_candidate
 
 
@@ -49,7 +49,7 @@ def resize(manifest, cells):
     return manifest
 
 
-class BiologyReviewFixTests(unittest.TestCase):
+class BiologyBoundsTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)

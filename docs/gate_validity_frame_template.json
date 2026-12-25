@@ -1,4 +1,5 @@
 {
+  "_template_notice": "SYNTHETIC TEMPLATE. DO NOT SAMPLE FROM IT. Every entry is invented, which is why every identifier starts with synthetic. It shows the frame file format and the stratum quota arithmetic only. Sampling cannot start until a real frame replaces it and is frozen and registered under docs/gate_validity_protocol.md.",
   "frame_entries": [
     {
       "artifact_id": "synthetic-artifact-001",

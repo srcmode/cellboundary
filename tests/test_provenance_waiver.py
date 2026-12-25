@@ -1,4 +1,4 @@
-"""Review 3 provenance, waiver, and qualifier tests.
+"""Provenance, waiver and qualifier tests.
 
 Software fixtures only. These are not biological evidence.
 """
@@ -33,9 +33,9 @@ from cellboundary.validation_kit import (
 )
 
 try:
-    from test_adversarial_gates import complete_manifest, write_evidence_files
+    from test_gate_edge_cases import complete_manifest, write_evidence_files
 except ImportError:
-    from tests.test_adversarial_gates import (
+    from tests.test_gate_edge_cases import (
         complete_manifest, write_evidence_files)
 
 

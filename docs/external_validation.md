@@ -32,6 +32,36 @@ pseudonymization, not anonymization. Review any report before
 sharing it, and do not forward it on the strength of a privacy
 guarantee this page does not make.
 
+## Prerequisites and formats
+
+You need git, Python 3.12 and a way to download one public file
+and check its SHA-256. Python 3.12 on Ubuntu is the proven
+setup. The package declares Python 3.11 or newer, but other
+versions and operating systems are unproven, and saying where
+you ran it is part of the report. There is no PyPI, Bioconda or
+scverse install yet. Install is from a checkout, as in step 1,
+and the h5ad extra is what lets inspect read cohort metadata.
+The core tool itself has no third party dependencies.
+
+Your own cohort, if you run one, is an h5ad file. Inspect reads
+its obs and var metadata only and never expression values, so
+the file does not need to be small, but it does need the
+metadata your workflow recorded. Missing metadata is not an
+error. It is what UNKNOWN gates report. The checkpoint you
+inspect against is one of the four built in contracts, two
+scGPT and two Geneformer, named in the README checkpoint
+registry. If your artifact uses a different checkpoint, say so
+in your report instead of forcing a near match. That gap is a
+finding about coverage.
+
+Reports come back as text. Inspect writes report.json and
+report.md, explain prints the decision and the UNKNOWN work
+queue, and the feedback template in
+[external_evaluator_feedback.md](external_evaluator_feedback.md)
+holds the questions to answer. Nothing needs to be uploaded
+except the answers and, if you choose, a redacted report you
+have reviewed.
+
 ## The task
 
 1. Install CellBoundary from a checkout and note how long it
@@ -102,12 +132,54 @@ guarantee this page does not make.
 5. Return your report through the external validation issue
    template at
    https://github.com/srcmode/cellboundary/issues/new?template=external-validation.yml
-   Include your operating system, Python version, install time,
-   where you got stuck, whether you needed maintainer help, the
-   PBMC3k exit codes and gate counts you saw, and your own cohort
-   interpretation if you ran one. Attach only a redacted report
-   you have reviewed. Do not attach raw patient data, your
-   cohort file or anything under a confidentiality agreement.
+   The template fields match the feedback template in
+   [external_evaluator_feedback.md](external_evaluator_feedback.md),
+   which also works by email if you would rather not use a
+   public issue. Include your operating system, Python version,
+   install time, where you got stuck, whether you needed
+   maintainer help, the PBMC3k exit codes and gate counts you
+   saw, and your own cohort interpretation if you ran one.
+   Attach only a redacted report you have reviewed. Do not
+   attach raw patient data, your cohort file or anything under
+   a confidentiality agreement.
+
+## Reading the report and UNKNOWN
+
+Explain opens with the immediate decision. NOT APPROVED means
+the reuse is not cleared on the evidence supplied, whether the
+overall result is FAIL or UNKNOWN. The exit codes carry the
+same distinction for scripts. Exit 0 is PASS, 10 is FAIL, 11 is
+UNKNOWN and 2 is invalid input. UNKNOWN has its own code so it
+cannot be mistaken for either answer.
+
+UNKNOWN means proof is missing. It is not a soft pass, not a
+warning you can wave through, and not a claim that the reuse
+would fail. Each UNKNOWN gate in the report names the missing
+information, who owns supplying it and the corrective action.
+Reference side and third party items cannot be fixed from your
+cohort file, and explain says at the top whether PASS is
+reachable from your side alone. If it is not, that is a
+property of the evidence available, not a step you skipped.
+Supplying a value you cannot source from records does not
+resolve an UNKNOWN honestly. It moves the unknown into your
+methods section. The tutorial in
+[tutorial_anndata.md](tutorial_anndata.md) walks through the
+thirteen gates and the UNKNOWN queue on a real cohort.
+
+A FAIL is evidence saying no on a recorded field. It is also
+information, and a FAIL you believe is wrong, with the evidence
+that supports a different result, is one of the most useful
+reports this protocol can receive.
+
+## Reproducing your run
+
+Record the commit or version you installed, the exact commands
+you ran, the PBMC3k checksum you measured and the exit codes
+you saw. With those four things a maintainer can repeat your
+run on the public file and tell a defect from a difference in
+setup. Your own cohort run cannot be repeated by anyone else,
+which is why your interpretation of each non PASS gate, in your
+own words, is part of the record rather than an optional extra.
 
 ## Success criteria, recorded in advance
 
@@ -143,6 +215,26 @@ checkpoint the project did not choose, analysed under a
 preregistered protocol with verdicts frozen before outcomes are
 measured. That remains separate work and no result is claimed
 for it here.
+
+## Limitations of this protocol
+
+Three to five testers can show whether the tool installs, runs
+and reads clearly. They cannot show that verdicts predict
+transfer failure, that PASS is safe, or that the gates cover
+checkpoints and cohorts outside the four built in contracts and
+the testers who volunteer. Volunteers are self selected and
+PBMC heavy public data is not tissue, disease or rare cell
+practice. Results are reported with those limits attached, and
+a clean usability result must not be quoted as scientific
+validation.
+
+## Contact
+
+Questions before or during a run belong in GitHub Issues at
+https://github.com/srcmode/cellboundary/issues or by email to
+the address in the README contact section. Asking a question
+counts as maintainer help for the run, so note it in your
+report. There is no paid support and answers may take time.
 
 ## Attribution and consent
 

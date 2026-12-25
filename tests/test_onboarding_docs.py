@@ -138,6 +138,65 @@ class StartHereTest(unittest.TestCase):
         self.assertIn("Synthetic kit matching is not in the bar",
                       text)
 
+    def test_external_evaluator_package_is_complete(self):
+        protocol = read("docs/external_validation.md")
+        for heading in ("## Prerequisites and formats",
+                        "## Reading the report and UNKNOWN",
+                        "## Reproducing your run",
+                        "## Limitations of this protocol",
+                        "## Contact"):
+            self.assertIn(heading, protocol)
+        self.assertIn("external_evaluator_feedback.md", protocol)
+        feedback = read("docs/external_evaluator_feedback.md")
+        template = read(".github/ISSUE_TEMPLATE/external-validation.yml")
+        # Every field the success criteria need exists in both the
+        # copyable feedback template and the issue template, so a
+        # returned report can be scored against the predeclared bar.
+        for heading, field_id in (
+                ("## Your setup", "id: setup"),
+                ("## Install", "id: install"),
+                ("## Public PBMC3k run", "id: pbmc3k_run"),
+                ("## Your own cohort, if you ran one",
+                 "id: own_cohort_interpretation"),
+                ("## Reading the result", "id: reading_the_result"),
+                ("## Would it change a decision",
+                 "id: decision_change"),
+                ("## What is missing for real use",
+                 "id: missing_for_real_use"),
+                ("## Synthetic kit, if you ran it", "id: kit_run"),
+                ("## Quoting your report", "id: attribution")):
+            self.assertIn(heading, feedback)
+            self.assertIn(field_id, template)
+        self.assertIn("pseudonymization, not anonymization", template)
+        self.assertIn("do not attach raw patient data", template)
+        index = read("docs/README.md")
+        self.assertIn("external_evaluator_feedback.md", index)
+        self.assertIn("ecosystem_readiness.md", index)
+
+    def test_ecosystem_drafts_are_labelled_not_submitted(self):
+        text = read("docs/ecosystem_readiness.md")
+        self.assertIn("Nothing on this page has been submitted", text)
+        self.assertIn("Conda recipe draft, not submitted", text)
+        self.assertIn("scverse listing text draft, not submitted", text)
+        self.assertIn("no PyPI package yet", text)
+        self.assertIn("noarch: python", text)
+        # The recipe must not carry an invented source checksum.
+        self.assertNotIn("sha256:", text)
+        self.assertIn("not endorsement", text)
+        self.assertIn("Gate validity is unproven", text)
+
+    def test_synthetic_protocol_templates_label_themselves(self):
+        import json
+        pairs = json.loads(read("docs/gate_validity_pairs_template.json"))
+        self.assertIn("SYNTHETIC TEMPLATE", pairs["_template_notice"])
+        self.assertEqual(pairs["registration"]["status"],
+                         "prepared_not_registered")
+        frame = json.loads(read("docs/gate_validity_frame_template.json"))
+        self.assertIn("SYNTHETIC TEMPLATE", frame["_template_notice"])
+        for entry in frame["frame_entries"]:
+            self.assertTrue(entry["artifact_id"].startswith("synthetic-"))
+            self.assertTrue(entry["cohort_id"].startswith("synthetic-"))
+
     def test_readme_local_links_resolve(self):
         for target in local_links(read("README.md")):
             if not archive_checked_out() and is_archive_target(target):

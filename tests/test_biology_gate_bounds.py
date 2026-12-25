@@ -1,9 +1,8 @@
-"""Regression tests for the fourth review biology and gate math findings.
+"""Biology and gate bound tests.
 
-Software fixtures only. These are not biological evidence. Each test
-names the hole it closes. UNKNOWN stays blocking throughout, and
-thresholds named here are judgement calls with no cohort outcome
-data behind them.
+Software fixtures only. These are not biological evidence. UNKNOWN
+stays blocking throughout, and thresholds named here are judgement
+calls with no cohort outcome data behind them.
 """
 
 import copy
@@ -19,10 +18,10 @@ from cellboundary.transfer_preflight import (
 )
 
 try:
-    from test_adversarial_gates import complete_manifest, write_evidence_files
+    from test_gate_edge_cases import complete_manifest, write_evidence_files
     from test_operation_semantics import new_cohort_candidate
 except ModuleNotFoundError:
-    from tests.test_adversarial_gates import (
+    from tests.test_gate_edge_cases import (
         complete_manifest, write_evidence_files)
     from tests.test_operation_semantics import new_cohort_candidate
 
@@ -55,7 +54,7 @@ def set_label_counts(manifest, counts, batches):
     manifest["batch"]["batch_by_label_by_group"] = three_way
 
 
-class Review4BiologyTests(unittest.TestCase):
+class BiologyGateBoundsTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -87,7 +86,7 @@ class Review4BiologyTests(unittest.TestCase):
         self.assertEqual(report["overall_disposition"], "PASS")
         self.assertEqual(validate_report(report), [])
 
-    # Finding 1. Denominators bound to their universes.
+    # Denominators bound to their universes.
 
     def test_inflated_rejection_denominators_fail(self):
         def mutate(reference, candidate):
@@ -136,7 +135,7 @@ class Review4BiologyTests(unittest.TestCase):
             lambda r, c: c["truncation"].pop("total_counts"))
         self.assertEqual(gate(report, "truncation")["result"], "UNKNOWN")
 
-    # Finding 2. Label mapping semantics.
+    # Label mapping semantics.
 
     def test_label_mapping_semantic_swap_does_not_pass(self):
         def mutate(reference, candidate):
@@ -174,7 +173,7 @@ class Review4BiologyTests(unittest.TestCase):
             gate(report, "label_compatibility")["result"], "UNKNOWN")
         self.assertNotEqual(report["overall_disposition"], "PASS")
 
-    # Finding 3. Rare label wipeout and per label rejection.
+    # Rare label wipeout and per label rejection.
 
     def test_rare_label_wipeout_does_not_pass(self):
         def mutate(reference, candidate):
@@ -322,7 +321,7 @@ class Review4BiologyTests(unittest.TestCase):
             gate(report, "label_compatibility")["result"], "UNKNOWN")
         self.assertNotEqual(report["overall_disposition"], "PASS")
 
-    # Finding 4. Pretraining declaration.
+    # Pretraining declaration.
 
     def test_pretraining_declaration_holes_are_unknown(self):
         def unchecked_study(reference, candidate):
@@ -352,7 +351,7 @@ class Review4BiologyTests(unittest.TestCase):
         self.assertEqual(
             gate(report, "pretraining_overlap")["result"], "FAIL")
 
-    # Finding 5. Donor support and partition by label.
+    # Donor support and partition by label.
 
     def test_nominal_donors_do_not_pass(self):
         def mutate(reference, candidate):
@@ -392,7 +391,7 @@ class Review4BiologyTests(unittest.TestCase):
         report = self.cohort(confounded)
         self.assertEqual(gate(report, "donor_leakage")["result"], "FAIL")
 
-    # Finding 6. Truncation severity and loss uncertainty.
+    # Truncation severity and loss uncertainty.
 
     def test_loss_at_cap_on_small_denominator_is_unknown(self):
         def mutate(reference, candidate):
@@ -464,7 +463,7 @@ class Review4BiologyTests(unittest.TestCase):
         self.assertEqual(
             gate(report, "manifest_completeness")["result"], "UNKNOWN")
 
-    # Finding 7. Batch exclusivity, corrected V, bounded scope, fields.
+    # Batch exclusivity, corrected V, bounded scope, fields.
 
     def test_batch_exclusivity_dilution_is_unknown(self):
         manifest = complete_manifest()
@@ -551,7 +550,7 @@ class Review4BiologyTests(unittest.TestCase):
         self.assertEqual(gate(report, "batch_confounders")["result"],
                          "UNKNOWN")
 
-    # Finding 8. Stability count, breakdown and magnitude.
+    # Stability count, breakdown and magnitude.
 
     def test_stability_rate_without_count_or_magnitude(self):
         def rate_only(reference, candidate):
@@ -598,7 +597,7 @@ class Review4BiologyTests(unittest.TestCase):
         report = self.cohort(mutate)
         self.assertEqual(gate(report, "stability")["result"], "UNKNOWN")
 
-    # Finding 9. Joint budget and prevalence boundaries.
+    # Joint budget and prevalence boundaries.
 
     def test_joint_stack_just_under_old_trigger_does_not_pass(self):
         def mutate(reference, candidate):

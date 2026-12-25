@@ -319,9 +319,8 @@ def write_evidence(base: Path, inputs=()) -> None:
 
 
 # Each scenario: name, what was planted, expected overall disposition,
-# and the exact set of gates expected to be non-PASS. Expectations were
-# verified against the engine before the kit shipped; a mismatch on a
-# tester machine is a finding, not a kit error to edit away.
+# and the exact set of gates expected to be non-PASS. A mismatch on a
+# tester machine is a finding to report, not a kit error to edit away.
 SCENARIOS = [
     ("clean_pair", "No defect. Identical invented 1000 cell fixture manifests with structured verified evidence. PASS here is synthetic mechanics only, not biological.",
      "PASS", {}),
