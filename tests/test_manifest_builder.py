@@ -204,6 +204,25 @@ class ManifestBuilderTests(unittest.TestCase):
                         artifact_kind="probabilities", label_column="labels"),
                 )
 
+    def test_probability_labels_must_match_declared_vocabulary(self):
+        if np is None:
+            self.skipTest("numpy optional dependency not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "mismatched-labels.npz"
+            np.savez_compressed(
+                path,
+                probabilities=np.zeros((2, 2), dtype=np.float32),
+                labels=np.array(["truth-A", "truth-B"], dtype="<U7"),
+                label_vocabulary=np.array(["pred-A", "pred-B"], dtype="<U7"),
+            )
+            with self.assertRaisesRegex(
+                    Exception, "not in label_vocabulary.*predicted labels"):
+                build_manifest(
+                    path,
+                    BuilderOptions(
+                        artifact_kind="probabilities", label_column="labels"),
+                )
+
     def test_redact_report_keeps_contract(self):
         manifest = {
             "schema_version": "1.0", "artifact_id": "fixture",

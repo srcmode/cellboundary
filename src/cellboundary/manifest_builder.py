@@ -1745,6 +1745,19 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
     vocabulary = data.label_vocabulary
     if vocabulary is None and data.labels is not None:
         vocabulary = sorted(set(data.labels))
+    if artifact_kind_label == "probabilities" and data.labels is not None and vocabulary:
+        observed_labels = set(data.labels)
+        vocabulary_set = set(vocabulary)
+        unlisted_labels = sorted(observed_labels - vocabulary_set)
+        allowed_unlisted = set(options.unlisted_labels or ())
+        unexpected = [label for label in unlisted_labels if label not in allowed_unlisted]
+        if unexpected:
+            preview = ", ".join(repr(label) for label in unexpected[:5])
+            suffix = "" if len(unexpected) <= 5 else ", ..."
+            raise ManifestBuildError(
+                "probability artifact labels are not in label_vocabulary: "
+                f"{preview}{suffix}. Store predicted labels using the declared "
+                "vocabulary, or explicitly record these labels as unlisted.")
     if vocabulary:
         manifest["labels"]["vocabulary"] = _hash_list(key, "label", vocabulary) if options.redact_genes_and_labels else list(vocabulary)
     if options.label_mapping_version:
