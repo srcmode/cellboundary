@@ -36,7 +36,11 @@ NAMESPACE_ALIASES = {
 }
 _ENSEMBL_RE = re.compile(r"^ENS[A-Z]*G\d+(?:\.\d+)?$", re.IGNORECASE)
 _ENSEMBL_VERSION_RE = re.compile(r"^(ENS[A-Z]*G\d+)\.\d+$", re.IGNORECASE)
-_SYMBOL_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]*$")
+# Legacy readthrough symbols carry one slash between name segments,
+# for example THRA1/BTR in the real scGPT blood vocabulary. A slash
+# anywhere else stays invalid, so a path cannot pass as a symbol.
+_SYMBOL_RE = re.compile(
+    r"^[A-Za-z][A-Za-z0-9._-]*(?:/[A-Za-z][A-Za-z0-9._-]*)?$")
 _SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 _CONFIG_SCALAR_FIELDS = (
     "architecture",

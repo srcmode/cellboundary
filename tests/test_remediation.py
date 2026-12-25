@@ -15,7 +15,7 @@ from cellboundary.remediation import (  # noqa: E402
     GATE_GUIDANCE, GATE_RISK, OWNER_PRODUCER, OWNER_REFERENCE,
     OWNER_THIRD_PARTY, OWNER_YOU, immediate_decision,
     owner_for_missing, owner_summary, remediation_items,
-    render_immediate_decision, render_remediation)
+    render_immediate_decision, render_remediation, source_records)
 from cellboundary.transfer_preflight import GATE_NAMES  # noqa: E402
 
 ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
@@ -261,6 +261,27 @@ class RemediationTests(unittest.TestCase):
         self.assertTrue(result["blocking"])
         self.assertIn("owner and approver must differ",
                       result["waiver_errors"])
+
+    def test_source_records_group_fields_by_supplying_record(self):
+        report = sample_report()
+        records = source_records(remediation_items(report))
+        self.assertTrue(records)
+        # Every unique missing field appears in exactly one record.
+        fields = [field for record in records
+                  for field in record["fields"]]
+        self.assertEqual(len(fields), len(set(fields)))
+        owners = owner_summary(remediation_items(report))
+        self.assertEqual(
+            len(fields),
+            sum(entry["unique_missing_fields"] for entry in owners))
+        self.assertEqual(
+            [record["field_count"] for record in records],
+            sorted((record["field_count"] for record in records),
+                   reverse=True))
+        text = render_remediation(report)
+        self.assertIn("Source records to supply, largest first", text)
+        payload = json.loads(render_remediation(report, "json"))
+        self.assertEqual(payload["source_records"], records)
 
     def test_sample_report_markdown_matches_current_renderer(self):
         from cellboundary.transfer_preflight import render_markdown

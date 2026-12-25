@@ -36,6 +36,40 @@ them and a matrix run is green.
   report, explain and verify output is safe for one terminal
   line, and malformed evidence references and deeply nested
   inputs fail closed with a plain message instead of a crash.
+- A real evidence check on PBMC3k against scGPT blood is recorded
+  in docs/real_evidence_pbmc3k_scgpt.md. Exact vocabulary overlap
+  is 1,686 of 1,838 candidate genes. Donor, partition, label
+  provenance, input scale, pretraining overlap and stability
+  evidence were not found and stay UNKNOWN. Two semantic defects
+  from that run are fixed. A known organism name stays comparable
+  under redaction instead of tokenising into a false mismatch, and
+  a legacy slash gene symbol in the real vocabulary no longer
+  makes the checkpoint read incompatible.
+- Inspect refuses column assignments that cannot carry the claimed
+  role. One obs column cannot be donor, batch and partition at
+  once, and a known per cell count column cannot be recorded as
+  donor, label, batch or partition. Both patterns earned gate
+  credit on a real cohort before this change.
+- Explain groups missing fields by the source record that supplies
+  them, largest first, in text, markdown and JSON. The field count
+  is no longer presented as the job count.
+- Inspect accepts a holder pseudonym key file of at least 32
+  bytes. Redacted tokens then match across runs made with the same
+  key. The key is never written to outputs and the record states
+  that the bundle is cross run linkable. Without a key file tokens
+  stay random per run.
+- Evidence supplied in redacted mode can verify again. The file
+  name is a token, so verification resolves it by the recorded
+  digest among regular files at the top of the evidence directory
+  the caller supplied, within a bounded scan. No matching digest
+  caps integrity at UNVERIFIED with the reason stated.
+- The PBMC3k sample report was regenerated from the checksum
+  verified public file with the current engine. It now records 44
+  candidate side missing fields. The shipped sample said 35.
+- A gate validity preparation record freezes that real verdict and
+  its report hash, and states the registration steps still owed.
+  The protocol remains prepared, not registered, and gate validity
+  remains unproven.
 - The external evaluator package is complete on paper. A feedback
   template and matching issue template ask the nine questions the
   success criteria need, and the protocol now covers prerequisites,

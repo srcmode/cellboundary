@@ -78,6 +78,42 @@ def _pick(columns: Sequence[str], explicit: str | None, candidates: Sequence[str
     return next((lowered[name] for name in candidates if name in lowered), None)
 
 
+# Column names whose meaning is a per cell count, never an identity,
+# label, batch or partition. Recording one under those roles would
+# manufacture evidence, for example a detected genes column read as
+# labels. The check is on the recorded name only. It does not prove
+# that any other column truly holds the role the caller claims.
+COUNT_COLUMNS = frozenset(N_GENES_COLUMNS + TOTAL_COLUMNS)
+
+
+def _validate_roles(roles: Mapping[str, str | None]) -> None:
+    """Refuse column assignments that cannot carry the claimed role.
+
+    One obs column cannot be donor, batch and partition at once, and
+    a known count column cannot be an identity or label column. Both
+    patterns were observed earning gate credit on a real cohort.
+    Refusing is fail closed. The caller records the true columns or
+    leaves the role unset, which keeps the gate UNKNOWN.
+    """
+    seen: dict[str, str] = {}
+    for role, column in roles.items():
+        if column is None:
+            continue
+        if role != "genes_per_cell" and column.casefold() in COUNT_COLUMNS:
+            raise ManifestBuildError(
+                f"obs column {_display_text(column)} is a per cell "
+                f"count column and cannot be recorded as {role}. "
+                "Name the true column or leave the role unset.")
+        other = seen.get(column)
+        if other is not None:
+            raise ManifestBuildError(
+                f"obs column {_display_text(column)} is assigned to "
+                f"both {other} and {role}. One column cannot carry "
+                "two roles. Name each true column or leave a role "
+                "unset.")
+        seen[column] = role
+
+
 def _safe_uns(root: Any, reader: _H5Metadata) -> tuple[dict[str, Any], list[str]]:
     """Read allowlisted scalar uns values only.
 
@@ -241,6 +277,7 @@ def inspect_cohort(
     allow_unmatched_genes: bool = False,
     require_verified_evidence: bool = False,
     generated_at: str | None = None,
+    pseudonym_key_file: str | Path | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], Path]:
     """Inspect one h5ad file and write manifest, contract, and reports.
 
@@ -267,6 +304,7 @@ def inspect_cohort(
         Path(gene_mapping) if gene_mapping else None,
         Path(checkpoint_config) if checkpoint_config else None,
         Path(checkpoint_file) if checkpoint_file else None,
+        Path(pseudonym_key_file) if pseudonym_key_file else None,
     ]
     try:
         if output_dir.is_symlink():
@@ -280,10 +318,26 @@ def inspect_cohort(
         raise ManifestBuildError("checkpoint registry is invalid. " + "; ".join(registry_errors))
     contract = get_checkpoint(checkpoint)
     timestamp = generated_at or utc_now_iso()
-    # One run key for every pseudonym in this bundle. It is never
+    # One key for every pseudonym in this bundle. It is never
     # written out, so tokens cannot be dictionary attacked from the
-    # exported files and do not link to other runs.
-    run_key = secrets.token_bytes(32)
+    # exported files. By default the key is random per run and
+    # tokens do not link to other runs. A holder who must compare
+    # redacted runs supplies their own key file, at least 32 bytes,
+    # kept outside every output. Same key and same value then give
+    # the same token across runs, which is linkability the holder
+    # chose. Anyone holding the key can test candidate values, so
+    # the key file is a secret, not a shareable artefact.
+    if pseudonym_key_file is not None:
+        key_path = Path(pseudonym_key_file)
+        if key_path.is_symlink() or not key_path.is_file():
+            raise ManifestBuildError(
+                "pseudonym key file not found or is a symlink")
+        run_key = key_path.read_bytes()
+        if len(run_key) < 32:
+            raise ManifestBuildError(
+                "pseudonym key file must hold at least 32 bytes")
+    else:
+        run_key = secrets.token_bytes(32)
 
     def token(value: Any) -> str:
         return _redacted_token(value, run_key)
@@ -294,6 +348,10 @@ def inspect_cohort(
     batch = _pick(obs_columns, batch_column, BATCH_COLUMNS)
     partition = _pick(obs_columns, partition_column, PARTITION_COLUMNS)
     n_genes = _pick(obs_columns, genes_per_cell_column, N_GENES_COLUMNS)
+    _validate_roles({
+        "donor": donor, "label": label, "batch": batch,
+        "partition": partition, "genes_per_cell": n_genes,
+    })
     total_column = _pick(obs_columns, None, TOTAL_COLUMNS)
 
     uns = probe["uns_scalar_metadata"]
@@ -766,11 +824,21 @@ def inspect_cohort(
             if redacted else probe["var_columns"]),
         "redaction": {
             "mode": "redacted" if redacted else "not_redacted",
+            "key_source": (
+                "holder supplied key file, not exported"
+                if pseudonym_key_file is not None
+                else "random per run, not exported"),
+            "cross_run_linkable": pseudonym_key_file is not None,
             "pseudonymization": (
-                "Keyed HMAC pseudonym tokens with a run key that is not "
+                "Keyed HMAC pseudonym tokens with a key that is not "
                 "exported. This is pseudonymization, not anonymization. "
                 "Equal values share a token within this bundle and "
-                "counts, shapes and timing can still identify a cohort."
+                "counts, shapes and timing can still identify a cohort. "
+                + ("The holder supplied the key, so equal values also "
+                   "share a token in other runs made with that key."
+                   if pseudonym_key_file is not None else
+                   "The key was random for this run, so tokens do not "
+                   "link to other runs.")
                 if redacted else
                 "No redaction was requested. Column names, gene and "
                 "label strings and the source file name are recorded."),

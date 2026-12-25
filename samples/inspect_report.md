@@ -69,8 +69,8 @@ No numerical trust score is produced. Individual failures and unknowns remain vi
 Evidence integrity VERIFIED on a independent_recomputation basis.
 Checkpoint compatibility UNKNOWN.
 Reproducibility status PARTIALLY_REPRODUCIBLE.
-Framework cellboundary.transfer\_preflight version 1.3. Generated at 2026-12-25T05:05:41.971225Z.
-Reason codes ARCHITECTURE_UNVERIFIED, ARTIFACT_COMPATIBILITY_PASS, BATCH_CONFOUNDERS_UNKNOWN, CELL_IDENTITY_UNKNOWN, CHECKPOINT_CONFIG_UNAVAILABLE, CHECKPOINT_IDENTITY_UNESTABLISHED, CHECKPOINT_UNKNOWN, CHECKPOINT_VERSION_UNESTABLISHED, CRITICAL_INFORMATION_MISSING, DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES, DONOR_LEAKAGE_UNKNOWN, DUPLICATE_CHECK_INCOMPLETE, EMBEDDING_DIMENSION_UNESTABLISHED, GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION, GENE_VOCABULARY_UNKNOWN, INPUT_SCALE_UNKNOWN, LABEL_COMPATIBILITY_UNKNOWN, LABEL_REJECTION_UNKNOWN, MANIFEST_COMPLETENESS_UNKNOWN, OVERALL_UNKNOWN, PREPROCESSING_CONTRACT_UNESTABLISHED, PRETRAINING_OVERLAP_UNKNOWN, STABILITY_UNKNOWN, TRUNCATION_UNKNOWN, VOCABULARY_LIST_UNAVAILABLE, VOCABULARY_OVERLAP_UNESTABLISHED, VOCABULARY_VERSION_UNESTABLISHED.
+Framework cellboundary.transfer\_preflight version 1.3. Generated at 2026-12-25T12:45:35.542097Z.
+Reason codes ARCHITECTURE_UNVERIFIED, ARTIFACT_COMPATIBILITY_PASS, BATCH_CONFOUNDERS_UNKNOWN, CELL_IDENTITY_UNKNOWN, CHECKPOINT_CONFIG_UNAVAILABLE, CHECKPOINT_IDENTITY_UNESTABLISHED, CHECKPOINT_UNKNOWN, CHECKPOINT_VERSION_UNESTABLISHED, CRITICAL_INFORMATION_MISSING, DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES, DONOR_LEAKAGE_UNKNOWN, DUPLICATE_CHECK_INCOMPLETE, EMBEDDING_DIMENSION_UNESTABLISHED, EVIDENCE_CONTENT_PARSED_AND_CROSS_CHECKED, GENE_NAMESPACE_MATCHES_AFTER_NORMALIZATION, GENE_VOCABULARY_UNKNOWN, INPUT_SCALE_UNKNOWN, LABEL_COMPATIBILITY_UNKNOWN, LABEL_REJECTION_UNKNOWN, MANIFEST_COMPLETENESS_UNKNOWN, OVERALL_UNKNOWN, PREPROCESSING_CONTRACT_UNESTABLISHED, PRETRAINING_OVERLAP_UNKNOWN, STABILITY_UNKNOWN, TRUNCATION_UNKNOWN, VOCABULARY_LIST_UNAVAILABLE, VOCABULARY_OVERLAP_UNESTABLISHED, VOCABULARY_VERSION_UNESTABLISHED.
 
 ## Scope of PASS, VERIFIED, and COMPATIBLE
 
@@ -81,9 +81,9 @@ Reason codes ARCHITECTURE_UNVERIFIED, ARTIFACT_COMPATIBILITY_PASS, BATCH_CONFOUN
 ## Inputs inspected
 
 Reference artifact scgpt-blood-contract.
-Candidate artifact redacted\_61bf4ad874fc3e406bd6a4c2923e99c1.
-Input hash candidate\_manifest 9b3ad7670389d2c5e9087a5077ae66ada8622d3c5c227a82f967b20e5376d4f7.
-Input hash reference\_manifest b073cbe8e8440bead4c626352b019dfc150f15b97ed518ed9eed6d03473cddd8.
+Candidate artifact redacted\_dc2922a0c70d5517833685d7ed04354c.
+Input hash candidate\_manifest c0d27c4fec22a20c7a1ec6bdfb483d86493776ebd4ca66cd7b62f1ab35da1ce7.
+Input hash reference\_manifest 034afe2dbd3b3b87b5f7c9c8a1ba91b1197024ea3669c50b0128f2612a1e9fea.
 reference dataset UNKNOWN version UNKNOWN. Checkpoint scgpt-blood version perturblab/scgpt-blood revision f750d986.
 candidate dataset UNKNOWN version UNKNOWN. Checkpoint UNKNOWN version UNKNOWN.
 
@@ -103,6 +103,7 @@ The thirteen gates also check cell identity, input scale, checkpoint contract, t
 - Missing candidate.dataset.chemistry
 - Missing candidate.dataset.genome\_build
 - Missing candidate.dataset.id
+- Missing candidate.dataset.median\_genes\_per\_cell\_basis
 - Missing candidate.dataset.organism
 - Missing candidate.dataset.provenance
 - Missing candidate.dataset.taxon\_id
@@ -136,7 +137,7 @@ The thirteen gates also check cell identity, input scale, checkpoint contract, t
 - Missing candidate.genes.vocabulary\_version
 - Missing reference.genes.ids
 - Reason codes CRITICAL_INFORMATION_MISSING, GENE_VOCABULARY_UNKNOWN
-- Details {"operation\_kind": "checkpoint\_to\_cohort"}
+- Details {"candidate\_blank\_ids": 0, "operation\_kind": "checkpoint\_to\_cohort"}
 
 ### input_scale UNKNOWN
 
@@ -164,8 +165,15 @@ The thirteen gates also check cell identity, input scale, checkpoint contract, t
 - candidate truncation exposure is 240 of 2638 cells above the sequence limit before vocabulary mapping. That is an upper bound on exposure, not measured truncation, so it caps at UNKNOWN. Recorded label flips, if any, are judged as measured harm.
 - Evidence reference checkpoint\_contract\_manifest.json
 - Evidence candidate candidate\_manifest.json
+- Missing candidate.truncation.count\_mass\_lost\_fraction
+- Missing candidate.truncation.excess\_genes\_median
+- Missing candidate.truncation.excess\_genes\_p95
 - Missing candidate.truncation.label\_flip\_cells
+- Missing candidate.truncation.marker\_genes\_lost\_fraction
 - Missing candidate.truncation.measured\_after\_vocabulary\_mapping
+- Missing candidate.truncation.truncated\_counts\_by\_batch
+- Missing candidate.truncation.truncated\_counts\_by\_donor
+- Missing candidate.truncation.truncated\_counts\_by\_label
 - Reason codes CRITICAL_INFORMATION_MISSING, TRUNCATION_UNKNOWN
 - Details {"candidate": {"measurement\_basis": "upper\_bound\_pre\_vocabulary", "rule": "detected genes per cell above sequence limit from selected metadata column", "sequence\_limit": 1199, "total\_cells": 2638, "truncated\_cells": 240, "truncated\_fraction": 0.09097801364670205}, "operation\_kind": "checkpoint\_to\_cohort", "reference": {"sequence\_limit": 1199}}
 
@@ -188,11 +196,12 @@ The thirteen gates also check cell identity, input scale, checkpoint contract, t
 
 ### label_rejection UNKNOWN
 
-- Rejection behaviour cannot be established from a method name. Measured coverage and accepted error against recorded bounds with materiality floors are required.
+- Rejection behaviour cannot be established from a method name. Measured coverage and accepted error with denominators against recorded bounds with materiality floors are required.
 - Evidence reference checkpoint\_contract\_manifest.json
 - Evidence candidate candidate\_manifest.json
 - Missing candidate.labels.rejection.supported
 - Reason codes CRITICAL_INFORMATION_MISSING, LABEL_REJECTION_UNKNOWN
+- Details {"operation\_kind": "checkpoint\_to\_cohort"}
 
 ### donor_leakage UNKNOWN
 
@@ -223,6 +232,7 @@ The thirteen gates also check cell identity, input scale, checkpoint contract, t
 - Missing candidate.batch.batch\_by\_donor
 - Missing candidate.batch.batch\_by\_group
 - Missing candidate.batch.batch\_by\_label
+- Missing candidate.batch.batch\_by\_label\_by\_group
 - Missing candidate.batch.batch\_field
 - Missing candidate.batch.claim\_scope
 - Missing candidate.batch.group\_field
@@ -274,8 +284,8 @@ The thirteen gates also check cell identity, input scale, checkpoint contract, t
 
 Status VERIFIED. Verification basis independent_recomputation.
 SHA-256 proves integrity against the recorded digest, not truth of the contents.
-- candidate\_manifest.json VERIFIED independent_recomputation DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES
-- checkpoint\_contract\_manifest.json VERIFIED independent_recomputation DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES
+- candidate\_manifest.json VERIFIED independent_recomputation DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES, EVIDENCE_CONTENT_PARSED_AND_CROSS_CHECKED
+- checkpoint\_contract\_manifest.json VERIFIED independent_recomputation DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES, EVIDENCE_CONTENT_PARSED_AND_CROSS_CHECKED
 
 ## Checkpoint compatibility
 
@@ -305,7 +315,7 @@ Metadata existing alone is UNKNOWN. No downloads, untrusted code, or weights wer
 
 Critical failed gates none.
 Critical unknown gates manifest_completeness, cell_identity, gene_vocabulary, input_scale, checkpoint, truncation, label_compatibility, label_rejection, donor_leakage, pretraining_overlap, batch_confounders, stability.
-Missing critical information candidate.batch.batch\_by\_donor, candidate.batch.batch\_by\_group, candidate.batch.batch\_by\_label, candidate.batch.batch\_field, candidate.batch.claim\_scope, candidate.batch.group\_field, candidate.cells.donor\_identity\_basis, candidate.cells.donor\_identity\_namespace, candidate.cells.donor\_ids, candidate.cells.fit\_scope, candidate.dataset.assay, candidate.dataset.chemistry, candidate.dataset.genome\_build, candidate.dataset.id, candidate.dataset.organism, candidate.dataset.provenance, candidate.dataset.taxon\_id, candidate.dataset.tissue, candidate.dataset.version, candidate.genes.unresolved\_mappings, candidate.genes.vocabulary\_version, candidate.labels.annotation\_provenance, candidate.labels.counts, candidate.labels.definitions, candidate.labels.excluded, candidate.labels.mapping\_version, candidate.labels.ontology\_ids, candidate.labels.rejection.supported, candidate.labels.unlisted, candidate.labels.vocabulary, candidate.preprocessing.input\_scale, candidate.preprocessing.parameters, candidate.preprocessing.steps, candidate.pretraining\_overlap.status, candidate.stability, candidate.truncation.label\_flip\_cells, candidate.truncation.measured\_after\_vocabulary\_mapping, checkpoint.candidate.input\_scale, checkpoint.candidate.preprocessing\_steps, checkpoint.checkpoint\_vocabulary\_list, checkpoint.observed\_checkpoint\_architecture, checkpoint.observed\_checkpoint\_config, checkpoint.observed\_checkpoint\_sha256, checkpoint.observed\_embedding\_dimension, checkpoint.observed\_model\_version, checkpoint.supplied\_vocabulary\_version, reference.dataset.genome\_build, reference.dataset.taxon\_id, reference.genes.ids, reference.model.label\_vocabulary, reference.preprocessing.parameters.
+Missing critical information candidate.batch.batch\_by\_donor, candidate.batch.batch\_by\_group, candidate.batch.batch\_by\_label, candidate.batch.batch\_by\_label\_by\_group, candidate.batch.batch\_field, candidate.batch.claim\_scope, candidate.batch.group\_field, candidate.cells.donor\_identity\_basis, candidate.cells.donor\_identity\_namespace, candidate.cells.donor\_ids, candidate.cells.fit\_scope, candidate.dataset.assay, candidate.dataset.chemistry, candidate.dataset.genome\_build, candidate.dataset.id, candidate.dataset.median\_genes\_per\_cell\_basis, candidate.dataset.organism, candidate.dataset.provenance, candidate.dataset.taxon\_id, candidate.dataset.tissue, candidate.dataset.version, candidate.genes.unresolved\_mappings, candidate.genes.vocabulary\_version, candidate.labels.annotation\_provenance, candidate.labels.counts, candidate.labels.definitions, candidate.labels.excluded, candidate.labels.mapping\_version, candidate.labels.ontology\_ids, candidate.labels.rejection.supported, candidate.labels.unlisted, candidate.labels.vocabulary, candidate.preprocessing.input\_scale, candidate.preprocessing.parameters, candidate.preprocessing.steps, candidate.pretraining\_overlap.status, candidate.stability, candidate.truncation.count\_mass\_lost\_fraction, candidate.truncation.excess\_genes\_median, candidate.truncation.excess\_genes\_p95, candidate.truncation.label\_flip\_cells, candidate.truncation.marker\_genes\_lost\_fraction, candidate.truncation.measured\_after\_vocabulary\_mapping, candidate.truncation.truncated\_counts\_by\_batch, candidate.truncation.truncated\_counts\_by\_donor, candidate.truncation.truncated\_counts\_by\_label, checkpoint.candidate.input\_scale, checkpoint.candidate.preprocessing\_steps, checkpoint.checkpoint\_vocabulary\_list, checkpoint.observed\_checkpoint\_architecture, checkpoint.observed\_checkpoint\_config, checkpoint.observed\_checkpoint\_sha256, checkpoint.observed\_embedding\_dimension, checkpoint.observed\_model\_version, checkpoint.supplied\_vocabulary\_version, reference.dataset.genome\_build, reference.dataset.taxon\_id, reference.genes.ids, reference.model.label\_vocabulary, reference.preprocessing.parameters.
 - Warning Overall disposition does not conceal individual FAIL or UNKNOWN gates.
 - Warning Compatibility on recorded fields is not proof of biological validity.
 - Warning No numerical trust score is produced.
@@ -321,7 +331,7 @@ Overall disposition UNKNOWN. UNKNOWN means the proof is not there. It is not a s
 UNKNOWN gates: 12
 
 Who owns the missing evidence:
-- you, the candidate cohort or artifact holder: 35 unique missing field(s) across 10 gate(s). Resolvability: resolvable from your source records.
+- you, the candidate cohort or artifact holder: 44 unique missing field(s) across 10 gate(s). Resolvability: resolvable from your source records.
 - the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract: 5 unique missing field(s) across 4 gate(s). Resolvability: not fixable from your cohort file.
 - the checkpoint publisher or another third party holding the source record: 1 unique missing field(s) across 1 gate(s). Resolvability: third party. It may stay UNKNOWN permanently if no training record exists.
 - the artifact producer, and it may need new analysis: 1 unique missing field(s) across 1 gate(s). Resolvability: resolvable only if replicate evidence exists or is produced.
@@ -329,6 +339,21 @@ Fields repeat across gates, so the counts above count each field once per owner.
 If this report used a built in checkpoint contract, the reference side fields are a known limit of that contract today. The maintainer has not supplied them and no date is promised, so treat them as permanent until the contract is updated. They are not yours to fill from your cohort file.
 
 The three actions to do first are ranked in the immediate decision at the top of this output. The full queue below is grouped by evidence type. It is not a second ranking.
+
+Source records to supply, largest first. One record supplies every field under it, so the field count is not the job count.
+- candidate dataset record: 10 field(s), blocks manifest_completeness. Owner: you, the candidate cohort or artifact holder.
+- candidate label record: 9 field(s), blocks manifest_completeness, label_compatibility, label_rejection. Owner: you, the candidate cohort or artifact holder.
+- candidate truncation measurement: 9 field(s), blocks truncation. Owner: you, the candidate cohort or artifact holder.
+- candidate batch table: 7 field(s), blocks batch_confounders. Owner: you, the candidate cohort or artifact holder.
+- candidate cell and donor record: 4 field(s), blocks cell_identity, manifest_completeness, donor_leakage. Owner: you, the candidate cohort or artifact holder.
+- candidate preprocessing record: 3 field(s), blocks manifest_completeness, checkpoint, input_scale. Owner: you, the candidate cohort or artifact holder.
+- candidate gene vocabulary record: 2 field(s), blocks manifest_completeness, gene_vocabulary. Owner: you, the candidate cohort or artifact holder.
+- reference dataset record: 2 field(s), blocks manifest_completeness. Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract.
+- candidate pretraining overlap record: 1 field(s), blocks pretraining_overlap. Owner: the checkpoint publisher or another third party holding the source record.
+- candidate stability evidence: 1 field(s), blocks stability. Owner: the artifact producer, and it may need new analysis.
+- reference gene vocabulary record: 1 field(s), blocks manifest_completeness, gene_vocabulary. Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract.
+- reference checkpoint identity record: 1 field(s), blocks checkpoint, label_compatibility. Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract.
+- reference preprocessing record: 1 field(s), blocks checkpoint. Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract.
 
 ### Cohort metadata
 
@@ -344,8 +369,8 @@ The three actions to do first are ranked in the immediate decision at the top of
   Report corrective action: Record verified cell and donor identifiers for both artifacts and align artifacts by that identity before reuse.
 
 - Gate `manifest_completeness` is UNKNOWN.
-  Missing: candidate.cells.donor_ids, candidate.dataset.assay, candidate.dataset.chemistry, candidate.dataset.genome_build, candidate.dataset.id, candidate.dataset.organism, candidate.dataset.provenance, candidate.dataset.taxon_id, candidate.dataset.tissue, candidate.dataset.version, candidate.genes.vocabulary_version, candidate.labels.definitions, candidate.labels.vocabulary, candidate.preprocessing.input_scale, candidate.preprocessing.steps, reference.dataset.genome_build, reference.dataset.taxon_id, reference.genes.ids
-  Owner: you, the candidate cohort or artifact holder (candidate.cells.donor_ids, candidate.dataset.assay, candidate.dataset.chemistry, candidate.dataset.genome_build, candidate.dataset.id, candidate.dataset.organism, candidate.dataset.provenance, candidate.dataset.taxon_id, candidate.dataset.tissue, candidate.dataset.version, candidate.genes.vocabulary_version, candidate.labels.definitions, candidate.labels.vocabulary, candidate.preprocessing.input_scale, candidate.preprocessing.steps). Resolvability: resolvable from your source records.
+  Missing: candidate.cells.donor_ids, candidate.dataset.assay, candidate.dataset.chemistry, candidate.dataset.genome_build, candidate.dataset.id, candidate.dataset.median_genes_per_cell_basis, candidate.dataset.organism, candidate.dataset.provenance, candidate.dataset.taxon_id, candidate.dataset.tissue, candidate.dataset.version, candidate.genes.vocabulary_version, candidate.labels.definitions, candidate.labels.vocabulary, candidate.preprocessing.input_scale, candidate.preprocessing.steps, reference.dataset.genome_build, reference.dataset.taxon_id, reference.genes.ids
+  Owner: you, the candidate cohort or artifact holder (candidate.cells.donor_ids, candidate.dataset.assay, candidate.dataset.chemistry, candidate.dataset.genome_build, candidate.dataset.id, candidate.dataset.median_genes_per_cell_basis, candidate.dataset.organism, candidate.dataset.provenance, candidate.dataset.taxon_id, candidate.dataset.tissue, candidate.dataset.version, candidate.genes.vocabulary_version, candidate.labels.definitions, candidate.labels.vocabulary, candidate.preprocessing.input_scale, candidate.preprocessing.steps). Resolvability: resolvable from your source records.
   Owner: the reference side holder, meaning the checkpoint publisher or the maintainer for a built in contract (reference.dataset.genome_build, reference.dataset.taxon_id, reference.genes.ids). Resolvability: not fixable from your cohort file.
   Why not inferred: A missing manifest field is missing provenance. Guessing it would manufacture the record the gate exists to check.
   Decision risk: The reuse decision would rest on an incomplete record, so a reviewer cannot tell what artifact was approved for what cohort.
@@ -397,8 +422,8 @@ The three actions to do first are ranked in the immediate decision at the top of
   Report corrective action: Record the exact input scale and preprocessing steps from source evidence.
 
 - Gate `truncation` is UNKNOWN.
-  Missing: candidate.truncation.label_flip_cells, candidate.truncation.measured_after_vocabulary_mapping
-  Owner: you, the candidate cohort or artifact holder (candidate.truncation.label_flip_cells, candidate.truncation.measured_after_vocabulary_mapping). Resolvability: resolvable from your source records.
+  Missing: candidate.truncation.count_mass_lost_fraction, candidate.truncation.excess_genes_median, candidate.truncation.excess_genes_p95, candidate.truncation.label_flip_cells, candidate.truncation.marker_genes_lost_fraction, candidate.truncation.measured_after_vocabulary_mapping, candidate.truncation.truncated_counts_by_batch, candidate.truncation.truncated_counts_by_donor, candidate.truncation.truncated_counts_by_label
+  Owner: you, the candidate cohort or artifact holder (candidate.truncation.count_mass_lost_fraction, candidate.truncation.excess_genes_median, candidate.truncation.excess_genes_p95, candidate.truncation.label_flip_cells, candidate.truncation.marker_genes_lost_fraction, candidate.truncation.measured_after_vocabulary_mapping, candidate.truncation.truncated_counts_by_batch, candidate.truncation.truncated_counts_by_donor, candidate.truncation.truncated_counts_by_label). Resolvability: resolvable from your source records.
   Why not inferred: Truncation exposure depends on detected genes per cell against the checkpoint token limit. It cannot be read off the embedding shape.
   Decision risk: Cells above the token limit may lose genes before embedding, so part of the cohort may be represented by truncated inputs.
   Evidence needed: Detected genes per cell metadata, the checkpoint sequence limit, truncated cell count, and label-flip evidence in the manifest `truncation` fields.
@@ -448,8 +473,8 @@ The three actions to do first are ranked in the immediate decision at the top of
 ### Batch structure
 
 - Gate `batch_confounders` is UNKNOWN.
-  Missing: candidate.batch.batch_by_donor, candidate.batch.batch_by_group, candidate.batch.batch_by_label, candidate.batch.batch_field, candidate.batch.claim_scope, candidate.batch.group_field
-  Owner: you, the candidate cohort or artifact holder (candidate.batch.batch_by_donor, candidate.batch.batch_by_group, candidate.batch.batch_by_label, candidate.batch.batch_field, candidate.batch.claim_scope, candidate.batch.group_field). Resolvability: resolvable from your source records.
+  Missing: candidate.batch.batch_by_donor, candidate.batch.batch_by_group, candidate.batch.batch_by_label, candidate.batch.batch_by_label_by_group, candidate.batch.batch_field, candidate.batch.claim_scope, candidate.batch.group_field
+  Owner: you, the candidate cohort or artifact holder (candidate.batch.batch_by_donor, candidate.batch.batch_by_group, candidate.batch.batch_by_label, candidate.batch.batch_by_label_by_group, candidate.batch.batch_field, candidate.batch.claim_scope, candidate.batch.group_field). Resolvability: resolvable from your source records.
   Why not inferred: Batch confounding needs the batch-by-group structure. Correction applied before recording it obscures the very signal this gate checks.
   Decision risk: Batch structure may line up with the groups being compared, so a technical effect may read as biology.
   Evidence needed: Batch and group structure in the manifest `batch` fields, recorded before correction.
@@ -518,7 +543,7 @@ After supplying evidence, re-run inspect or preflight and check the new report. 
 
 ## Reproducibility information
 
-Run identifier f5f295d8af96608855f94ec3ac2e5891c008be3b660c2e3e4ea9bda3e33fcf82.
+Run identifier a9c6184ca80095c9031a9d0fd49e6987cb381c9d1bc30fe27cc7cd004d4d0111.
 Schema version 1.3.
 Reproducibility status PARTIALLY\_REPRODUCIBLE.
 No foundation model inference was run and no network was used.

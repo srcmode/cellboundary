@@ -99,6 +99,51 @@ class EvidenceIntegrityTests(unittest.TestCase):
             self.assertEqual(missing["status"], "MISSING")
             self.assertIn("EVIDENCE_FILE_MISSING", missing["reason_codes"])
 
+    def test_redacted_ref_resolves_by_digest_inside_evidence_base(self):
+        # Redacted mode hides the evidence file name behind a token.
+        # The recorded digest still identifies the bytes, so a file
+        # the caller placed in the evidence base can verify. Without
+        # this, supplying real evidence in redacted mode capped
+        # integrity at UNVERIFIED.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "vocabulary.json"
+            path.write_text(json.dumps({
+                "kind": "gate_evidence",
+                "subject_id": "fixture-dataset",
+                "measured": {"vocabulary_size": 2},
+            }) + "\n")
+            record = complete_record(
+                path, ref="redacted_0123456789abcdef0123456789abcdef",
+                kind="gate_evidence", subject_id="fixture-dataset",
+                claims={"vocabulary_size": 2})
+            result = assess_evidence([record], evidence_base=tmp)
+            self.assertEqual(result["status"], "VERIFIED")
+            self.assertIn(
+                "DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES",
+                result["reason_codes"])
+            # Different bytes under any name must not verify. The
+            # token cannot be looked up, so this caps at UNVERIFIED
+            # with the reason stated, never MISSING or VERIFIED.
+            path.write_text("changed")
+            changed = assess_evidence([record], evidence_base=tmp)
+            self.assertEqual(changed["status"], "UNVERIFIED")
+            self.assertIn("EVIDENCE_REDACTED_REF_NOT_VERIFIABLE",
+                          changed["reason_codes"])
+            # A matching file outside the supplied base is not
+            # searched. Resolution stays inside caller supplied bases.
+            outside = Path(tmp) / "elsewhere"
+            outside.mkdir()
+            (outside / "vocabulary.json").write_text(json.dumps({
+                "kind": "gate_evidence",
+                "subject_id": "fixture-dataset",
+                "measured": {"vocabulary_size": 2},
+            }) + "\n")
+            path.unlink()
+            nested = assess_evidence([record], evidence_base=tmp)
+            self.assertEqual(nested["status"], "UNVERIFIED")
+            self.assertIn("EVIDENCE_REDACTED_REF_NOT_VERIFIABLE",
+                          nested["reason_codes"])
+
     def test_bare_ref_and_no_evidence_states(self):
         bare = assess_evidence((), refs=["fixture-evidence"])
         self.assertEqual(bare["status"], "UNVERIFIED")

@@ -1557,12 +1557,21 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
         ("release_date", options.dataset_release_date),
     ):
         if value:
+            # A known organism name is not identifying and must stay
+            # comparable with the checkpoint contract. Tokenising it
+            # made a redacted human cohort read as an organism
+            # mismatch against a human contract. Free text organism
+            # values still tokenise.
             manifest["dataset"][field_name] = (
                 value if isinstance(value, str) and (
                     (field_name == "taxon_id"
                      and re.fullmatch(r"NCBITaxon:\d+", value))
                     or (field_name == "release_date"
-                        and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)))
+                        and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value))
+                    or (field_name == "organism"
+                        and " ".join(value.strip().casefold().split())
+                        in {"human", "homo sapiens", "mouse",
+                            "mus musculus"}))
                 else _tok(value))
     if options.median_genes_per_cell_basis:
         manifest["dataset"]["median_genes_per_cell_basis"] = _tok_enum(

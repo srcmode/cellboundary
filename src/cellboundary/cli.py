@@ -523,6 +523,7 @@ def build_parser() -> argparse.ArgumentParser:
     inspect.add_argument("--require-verified-evidence", action="store_true", help="Kept for compatibility. PASS always requires VERIFIED evidence, with or without this flag.")
     inspect.add_argument("--organism", help="Organism name recorded as supplied evidence.")
     inspect.add_argument("--redacted", action="store_true", help="Pseudonymize gene, label, column name and source identity strings in every output with keyed tokens. Pseudonymization is not anonymization.")
+    inspect.add_argument("--pseudonym-key-file", type=Path, help="Holder secret file of at least 32 bytes. Redacted tokens then match across runs made with the same key. The key is never written to outputs. Keep it private and outside the output directory.")
 
     preflight = sub.add_parser(
         "preflight",
@@ -679,6 +680,7 @@ def main(argv: list[str] | None = None) -> int:
                 preprocessing_steps=tuple(args.preprocessing_step),
                 allow_unmatched_genes=args.allow_unmatched_genes,
                 require_verified_evidence=args.require_verified_evidence,
+                pseudonym_key_file=args.pseudonym_key_file,
             )
             print("\n".join(inspect_summary_lines(report, record, out)))
             return int(record["exit_code"])
