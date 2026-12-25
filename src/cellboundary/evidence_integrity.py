@@ -1308,15 +1308,49 @@ def assess_evidence(
             for path in resolved_candidates:
                 if path.is_file() and path not in existing:
                     existing.append(path)
+            if not existing and ref.startswith("redacted_") \
+                    and expected is not None and resolved_candidates:
+                # A pseudonym token reference hides the file name,
+                # but the recorded digest still identifies the
+                # bytes. Resolve by digest inside the evidence
+                # bases the caller supplied, bounded so a large
+                # directory is not hashed wholesale. Without this,
+                # supplying real evidence in redacted mode capped
+                # integrity at UNVERIFIED, below a redacted run
+                # that supplied nothing.
+                scanned = 0
+                scanned_bytes = 0
+                for base in bases:
+                    try:
+                        entries = sorted(base.iterdir())
+                    except OSError:
+                        continue
+                    for entry in entries:
+                        if scanned >= 64 or scanned_bytes > 256 * 1024 * 1024:
+                            break
+                        try:
+                            info = entry.lstat()
+                        except OSError:
+                            continue
+                        if not stat_module.S_ISREG(info.st_mode) \
+                                or info.st_size > MAX_EVIDENCE_CONTENT_BYTES:
+                            continue
+                        scanned += 1
+                        scanned_bytes += info.st_size
+                        try:
+                            entry_hash = hash_evidence_file(entry)
+                        except (OSError, ValueError, OverflowError):
+                            continue
+                        if entry_hash["digest"] == expected:
+                            existing = [entry]
+                            break
+                    if existing:
+                        break
             if not resolved_candidates:
                 status = "INVALID"
                 codes.append("UNSAFE_EVIDENCE_REF_OUTSIDE_EVIDENCE_BASE")
             elif not existing:
                 if ref.startswith("redacted_"):
-                    # A pseudonym token reference cannot be looked
-                    # up by design. That caps at UNVERIFIED with
-                    # the reason stated, rather than claiming the
-                    # file is missing or, worse, verified.
                     status = "UNVERIFIED"
                     codes.append("EVIDENCE_REDACTED_REF_NOT_VERIFIABLE")
                 else:

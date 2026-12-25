@@ -38,6 +38,11 @@ them and a matrix run is green.
   key. The key is never written to outputs and the record states
   that the bundle is cross run linkable. Without a key file tokens
   stay random per run.
+- Evidence supplied in redacted mode can verify again. The file
+  name is a token, so verification resolves it by the recorded
+  digest among regular files at the top of the evidence directory
+  the caller supplied, within a bounded scan. No matching digest
+  caps integrity at UNVERIFIED with the reason stated.
 - The PBMC3k sample report was regenerated from the checksum
   verified public file with the current engine. It now records 44
   candidate side missing fields. The shipped sample said 35.

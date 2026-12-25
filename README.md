@@ -132,7 +132,10 @@ the source file name, obs and var column names and detected
 columns. Redacted mode pseudonymizes gene, label, column name and
 source identity strings with keyed tokens in every output. That is
 pseudonymization, not anonymization, so review a bundle before
-sharing it. Inspect itself runs locally, reads obs and var
+sharing it. Tokens are random per run unless you pass
+`--pseudonym-key-file` with your own secret key file, which makes
+tokens match across your runs and marks the bundle cross run
+linkable in the record. Inspect itself runs locally, reads obs and var
 metadata and detected genes per cell metadata only, never reads X
 count values, and makes no network call. From uns it reads only
 allowlisted scalar input scale keys. Everything else stays unread.
