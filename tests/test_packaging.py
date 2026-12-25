@@ -297,22 +297,57 @@ class MetadataTests(unittest.TestCase):
             self.assertIn("no PyPI package yet", text, name)
 
 
-def _setuptools_new_enough():
+def _ambient_build_tools_ok():
     try:
         import setuptools
+        import wheel  # noqa: F401
         return int(setuptools.__version__.split(".")[0]) >= 77
     except Exception:
         return False
 
 
-@unittest.skipUnless(_setuptools_new_enough(),
-                     "setuptools 77 or newer needed for SPDX licence")
+def build_python(tmp, env=None):
+    """Interpreter with the pinned build tools, never a skip.
+
+    The active CI job installs only requirements.txt, whose ambient
+    setuptools can predate the SPDX licence metadata floor in
+    pyproject.toml. Skipping there hid the distribution checks in
+    the one job that runs today. When the ambient tools are too
+    old, build a throwaway venv with the exact setuptools and
+    wheel pins from requirements-dev.txt and build with that.
+    """
+    if _ambient_build_tools_ok():
+        return sys.executable
+    pins = []
+    for line in (ROOT / "requirements-dev.txt").read_text().splitlines():
+        line = line.strip()
+        if line.startswith(("setuptools==", "wheel==")):
+            pins.append(line)
+    assert len(pins) == 2, pins
+    venv = Path(tmp) / "build-venv"
+    result = subprocess.run(
+        [sys.executable, "-m", "venv", str(venv)],
+        env=env, text=True, capture_output=True, check=False,
+        timeout=600)
+    assert result.returncode == 0, result.stderr[-2000:]
+    python = venv / "bin" / "python"
+    if not python.exists():
+        python = venv / "Scripts" / "python.exe"
+    result = subprocess.run(
+        [str(python), "-m", "pip", "install", "--no-deps", *pins],
+        env=env, text=True, capture_output=True, check=False,
+        timeout=600)
+    assert result.returncode == 0, result.stderr[-2000:]
+    return str(python)
+
+
 class DistributionTests(unittest.TestCase):
     def test_wheel_and_sdist_contents(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
+            builder = build_python(out)
             result = subprocess.run(
-                [sys.executable, "-m", "pip", "wheel", str(ROOT),
+                [builder, "-m", "pip", "wheel", str(ROOT),
                  "--no-deps", "--no-build-isolation", "-w", str(out)],
                 text=True, capture_output=True, check=False, timeout=600)
             self.assertEqual(result.returncode, 0, result.stderr[-2000:])
@@ -332,7 +367,7 @@ class DistributionTests(unittest.TestCase):
                                                "results/", "data/"))
                                  for n in names))
             result = subprocess.run(
-                [sys.executable, "-c",
+                [builder, "-c",
                  "from setuptools import setup; setup()", "sdist",
                  "--dist-dir", str(out)],
                 cwd=ROOT, text=True, capture_output=True, check=False,
@@ -415,8 +450,9 @@ class DistributionTests(unittest.TestCase):
                if k not in ("VIRTUAL_ENV", "PYTHONPATH")}
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
+            builder = build_python(out)
             result = subprocess.run(
-                [sys.executable, "-m", "pip", "wheel", str(ROOT),
+                [builder, "-m", "pip", "wheel", str(ROOT),
                  "--no-deps", "--no-build-isolation", "-w", str(out)],
                 env=env, text=True, capture_output=True, check=False,
                 timeout=600)

@@ -34,6 +34,7 @@ from test_gate_edge_cases import (
     complete_manifest,
     write_evidence_files,
 )
+from test_packaging import build_python
 from test_privacy_exports import (
     BATCH_SECRET,
     CELL_SECRET,
@@ -467,7 +468,14 @@ class InspectAcceptanceTests(unittest.TestCase):
 
 
 class InstallationAcceptanceTests(unittest.TestCase):
-    """Build a wheel offline and install it into a fresh environment."""
+    """Build a wheel and install it into a fresh environment.
+
+    The wheel install itself uses no index. Building uses the
+    pinned build tools from requirements-dev.txt, fetched into a
+    throwaway venv when the ambient setuptools predates the SPDX
+    licence floor, so this test runs in the active CI job instead
+    of skipping there.
+    """
 
     def build_interpreter(self):
         candidates = [sys.executable, shutil.which("python3"),
@@ -484,13 +492,9 @@ class InstallationAcceptanceTests(unittest.TestCase):
         return None
 
     def test_wheel_installs_and_console_command_runs_elsewhere(self):
-        builder = self.build_interpreter()
-        if builder is None:
-            self.skipTest(
-                "no interpreter with setuptools 77 or newer, wheel and pip is available "
-                "for an offline wheel build. Installation is UNKNOWN here.")
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
+            builder = self.build_interpreter() or build_python(work)
             # Copy only distributable source so the build cannot borrow
             # experiments, data or the development virtual environment.
             source = work / "source"
