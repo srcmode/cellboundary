@@ -265,6 +265,79 @@ GATE_GUIDANCE: dict[str, dict[str, str]] = {
 }
 
 
+# Decision risk if the missing evidence stays missing, where the
+# resolving evidence can come from, and a short priority action for
+# the compact work queue summary. Wording only. UNKNOWN semantics
+# are unchanged and nothing here fills a gap.
+GATE_RISK: dict[str, dict[str, str]] = {
+    "manifest_completeness": {
+        "decision_risk": "The reuse decision would rest on an incomplete record, so a reviewer cannot tell what artifact was approved for what cohort.",
+        "resolution_source": "source manifest",
+        "priority_action": "Complete the named manifest fields from source records.",
+    },
+    "cell_identity": {
+        "decision_risk": "Rows may be compared across different cells, so agreement or disagreement may be an artifact of misalignment.",
+        "resolution_source": "metadata",
+        "priority_action": "Record cell identifiers for both artifacts, hashed if needed.",
+    },
+    "gene_vocabulary": {
+        "decision_risk": "Genes outside the checkpoint vocabulary may be silently dropped, so the comparison may not cover the biology claimed.",
+        "resolution_source": "evidence file",
+        "priority_action": "Supply the checkpoint vocabulary file.",
+    },
+    "input_scale": {
+        "decision_risk": "The artifact may receive inputs on a scale it was not built for, so outputs may be distorted before any comparison starts.",
+        "resolution_source": "source manifest",
+        "priority_action": "Record the cohort input scale from preprocessing provenance.",
+    },
+    "checkpoint": {
+        "decision_risk": "The team may approve reuse of a different checkpoint than the one named in the record.",
+        "resolution_source": "evidence file",
+        "priority_action": "Add checkpoint identity evidence from your own copy of the model.",
+    },
+    "truncation": {
+        "decision_risk": "Cells above the token limit may lose genes before embedding, so part of the cohort may be represented by truncated inputs.",
+        "resolution_source": "metadata",
+        "priority_action": "Record detected genes per cell and the truncation record.",
+    },
+    "label_compatibility": {
+        "decision_risk": "Same named labels may mean different biology on each side, so label agreement may be a naming coincidence.",
+        "resolution_source": "source manifest",
+        "priority_action": "Record label definitions and mapping version for both sides.",
+    },
+    "label_rejection": {
+        "decision_risk": "Unlisted labels may be forced into known classes instead of rejected, hiding cohort differences.",
+        "resolution_source": "source manifest",
+        "priority_action": "Record the label rejection behaviour from the artifact record.",
+    },
+    "donor_leakage": {
+        "decision_risk": "The same donor may sit on both sides of an evaluation, so performance may reflect donor recognition, not transfer.",
+        "resolution_source": "metadata",
+        "priority_action": "Add donor separated train and test partitions.",
+    },
+    "pretraining_overlap": {
+        "decision_risk": "The checkpoint may already have seen this cohort in pretraining, so results may not show transfer to unseen data.",
+        "resolution_source": "evidence file",
+        "priority_action": "Supply pretraining overlap evidence with provenance.",
+    },
+    "batch_confounders": {
+        "decision_risk": "Batch structure may line up with the groups being compared, so a technical effect may read as biology.",
+        "resolution_source": "metadata",
+        "priority_action": "Record batch and group structure before correction.",
+    },
+    "stability": {
+        "decision_risk": "The saved artifact may not reproduce itself, so the decision may rest on one unstable run.",
+        "resolution_source": "new analysis",
+        "priority_action": "Record replicate stability evidence for the saved artifact.",
+    },
+    "artifact_compatibility": {
+        "decision_risk": "The artifact kind may not support the named operation, so the reuse may be invalid before evidence quality matters.",
+        "resolution_source": "source manifest",
+        "priority_action": "Record artifact kind and shape and confirm the named operation.",
+    },
+}
+
+
 def remediation_items(report: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Grouped UNKNOWN remediation items from a report, in fixed order."""
     gates = report.get("gates")
@@ -294,6 +367,15 @@ def remediation_items(report: Mapping[str, Any]) -> list[dict[str, Any]]:
             "next_action": guidance["next_action"],
             "corrective_actions": [str(action) for action in
                                    gate.get("corrective_actions") or []],
+            "decision_risk": GATE_RISK.get(name, {}).get(
+                "decision_risk",
+                "Approving reuse without this proof would rest the "
+                "decision on an unrecorded assumption."),
+            "resolution_source": GATE_RISK.get(name, {}).get(
+                "resolution_source", "evidence file"),
+            "priority_action": GATE_RISK.get(name, {}).get(
+                "priority_action",
+                "Supply the named evidence and re-run."),
         })
     items.sort(key=lambda item: (
         CATEGORIES.index(item["category"])
@@ -323,13 +405,28 @@ def render_remediation(report: Mapping[str, Any],
         f"Overall disposition {overall}. UNKNOWN means the proof is "
         "not there. It is not a soft pass, and it blocks PASS until "
         "the named evidence is supplied from source records. "
-        "Nothing below is inferred or auto-filled.")
+        "Nothing below is inferred or auto-filled. UNKNOWN is the "
+        "work queue. It tells you exactly what evidence must be "
+        "supplied before the artifact can be approved for reuse.")
     lines.append("")
     if not items:
         lines.append("No UNKNOWN gates in this report. Nothing to "
                      "resolve here.")
         lines.append("")
         return "\n".join(lines)
+    lines.append(f"UNKNOWN gates: {len(items)}")
+    lines.append("")
+    lines.append("Highest-priority actions:")
+    seen: set[str] = set()
+    number = 0
+    for item in items:
+        action = item["priority_action"]
+        if action in seen:
+            continue
+        seen.add(action)
+        number += 1
+        lines.append(f"{number}. {action}")
+    lines.append("")
     current = None
     for item in items:
         if item["category"] != current:
@@ -341,7 +438,10 @@ def render_remediation(report: Mapping[str, Any],
         missing = ", ".join(item["missing"]) or "not named in report"
         lines.append(f"  Missing: {missing}")
         lines.append(f"  Why not inferred: {item['why_not_inferred']}")
+        lines.append(f"  Decision risk: {item['decision_risk']}")
         lines.append(f"  Evidence needed: {item['evidence_input']}")
+        lines.append(
+            f"  Resolvable from: {item['resolution_source']}")
         lines.append(f"  Next action: {item['next_action']}")
         for action in item["corrective_actions"]:
             lines.append(f"  Report corrective action: {action}")

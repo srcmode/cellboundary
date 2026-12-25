@@ -67,11 +67,67 @@ class StartHereTest(unittest.TestCase):
         self.assertIn("git sparse-checkout set", readme)
         self.assertIn("git sparse-checkout disable", readme)
 
+    def test_readme_five_minute_first_run(self):
+        readme = read("README.md")
+        self.assertIn("## Five minute first run", readme)
+        journey = readme.split("## Five minute first run", 1)[1]
+        journey = journey.split("## Start here", 1)[0]
+        for phrase in (
+            "python3 -m venv .venv",
+            "python3 -m pip install .",
+            "scripts/external_validation_kit.py --out-dir first-run-out",
+            "Synthetic planted fixtures matched expected: 10/10",
+            "software mechanics only",
+            "not biological",
+            "no external tester has run the kit yet",
+            "docs/tutorial_anndata.md",
+            "#inspect-your-own-cohort",
+            "exit codes in CI",
+        ):
+            self.assertIn(phrase, journey)
+        # The kit success comes before any own-cohort demand.
+        self.assertLess(
+            readme.index("external_validation_kit.py"),
+            readme.index("inspect cohort.h5ad"),
+        )
+        # One plain star mention, never repeated prompts.
+        self.assertEqual(readme.lower().count("star on github"), 1)
+
     def test_readme_local_links_resolve(self):
         for target in local_links(read("README.md")):
             if not archive_checked_out() and is_archive_target(target):
                 continue  # archive absent in light sparse checkout
             self.assertTrue((ROOT / target).exists(), target)
+
+
+class PositioningTest(unittest.TestCase):
+    def test_readme_names_buyer_decision_and_limits(self):
+        readme = read("README.md")
+        for phrase in (
+            "transfer readiness and evidence gate",
+            "CROs delivering cross cohort",
+            "mid sized biotech",
+            "translational research teams",
+            "biobanks, atlases",
+            "adoption and validation audience",
+            "Can this saved artifact be reused",
+            "UNKNOWN is the work queue",
+            "does not prove biological truth",
+            "no external users",
+            "docs/use_cases.md",
+        ):
+            self.assertIn(phrase, readme)
+
+    def test_use_cases_synthetic_and_no_customer_claim(self):
+        text = read("docs/use_cases.md")
+        self.assertIn("synthetic worked examples", text)
+        self.assertGreaterEqual(text.lower().count("synthetic example"), 3)
+        self.assertIn("No organization named by type here has used", text)
+        for phrase in ("CRO client deliverable",
+                       "Biotech platform promotion",
+                       "Research infrastructure or biobank",
+                       "exit code 11", "exit code 10"):
+            self.assertIn(phrase, text)
 
 
 class IndexCompletenessTest(unittest.TestCase):

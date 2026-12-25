@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from cellboundary.remediation import (  # noqa: E402
-    GATE_GUIDANCE, remediation_items, render_remediation)
+    GATE_GUIDANCE, GATE_RISK, remediation_items, render_remediation)
 from cellboundary.transfer_preflight import GATE_NAMES  # noqa: E402
 
 ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
@@ -29,6 +29,29 @@ class RemediationTests(unittest.TestCase):
             for field in ("category", "why_not_inferred",
                           "evidence_input", "next_action"):
                 self.assertTrue(guidance[field].strip())
+
+    def test_every_gate_has_risk_source_and_priority(self):
+        self.assertEqual(set(GATE_RISK), set(GATE_NAMES))
+        for risk in GATE_RISK.values():
+            self.assertTrue(risk["decision_risk"].strip())
+            self.assertIn(risk["resolution_source"], {
+                "metadata", "evidence file", "source manifest",
+                "new analysis"})
+            self.assertTrue(risk["priority_action"].strip())
+
+    def test_work_queue_summary_and_risk_rendered(self):
+        report = sample_report()
+        items = remediation_items(report)
+        text = render_remediation(report)
+        self.assertIn("UNKNOWN is the work queue", text)
+        self.assertIn(f"UNKNOWN gates: {len(items)}", text)
+        self.assertIn("Highest-priority actions:", text)
+        self.assertIn("1. ", text)
+        self.assertIn("Decision risk:", text)
+        self.assertIn("Resolvable from:", text)
+        for item in items:
+            self.assertTrue(item["decision_risk"])
+            self.assertTrue(item["priority_action"])
 
     def test_items_grouped_deterministic_and_blocking(self):
         report = sample_report()

@@ -6,6 +6,50 @@ CellBoundary asks a practical question. Can you reuse a saved biological model a
 
 It builds the manifests for you. You do not need to write JSON by hand.
 
+## Who this is for and what decision it supports
+
+CellBoundary is a transfer readiness and evidence gate for biomedical
+AI and omics artifacts. It helps teams decide whether a saved model,
+embedding, classifier or cohort artifact is admissible for reuse on a
+named new cohort, and it produces a machine readable evidence record
+for that decision. Single cell is the initial technical beachhead. It
+does not already cover every biomedical AI domain.
+
+The decision is concrete. Can this saved artifact be reused for this
+named operation on this new cohort, and what evidence supports that
+decision?
+
+It is built first for CROs delivering cross cohort or model transfer
+analyses, mid sized biotech computational biology and platform teams,
+translational research teams managing saved checkpoints, embeddings
+and cohort comparisons, and biobanks, atlases and research
+infrastructures sharing artifacts between groups. Academia is an
+adoption and validation audience, not the primary paying market. No
+organization is claimed as a user today. There are no external users
+yet.
+
+The immediate value is stopping unsupported reuse before downstream
+analysis, separating missing evidence from evidence of
+incompatibility, producing an audit ready report, making remediation
+requirements explicit, running locally with no data sent and no
+telemetry, and working as a preflight step in a workflow or CI
+pipeline. Worked examples for a CRO deliverable, a platform promotion
+gate and a biobank or atlas handoff are in
+[docs/use_cases.md](docs/use_cases.md). Those examples are synthetic
+and labelled as examples.
+
+UNKNOWN is the work queue. It tells you exactly what evidence must
+be supplied before the artifact can be approved for reuse. The proof
+is not there. It is not a soft pass.
+
+CellBoundary does not prove biological truth or clinical validity.
+It does not prove a model is generally better than a baseline. It
+does not automatically resolve missing provenance, establish absence
+of pretraining overlap without evidence, or replace expert scientific
+review. Gate validity, whether verdicts predict transfer failure, is
+still unproven and needs the prospective protocol and external
+testers.
+
 ## Status
 
 CellBoundary is early research software. It has no external users yet,
@@ -22,14 +66,71 @@ A report gives one overall result and keeps every gate visible. For
 example, the PBMC3k pilot report is FAIL overall, with 0 gates passing,
 1 failing and 12 unknown. That is output format only, not validation.
 
+## Five minute first run
+
+You need Python 3.11 or newer and Git. There is no PyPI package yet,
+so install from a light checkout. The core package has no third party
+dependencies, so this stays fast. You do not need your own cohort,
+and you do not need the research archive.
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse \
+  https://github.com/srcmode/cellboundary.git
+cd cellboundary
+git sparse-checkout set src docs samples schemas tests scripts configs
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install .
+python3 scripts/external_validation_kit.py --out-dir first-run-out
+```
+
+On Windows PowerShell, activate the environment with
+`.venv\Scripts\Activate.ps1` instead of the `. .venv/bin/activate`
+line. Everything after that is the same.
+
+A good first run ends with this line and exit code 0.
+
+```text
+Synthetic planted fixtures matched expected: 10/10
+```
+
+Open `first-run-out/tester_report.md` to see the ten scenarios.
+One clean pair passes. Seven planted defects fail on the gate that
+should catch them. Missing genes and tampered evidence come back
+UNKNOWN, because proof is missing and UNKNOWN is not a soft pass.
+
+Read that result for what it is. The fixtures are synthetic. Matching
+them proves the install works and the gates behave as recorded on
+your machine. It is software mechanics only. It is not biological
+evidence, it does not prove the verdicts predict transfer failure,
+and no external tester has run the kit yet. Your run can be the
+first one reported. The [external validation protocol](docs/external_validation.md)
+says what to send back, and it is only the report file. Never attach
+raw patient data.
+
+Then pick one next step.
+
+- **Learn the report.** Run the [AnnData tutorial](docs/tutorial_anndata.md).
+  It works without a cohort and explains the thirteen gates and what
+  evidence changes an UNKNOWN.
+- **Check your own cohort.** Install the h5ad extra and inspect a
+  local file. Your data stays on your machine. See
+  [inspect your own cohort](#inspect-your-own-cohort) below.
+- **Gate a pipeline.** Use the exit codes in CI, 0 for PASS, 10 for
+  FAIL, 11 for UNKNOWN and 2 for invalid input. The tutorial shows
+  the CI summary command against a real report file.
+
+If the first run was useful, a star on GitHub helps the next
+researcher find it. That is the only time we will mention it.
+
 ## Start here
 
-This repository holds two things: a tool you can run today, and the
+This repository holds two things, a tool you can run today and the
 research record that produced it. Pick the path that matches why you
 came. You do not need the second to use the first.
 
-- **Use the tool.** [Quickstart](#quickstart) below, then
-  [what inspect checks](#what-inspect-checks) and the
+- **Use the tool.** [Five minute first run](#five-minute-first-run)
+  above, then [what inspect checks](#what-inspect-checks) and the
   [Transfer Preflight guide](docs/transfer_preflight/guide.md). A real PBMC3k pilot
   report, kept only to show the output format, is in
   [samples/inspect_report.md](samples/inspect_report.md).
@@ -51,20 +152,11 @@ tests read workflow files under `.github`, so the full test suite
 needs a full checkout. Links into `experiments/` and `results/`
 work on GitHub but not inside this sparse checkout.
 
-```bash
-git clone --depth 1 --filter=blob:none --sparse \
-  https://github.com/srcmode/cellboundary.git
-cd cellboundary
-git sparse-checkout set src docs samples schemas tests scripts configs
-pip install ".[h5ad]"
-cellboundary --help
-cellboundary schemas
-```
-
+The five minute first run above already uses that light checkout.
 To add the research record later, run `git sparse-checkout disable`
 in the same checkout. Nothing is lost by starting light.
 
-## Quickstart
+## Inspect your own cohort
 
 There is no PyPI package yet, so `pip install cellboundary` does
 not work today. Run this inside a checkout or an unpacked source
@@ -72,8 +164,9 @@ distribution. After PyPI publication the same install will be
 `pip install "cellboundary[h5ad]"`.
 
 ```bash
-pip install ".[h5ad]"
+python3 -m pip install ".[h5ad]"
 cellboundary inspect cohort.h5ad --checkpoint scgpt-blood
+cellboundary explain cellboundary-inspect-out/report.json
 ```
 
 The core install, `pip install .`, needs only Python 3.11 or newer and
@@ -84,6 +177,14 @@ their own extra. See [docs/installation.md](docs/installation.md).
 That checks one local cohort against a known checkpoint and writes a report in JSON and Markdown. Want to see the shape first? Read the [PBMC3k pilot report](samples/inspect_report.md) or the [pilot JSON](samples/inspect_report.json) to see the output format. That pilot is not validation of the gates. New to the tool? The [AnnData tutorial](docs/tutorial_anndata.md) walks through inspect, the 13 gates, and what evidence changes an UNKNOWN. Without your own cohort it uses labelled synthetic fixtures for mechanics only.
 
 Inspect writes `candidate_manifest.json`, `checkpoint_contract_manifest.json`, `evidence_integrity.json`, `inspect_record.json`, `report.json` and `report.md` into the output directory.
+
+Expect UNKNOWN gates on a first real cohort. That is normal. It
+means the file does not record the proof, not that your cohort is
+bad. Run `cellboundary explain` on the report, as above. It groups
+each UNKNOWN by evidence type and names the exact field, file or
+option that would resolve it. Supply that evidence and run inspect
+again. The list should shrink. It will not turn into PASS by
+guessing, and neither will we.
 
 If you would rather not install the console command, this does the same work.
 

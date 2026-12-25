@@ -336,7 +336,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     explain = sub.add_parser(
         "explain", aliases=["remediation"],
-        help="Explain UNKNOWN gates in a saved report and name the exact evidence that resolves each one. UNKNOWN stays blocking.",
+        help="Explain UNKNOWN gates in a saved report as a work queue, highest priority actions first, with the exact evidence that resolves each one. UNKNOWN stays blocking.",
     )
     explain.add_argument("report", type=Path, help="Saved Transfer Preflight or inspect report JSON.")
     explain.add_argument("--format", choices=("text", "markdown", "json"), default="text", help="Output format. Default text.")
