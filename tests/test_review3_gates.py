@@ -69,6 +69,15 @@ class Review3GateTests(unittest.TestCase):
                     for label, count in counts.items()}
             manifest["batch"]["batch_by_label"] = {
                 batches[0]: half, batches[1]: rest}
+            manifest["cells"]["partition_by_label"] = {
+                "train": dict(half), "test": dict(rest)}
+            manifest["batch"]["batch_by_label_by_group"] = {
+                batch: {
+                    label: {"g1": count // 2,
+                            "g2": count - count // 2}
+                    for label, count in row.items()}
+                for batch, row in (
+                    (batches[0], half), (batches[1], rest))}
 
     # Finding 1. Cramer's V dilution, exclusivity and margins.
 
@@ -102,6 +111,15 @@ class Review3GateTests(unittest.TestCase):
             candidate["batch"]["batch_by_group"] = {
                 "b3": {"g1": 245, "g2": 247, "g3": 8},
                 "b4": {"g1": 245, "g2": 254, "g3": 1}}
+            for manifest, batches in (
+                    (reference, ("b1", "b2")), (candidate, ("b3", "b4"))):
+                manifest["batch"]["batch_by_label_by_group"] = {
+                    batches[0]: {
+                        "A": {"g1": 123, "g2": 123, "g3": 4},
+                        "B": {"g1": 122, "g2": 124, "g3": 4}},
+                    batches[1]: {
+                        "A": {"g1": 123, "g2": 127},
+                        "B": {"g1": 122, "g2": 127, "g3": 1}}}
         report = self.cohort(mutate)
         batch = gate(report, "batch_confounders")
         self.assertEqual(batch["result"], "UNKNOWN")
@@ -123,6 +141,18 @@ class Review3GateTests(unittest.TestCase):
                 manifest["batch"]["batch_by_label"] = {
                     batches[0]: {"A": 248, "B": 244, "C": 8},
                     batches[1]: {"A": 247, "B": 252, "C": 1}}
+                manifest["cells"]["partition_by_label"] = {
+                    "train": {"A": 248, "B": 248, "C": 4},
+                    "test": {"A": 247, "B": 248, "C": 5}}
+                manifest["batch"]["batch_by_label_by_group"] = {
+                    batches[0]: {
+                        "A": {"g1": 124, "g2": 124},
+                        "B": {"g1": 122, "g2": 122},
+                        "C": {"g1": 4, "g2": 4}},
+                    batches[1]: {
+                        "A": {"g1": 124, "g2": 123},
+                        "B": {"g1": 126, "g2": 126},
+                        "C": {"g2": 1}}}
         report = self.cohort(mutate)
         batch = gate(report, "batch_confounders")
         self.assertEqual(batch["result"], "UNKNOWN")
@@ -166,8 +196,11 @@ class Review3GateTests(unittest.TestCase):
         def unknown_case(reference, candidate):
             self.set_label_support(reference, candidate,
                                    {"A": 900, "B": 100})
+            for manifest in (reference, candidate):
+                manifest["truncation"]["sequence_limit"] = 50
             candidate["truncation"].update(
                 truncated_cells=40, excess_genes_median=10,
+                excess_genes_p95=10,
                 truncated_counts_by_label={"A": 10, "B": 30},
                 label_flip_cells=0)
         report = self.cohort(unknown_case)
@@ -199,13 +232,23 @@ class Review3GateTests(unittest.TestCase):
         self.assertEqual(gate(report, "stability")["result"], "FAIL")
 
     def test_breakdowns_required_when_harm_recorded(self):
-        report = self.cohort(lambda r, c: c["truncation"].update(
-            truncated_cells=10, excess_genes_median=10))
+        def truncated_only(reference, candidate):
+            for manifest in (reference, candidate):
+                manifest["truncation"]["sequence_limit"] = 50
+            candidate["truncation"].update(
+                truncated_cells=10, excess_genes_median=10,
+                excess_genes_p95=10)
+        report = self.cohort(truncated_only)
         self.assertEqual(gate(report, "truncation")["result"], "UNKNOWN")
-        report = self.cohort(lambda r, c: c["truncation"].update(
-            truncated_cells=10, excess_genes_median=10,
-            truncated_counts_by_label={"A": 5, "B": 5},
-            label_flip_cells=5))
+        def flips_without_breakdown(reference, candidate):
+            for manifest in (reference, candidate):
+                manifest["truncation"]["sequence_limit"] = 50
+            candidate["truncation"].update(
+                truncated_cells=10, excess_genes_median=10,
+                excess_genes_p95=10,
+                truncated_counts_by_label={"A": 5, "B": 5},
+                label_flip_cells=5)
+        report = self.cohort(flips_without_breakdown)
         self.assertEqual(gate(report, "truncation")["result"], "UNKNOWN")
         report = self.cohort(lambda r, c: c["labels"]["rejection"].pop(
             "accepted_error_counts_by_label"))
@@ -222,14 +265,57 @@ class Review3GateTests(unittest.TestCase):
 
     def test_joint_harm_budget_caps_overall(self):
         def three_harms(reference, candidate):
+            # A large panel so each harm denominator is inside its
+            # recorded universe and each gate passes alone. The
+            # conjunction is what caps the overall result.
+            reference["genes"]["ids"] = [
+                f"ENSG{i}" for i in range(1, 2001)]
+            candidate["genes"].update(
+                ids=[f"ENSG{i}" for i in range(1, 1801)],
+                marker_coverage_fraction=0.95,
+                marker_coverage_numerator=950,
+                marker_coverage_denominator=1000,
+                marker_universe_size=10000,
+                expressed_coverage_fraction=0.95,
+                expressed_coverage_numerator=1710,
+                expressed_coverage_denominator=1800,
+                expressed_universe_size=1800,
+                unresolved_mappings=[
+                    f"UNRESOLVED{i}" for i in range(86)])
+            for manifest in (reference, candidate):
+                manifest["truncation"]["sequence_limit"] = 50
+            # The gate evidence measured a 100 gene vocabulary.
+            # A panel larger than that contradicts it, so the
+            # evidence file and its provenance claims move with
+            # the panel. Without this the overall result caps on
+            # evidence mismatch, not on the joint harm budget.
+            import hashlib
+            import json
+            text = json.dumps({
+                "kind": "gate_evidence", "subject_id": "fixture",
+                "measured": {"vocabulary_size": 2000, "donor_count": 10,
+                             "cell_count": 1000, "label_set": ["A", "B"],
+                             "accession_ids": ["FIXTURE-ACC-1"],
+                             "checkpoint_sha256": "a" * 64},
+            }, indent=2, sort_keys=True) + "\n"
+            (self.base / "fixture-gate-evidence.json").write_text(text)
+            digest = hashlib.sha256(text.encode()).hexdigest()
+            for manifest in (reference, candidate):
+                for record in manifest["evidence_provenance"]:
+                    if record["ref"] == "fixture-gate-evidence.json":
+                        record["sha256"] = digest
+                        record["claims"]["vocabulary_size"] = 2000
             candidate["truncation"].update(
-                truncated_cells=41, excess_genes_median=10,
-                truncated_counts_by_label={"A": 21, "B": 20},
+                truncated_cells=1, excess_genes_median=10,
+                excess_genes_p95=10,
+                truncated_counts_by_label={"A": 1, "B": 0},
+                truncated_counts_by_donor={"d11": 1},
+                truncated_counts_by_batch={"b3": 1},
                 count_mass_lost_fraction=0.041,
                 count_mass_lost_numerator=82000,
                 marker_genes_lost_fraction=0.041,
-                marker_genes_lost_numerator=41,
-                marker_genes_lost_denominator=1000)
+                marker_genes_lost_numerator=410,
+                marker_genes_lost_denominator=10000)
         report = self.cohort(three_harms)
         self.assertTrue(all(item["result"] == "PASS"
                             for item in report["gates"]))
@@ -273,12 +359,19 @@ class Review3GateTests(unittest.TestCase):
             accepted_error_counts_by_label={"A": 0, "B": 0},
             accepted_counts_by_label={"A": 6, "B": 5})
         reference["truncation"]["total_cells"] = 12
+        reference["cells"]["partition_by_label"] = {
+            "train": {"A": 3, "B": 3}, "test": {"A": 3, "B": 3}}
         reference["batch"] = {
             "batch_by_group": {"b1": {"g1": 3, "g2": 3},
                                "b2": {"g1": 3, "g2": 3}},
             "batch_by_label": {"b1": {"A": 3, "B": 3},
                                "b2": {"A": 3, "B": 3}},
             "batch_by_donor": {"b1": {"d1": 6}, "b2": {"d2": 6}},
+            "batch_by_label_by_group": {
+                "b1": {"A": {"g1": 2, "g2": 1},
+                       "B": {"g1": 1, "g2": 2}},
+                "b2": {"A": {"g1": 2, "g2": 1},
+                       "B": {"g1": 1, "g2": 2}}},
             "batch_field": "batch", "group_field": "group",
             "claim_scope": "cross_batch"}
         reference["artifact"]["shape"] = [12, 2]
@@ -411,17 +504,21 @@ class Review3GateTests(unittest.TestCase):
             flip_counts_by_label={"A": 3, "B": 2}))
         self.assertEqual(gate(report, "truncation")["result"], "FAIL")
         def no_excess(reference, candidate):
+            for manifest in (reference, candidate):
+                manifest["truncation"]["sequence_limit"] = 50
             candidate["truncation"].update(
                 truncated_cells=10,
                 truncated_counts_by_label={"A": 5, "B": 5})
             candidate["truncation"].pop("excess_genes_median")
         report = self.cohort(no_excess)
         self.assertEqual(gate(report, "truncation")["result"], "UNKNOWN")
+        # Median excess far above the recorded panel contradicts
+        # the record. It is a FAIL, not merely material severity.
         report = self.cohort(lambda r, c: c["truncation"].update(
             truncated_cells=10,
             truncated_counts_by_label={"A": 5, "B": 5},
             excess_genes_median=100000))
-        self.assertEqual(gate(report, "truncation")["result"], "UNKNOWN")
+        self.assertEqual(gate(report, "truncation")["result"], "FAIL")
         report = self.cohort(lambda r, c: c["truncation"].update(
             rule="none ", truncated_cells=10, excess_genes_median=10,
             truncated_counts_by_label={"A": 5, "B": 5}))
@@ -462,6 +559,7 @@ class Review3GateTests(unittest.TestCase):
             "prespecified_max_tolerance": 0.01,
             "label_flip_cells": 0, "replicates": 2,
             "perturbation": "gene_dropout_resampling",
+            "perturbation_magnitude": 0.1,
             "prespecified_max_flip_rate": 0.01,
             "median_cosine": 0.99, "cosine_threshold": 0.9}
         report = self.cohort(
@@ -473,7 +571,8 @@ class Review3GateTests(unittest.TestCase):
         self.assertTrue(any("embedding_scale" in item
                             for item in stability["missing_information"]))
         complete = {**base, "minimum_cosine": 0.98,
-                    "embedding_scale": 1.0}
+                    "embedding_scale": 1.0,
+                    "embedding_scale_basis": "measured_embedding_norm"}
         report = self.cohort(
             lambda r, c: c.update(stability=dict(complete)))
         self.assertEqual(gate(report, "stability")["result"], "PASS")
@@ -505,6 +604,9 @@ class Review3GateTests(unittest.TestCase):
                 manifest["batch"]["batch_by_donor"] = {
                     batches[0]: dict(Counter(donors[:500])),
                     batches[1]: dict(Counter(donors[500:]))}
+                manifest["cells"]["partition_by_label"] = {
+                    "train": {"A": 20, "B": 20},
+                    "test": {"A": 480, "B": 480}}
         report = self.cohort(mutate)
         donor = gate(report, "donor_leakage")
         self.assertEqual(donor["result"], "UNKNOWN")

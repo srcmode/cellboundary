@@ -42,6 +42,10 @@ def resize(manifest, cells):
     manifest["artifact"]["shape"] = [cells, 2]
     manifest["truncation"]["total_cells"] = cells
     manifest["labels"]["counts"] = {"A": half, "B": cells - half}
+    manifest["cells"]["partition_by_label"] = {
+        "train": {"A": half // 2, "B": half - half // 2},
+        "test": {"A": half - half // 2,
+                 "B": cells - half - (half - half // 2)}}
     return manifest
 
 
@@ -112,8 +116,17 @@ class BiologyReviewFixTests(unittest.TestCase):
             manifest["batch"]["batch_by_donor"] = {
                 "b1": {"d1": 17, "d2": 17, "d3": 16},
                 "b2": {"d3": 1, "d4": 17, "d5": 16, "d6": 16}}
+            manifest["batch"]["batch_by_label_by_group"] = {
+                batch: {"A": {"g1": 13, "g2": 12},
+                        "B": {"g1": 12, "g2": 13}}
+                for batch in ("b1", "b2")}
+            manifest["labels"]["rejection"].update(
+                accepted_error_counts_by_batch={"b1": 5, "b2": 4},
+                accepted_counts_by_batch={"b1": 475, "b2": 475})
+            manifest["truncation"]["sequence_limit"] = 50
         candidate["truncation"].update(
             truncated_cells=1, excess_genes_median=10,
+            excess_genes_p95=10,
             truncated_counts_by_label={"A": 1, "B": 0},
             count_mass_lost_fraction=0.01,
             count_mass_lost_numerator=20000,
@@ -184,6 +197,12 @@ class BiologyReviewFixTests(unittest.TestCase):
             manifest["batch"]["batch_by_donor"] = {
                 batch_id: {f"d{i}": 100
                            for i in range(donor_start, donor_start + 10)}}
+            manifest["batch"]["batch_by_label_by_group"] = {
+                batch_id: {"A": {"g1": 250, "g2": 250},
+                           "B": {"g1": 250, "g2": 250}}}
+            manifest["labels"]["rejection"].update(
+                accepted_error_counts_by_batch={batch_id: 9},
+                accepted_counts_by_batch={batch_id: 950})
         report = self.run_pair(reference, candidate)
         self.assertEqual(gate(report, "batch_confounders")["result"],
                          "UNKNOWN")
@@ -200,6 +219,14 @@ class BiologyReviewFixTests(unittest.TestCase):
             manifest["batch"]["batch_by_donor"] = {
                 "b1": {"d1": 17, "d2": 17, "d3": 16},
                 "b2": {"d3": 1, "d4": 17, "d5": 16, "d6": 16}}
+            manifest["batch"]["batch_by_label_by_group"] = {
+                "b1": {"A": {"g1": 19, "g2": 6},
+                       "B": {"g1": 18, "g2": 7}},
+                "b2": {"A": {"g1": 6, "g2": 19},
+                       "B": {"g1": 7, "g2": 18}}}
+            manifest["labels"]["rejection"].update(
+                accepted_error_counts_by_batch={"b1": 5, "b2": 4},
+                accepted_counts_by_batch={"b1": 475, "b2": 475})
         report = self.run_pair(reference, candidate)
         batch = gate(report, "batch_confounders")
         self.assertAlmostEqual(
@@ -328,8 +355,10 @@ class BiologyReviewFixTests(unittest.TestCase):
         report = self.run_pair(reference, candidate)
         self.assertEqual(gate(report, "label_compatibility")["result"],
                          "UNKNOWN")
-        # Parent and child annotation with a recorded mapping can pass
-        # the label gate at the mapped granularity.
+        # Parent and child annotation with a recorded mapping is a
+        # bounded granularity claim. The mapping edge does not
+        # preserve ontology identifier or definition, so the gate
+        # caps at UNKNOWN rather than passing the bound silently.
         reference, candidate = self.cohort()
         candidate["labels"].update(
             vocabulary=["CD4 T cell", "B"],
@@ -343,7 +372,7 @@ class BiologyReviewFixTests(unittest.TestCase):
             "b4": {"CD4 T cell": 250, "B": 250}}
         report = self.run_pair(reference, candidate)
         self.assertEqual(gate(report, "label_compatibility")["result"],
-                         "PASS")
+                         "UNKNOWN")
 
     # Defect 7. Inconsistent truncation and stability measurements.
 
@@ -473,7 +502,7 @@ class BiologyReviewFixTests(unittest.TestCase):
                         2000] + [1] * 100)
             return path
 
-        def options(accession):
+        def options(accession, donor_prefix):
             return BuilderOptions(
                 donor_column="donor_id", label_column="cell_type",
                 batch_column="batch", partition_column="split",
@@ -507,6 +536,11 @@ class BiologyReviewFixTests(unittest.TestCase):
                         "preprocessing", "feature_selection", "integration",
                         "clustering", "labels", "head", "calibration",
                         "thresholds")},
+                    "median_genes_per_cell_basis":
+                        "transcriptome_detected_genes",
+                    "dataset_release_date": "2019-06-01",
+                    "marker_universe_size": 90,
+                    "expressed_universe_size": 100,
                     "panel_provenance": "fixture panel record",
                     "panel_selection_scope": "frozen_external",
                     "marker_coverage_fraction": 0.95,
@@ -517,7 +551,7 @@ class BiologyReviewFixTests(unittest.TestCase):
                     "min_expressed_coverage_fraction": 0.8,
                     "unmatched_policy": "drop unmatched genes and record count",
                     "ontology_ids": {"A": "CL:0000001", "B": "CL:0000002"},
-                    "annotation_provenance": "fixture marker gating record",
+                    "annotation_provenance": "marker_gating",
                     "excluded_labels": [],
                     "unlisted_labels": [],
                     "rejection": {
@@ -530,6 +564,15 @@ class BiologyReviewFixTests(unittest.TestCase):
                         "accepted_error_denominator": 950,
                         "accepted_error_counts_by_label": {"A": 5, "B": 4},
                         "accepted_counts_by_label": {"A": 475, "B": 475},
+                        "accepted_error_counts_by_donor": {
+                            f"{donor_prefix}1": 5, f"{donor_prefix}2": 4},
+                        "accepted_counts_by_donor": {
+                            f"{donor_prefix}{i}": 95
+                            for i in range(1, 11)},
+                        "accepted_error_counts_by_batch": {
+                            "batch": 5, "batch2": 4},
+                        "accepted_counts_by_batch": {
+                            "batch": 475, "batch2": 475},
                         "prespecified_max_error_rate": 0.05,
                         "prespecified_min_coverage_fraction": 0.9},
                     "truncation_record": {
@@ -537,6 +580,7 @@ class BiologyReviewFixTests(unittest.TestCase):
                         "rule": "top expressed genes by rank",
                         "truncated_cells": 0, "total_cells": 1000,
                         "label_flip_cells": 0, "excess_genes_median": 0,
+                        "excess_genes_p95": 0, "total_counts": 2000000,
                         "measurement_basis":
                             "measured_after_vocabulary_mapping",
                         "prespecified_max_truncated_fraction": 0.05,
@@ -547,22 +591,29 @@ class BiologyReviewFixTests(unittest.TestCase):
                         "prespecified_max_count_mass_lost_fraction": 0.05,
                         "marker_genes_lost_fraction": 0.0,
                         "marker_genes_lost_numerator": 0,
-                        "marker_genes_lost_denominator": 100,
+                        "marker_genes_lost_denominator": 90,
                         "prespecified_max_marker_genes_lost_fraction": 0.05},
                     "pretraining_record": {
                         "status": "evidence_no_overlap",
                         "corpus_name": "fixture corpus",
                         "corpus_version": "1",
+                        "corpus_release_id": "fixture-corpus-2019.1",
+                        "corpus_release_date": "2019-01-01",
                         "accessions_checked": [accession],
                         "cutoff_date": "2020-01-01",
                         "checked_by": "fixture checker",
                         "method": "accession list comparison",
-                        "overlap_level": "none"},
+                        "overlap_level": "none",
+                        "donor_comparison": {
+                            "candidate_donors_checked": 10,
+                            "corpus_donors_checked": 1000,
+                            "overlapping_donors": 0}},
                     "stability_record": {
                         "exact_equal": True,
                         "maximum_absolute_difference": 0.0,
                         "label_flip_cells": 0, "replicates": 2,
                         "perturbation": "cell_order_permutation",
+                        "perturbation_magnitude": 0.0,
                         "prespecified_max_flip_rate": 0.01},
                 },
                 pretraining_evidence=self.base / "pretraining-evidence.json",
@@ -572,9 +623,9 @@ class BiologyReviewFixTests(unittest.TestCase):
         definitions = self.base / "definitions.json"
         definitions.write_text(
             '{"A": "fixture A", "B": "fixture B"}')
-        reference_options = options("FIXTURE-ACC-1")
+        reference_options = options("FIXTURE-ACC-1", "rd")
         reference_options.label_definitions = definitions
-        candidate_options = options("FIXTURE-ACC-2")
+        candidate_options = options("FIXTURE-ACC-2", "cd")
         candidate_options.label_definitions = definitions
         # Gene mapping with every gene mapped records no unresolved
         # mappings, instead of leaving the field unknown.

@@ -29,6 +29,10 @@ GEO_RAW_URL = ("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE150nnn/"
                "GSE150728/suppl/GSE150728_RAW.tar")
 GEO_RAW_FILE = "GSE150728_RAW.tar"
 HEALTHY_DONORS = ["H1", "H2", "H3", "H4", "H5", "H6"]
+# Pin and cap from the recorded experiment manifest. The cap sits
+# above the recorded 201047155 bytes.
+H5AD_SHA256 = "488cc9f4be95e95bab854ede5b00985f08bde78956258fbb7ecf0526312f05bd"
+H5AD_MAX_BYTES = 320 * 1024 * 1024
 
 # Deposited coarse label -> CB-003 class name. Seven names match CB-001/CB-002
 # exactly. Platelet is kept as Platelet: it is megakaryocyte-lineage but is not
@@ -72,7 +76,7 @@ def _categorical(h, name):
 
 def load_wilk_healthy(data_dir):
     data_dir = Path(data_dir)
-    path = download(H5AD_URL, data_dir / H5AD_FILE)
+    path = download(H5AD_URL, data_dir / H5AD_FILE, expected_sha256=H5AD_SHA256, max_bytes=H5AD_MAX_BYTES)
     with h5py.File(path, "r") as h:
         shape = tuple(int(s) for s in h["X"].attrs["shape"])
         X = sparse.csr_matrix(

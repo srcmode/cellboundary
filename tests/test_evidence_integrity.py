@@ -139,7 +139,7 @@ class EvidenceIntegrityTests(unittest.TestCase):
             self.assertEqual(result["status"], "INVALID")
             self.assertIn("UNSAFE_EVIDENCE_REF_OUTSIDE_EVIDENCE_BASE", result["reason_codes"])
 
-    def test_framework_computed_digest_trusted_only_at_issuance(self):
+    def test_framework_computed_digest_is_not_verified_without_parsing(self):
         record = make_provenance_record(
             "candidate_manifest.json",
             data=b"{}",
@@ -151,10 +151,18 @@ class EvidenceIntegrityTests(unittest.TestCase):
             checkpoint_id="checkpoint",
         )
         self.assertEqual(assess_evidence([record])["status"], "UNVERIFIED")
+        # A framework computed digest proves the bytes were hashed,
+        # not that their content was parsed or measures anything.
+        # It must not be called VERIFIED.
         issued = assess_evidence([record], trust_framework_computed_digests=True)
-        self.assertEqual(issued["status"], "VERIFIED")
+        self.assertEqual(issued["status"], "UNVERIFIED")
+        self.assertEqual(issued["verification_basis"], "framework_generated")
         self.assertIn(
             "DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES",
+            issued["reason_codes"],
+        )
+        self.assertIn(
+            "EVIDENCE_CONTENT_NOT_PARSED_AT_ISSUANCE",
             issued["reason_codes"],
         )
 

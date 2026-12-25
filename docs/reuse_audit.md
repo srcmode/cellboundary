@@ -35,9 +35,12 @@ Fixed scope, agreed in writing before work starts.
   artifact, identified by the record the client and the CRO agree
   is the thing being reused.
 - One named cohort. The new cohort the artifact is being reused on.
-- One named operation. For example direct embedding comparison.
-  A verdict covers that operation only. It is not a general claim
-  that the model is good.
+- One named operation, using the current operation names.
+  `checkpoint_to_cohort` checks one cohort against a checkpoint
+  contract. `cohort_to_cohort` checks transfer to a genuinely
+  new cohort. `same_cells` compares two artifacts on the same
+  cells. A verdict covers that operation only. It is not a
+  general claim that the model is good.
 
 Anything outside that scope is new work. It needs a new written
 agreement before it starts, not a quiet expansion of this one.
@@ -87,20 +90,32 @@ nothing.
 
 ## How to start
 
-Open a GitHub issue on this repository asking about the reuse audit
-pilot. That issue is only a first contact. Do not put sensitive
-data in it. No patient data, no raw cohort files, no unpublished
-results, no contract terms and nothing under a confidentiality
-agreement. A public issue is the wrong place for a contested
-deliverable, so keep it to the fact that you want to talk and the
-kind of artifact involved.
+Write privately to guynnglen9@gmail.com asking about the reuse
+audit pilot. That address is already public in the README and
+the security policy. Use it for first contact on a contested
+deliverable. A public GitHub issue is the wrong place for that
+conversation. If you prefer an issue for a general question,
+keep sensitive material out of it. No patient data, no raw
+cohort files, no unpublished results, no contract terms and
+nothing under a confidentiality agreement, in either route.
+
+Say what kind of artifact is involved, which operation is
+contested and what date the acceptance decision carries. Do not
+send the artifact, the cohort or source records in first
+contact.
 
 No data moves until written terms are agreed. Those terms cover
-scope, fee, timing, what data is sent and in what form, where the
-work runs, retention and deletion, confidentiality, who sees the
-report and disposition, conflicts of interest, and the limits
-below. If those terms cannot be agreed, the pilot does not start
-and no data has changed hands.
+scope, fee, timing, what data is sent and in what form, where
+the work runs, retention and deletion, confidentiality, who
+sees the report and disposition, conflicts of interest, the
+named signatory, and the limits below. They also state how the
+fee is invoiced and paid, and what contracting entity and tax
+details apply. There is no payment link, card checkout or
+standard contract to click through today. If the payment or
+contracting route in the written terms does not work for your
+organisation, the pilot does not start. If those terms cannot
+be agreed, the pilot does not start and no data has changed
+hands.
 
 ## What independent and signed mean here
 
@@ -116,12 +131,15 @@ recognises should not buy this pilot.
 
 Signed means a named person signs the written disposition and
 stands behind the judgement in it. The disposition names the
-artifact, cohort, operation and report it rests on. The signature
-is a statement of accountability by that person. It is not a
-cryptographic signature, not a professional certification and not a
-warranty. The written terms name the signatory before any data
-moves, so the buyer can check who they are dealing with and walk
-away if the answer is not good enough.
+artifact, cohort, operation and report it rests on. The
+signature is a statement of accountability by that person. It
+is not a cryptographic signature, not a professional
+certification and not a warranty. The signatory is not named on
+this public page. The written terms name the signatory before
+any data moves, and you can ask for the name by private email
+before sharing anything at all. Check who you are dealing with
+and walk away if the answer is not good enough. That check is
+part of what the terms are for.
 
 ## What this does not prove
 
@@ -138,9 +156,8 @@ performance guarantee should not buy it.
 
 The code is MIT licensed and runs locally with no telemetry. A
 competent team can run it free, fork it, or copy checks into a
-platform they already pay for. That is fine, and the worked
-examples in [use_cases.md](use_cases.md) show producer teams doing
-exactly that with the free tool. The pilot fee buys evidence
+platform they already pay for. That is fine, and the workflow in [use_cases.md](use_cases.md) describes the one
+buyer decision this pilot serves. The pilot fee buys evidence
 assembly, record chasing, judgement and a signature from outside
 the producing team. It does not buy the software.
 
@@ -158,25 +175,26 @@ values.
   "pretraining_overlap": {
     "owner": "client quality owner",
     "requester": "client side scientist",
-    "approver": "client quality owner",
+    "approver": "client quality director",
     "waiver_status": "approved",
     "waiver_reason": "No training record exists. Results will be read as an upper bound.",
     "decided_on": "2026-12-20",
     "expiry": "2027-03-31",
     "artifact_id": "saved-embedding-v3",
     "cohort_id": "client-cohort-2026",
-    "operation": "direct_embedding_comparison",
+    "operation": "same_cells",
     "report_run_id": "the run_id from the report"
   }
 }
 ```
 
-The requester and the approver must differ. A record where the same
-person asks and approves does not cover the gate, and explain says
-why. The reason, decision date and expiry are required. Owner,
-requester and approver must be non trivial identity strings, not
-placeholders such as test, admin or x, and requester and approver
-must differ. The decision date must not be in the future and
+Owner, requester and approver must all differ from each other.
+The person who owns the gap cannot approve accepting it, and
+the person who asks cannot approve their own request. A record
+that breaks either rule does not cover the gate, and explain
+says why. The reason, decision date and expiry are required.
+Owner, requester and approver must be non trivial identity
+strings, not placeholders such as test, admin or x. The decision date must not be in the future and
 expiry must be at most 180 days after it. A year 9999 expiry is
 rejected. An expired record does not cover the gate and shows
 blocking in explain. The artifact, cohort, operation and report
@@ -189,8 +207,9 @@ records who accepted the gap, why, and until when. Nothing more.
 Know the limits of this record before filing it as governance. It
 is a sidecar file, not part of the report schema. It is not hashed
 into evidence integrity and it is not signed. The names are free
-text. Explain checks the fields, the dates, that requester and
-approver differ, and that the scope matches the report. It cannot
+text. Explain checks the fields, the dates, that owner,
+requester and approver all differ, and that the scope matches
+the report. It cannot
 verify who those people are, and CI cannot tell a reviewed and
 accepted UNKNOWN from an unreviewed one by exit code alone. A team
 that needs role based approvers and an immutable audit log should
@@ -246,9 +265,10 @@ will be recorded as one.
 
 ## Status
 
-Buyable as a pilot on the terms above. Not yet bought. No customers,
-no revenue, no paid pilot, no external users and no organisation
-claimed as a user, customer or design partner. The worked examples
-in [use_cases.md](use_cases.md) are synthetic, labelled as such, and
-show free tool workflows for producer teams. They are not this
-offer and they are not evidence that anyone will pay for it.
+Buyable as a pilot on the terms above, by private email first
+contact and written terms agreed before data moves. Not yet
+bought. No customers, no revenue, no paid pilot, no external
+users and no organisation claimed as a user, customer or design
+partner. The workflow in [use_cases.md](use_cases.md) is
+hypothetical, invents no outcome and is not evidence that
+anyone will pay for this.

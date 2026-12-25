@@ -31,7 +31,7 @@ COMPATIBLE covers recorded metadata only.
 ## Status, stated once
 
 Early research software, with no external users yet and no
-external tester having run the validation kit. Gate validity,
+external tester report received. Gate validity,
 whether verdicts predict transfer failure, is still unproven.
 It does not prove biological truth or clinical validity, does
 not prove a model beats a baseline, and does not replace expert
@@ -53,71 +53,73 @@ is one Ubuntu Python 3.12 job. A wider CI matrix and the PyPI
 publish workflow are prepared for the owner to activate. They
 are not active, so other platforms and Pythons are unproven.
 
-## Five minute first run
+## First run on a real cohort
 
-Python 3.11 or newer and Git. There is no PyPI package yet, so
-install from a light checkout. The core has no third party
-dependencies. You need no cohort and no research archive.
+The first run uses a real public cohort file. It is not a
+simulation and it does not end in a manufactured PASS. Python
+3.12 on Ubuntu is the proven setup today. Other Pythons and
+platforms are unproven until the wider CI matrix is active.
+There is no PyPI package yet, so install from a light checkout.
+The core has no third party dependencies. Inspecting an h5ad
+file needs the h5ad extra.
 
 ```bash
 git clone --depth 1 --filter=blob:none --sparse \
   https://github.com/srcmode/cellboundary.git
 cd cellboundary
-git sparse-checkout set src docs samples schemas tests scripts configs .github
+git sparse-checkout set src docs samples schemas .github
 python3 -m venv .venv
 . .venv/bin/activate
-python3 -m pip install .
-cellboundary kit --out-dir first-run-out
+python3 -m pip install ".[h5ad]"
+curl -L -o pbmc3k.h5ad https://raw.githubusercontent.com/chanzuckerberg/cellxgene/main/example-dataset/pbmc3k.h5ad
+sha256sum pbmc3k.h5ad
+cellboundary inspect pbmc3k.h5ad --checkpoint scgpt-blood \
+  --redacted --out-dir inspect-out
+echo "inspect exit $?"
+cellboundary explain inspect-out/report.json
+echo "explain exit $?"
 ```
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`
-instead. Everything after that is the same.
+instead. The rest is unproven on Windows today, so report what
+breaks rather than assuming it works.
 
-A good first run ends with this line and exit code 0.
+Check the download before you run anything. The SHA-256 must be
+`0db367b991dd95809732b218539ede489bea99113807f62ebd7ccc970025fe38`.
+That is the exact file behind the
+[real cohort run](docs/real_cohort_run.md) and the
+[sample report](samples/inspect_report.md). If the checksum
+differs, stop. You do not have the recorded file.
 
-```text
-Synthetic planted fixtures matched expected: 18/18
-```
+A correct first run ends UNKNOWN. Inspect and explain both exit
+11. One gate passes, none fail and twelve are UNKNOWN. The
+explain output opens with NOT APPROVED and three actions you can
+take. It also says plainly that completing those actions will
+not by itself approve reuse. Reference side fields on the built
+in contract belong to the maintainer and are treated as
+permanent until the contract is updated. Pretraining evidence
+may stay UNKNOWN permanently if no training record exists. PASS
+is not reachable from your side alone on this report. The
+deliverable today is the work queue and the risk record, not
+approval.
 
-The kit and tutorial are installed commands, so the package is
-ready for a wheel release that carries the whole first run with
-no checkout. That wheel is not published yet, so today you still
-build from this checkout. Readiness is not a user benefit until
-the owner publishes it. The checkout scripts
-`scripts/external_validation_kit.py` and
-`scripts/tutorial_anndata.py` run the same package code.
+That result is the product evidence we have. It shows what the
+tool says on real metadata and what proof it asks for next. It
+is not gate validation, not an external user result and not
+proof that any verdict predicts transfer failure. No external
+tester has reported a run yet. Your run can be the first one
+reported. The
+[external usability protocol](docs/external_validation.md) says
+what to send back. Never attach raw patient data.
 
-Read the result for what it is. The fixtures are synthetic.
-Matching them is software mechanics only, not biological evidence,
-and no external tester has run the kit yet. Your run can be the
-first one reported. The
-[external validation protocol](docs/external_validation.md) says
-what to send back, only the report file. Never attach raw patient
-data.
+Then check your own cohort, as below. That is the run that can
+change a decision of yours.
 
-Then pick one next step.
-
-- **Learn the report.** Install the h5ad extra first, then run
-  the tutorial. That is the same path the tutorial page
-  describes, and the first tutorial run touches a tiny synthetic
-  h5ad file instead of falling back to manifest pairs.
-
-  ```bash
-  python3 -m pip install ".[h5ad]"
-  cellboundary tutorial --out-dir tutorial-out
-  ```
-
-  It works without a cohort, on labelled synthetic fixtures, and
-  the [AnnData tutorial](docs/tutorial_anndata.md) explains the
-  gates. Without h5py the tutorial still runs a labelled
-  synthetic fallback and says so, but that is not the AnnData
-  lesson.
-- **Check your own cohort.** See
-  [inspect your own cohort](#inspect-your-own-cohort) below.
-- **Gate a pipeline.** Use the exit codes in CI, 0 PASS, 10 FAIL,
-  11 UNKNOWN,
-  2 invalid input, on inspect and preflight. The tutorial exits 0
-  when it completes, because reading the result is the exercise.
+The synthetic kit and the synthetic tutorial fixture still exist
+as secondary mechanics checks. They prove the software agrees
+with fixtures this project invented. They are not the first run,
+not product proof and not biological evidence. They are
+described under installed commands below, after the real path.
 
 ## Inspect your own cohort
 
@@ -149,7 +151,13 @@ maintainer, and are not fixable from your cohort file.
 Pretraining overlap belongs to whoever holds the training record
 and may stay UNKNOWN permanently if no record exists. Supply what
 you can source, run inspect again, and the list should shrink. It
-will not turn into PASS by guessing, and neither will we.
+will not turn into PASS by guessing, and neither will we. With a
+built in checkpoint contract today, PASS is usually not reachable
+from your side alone, because reference side fields are a
+maintainer limit with no date promised and pretraining evidence
+may not exist. Explain says so at the top of the report. Read the
+result as a work queue and a risk record, not as approval that
+is one form away.
 
 Four checkpoint contracts are built in, `scgpt-blood`,
 `scgpt-human`, `geneformer-v1-10m` and `geneformer-v2-104m`. Only
@@ -162,20 +170,17 @@ cellboundary inspect cohort.h5ad --checkpoint scgpt-blood \
   --checkpoint-vocab vocab.json --gene-mapping hgnc_alias.csv --redacted
 ```
 
-If the first run on your own cohort was useful, a star on GitHub
-helps the next researcher find it. That is the only time we will
-mention it.
-
 ## Installed commands
 
 ```bash
-cellboundary kit --out-dir first-run-out
-cellboundary tutorial --out-dir tutorial-out
+cellboundary kit --out-dir mechanics-out
+cellboundary tutorial --cohort pbmc3k.h5ad --checkpoint scgpt-blood --out-dir tutorial-out
 cellboundary inspect cohort.h5ad --checkpoint scgpt-blood --redacted
 cellboundary preflight --reference reference.json --candidate candidate.json --json-out report.json --markdown-out report.md --evidence-base evidence
 cellboundary auto --reference reference.h5ad --candidate candidate.h5ad --out-dir preflight-out
 cellboundary manifest --input artifact.h5ad --out manifest.json --record-out build_record.json
 cellboundary explain report.json
+cellboundary explain report.json --verbose
 cellboundary verify-report report.json --evidence-base evidence
 cellboundary migrate-report old-report.json --out migrated-report.json
 cellboundary schemas
@@ -191,18 +196,33 @@ a trusted digest of the report file obtained out of band. The
 `--consistency-only` flag exits 0 on internal consistency alone and
 still does not claim the report is authentic.
 
-`auto` defaults to bounded pipeline comparison, which checks a
-candidate against a reference contract. `preflight` defaults to
-direct embedding comparison. `explain` prints the immediate
-decision first, then the UNKNOWN queue with owners, and exits with
-the report code, so a successful explanation of a FAIL report
-exits 10. Performance evidence, the CI summary and the gate
+Operation names are `same_cells`, `checkpoint_to_cohort` and
+`cohort_to_cohort`. Inspect uses `checkpoint_to_cohort`.
+`preflight` defaults to `same_cells`. `auto` defaults to
+`cohort_to_cohort`. Older names still work as legacy aliases.
+`direct_embedding_comparison` and `saved_probability_reuse` mean
+`same_cells`. `bounded_pipeline_comparison` means
+`cohort_to_cohort`. New work should use the current names.
+`explain` prints the immediate
+decision first, then a compact UNKNOWN queue with each missing
+field named once and its owner, and exits with the report code,
+so a successful explanation of a FAIL report exits 10. Full per
+gate rationale is behind `--verbose` text, markdown format and
+JSON format. Performance evidence, the CI summary and the gate
 validity registry remain checkout scripts. The
 [Transfer Preflight guide](docs/transfer_preflight/guide.md) is
 the full reference, and [installation](docs/installation.md)
 covers extras. Core needs nothing. `h5ad` adds h5py, `parquet`
 adds pyarrow, and the scientific and foundation stacks are
 separate extras you only install for research work.
+
+Two installed commands are mechanics checks, not evidence.
+`cellboundary kit` runs synthetic planted fixtures and reports
+whether the software matches outcomes this project recorded in
+advance. `cellboundary tutorial` without `--cohort` runs a
+labelled synthetic fixture. With `--cohort` it is a guided
+lesson on a real file. Neither synthetic path proves anything
+about a real cohort, and neither is the first run above.
 
 ## Who this is for
 
@@ -226,11 +246,11 @@ institution or track record behind it yet. PASS is never sold and
 gate validity is still unproven. The audit page states the full
 terms and limits.
 
-Synthetic worked examples for a CRO deliverable, a platform
-promotion and a biobank handoff are in
-[docs/use_cases.md](docs/use_cases.md), labelled synthetic. They
-show free tool workflows on the producer side and make no
-commercial claim. No organization is claimed as a user today.
+There is one buyer workflow, not three markets. It is the
+receiving side audit above, described in
+[docs/use_cases.md](docs/use_cases.md) as a hypothetical
+workflow with no invented outcome and no customer claim. No
+organization is claimed as a user today.
 Academia is an adoption and validation audience, not the primary
 paying market.
 
@@ -251,9 +271,11 @@ it. You do not need the second to use the first.
   `scripts/`.
 
 A full clone carries `experiments/` and `results/`. The sparse
-checkout above is a few megabytes rather than a few hundred. It
-does include `.github`, so the issue templates and the active CI
-workflow are in the checkout you were told to make. Links into
+checkout above skips that archive and also skips tests, scripts
+and configs, which the first run does not need. It does include
+`.github`, so the issue templates and the active CI workflow are
+in the checkout you were told to make. No checkout size is
+claimed here because none was measured for this page. Links into
 the experiment archive point at GitHub because the archive is
 not in the sparse checkout. To add the research record later,
 run `git sparse-checkout disable`.
@@ -324,8 +346,9 @@ is the fastest way to get a useful answer. Please do not attach
 raw patient data.
 
 External testers are especially welcome. The
-[external validation protocol](docs/external_validation.md)
-records the success criteria in advance.
+[external usability protocol](docs/external_validation.md)
+records the success criteria in advance. A returned report from
+a real cohort run is worth more than any endorsement.
 
 Please cite the repository using `CITATION.cff` and cite the
 original dataset and model papers in the experiment manifests.

@@ -40,13 +40,15 @@ import json
 import os
 import re
 import stat as stat_module
+import unicodedata
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 EVIDENCE_SCHEMA_VERSION = "1.0"
 EVIDENCE_STATES = ("VERIFIED", "UNVERIFIED", "MISSING", "INVALID")
-VERIFICATION_BASES = ("independent_recomputation", "self_reported", "none")
+VERIFICATION_BASES = ("independent_recomputation", "framework_generated", "self_reported", "none")
 DIGEST_ORIGINS = ("computed_by_framework", "supplied_by_source", "unknown")
 REQUIRED_PROVENANCE_FIELDS = (
     "ref",
@@ -101,8 +103,11 @@ PASS_SCOPE = (
     "and gate validity is unproven.")
 VERIFIED_SCOPE = (
     "VERIFIED means the evidence files present locally match the "
-    "recorded hashes and their parsed measured values match the "
-    "recorded claims. The report itself is unsigned unless a "
+    "recorded hashes, their parsed measured values match the "
+    "recorded claims, and, where a manifest binding was supplied "
+    "at issuance, the measured values match that manifest. "
+    "Evidence that measures nothing the manifest records does "
+    "not verify. The report itself is unsigned unless a "
     "trusted digest supplied out of band matches it.")
 COMPATIBLE_SCOPE = (
     "COMPATIBLE covers recorded metadata only. It is not proof "
@@ -111,7 +116,119 @@ COMPATIBLE_SCOPE = (
 # still be hashed, but its content is not cross checked, so it cannot
 # support VERIFIED on content grounds.
 MAX_EVIDENCE_CONTENT_BYTES = 64 * 1024 * 1024
+# Bounds on one assessment. A hostile manifest must not be able to
+# make verify hash an unbounded number of files or an unbounded
+# total of bytes. Checkpoint files can be large, so the byte budget
+# is generous and can be raised knowingly by the caller.
+MAX_EVIDENCE_ITEMS = 256
+MAX_HASHED_BYTES = 4 * 1024 * 1024 * 1024
+MAX_JSON_ELEMENTS = 8_000_000
 _SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+_PLACEHOLDER_IDENTITIES = {
+    "test", "admin", "administrator", "x", "xx", "xxx", "tbd",
+    "todo", "unknown", "none", "n/a", "na", "user", "owner",
+    "approver", "requester", "name", "placeholder", "example",
+    "foo", "bar", "aaa", "abc", "me", "someone", "anyone",
+    "unassigned", "system", "root", "default", "self", "fixture-test",
+}
+# Measured fields that can bind evidence to a manifest. Evidence
+# measuring only something outside this set, for example a bare
+# replicate count with no manifest value to compare, measures
+# nothing the decision needs.
+CORE_MEASURED_FIELDS = {
+    "checkpoint_sha256", "checkpoint_id", "vocabulary_size",
+    "donor_count", "cell_count", "label_set", "label_count",
+    "accession_ids", "gene_set", "embedding_dimension",
+    "sequence_limit", "overlap_level", "truncated_cells",
+    "total_cells", "label_flip_cells", "replicates",
+    "mapping_rows",
+}
+_CLAIMS_REQUIRED_KINDS = {
+    "gate_evidence", "pretraining_overlap", "evidence_record",
+    "checkpoint_file",
+}
+_BOUND_REQUIRED_KINDS = _CLAIMS_REQUIRED_KINDS | {
+    "checkpoint_config", "vocabulary", "checkpoint_vocabulary",
+    "label_definitions", "manifest", "build_record",
+}
+
+
+def _normalise_identity(value: Any) -> str:
+    """Identity text with spelling variants folded away.
+
+    Unicode normalisation, zero width and format characters,
+    repeated whitespace and surrounding punctuation do not make
+    one identity into two.
+    """
+    if not isinstance(value, str):
+        return ""
+    text = unicodedata.normalize("NFKC", value)
+    text = "".join(
+        char for char in text
+        if unicodedata.category(char) not in {"Cf", "Mn"}
+        or char in "\u0301")
+    # Confusable letters that commonly stand in for Latin ones.
+    confusables = {
+        "\u0430": "a", "\u0435": "e", "\u043e": "o",
+        "\u0440": "p", "\u0441": "c", "\u0445": "x",
+        "\u0443": "y", "\u0410": "a", "\u0412": "b",
+        "\u0415": "e", "\u041a": "k", "\u041c": "m",
+        "\u041d": "h", "\u041e": "o", "\u0420": "p",
+        "\u0421": "c", "\u0422": "t", "\u0425": "x",
+        "\u03bf": "o", "\u03b1": "a", "\u0456": "i",
+        "\u0458": "j", "\u0455": "s",
+    }
+    text = "".join(confusables.get(char, char) for char in text)
+    text = " ".join(text.casefold().split())
+    return text.strip(" .,_-")
+
+
+def _is_placeholder_identity(value: Any) -> bool:
+    text = _normalise_identity(value)
+    if len(text) < 3 or len(set(text.replace(" ", ""))) == 1:
+        return True
+    base = re.sub(r"\d+$", "", text.replace(" ", ""))
+    return text in _PLACEHOLDER_IDENTITIES or base in _PLACEHOLDER_IDENTITIES
+
+
+def json_element_cap_exceeded(raw: bytes) -> bool:
+    """True when JSON bytes hold more elements than the cap.
+
+    Strings are stripped first so commas inside text do not count.
+    Counting structural characters in the stripped bytes bounds the
+    object graph json.loads would build, before it builds it. A
+    small file made of millions of tiny integers is refused here
+    rather than after a large allocation.
+    """
+    if len(raw) < 1024:
+        return False
+    stripped = re.sub(rb'"(?:\\.|[^"\\])*"', b'""', raw)
+    elements = (
+        stripped.count(b",") + stripped.count(b"[")
+        + stripped.count(b"{") + stripped.count(b":"))
+    return elements > MAX_JSON_ELEMENTS
+
+
+def _loads_strict(raw: bytes) -> Any:
+    """JSON with duplicate keys and non standard constants refused."""
+    if json_element_cap_exceeded(raw):
+        raise ValueError("JSON element cap exceeded")
+
+    def reject_duplicates(pairs):
+        data = {}
+        for key, value in pairs:
+            if key in data:
+                raise ValueError("duplicate JSON key in evidence")
+            data[key] = value
+        return data
+
+    def reject_constant(value):
+        raise ValueError("non standard JSON constant in evidence")
+
+    return json.loads(
+        raw.decode("utf-8"),
+        object_pairs_hook=reject_duplicates,
+        parse_constant=reject_constant)
 
 
 def utc_now_iso() -> str:
@@ -191,6 +308,9 @@ def validate_provenance_record(record: Any) -> list[str]:
         codes.append("PROVENANCE_SCHEMA_VERSION_UNSUPPORTED")
     for field in provenance_missing_fields(record):
         codes.append(f"MISSING_PROVENANCE_{field.upper()}")
+    if _clean_string(record.get("source_identity")) and \
+            _is_placeholder_identity(record.get("source_identity")):
+        codes.append("PROVENANCE_SOURCE_IDENTITY_PLACEHOLDER")
     digest = record.get("sha256")
     if _clean_string(digest) and not _SHA256_RE.match(str(digest).strip()):
         codes.append("PROVENANCE_SHA256_MALFORMED")
@@ -435,22 +555,62 @@ def _manifest_measured(data: Mapping[str, Any]) -> dict[str, Any]:
         measured["label_count"] = len(labels["vocabulary"])
     if isinstance(truncation.get("sequence_limit"), int):
         measured["sequence_limit"] = truncation["sequence_limit"]
+    for field in ("truncated_cells", "total_cells", "label_flip_cells"):
+        if isinstance(truncation.get(field), int) \
+                and not isinstance(truncation.get(field), bool):
+            measured[field] = truncation[field]
+    pretraining = data.get("pretraining_overlap") \
+        if isinstance(data.get("pretraining_overlap"), Mapping) else {}
+    checked = pretraining.get("accessions_checked")
+    if isinstance(checked, list) and checked and all(
+            _clean_string(item) for item in checked):
+        merged = list(dict.fromkeys(
+            measured.get("accession_ids", [])
+            + [item.strip() for item in checked]))
+        measured["accession_ids"] = merged
+    if _clean_string(pretraining.get("overlap_level")):
+        measured["overlap_level"] = pretraining["overlap_level"].strip()
+    stability = data.get("stability") \
+        if isinstance(data.get("stability"), Mapping) else {}
+    if isinstance(stability.get("replicates"), int) \
+            and not isinstance(stability.get("replicates"), bool):
+        measured["replicates"] = stability["replicates"]
     return measured
 
 
+def manifest_measured_values(manifest: Mapping[str, Any]) -> dict[str, Any]:
+    """Measured values a manifest records, for evidence binding."""
+    return _manifest_measured(manifest)
+
+
 def _build_record_measured(data: Mapping[str, Any]) -> dict[str, Any]:
-    measured: dict[str, Any] = {}
+    # A build record covering two cohorts measures a field only
+    # where both sides agree. Taking the first side value would
+    # let it claim a count the other cohort does not have.
+    candidates: dict[str, list[Any]] = {}
+
+    def add(field: str, value: Any) -> None:
+        if isinstance(value, int) and not isinstance(value, bool):
+            candidates.setdefault(field, []).append(value)
+
     sources = [data]
     for side in ("reference", "candidate"):
         if isinstance(data.get(side), Mapping):
             sources.append(data[side])
     for source in sources:
         for field in ("cell_count", "donor_count", "label_count"):
-            if isinstance(source.get(field), int) and field not in measured:
-                measured[field] = source[field]
+            add(field, source.get(field))
         genes = source.get("genes")
-        if isinstance(genes, Mapping) and isinstance(genes.get("gene_count"), int):
-            measured.setdefault("vocabulary_size", genes["gene_count"])
+        if isinstance(genes, Mapping):
+            add("vocabulary_size", genes.get("gene_count"))
+    measured: dict[str, Any] = {
+        field: values[0] for field, values in candidates.items()
+        if len(set(values)) == 1}
+    explicit = data.get("measured")
+    if isinstance(explicit, Mapping):
+        for field, value in _normalise_measured(explicit).items():
+            if field in CORE_MEASURED_FIELDS and _claim_value_ok(value):
+                measured[field] = value
     return measured
 
 
@@ -516,25 +676,77 @@ def _parse_structured_json(data: Any) -> tuple[str, str | None, dict[str, Any]] 
     return None
 
 
+def _typed_counter(values: list[Any]) -> Counter:
+    return Counter((type(item).__name__, item) for item in values)
+
+
 def _values_match(field: str, measured: Any, claimed: Any) -> bool:
     if field in _SET_MEASURED_FIELDS:
         if not isinstance(measured, list) or not isinstance(claimed, list):
             return False
-        return {str(item) for item in measured} == {str(item) for item in claimed}
+        # Typed multiset. Integer 1 is not string "1", and a
+        # duplicated label is not the same set as one copy.
+        return _typed_counter(measured) == _typed_counter(claimed)
     if field == "checkpoint_sha256":
         return isinstance(measured, str) and isinstance(claimed, str) \
             and measured.strip().lower() == claimed.strip().lower()
     if isinstance(measured, bool) or isinstance(claimed, bool):
         return measured is claimed
     if isinstance(measured, (int, float)) and isinstance(claimed, (int, float)):
-        return float(measured) == float(claimed)
+        # Exact numeric comparison. Converting through float would
+        # make distinct large integers compare equal.
+        return measured == claimed
     return measured == claimed
+
+
+def _bound_match(field: str, measured: Any, bound: Any) -> bool:
+    """Measured value against the manifest value it must support."""
+    if field in _SET_MEASURED_FIELDS:
+        if not isinstance(measured, list) or not isinstance(bound, list):
+            return False
+        measured_set = set(_typed_counter(measured))
+        bound_set = set(_typed_counter(bound))
+        # A checkpoint vocabulary can be a superset of the panel
+        # and a panel can be a subset of the vocabulary. Either
+        # direction binds. A disjoint or partly overlapping set
+        # does not.
+        return bool(measured_set) and (
+            measured_set <= bound_set or bound_set <= measured_set)
+    if field == "vocabulary_size" and isinstance(measured, int) \
+            and isinstance(bound, int):
+        # A config vocabulary smaller than the recorded panel
+        # contradicts it. A larger checkpoint vocabulary does not.
+        return measured >= bound
+    return _values_match(field, measured, bound)
+
+
+def _checkpoint_signature(head: bytes, size: int | None) -> bool:
+    """Recognised checkpoint container signatures only.
+
+    Arbitrary bytes containing a NUL are not a checkpoint. Zip
+    based torch checkpoints, HDF5, GGUF and safetensors carry a
+    recognisable head. A raw weights file with no signature can
+    still be hashed for identity, but it cannot verify as a
+    checkpoint file on content grounds.
+    """
+    if head.startswith((b"PK\x03\x04", b"\x89HDF\r\n\x1a\n", b"GGUF")):
+        return True
+    if len(head) >= 9:
+        header_len = int.from_bytes(head[:8], "little")
+        if 2 <= header_len <= 1024 * 1024 and head[8:9] == b"{" \
+                and (size is None or header_len + 8 <= size):
+            return True
+    return False
 
 
 def _parse_evidence_content(
     path: Path,
     record: Mapping[str, Any],
     expected_claims: Mapping[str, Any] | None = None,
+    bound_claims: Any = None,
+    raw_bytes: bytes | None = None,
+    head_bytes: bytes | None = None,
+    file_size: int | None = None,
 ) -> dict[str, Any]:
     """Parse one evidence file and cross check its measured values.
 
@@ -556,19 +768,20 @@ def _parse_evidence_content(
         # A checkpoint can be far larger than the parse cap. Only the
         # head is sniffed. The digest itself was already recomputed
         # and matched by the caller, so it is the measured value.
-        try:
-            flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
-            with os.fdopen(os.open(path, flags), "rb") as handle:
-                if not stat_module.S_ISREG(os.fstat(handle.fileno()).st_mode):
-                    raise ValueError("evidence path is not a regular file")
-                head = handle.read(8192)
-        except (OSError, ValueError):
-            return {"status": "unstructured",
-                    "codes": ["EVIDENCE_CONTENT_UNREADABLE"],
-                    "summary": summary}
-        binary = b"\x00" in head or head.startswith(
-            (b"PK\x03\x04", b"\x89HDF\r\n\x1a\n"))
-        if not binary:
+        if head_bytes is not None:
+            head = head_bytes
+        else:
+            try:
+                flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+                with os.fdopen(os.open(path, flags), "rb") as handle:
+                    if not stat_module.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                        raise ValueError("evidence path is not a regular file")
+                    head = handle.read(8192)
+            except (OSError, ValueError):
+                return {"status": "unstructured",
+                        "codes": ["EVIDENCE_CONTENT_UNREADABLE"],
+                        "summary": summary}
+        if not _checkpoint_signature(head, file_size):
             return {"status": "mismatch",
                     "codes": ["EVIDENCE_CONTENT_KIND_MISMATCH"],
                     "summary": summary}
@@ -577,6 +790,8 @@ def _parse_evidence_content(
         measured = {"checkpoint_sha256": str(recorded).strip().lower()} \
             if _clean_string(recorded) else {}
         raw = b""
+    elif raw_bytes is not None:
+        raw = raw_bytes
     else:
         try:
             raw = _read_capped_bytes(path, MAX_EVIDENCE_CONTENT_BYTES)
@@ -591,7 +806,7 @@ def _parse_evidence_content(
     if declared != "checkpoint_file":
         parsed: Any = None
         try:
-            parsed = json.loads(raw.decode("utf-8"))
+            parsed = _loads_strict(raw)
         except (ValueError, UnicodeDecodeError, RecursionError):
             parsed = None
         structured = _parse_structured_json(parsed) if parsed is not None else None
@@ -672,7 +887,8 @@ def _parse_evidence_content(
         codes.append("EVIDENCE_CONTENT_IDENTITY_MISMATCH")
     cross_checked: list[str] = []
     claims = record.get("claims") if isinstance(record.get("claims"), Mapping) else {}
-    for field, claimed in _normalise_measured(claims).items():
+    normalised_claims = _normalise_measured(claims)
+    for field, claimed in normalised_claims.items():
         if field not in measured:
             codes.append("EVIDENCE_CONTENT_CLAIM_NOT_MEASURED")
         elif not _values_match(field, measured[field], claimed):
@@ -680,16 +896,56 @@ def _parse_evidence_content(
         else:
             cross_checked.append(field)
     for field, claimed in _normalise_measured(expected_claims or {}).items():
-        if field in measured:
-            if not _values_match(field, measured[field], claimed):
-                codes.append("EVIDENCE_CONTENT_CLAIM_MISMATCH")
+        if field not in measured:
+            # An expected field the evidence does not measure is
+            # unverified, not silence.
+            codes.append("EVIDENCE_CONTENT_EXPECTED_CLAIM_NOT_MEASURED")
+        elif not _values_match(field, measured[field], claimed):
+            codes.append("EVIDENCE_CONTENT_CLAIM_MISMATCH")
+        else:
+            cross_checked.append(field)
+    effective_kind = kind if kind in EVIDENCE_KINDS else declared
+    if effective_kind in _CLAIMS_REQUIRED_KINDS:
+        if not normalised_claims:
+            codes.append("EVIDENCE_CONTENT_CLAIMS_MISSING")
+        elif not (set(cross_checked) & CORE_MEASURED_FIELDS):
+            codes.append("EVIDENCE_CONTENT_NO_BINDING_CLAIM")
+    if bound_claims is not None:
+        if isinstance(bound_claims, Mapping):
+            bound_sides = [bound_claims]
+        else:
+            bound_sides = [side for side in bound_claims
+                           if isinstance(side, Mapping)]
+        bound_matched: list[str] = []
+        for field, value in measured.items():
+            if field == "dataset_id":
+                continue
+            sides = [side for side in bound_sides if field in side]
+            if not sides:
+                continue
+            if any(isinstance(side[field], str)
+                   and side[field].startswith("redacted_")
+                   for side in sides):
+                continue
+            if all(_bound_match(field, value, side[field])
+                   for side in sides):
+                bound_matched.append(field)
             else:
-                cross_checked.append(field)
+                codes.append("EVIDENCE_CONTENT_MANIFEST_MISMATCH")
+        cross_checked.extend(bound_matched)
+        if effective_kind in _BOUND_REQUIRED_KINDS and not bound_matched:
+            codes.append("EVIDENCE_CONTENT_NOT_BOUND_TO_MANIFEST")
     summary["cross_checked_fields"] = sorted(set(cross_checked))
     codes = sorted(set(codes))
     if codes:
-        status = "unstructured" if codes == ["EVIDENCE_CONTENT_CLAIM_NOT_MEASURED"] \
-            else "mismatch"
+        unstructured = {
+            "EVIDENCE_CONTENT_CLAIM_NOT_MEASURED",
+            "EVIDENCE_CONTENT_EXPECTED_CLAIM_NOT_MEASURED",
+            "EVIDENCE_CONTENT_CLAIMS_MISSING",
+            "EVIDENCE_CONTENT_NO_BINDING_CLAIM",
+            "EVIDENCE_CONTENT_NOT_BOUND_TO_MANIFEST",
+        }
+        status = "unstructured" if set(codes) <= unstructured else "mismatch"
         return {"status": status, "codes": codes, "summary": summary}
     return {"status": "ok",
             "codes": ["EVIDENCE_CONTENT_PARSED_AND_CROSS_CHECKED"],
@@ -716,7 +972,14 @@ def _corrective_actions(codes: Sequence[str]) -> list[str]:
         actions.append("Supply structured evidence. A JSON record with kind, subject_id, and measured values, or a recognised structured artifact such as a manifest, build record, checkpoint config, or vocabulary. Free text cannot support VERIFIED.")
     if "EVIDENCE_CONTENT" in joined and ("MISMATCH" in joined or "MALFORMED" in joined):
         actions.append("Treat the evidence content as contradicting the recorded claims. Restore the original evidence or rerun and issue a new report with claims the evidence actually measures.")
-    if "FIELD_SOURCE_DANGLING" in joined or "DUPLICATE_EVIDENCE_ID" in joined:
+    if "NOT_BOUND_TO_MANIFEST" in joined or "CLAIMS_MISSING" in joined \
+            or "NO_BINDING_CLAIM" in joined or "MANIFEST_MISMATCH" in joined:
+        actions.append("Supply evidence that measures the manifest fields it supports, with recorded claims for those fields. Evidence measuring unrelated values cannot support PASS.")
+    if "HASH_BUDGET" in joined or "ITEM_COUNT_CAP" in joined:
+        actions.append("Reduce the evidence set to the files the decision needs, or raise the hashing budget knowingly for large checkpoint files.")
+    if "FIELD_SOURCE_DANGLING" in joined or "DUPLICATE_EVIDENCE_ID" in joined \
+            or "FIELD_SOURCE_SELF" in joined or "FIELD_SOURCE_CYCLE" in joined \
+            or "DUPLICATE_PROVENANCE_CONFLICT" in joined:
         actions.append("Point every provenance field_sources entry at an evidence_id that exists in the evidence list, and keep evidence ids unique.")
     return actions
 
@@ -729,6 +992,8 @@ def assess_evidence(
     now: str | None = None,
     trust_framework_computed_digests: bool = False,
     expected_claims: Mapping[str, Mapping[str, Any]] | None = None,
+    bound_claims: Mapping[str, Any] | None = None,
+    max_hashed_bytes: int = MAX_HASHED_BYTES,
 ) -> dict[str, Any]:
     """Assess evidence records and bare references.
 
@@ -736,14 +1001,18 @@ def assess_evidence(
     recomputation from a file under ``evidence_base``, and evidence
     content that parses into measured values matching the recorded
     claims. ``expected_claims`` maps a ref to measured values the
-    caller expects, checked when the evidence measures that field.
-    Claims recorded in the provenance record itself must be measured
-    by the evidence. Without a base
-    directory no file is read and complete records stay UNVERIFIED and
-    self reported, unless the calling process itself computed the
-    digest from source bytes and sets
-    ``trust_framework_computed_digests``. That trust applies only at
-    issuance. A later reader must still recompute from files. A
+    caller expects. An expected field the evidence does not measure
+    is UNVERIFIED. ``bound_claims`` maps a ref to the manifest
+    measured values, one mapping per claiming side, that the
+    evidence must support. Measured values that contradict the
+    manifest are INVALID, and evidence measuring no manifest field
+    is UNVERIFIED. Claims recorded in the provenance record itself
+    must be measured by the evidence. Without a base
+    directory no file is read and complete records stay UNVERIFIED.
+    A digest the calling process computed from source bytes is
+    labelled framework generated and still UNVERIFIED, because the
+    content was not parsed. VERIFIED is never printed beside
+    unparsed content. A
     referenced file that is absent is MISSING. A
     digest mismatch, conflicting duplicate, unsafe path, or malformed
     record is INVALID.
@@ -767,6 +1036,105 @@ def assess_evidence(
             malformed_without_ref.append(record)
 
     all_refs = sorted({str(ref).strip() for ref in refs if _clean_string(ref)} | set(by_ref))
+    # The cap covers records as well as distinct refs. Thousands
+    # of duplicate records for one file are still unbounded work.
+    record_count = sum(len(group) for group in by_ref.values()) \
+        + len(malformed_without_ref)
+    item_cap_exceeded = (
+        len(all_refs) > MAX_EVIDENCE_ITEMS
+        or record_count > MAX_EVIDENCE_ITEMS)
+    if item_cap_exceeded:
+        all_refs = all_refs[:MAX_EVIDENCE_ITEMS]
+    # Field source graph. A record pointing at itself, or a cycle
+    # of records pointing at each other, proves nothing.
+    graph: dict[str, set[str]] = {}
+    self_referencing_refs: set[str] = set()
+    for ref_name, group_records in by_ref.items():
+        for group_record in group_records:
+            node = str(group_record.get("evidence_id") or ref_name).strip()
+            sources = group_record.get("field_sources")
+            if not isinstance(sources, Mapping):
+                continue
+            for target in sources.values():
+                targets = target if isinstance(target, list) else [target]
+                for item in targets:
+                    if not _clean_string(item):
+                        continue
+                    target_name = str(item).strip()
+                    # Naming the evidence file itself as the source
+                    # of a field is ordinary provenance. A record
+                    # whose evidence_id is a different name pointing
+                    # back at that name is self reference.
+                    if target_name == node and node != ref_name:
+                        self_referencing_refs.add(ref_name)
+                    if target_name != node:
+                        graph.setdefault(node, set()).add(target_name)
+    cycle_nodes: set[str] = set()
+    visiting: list[str] = []
+
+    def visit(node: str) -> None:
+        if node in visiting:
+            cycle_nodes.update(visiting[visiting.index(node):])
+            return
+        if node in cycle_nodes:
+            return
+        visiting.append(node)
+        for target_name in graph.get(node, ()):
+            visit(target_name)
+        visiting.pop()
+
+    for node in list(graph):
+        visit(node)
+    # Hashing state. One open descriptor per distinct inode, the
+    # bytes hashed are the bytes parsed, hard links to one file
+    # are hashed once, and total hashed bytes are budgeted.
+    hash_cache: dict[tuple[int, int], dict[str, Any]] = {}
+    hashed_bytes = 0
+    retained_raw_bytes = 0
+
+    def hash_evidence_file(path: Path) -> dict[str, Any]:
+        nonlocal hashed_bytes, retained_raw_bytes
+        flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+        fd = os.open(path, flags)
+        with os.fdopen(fd, "rb") as handle:
+            info = os.fstat(handle.fileno())
+            if not stat_module.S_ISREG(info.st_mode):
+                raise ValueError("evidence path is not a regular file")
+            inode = (info.st_dev, info.st_ino)
+            if inode in hash_cache:
+                return hash_cache[inode]
+            if hashed_bytes + info.st_size > max_hashed_bytes:
+                raise OverflowError("evidence hash budget exceeded")
+            hashed_bytes += info.st_size
+            digest = hashlib.sha256()
+            raw = bytearray() if info.st_size <= MAX_EVIDENCE_CONTENT_BYTES else None
+            head = b""
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                if len(head) < 8192:
+                    head += chunk[:8192 - len(head)]
+                digest.update(chunk)
+                if raw is not None:
+                    raw.extend(chunk)
+            raw_bytes = bytes(raw) if raw is not None else None
+            if raw_bytes is not None:
+                if retained_raw_bytes + len(raw_bytes) > 256 * 1024 * 1024:
+                    raw_bytes = None
+                else:
+                    retained_raw_bytes += len(raw_bytes)
+            result = {
+                "digest": digest.hexdigest(),
+                "raw": raw_bytes,
+                "head": head,
+                "size": info.st_size,
+            }
+            hash_cache[inode] = result
+            return result
+
+    def display_ref(ref_name: str) -> str:
+        # An absolute reference echoes a local username and
+        # directory layout into any shared report. The file name
+        # is enough to identify the evidence item.
+        return Path(ref_name).name if Path(ref_name).is_absolute() else ref_name
     # Evidence ids name the entries a field_sources map can point at.
     # An explicit evidence_id must be unique across different refs.
     # A ref itself is also a valid target, so older records without
@@ -798,7 +1166,7 @@ def assess_evidence(
                     status = "MISSING"
                     codes.append("EVIDENCE_FILE_MISSING")
             items.append({
-                "ref": ref,
+                "ref": display_ref(ref),
                 "status": status,
                 "verification_basis": "none",
                 "reason_codes": codes,
@@ -835,7 +1203,38 @@ def assess_evidence(
             if field in missing_set]
         if any_missing_fields and not missing_fields:
             codes.append("DUPLICATE_PROVENANCE_INCOMPLETE")
+        # Duplicates for one ref must agree on identity and claims.
+        # A second record naming a different subject or different
+        # claims cannot hide behind the first.
+        for field in ("kind", "subject_id", "dataset_id",
+                      "checkpoint_id", "evidence_id", "claims",
+                      "field_sources"):
+            values = {
+                json.dumps(duplicate.get(field), sort_keys=True, default=str)
+                for duplicate in group
+                if duplicate.get(field) is not None}
+            if len(values) > 1:
+                codes.append("DUPLICATE_PROVENANCE_CONFLICT")
+                break
+        if ref in self_referencing_refs:
+            codes.append("PROVENANCE_FIELD_SOURCE_SELF_REFERENCE")
+        record_node = str(record.get("evidence_id") or ref).strip()
+        if record_node in cycle_nodes or ref in cycle_nodes:
+            codes.append("PROVENANCE_FIELD_SOURCE_CYCLE")
         provenance = {field: record.get(field) for field in sorted(RECORD_FIELDS) if field in record}
+        if isinstance(provenance.get("ref"), str):
+            provenance["ref"] = display_ref(provenance["ref"])
+        if isinstance(provenance.get("evidence_id"), str):
+            provenance["evidence_id"] = display_ref(
+                provenance["evidence_id"])
+        if isinstance(provenance.get("field_sources"), Mapping):
+            provenance["field_sources"] = {
+                name: ([display_ref(item) if isinstance(item, str) else item
+                        for item in target]
+                       if isinstance(target, list)
+                       else display_ref(target)
+                       if isinstance(target, str) else target)
+                for name, target in provenance["field_sources"].items()}
         expected = str(record["sha256"]).strip().lower() if _clean_string(record.get("sha256")) else None
         observed: str | None = None
         status: str
@@ -878,9 +1277,15 @@ def assess_evidence(
         if structural:
             status = "INVALID"
         elif not bases and trust_framework_computed_digests and not any_missing_fields and record.get("digest_origin") == "computed_by_framework":
-            basis = "independent_recomputation"
+            # Framework generated bytes were hashed by this process
+            # but their content was not parsed here. That basis is
+            # named plainly and caps at UNVERIFIED. Callers that
+            # write the files first and pass an evidence base get
+            # the same parsed check a later reader gets.
+            basis = "framework_generated"
             observed = expected
             codes.append("DIGEST_COMPUTED_BY_FRAMEWORK_FROM_SOURCE_BYTES")
+            codes.append("EVIDENCE_CONTENT_NOT_PARSED_AT_ISSUANCE")
             content_check = {
                 "kind": record.get("kind"),
                 "measured_fields": [],
@@ -888,7 +1293,7 @@ def assess_evidence(
                 "subject_matches": None,
                 "parsed": False,
             }
-            status = "UNVERIFIED" if dangling else "VERIFIED"
+            status = "UNVERIFIED"
         elif not bases:
             status = "UNVERIFIED"
             codes.append("SELF_REPORTED_DIGEST_NOT_RECOMPUTED")
@@ -905,18 +1310,35 @@ def assess_evidence(
                 status = "INVALID"
                 codes.append("UNSAFE_EVIDENCE_REF_OUTSIDE_EVIDENCE_BASE")
             elif not existing:
-                status = "MISSING"
-                codes.append("EVIDENCE_FILE_MISSING")
+                if ref.startswith("redacted_"):
+                    # A pseudonym token reference cannot be looked
+                    # up by design. That caps at UNVERIFIED with
+                    # the reason stated, rather than claiming the
+                    # file is missing or, worse, verified.
+                    status = "UNVERIFIED"
+                    codes.append("EVIDENCE_REDACTED_REF_NOT_VERIFIABLE")
+                else:
+                    status = "MISSING"
+                    codes.append("EVIDENCE_FILE_MISSING")
             else:
                 # The same name in two bases with different bytes is
                 # ambiguous and must not verify against whichever
                 # base happened to be listed first.
+                hashed: list[dict[str, Any]] = []
+                budget_exceeded = False
                 try:
-                    observed_digests = {sha256_file(path) for path in existing}
+                    for path in existing:
+                        hashed.append(hash_evidence_file(path))
+                except OverflowError:
+                    budget_exceeded = True
                 except (OSError, ValueError):
-                    observed_digests = set()
+                    hashed = []
+                observed_digests = {entry["digest"] for entry in hashed}
                 basis = "independent_recomputation"
-                if len(observed_digests) > 1:
+                if budget_exceeded:
+                    status = "UNVERIFIED"
+                    codes.append("EVIDENCE_HASH_BUDGET_EXCEEDED")
+                elif len(observed_digests) > 1:
                     status = "INVALID"
                     codes.append("AMBIGUOUS_EVIDENCE_BASE_MATCH")
                 elif not observed_digests:
@@ -930,27 +1352,56 @@ def assess_evidence(
                     codes.append("DIGEST_INDEPENDENTLY_RECOMPUTED_AND_MATCHES")
                     # The digest matches. Now the content has to
                     # parse into measured values that match the
-                    # recorded claims. Free text, a contradiction,
-                    # or a dangling field source cannot support
-                    # VERIFIED even with a matching hash.
-                    content = _parse_evidence_content(
-                        existing[0], record,
-                        (expected_claims or {}).get(ref))
-                    content_check = {**content["summary"],
-                                     "parsed": content["status"] == "ok"}
-                    codes.extend(content["codes"])
-                    if content["status"] == "mismatch":
+                    # recorded claims and the manifest binding.
+                    # Every duplicate record is parsed, not only
+                    # the displayed one. The bytes parsed are the
+                    # bytes hashed from the same descriptor, or
+                    # re-read bytes whose digest is checked again.
+                    entry = hashed[0]
+                    raw_bytes = entry["raw"]
+                    if raw_bytes is None and entry["size"] <= MAX_EVIDENCE_CONTENT_BYTES:
+                        try:
+                            reread = _read_capped_bytes(
+                                existing[0], MAX_EVIDENCE_CONTENT_BYTES)
+                        except (OSError, ValueError):
+                            reread = None
+                        if reread is not None and \
+                                sha256_bytes(reread) == expected:
+                            raw_bytes = reread
+                    content_statuses = []
+                    for duplicate in group:
+                        content = _parse_evidence_content(
+                            existing[0], duplicate,
+                            (expected_claims or {}).get(ref),
+                            bound_claims=(bound_claims or {}).get(ref),
+                            raw_bytes=raw_bytes,
+                            head_bytes=entry["head"],
+                            file_size=entry["size"])
+                        content_statuses.append(content["status"])
+                        codes.extend(content["codes"])
+                        if content_check is None:
+                            content_check = {
+                                **content["summary"],
+                                "parsed": content["status"] == "ok"}
+                        else:
+                            content_check["cross_checked_fields"] = sorted(
+                                set(content_check["cross_checked_fields"])
+                                & set(content["summary"]["cross_checked_fields"]))
+                            content_check["parsed"] = bool(
+                                content_check["parsed"]
+                                and content["status"] == "ok")
+                    if "mismatch" in content_statuses:
                         status = "INVALID"
                     elif any_missing_fields:
                         status = "UNVERIFIED"
                         codes.append("DIGEST_MATCHES_BUT_PROVENANCE_INCOMPLETE")
-                    elif content["status"] != "ok" or dangling:
+                    elif any(item != "ok" for item in content_statuses) or dangling:
                         status = "UNVERIFIED"
                     else:
                         status = "VERIFIED"
         codes = sorted(set(codes))
         items.append({
-            "ref": ref,
+            "ref": display_ref(ref),
             "status": status,
             "verification_basis": basis if status != "INVALID" or observed is not None else "self_reported",
             "reason_codes": codes,
@@ -963,6 +1414,21 @@ def assess_evidence(
             "missing_provenance_fields": missing_fields,
             "provenance": provenance,
             "content_check": content_check,
+            "corrective_actions": _corrective_actions(codes),
+        })
+
+    if item_cap_exceeded:
+        codes = ["EVIDENCE_ITEM_COUNT_CAP_EXCEEDED"]
+        items.append({
+            "ref": None,
+            "status": "INVALID",
+            "verification_basis": "none",
+            "reason_codes": codes,
+            "expected_sha256": None,
+            "observed_sha256": None,
+            "missing_provenance_fields": [],
+            "provenance": None,
+            "content_check": None,
             "corrective_actions": _corrective_actions(codes),
         })
 
@@ -1015,7 +1481,9 @@ def assess_evidence(
     bases = {item["verification_basis"] for item in items}
     aggregate_basis = (
         "independent_recomputation" if bases == {"independent_recomputation"}
+        else "framework_generated" if bases == {"framework_generated"}
         else "self_reported" if "self_reported" in bases
+        else "framework_generated" if "framework_generated" in bases
         else "none"
     )
     reason_codes = sorted({code for item in items for code in item["reason_codes"]})
@@ -1138,13 +1606,51 @@ def crosscheck_manifest_provenance(
                         "list."))
                     break
     measured = _manifest_measured(manifest)
+    by_ref_records: dict[str, list[Mapping[str, Any]]] = {}
+    for record in records:
+        if isinstance(record, Mapping) and _clean_string(record.get("ref")):
+            by_ref_records.setdefault(str(record["ref"]).strip(), []).append(record)
+            if Path(str(record["ref"]).strip()).is_absolute():
+                findings.append((
+                    "ABSOLUTE_EVIDENCE_REF",
+                    "An evidence reference is an absolute local path. "
+                    "Reference evidence by name inside the evidence base."))
+            if _clean_string(record.get("source_identity")) and \
+                    _is_placeholder_identity(record.get("source_identity")):
+                findings.append((
+                    "PROVENANCE_SOURCE_IDENTITY_PLACEHOLDER",
+                    "Evidence source identity is a placeholder and "
+                    "records nobody supplying the evidence."))
+    for group in by_ref_records.values():
+        for field in ("kind", "subject_id", "dataset_id",
+                      "checkpoint_id", "evidence_id", "claims"):
+            values = {
+                json.dumps(item.get(field), sort_keys=True, default=str)
+                for item in group if item.get(field) is not None}
+            if len(values) > 1:
+                findings.append((
+                    "DUPLICATE_PROVENANCE_CONFLICT",
+                    "Duplicate provenance records for one reference "
+                    "disagree on identity or claims."))
+                break
     for record in records:
         if not isinstance(record, Mapping):
             continue
         sources = record.get("field_sources")
         if isinstance(sources, Mapping):
+            own = {str(record.get("evidence_id")).strip()} \
+                if _clean_string(record.get("evidence_id")) \
+                and str(record.get("evidence_id")).strip() != str(
+                    record.get("ref", "")).strip() else set()
             for target in sources.values():
                 targets = target if isinstance(target, list) else [target]
+                if any(_clean_string(item)
+                       and str(item).strip() in own for item in targets):
+                    findings.append((
+                        "PROVENANCE_FIELD_SOURCE_SELF_REFERENCE",
+                        "An evidence provenance field_sources entry "
+                        "points at the record itself."))
+                    break
                 if any(not _clean_string(item)
                        or str(item).strip() not in known_ids
                        for item in targets):
@@ -1157,12 +1663,22 @@ def crosscheck_manifest_provenance(
         claims = record.get("claims")
         if isinstance(claims, Mapping):
             for field, claimed in _normalise_measured(claims).items():
-                if field in measured and not _values_match(
-                        field, measured[field], claimed):
+                if field in measured and not _bound_match(
+                        field, claimed, measured[field]):
                     findings.append((
                         "EVIDENCE_CLAIM_MANIFEST_MISMATCH",
                         "A claim recorded in evidence provenance "
                         "does not match the manifest field it names."))
+                    break
+                if field in CORE_MEASURED_FIELDS \
+                        and field not in measured \
+                        and field != "mapping_rows":
+                    findings.append((
+                        "EVIDENCE_CLAIM_NOT_IN_MANIFEST",
+                        "A claim recorded in evidence provenance "
+                        "names a field the manifest does not record, "
+                        "so it cannot bind the evidence to this "
+                        "manifest."))
                     break
     # One finding per code is enough for a cap decision.
     seen: set[str] = set()
@@ -1345,23 +1861,31 @@ def verify_report_evidence(
     # only where the evidence actually measures the field, so a
     # manifest evidence file without a checkpoint hash is not
     # penalised for a value it never claimed to measure.
-    expected_claims: dict[str, dict[str, Any]] = {}
+    # A checkpoint file must be the checkpoint the report names.
+    # Structured gate evidence must measure a binding field with
+    # recorded claims, checked inside assess_evidence. Other kinds
+    # are bound at issuance against the manifests, which a saved
+    # report does not carry, so no count binding is invented here.
+    bound_claims: dict[str, list[dict[str, Any]]] = {}
     if isinstance(identities, Mapping):
         for record in records:
             if not isinstance(record, Mapping) \
-                    or not _clean_string(record.get("ref")):
+                    or not _clean_string(record.get("ref")) \
+                    or record.get("kind") != "checkpoint_file":
                 continue
             side = record.get("side")
             identity = identities.get(side) if side in (
                 "reference", "candidate") else None
+            if identity is None:
+                identity = identities.get("reference")
             if isinstance(identity, Mapping) \
                     and _clean_string(identity.get("checkpoint_sha256")) \
                     and not str(identity["checkpoint_sha256"]).startswith("redacted_"):
-                expected_claims[str(record["ref"]).strip()] = {
-                    "checkpoint_sha256": identity["checkpoint_sha256"]}
+                bound_claims[str(record["ref"]).strip()] = [{
+                    "checkpoint_sha256": identity["checkpoint_sha256"]}]
     result = assess_evidence(
         records, refs=refs, evidence_base=evidence_base, now=now,
-        expected_claims=expected_claims)
+        bound_claims=bound_claims)
     # Recompute the overall disposition from the gates. PASS needs
     # every gate PASS, VERIFIED evidence on recomputation, and
     # COMPATIBLE checkpoint compatibility. Anything else the stored

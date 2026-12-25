@@ -17,32 +17,43 @@ must be supplied before the artifact can be approved for reuse.
 git clone --depth 1 --filter=blob:none --sparse \
   https://github.com/srcmode/cellboundary.git
 cd cellboundary
-git sparse-checkout set src docs samples schemas tests scripts configs .github
+git sparse-checkout set src docs samples schemas .github
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install ".[h5ad]"
 ```
 
-New here? Run the five minute first run in the README before this
-tutorial. It proves the install with the synthetic validation kit
-and needs no cohort. This tutorial is the next step after that.
-The README next step installs the h5ad extra before the tutorial,
-exactly as the install block above does, so both pages describe
-one journey and the first tutorial run touches an h5ad file.
+New here? Run the first run on a real cohort in the README
+before this tutorial. It downloads the public PBMC3k file,
+checks its checksum, inspects it and explains the result. This
+tutorial is the guided version of that same real path, on the
+PBMC3k file or on your own cohort.
 
 The `h5ad` extra adds h5py, which is how inspect reads h5ad metadata.
 AnnData itself is optional: if your cohort already exists as an
 `.h5ad` file, you do not need AnnData installed to inspect it. The
 core package has no third-party dependencies.
 
-No h5py? The tutorial still runs. It says so clearly and
-runs the manifest-pair preflight path on synthetic fixtures
-instead. Synthetic means synthetic: mechanics only, not biological
-evidence, and not a verdict on any real cohort.
+No h5py? Install the h5ad extra above and run the tutorial
+again. Without h5py the tutorial cannot read an h5ad file, and
+it will not substitute a simulated lesson for the real one. A
+labelled synthetic mechanics fixture exists for software checks
+only. It is described at the end of this page, after the real
+path, and it is not the tutorial.
 
-## 2. Run the tutorial
+## 2. Run the tutorial on a real cohort
 
-With your own cohort:
+Use your own cohort, or download the exact public PBMC3k file
+from the README first run and check its SHA-256 before use. The
+checksum and source are recorded in
+[real_cohort_run.md](real_cohort_run.md).
+
+```bash
+cellboundary tutorial \
+  --cohort pbmc3k.h5ad \
+  --checkpoint scgpt-blood \
+  --out-dir tutorial-out
+```
 
 ```bash
 cellboundary tutorial \
@@ -51,13 +62,12 @@ cellboundary tutorial \
   --out-dir tutorial-out
 ```
 
-Without a cohort, a tiny synthetic h5ad (4 cells, 3 genes, one cell
-recording 1500 detected genes so truncation has something to say) is
-created and inspected, so the flow runs end to end:
-
-```bash
-cellboundary tutorial --out-dir tutorial-out
-```
+On the PBMC3k file the result is UNKNOWN overall, one gate
+passing, none failing and twelve unknown. PASS is not reachable
+from your side alone on that report, because reference side
+fields on the built in contract are a maintainer limit and
+pretraining evidence may not exist. The tutorial teaches you to
+read that queue, not to expect approval.
 
 Known checkpoint contracts are `scgpt-blood`, `scgpt-human`,
 `geneformer-v1-10m` and `geneformer-v2-104m`. Only verified fields
@@ -84,18 +94,13 @@ input scale can come from an allowlisted `uns` key or
 `--input-scale`. It is never inferred from counts.
 
 Exit codes: 0 PASS, 10 FAIL, 11 UNKNOWN, 2 invalid input. The
-tutorial script itself exits 0 when the tutorial completes, whatever
-the disposition, including when the synthetic scenario demonstrates
-FAIL. Reading the result is the exercise.
+tutorial itself exits 0 when the tutorial completes, whatever
+the disposition. Reading the result is the exercise. Gate a
+pipeline on inspect or preflight directly, not on the tutorial.
 
-Every tutorial path writes the same output contract:
-`tutorial-out/report.json`, `tutorial-out/report.md`, and
-`tutorial-out/tutorial_summary.md`. Without h5py, the fallback
-report is the synthetic planted donor-leakage scenario, labelled
-synthetic inside the report itself, and the clean synthetic pair is
-in `tutorial-out/synthetic_pair/clean_pair_report.json`. Synthetic
-reports show mechanics only. They are not a biological cohort
-verdict.
+The real cohort path writes `tutorial-out/report.json`,
+`tutorial-out/report.md` and `tutorial-out/tutorial_summary.md`,
+with the inspect bundle under `tutorial-out/inspect/`.
 
 ## 3. Read the 13 gates
 
@@ -149,14 +154,13 @@ cellboundary explain tutorial-out/report.json --format markdown
 cellboundary explain tutorial-out/report.json --format json
 ```
 
-It groups UNKNOWN gates by evidence category (cohort metadata,
-checkpoint identity, gene vocabulary, preprocessing and input
-scale, labels, donor partitions, batch structure, stability,
-pretraining overlap, artifact compatibility). For each gate it
-names what is missing, who owns supplying it, why the tool will
-not infer it, the exact file, CLI option, or manifest field
-needed, and the next action. Reference side and third party items
-are not fixable from your cohort file, and explain says so.
+The default text output is a compact queue. Each missing field
+is named once, with every gate it blocks and who owns supplying
+it. Full per gate rationale, decision risk, evidence needed and
+waiver disposition are in `--verbose` text, in markdown format
+and in JSON format. Reference side and third party items are
+not fixable from your cohort file, and explain says so at the
+top, including whether PASS is reachable from your side alone.
 UNKNOWN stays blocking. Nothing is auto-filled from counts,
 memory, or heuristics. The same section appears in `report.md`
 whenever a report has UNKNOWN gates, and `explain` exits with the
@@ -194,8 +198,9 @@ is not PASS is rejected as invalid, never trusted.
 - Inspect checks recorded evidence and metadata compatibility. A
   PASS does not prove correct labels, absence of batch effects, or
   biological/clinical validity.
-- Synthetic tutorial fixtures show mechanics only. They are
-  not biological evidence and validate no scientific claim.
+- The synthetic mechanics fixture below shows software behaviour
+  only. It is not biological evidence and validates no
+  scientific claim.
 - Gate thresholds rest on the project's recorded reasoning and
   adversarial fixtures. Prospective proof that gate verdicts predict
   downstream transfer failure is separate, ongoing work. Treat a
@@ -203,6 +208,18 @@ is not PASS is rejected as invalid, never trusted.
 - If most gates return UNKNOWN on your cohort, that is a finding
   about recorded provenance, not a tool failure. The corrective
   actions are the checklist for fixing the record.
+
+## Secondary mechanics fixture, not the tutorial
+
+Running the tutorial command without `--cohort` creates a
+labelled synthetic fixture instead of inspecting a real file.
+Its panel holds 2000 genes and its recorded detected gene
+counts fit inside that panel. An earlier version recorded 1500
+detected genes in a 3 gene panel, which could not exist. That
+was wrong in a tool that sells metadata discipline, and it has
+been fixed. The fixture still proves nothing about any real
+cohort. Use it only to check that the software runs. The lesson
+is the real cohort path above.
 
 Questions, or a gate result you believe is wrong? Open an issue with
 the redacted report and the evidence that supports a different

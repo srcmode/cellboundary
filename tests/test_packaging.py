@@ -172,6 +172,9 @@ class DistributionContentsTest(unittest.TestCase):
             "docs/installation.md",
             "recursive-include schemas *.json",
             "recursive-include tests *.py",
+            "docs/gate_validity_frame_template.json",
+            "scripts/gate_validity_outcome.py",
+            ".gitignore",
             "prune experiments",
             "prune results",
             "prune data",
@@ -258,6 +261,35 @@ class MetadataTests(unittest.TestCase):
                              for c in project["classifiers"]))
         self.assertTrue((ROOT / "LICENSE").is_file())
 
+    def test_citation_and_classifiers_do_not_overstate(self):
+        citation = (ROOT / "CITATION.cff").read_text()
+        self.assertIn("authors:", citation)
+        self.assertNotIn("date-released", citation)
+        with open(ROOT / "pyproject.toml", "rb") as handle:
+            project = tomllib.load(handle)["project"]
+        self.assertEqual(project["authors"], [{"name": "srcmode"}])
+        # Active CI proves Python 3.12 on Ubuntu only. Classifiers
+        # name no other Python and no operating system until the
+        # owner activates the prepared matrix and it passes.
+        self.assertIn("Programming Language :: Python :: 3.12",
+                      project["classifiers"])
+        self.assertNotIn("Programming Language :: Python :: 3.11",
+                         project["classifiers"])
+        self.assertNotIn("Programming Language :: Python :: 3.13",
+                         project["classifiers"])
+        self.assertFalse(any(c.startswith("Operating System ::")
+                             for c in project["classifiers"]))
+
+    def test_wheel_guidance_never_prints_checkout_install(self):
+        # The kit and tutorial run from an installed wheel, where
+        # a current-directory install fails. Guidance must detect
+        # a checkout instead of printing that command blindly.
+        for module in ("validation_kit.py", "tutorial.py"):
+            text = (ROOT / "src" / "cellboundary" / module).read_text()
+            self.assertIn("_h5ad_install_guidance", text)
+            self.assertIn("no PyPI", text)
+            self.assertNotIn("pip install '.[h5ad]'", text)
+
     def test_install_docs_do_not_claim_pypi_yet(self):
         for name in ("README.md", "docs/installation.md"):
             text = (ROOT / name).read_text()
@@ -317,7 +349,14 @@ class DistributionTests(unittest.TestCase):
                            "configs/cb001.json",
                            "tests/test_packaging.py",
                            "scripts/tutorial_anndata.py",
-                           "scripts/external_validation_kit.py"):
+                           "scripts/external_validation_kit.py",
+                           "scripts/gate_validity_outcome.py",
+                           "scripts/gate_validity_registry.py",
+                           "docs/gate_validity_protocol.md",
+                           "docs/gate_validity_pairs_template.json",
+                           "docs/gate_validity_frame_template.json",
+                           ".gitignore",
+                           "CITATION.cff"):
                 self.assertIn(needle, joined)
             if (ROOT / ".github/workflows/publish.yml").exists():
                 self.assertIn(".github/workflows/publish.yml", joined)

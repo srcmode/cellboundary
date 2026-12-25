@@ -2,8 +2,8 @@
 """Measure one gate-validity outcome from cell-level input.
 
 This is the frozen outcome script named in
-docs/gate_validity_protocol.md. It is stdlib only and makes no
-network call. The registry records the SHA-256 of this file, and the
+docs/gate_validity_protocol.md. It needs numpy and scipy for the vectorised
+reference trainer and makes no network call. The registry records the SHA-256 of this file, and the
 validator refuses an outcome whose recorded script hash differs
 from the file supplied at validation time. Changing any constant or
 route below changes that hash and needs a protocol amendment before
@@ -14,16 +14,37 @@ Input is one CSV with one row per cell and these columns.
 - donor_id and label for every cell.
 - donor_clean, 1 when the donor is verified disjoint from every
   fit, pretraining and selection scope that could leak into the
-  artifact, and 0 otherwise. Without this column the clean
-  re-evaluation is unavailable and material optimism is null, never
-  false. A missing clean contrast is missing evidence, not evidence
-  of no optimism.
-- Cohort features in columns starting with x_. The reference is
-  multinomial logistic regression on exactly those columns, sorted
-  by column name, standardised with training-donor mean and
-  standard deviation, trained by full-batch gradient descent for
-  300 steps at learning rate 0.5 with L2 coefficient 0.01 on the
-  weights and no penalty on intercepts. No feature selection.
+  artifact, and 0 otherwise. The column is either absent entirely,
+  in which case the clean re-evaluation is unavailable and material
+  optimism is null, never false, or present and complete for every
+  row. A partial column is invalid input, because unknown donors
+  would silently dilute the overlap fraction. A missing clean
+  contrast is missing evidence, not evidence of no optimism.
+- Cohort features in exactly the columns x_pc01 to x_pc50. Those
+  columns are the first 50 principal components from the one
+  feature route the protocol fixes in Section 6.2, log1p
+  normalisation, the 2000 highest variance genes, centring and
+  scaling, then singular value decomposition, fitted without labels
+  on all eligible cells. Any other x_ column set is invalid input,
+  so an analyst cannot choose a different feature set for a pair.
+  The outcome records the feature route, the feature count, a hash
+  of the feature column names, the embedding dimension and name
+  hash where embeddings are used, and a hash of the exact input
+  CSV bytes. The reference is multinomial logistic regression on
+  those 50 columns in order, standardised with training-donor mean
+  and standard deviation. The reference is the minimiser of mean
+  cross entropy plus 0.005 times the squared weight norm, which is
+  an L2 coefficient of 0.01 in the gradient, with no penalty on
+  intercepts. It is fitted by L-BFGS-B from zero weights, at most
+  200 iterations, function tolerance 1e-12 and projected gradient
+  tolerance 1e-8, using numpy float64 matrix operations and the
+  exact gradient. Defining the reference as the minimiser of a
+  stated objective, rather than a fixed number of slow gradient
+  steps, keeps the estimand fixed while finishing realistic
+  cohort sizes. A pure Python trainer cannot finish them, so it
+  is not the frozen route.
+  Every numeric cell must be finite. NaN and infinity are invalid
+  input in feature, embedding and probability columns alike.
 - Transfer predictions by operation. saved_probability_reuse and
   bounded_pipeline_comparison read transfer_pred, or probability
   columns named prob_ followed by the label, taking the largest
@@ -46,12 +67,16 @@ folds. Transfer and reference are scored on identical held-out
 donors and identical cells.
 
 The metric is donor-mean macro-F1 with the label set rule in the
-protocol. For one donor the label set is the union of true labels
-in that donor and labels predicted for that donor by either method
-being compared. Per-donor macro-F1 is the unweighted mean of F1
-over that set. The reported value is the unweighted mean over
-donors. Donor-level values are emitted without donor identifiers so
-the validator can recompute every mean and the bootstrap interval.
+protocol. For one donor the transfer and reference label set is
+the union of true labels in that donor and labels predicted for
+that donor by transfer or reference. The majority baseline uses
+its own named pairing, the union of true labels and the majority
+prediction only, so labels invented by transfer or reference do
+not penalise the baseline and lower the near-chance floor.
+Per-donor macro-F1 is the unweighted mean of F1 over that set.
+The reported value is the unweighted mean over donors. Donor-level
+values are emitted without donor identifiers so the validator can
+recompute every mean and the bootstrap interval.
 
 Material failure is degradation of at least 0.05, where degradation
 is reference minus transfer. Material optimism uses the clean
@@ -102,6 +127,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 import random
@@ -109,7 +135,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-SCRIPT_VERSION = "gate_validity_outcome_v2"
+SCRIPT_VERSION = "gate_validity_outcome_v3"
 MATERIALITY_THRESHOLD = 0.05
 NEAR_CHANCE_MARGIN = 0.10
 REFERENCE_CEILING = 0.95
@@ -122,14 +148,19 @@ N_FOLDS = 5
 BOOTSTRAP_RESAMPLES = 10000
 BOOTSTRAP_SEED = 20261225
 FOLD_SEED = "gate-validity-fold-v1"
-LOGISTIC_STEPS = 300
-LOGISTIC_LEARNING_RATE = 0.5
 LOGISTIC_L2 = 0.01
+LOGISTIC_MAX_ITERATIONS = 200
+LOGISTIC_FUNCTION_TOLERANCE = 1e-12
+LOGISTIC_GRADIENT_TOLERANCE = 1e-8
 OPERATIONS = (
     "direct_embedding_comparison",
     "saved_probability_reuse",
     "bounded_pipeline_comparison",
 )
+REFERENCE_FEATURE_ROUTE = "log1p_hvg2000_pca50_v1"
+REFERENCE_FEATURE_COLUMNS = tuple(
+    f"x_pc{index:02d}" for index in range(1, 51))
+MAJORITY_LABEL_SET_RULE = "union_true_and_majority_prediction_per_donor"
 
 
 def script_hash() -> str:
@@ -138,14 +169,23 @@ def script_hash() -> str:
 
 def donor_macro_f1(truth: list[str], predicted: list[str],
                    other_predicted: list[str]) -> float:
-    """Macro-F1 for one donor under the union label set rule."""
-    labels = sorted(set(truth) | set(predicted) | set(other_predicted))
+    """Macro-F1 for one donor under the union label set rule.
+
+    The label set is the union of true labels, this method's
+    predictions and the other method's predictions. Passing an
+    empty other list gives the majority baseline pairing, where
+    only true labels and the majority prediction enter the set.
+    """
+    labels = set(truth) | set(predicted) | set(other_predicted)
+    true_counts = Counter(truth)
+    predicted_counts = Counter(predicted)
+    true_positive = Counter(
+        t for t, pred in zip(truth, predicted) if t == pred)
     scores = []
     for label in labels:
-        tp = sum(1 for t, p in zip(truth, predicted) if t == label and p == label)
-        fp = sum(1 for t, p in zip(truth, predicted) if t != label and p == label)
-        fn = sum(1 for t, p in zip(truth, predicted) if t == label and p != label)
-        denominator = 2 * tp + fp + fn
+        tp = true_positive.get(label, 0)
+        denominator = true_counts.get(label, 0) \
+            + predicted_counts.get(label, 0)
         # A label predicted only by the other method has no true
         # or predicted cells for this method. Its F1 is 0, which
         # is what makes the shared label set penalise both methods
@@ -318,108 +358,133 @@ def fold_assignment(donor_ids: list[str]) -> dict[str, int]:
     return {donor: index % N_FOLDS for index, donor in enumerate(ordered)}
 
 
-def _softmax(scores: list[float]) -> list[float]:
-    top = max(scores)
-    exps = [math.exp(s - top) for s in scores]
-    total = sum(exps)
-    return [e / total for e in exps]
+def _numpy():
+    try:
+        import numpy
+    except ImportError as exc:
+        raise ValueError(
+            "the frozen outcome script needs numpy and scipy for "
+            "the vectorised reference trainer. Install the science "
+            "extra, then rerun. There is no pure Python fallback "
+            "route, because a fallback would be a second estimand "
+            "and cannot finish realistic cohorts"
+        ) from exc
+    return numpy
 
 
-def train_logistic(features: list[list[float]], labels: list[str],
-                   classes: list[str]) -> tuple[list[list[float]], list[float],
-                                                  list[float], list[float]]:
-    """Multinomial logistic regression, full-batch gradient descent."""
-    n_features = len(features[0])
-    means = [sum(row[j] for row in features) / len(features)
-             for j in range(n_features)]
-    sds = []
-    for j in range(n_features):
-        variance = sum((row[j] - means[j]) ** 2 for row in features) / len(features)
-        sds.append(math.sqrt(variance) or 1.0)
-    scaled = [[(row[j] - means[j]) / sds[j] for j in range(n_features)]
-              for row in features]
-    weights = [[0.0] * n_features for _ in classes]
-    intercepts = [0.0] * len(classes)
+def _scipy_minimize():
+    try:
+        from scipy.optimize import minimize
+        import scipy
+    except ImportError as exc:
+        raise ValueError(
+            "the frozen outcome script needs numpy and scipy for "
+            "the vectorised reference trainer. Install the science "
+            "extra, then rerun. There is no pure Python fallback "
+            "route, because a fallback would be a second estimand "
+            "and cannot finish realistic cohorts"
+        ) from exc
+    return minimize, scipy.__version__
+
+
+def train_logistic(features, labels: list[str], classes: list[str]):
+    """Multinomial logistic regression reference.
+
+    The estimand is the minimiser of mean cross entropy plus
+    0.005 times the squared weight norm, no intercept penalty, on
+    features standardised with training rows only. The caller
+    passes the training donors of one fold. L-BFGS-B from zero
+    weights with the exact gradient and fixed tolerances fits it.
+    """
+    np = _numpy()
+    minimize, _version = _scipy_minimize()
+    matrix = np.asarray(features, dtype=np.float64)
+    if matrix.ndim != 2 or matrix.shape[0] != len(labels):
+        raise ValueError("feature matrix and labels disagree")
+    if not np.isfinite(matrix).all():
+        raise ValueError("feature values must be finite")
+    means = matrix.mean(axis=0)
+    sds = matrix.std(axis=0)
+    sds = np.where(sds == 0.0, 1.0, sds)
+    scaled = (matrix - means) / sds
     class_index = {label: i for i, label in enumerate(classes)}
-    n = len(scaled)
-    # Identical feature rows share one gradient computation,
-    # weighted by their class counts. The fitted model is the
-    # same as row by row training.
-    grouped: dict[tuple, list[int]] = {}
-    for row, label in zip(scaled, labels):
-        counts = grouped.setdefault(tuple(row), [0] * len(classes))
-        counts[class_index[label]] += 1
-    grouped_rows = list(grouped.items())
-    for _ in range(LOGISTIC_STEPS):
-        grad_w = [[0.0] * n_features for _ in classes]
-        grad_b = [0.0] * len(classes)
-        for row, counts in grouped_rows:
-            total = sum(counts)
-            scores = [intercepts[c] + sum(weights[c][j] * row[j]
-                                           for j in range(n_features))
-                      for c in range(len(classes))]
-            probs = _softmax(scores)
-            for c in range(len(classes)):
-                error = (probs[c] * total - counts[c]) / n
-                grad_b[c] += error
-                grad_row = grad_w[c]
-                for j in range(n_features):
-                    grad_row[j] += error * row[j]
-        for c in range(len(classes)):
-            intercepts[c] -= LOGISTIC_LEARNING_RATE * grad_b[c]
-            for j in range(n_features):
-                penalty = LOGISTIC_L2 * weights[c][j]
-                weights[c][j] -= LOGISTIC_LEARNING_RATE * (grad_w[c][j] + penalty)
+    label_index = np.array(
+        [class_index[label] for label in labels], dtype=int)
+    targets = np.zeros((len(labels), len(classes)), dtype=np.float64)
+    targets[np.arange(len(labels)), label_index] = 1.0
+    n_features = matrix.shape[1]
+    n_classes = len(classes)
+    n = len(labels)
+
+    def objective(vector):
+        weights = vector[:n_classes * n_features].reshape(
+            n_classes, n_features)
+        intercepts = vector[n_classes * n_features:]
+        scores = scaled @ weights.T + intercepts
+        scores -= scores.max(axis=1, keepdims=True)
+        exps = np.exp(scores)
+        probs = exps / exps.sum(axis=1, keepdims=True)
+        loss = -np.log(
+            np.maximum(probs[np.arange(n), label_index], 1e-300)
+        ).mean() + 0.5 * LOGISTIC_L2 * float(np.sum(weights * weights))
+        error = (probs - targets) / n
+        gradient = np.concatenate([
+            (error.T @ scaled + LOGISTIC_L2 * weights).ravel(),
+            error.sum(axis=0),
+        ])
+        return loss, gradient
+
+    result = minimize(
+        objective, np.zeros(n_classes * n_features + n_classes),
+        jac=True, method="L-BFGS-B",
+        options={"maxiter": LOGISTIC_MAX_ITERATIONS,
+                 "ftol": LOGISTIC_FUNCTION_TOLERANCE,
+                 "gtol": LOGISTIC_GRADIENT_TOLERANCE})
+    vector = result.x
+    weights = vector[:n_classes * n_features].reshape(
+        n_classes, n_features)
+    intercepts = vector[n_classes * n_features:]
     return weights, intercepts, means, sds
 
 
-def predict_logistic(model, features: list[list[float]],
-                     classes: list[str]) -> list[str]:
+def predict_logistic(model, features, classes: list[str]) -> list[str]:
+    np = _numpy()
     weights, intercepts, means, sds = model
-    predictions = []
-    for row in features:
-        scaled = [(row[j] - means[j]) / sds[j] for j in range(len(row))]
-        scores = [intercepts[c] + sum(weights[c][j] * scaled[j]
-                                       for j in range(len(scaled)))
-                  for c in range(len(classes))]
-        best = max(range(len(classes)), key=lambda c: (scores[c], -c))
-        predictions.append(classes[best])
-    return predictions
+    matrix = np.asarray(features, dtype=np.float64)
+    scaled = (matrix - means) / sds
+    scores = scaled @ weights.T + intercepts
+    # argmax returns the first maximum, and classes are in sorted
+    # order, so ties go to the sorted-first label.
+    return [classes[index] for index in scores.argmax(axis=1)]
 
 
-def _normalise(vector: list[float]) -> list[float]:
-    norm = math.sqrt(sum(v * v for v in vector))
-    if norm == 0:
-        return list(vector)
-    return [v / norm for v in vector]
+def predict_centroid(train_embeddings, train_labels: list[str],
+                     test_embeddings, classes: list[str]) -> list[str]:
+    np = _numpy()
+    train = np.asarray(train_embeddings, dtype=np.float64)
+    test = np.asarray(test_embeddings, dtype=np.float64)
+    if not np.isfinite(train).all() or not np.isfinite(test).all():
+        raise ValueError("embedding values must be finite")
 
+    def normalised(matrix):
+        norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+        return np.divide(matrix, norms, out=np.zeros_like(matrix),
+                         where=norms > 0)
 
-def predict_centroid(train_embeddings: list[list[float]],
-                     train_labels: list[str],
-                     test_embeddings: list[list[float]],
-                     classes: list[str]) -> list[str]:
-    centroids = {}
-    for label in classes:
-        rows = [_normalise(row) for row, y in zip(train_embeddings, train_labels)
-                if y == label]
-        if rows:
-            mean = [sum(row[j] for row in rows) / len(rows)
-                    for j in range(len(rows[0]))]
-            centroids[label] = _normalise(mean)
-    predictions = []
-    for row in test_embeddings:
-        unit = _normalise(row)
-        best_label = None
-        best_score = None
-        for label in classes:
-            if label not in centroids:
-                continue
-            score = sum(a * b for a, b in zip(unit, centroids[label]))
-            if best_score is None or score > best_score:
-                best_score = score
-                best_label = label
-        predictions.append(best_label)
-    return predictions
+    unit_train = normalised(train)
+    centroids = np.zeros((len(classes), train.shape[1]),
+                         dtype=np.float64)
+    present = np.zeros(len(classes), dtype=bool)
+    for index, label in enumerate(classes):
+        rows = unit_train[[y == label for y in train_labels]]
+        if len(rows):
+            mean = rows.mean(axis=0)
+            norm = np.linalg.norm(mean)
+            centroids[index] = mean / norm if norm else mean
+            present[index] = True
+    scores = normalised(test) @ centroids.T
+    scores[:, ~present] = -np.inf
+    return [classes[index] for index in scores.argmax(axis=1)]
 
 
 def _parse_bool(value: str) -> bool:
@@ -431,36 +496,80 @@ def _parse_bool(value: str) -> bool:
     raise ValueError(f"expected a boolean value, got {value!r}")
 
 
-def measure(rows: list[dict], operation: str) -> dict:
+def _finite_float(value, column: str) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            f"column {column} holds a non-numeric value {value!r}"
+        ) from exc
+    if not math.isfinite(number):
+        raise ValueError(
+            f"column {column} holds a non-finite value {value!r}. "
+            "NaN and infinity are invalid input, not measurements")
+    return number
+
+
+def _names_hash(names) -> str:
+    joined = "\n".join(names)
+    return "sha256:" + hashlib.sha256(joined.encode("utf-8")).hexdigest()
+
+
+def measure(rows: list[dict], operation: str,
+            input_bytes: bytes | None = None) -> dict:
     """Compute the outcome core from parsed CSV rows.
 
     Returns aggregate and donor-level values only. Donor identifiers
-    and label strings never leave this function.
+    and label strings never leave this function. The input hash is
+    the SHA-256 of the exact CSV bytes when the caller supplies
+    them, which the command line always does.
     """
     if operation not in OPERATIONS:
         raise ValueError(f"unknown operation {operation!r}")
     if not rows:
         raise ValueError("input has no rows")
-    columns = rows[0].keys()
+    columns = list(rows[0].keys())
+    if "donor_id" not in columns or "label" not in columns:
+        raise ValueError("input needs donor_id and label columns")
     feature_columns = sorted(c for c in columns if c.startswith("x_"))
+    if feature_columns != sorted(REFERENCE_FEATURE_COLUMNS):
+        raise ValueError(
+            "reference features must be exactly x_pc01 to x_pc50 "
+            "from the fixed log1p, 2000 highest variance genes, "
+            "PCA 50 route in protocol Section 6.2. Any other x_ "
+            "column set is a different estimand")
+    feature_columns = list(REFERENCE_FEATURE_COLUMNS)
     embedding_columns = sorted(c for c in columns if c.startswith("emb_"))
     probability_columns = sorted(c for c in columns if c.startswith("prob_"))
-    if not feature_columns:
-        raise ValueError("input needs cohort feature columns starting with x_")
     if operation == "direct_embedding_comparison" and not embedding_columns:
         raise ValueError("direct_embedding_comparison needs emb_ columns")
     if operation != "direct_embedding_comparison" and not (
             "transfer_pred" in columns or probability_columns):
         raise ValueError(
             f"{operation} needs transfer_pred or prob_ columns")
+    clean_column_present = "donor_clean" in columns
 
     by_donor: dict[str, list[dict]] = defaultdict(list)
     clean_by_donor: dict[str, bool] = {}
     for row in rows:
+        if set(row.keys()) != set(columns) or None in row.values():
+            raise ValueError("every input row must hold every column")
         donor = row["donor_id"]
+        if not isinstance(donor, str) or not donor.strip():
+            raise ValueError("donor_id must be a non-empty value")
+        if not isinstance(row["label"], str) or not row["label"].strip():
+            raise ValueError("label must be a non-empty value")
         by_donor[donor].append(row)
-        if "donor_clean" in columns and row["donor_clean"] != "":
-            clean = _parse_bool(row["donor_clean"])
+        if clean_column_present:
+            raw = row["donor_clean"]
+            if raw is None or str(raw).strip() == "":
+                raise ValueError(
+                    "donor_clean is present but blank for some "
+                    "rows. The column must be complete for every "
+                    "row or absent entirely, because partial clean "
+                    "flags dilute the overlap fraction with donors "
+                    "whose clean status is unknown")
+            clean = _parse_bool(str(raw))
             if donor in clean_by_donor and clean_by_donor[donor] != clean:
                 raise ValueError("donor_clean differs within one donor")
             clean_by_donor[donor] = clean
@@ -478,47 +587,76 @@ def measure(rows: list[dict], operation: str) -> dict:
     folds = fold_assignment(sorted(eligible))
     donor_order = sorted(eligible, key=lambda d: (folds[d], d))
 
-    def features_of(rs):
-        return [[float(row[c]) for c in feature_columns] for row in rs]
+    np = _numpy()
+    # Parse every numeric column once, for eligible donors only,
+    # rejecting non-finite values before any training happens.
+    donor_rows = [eligible[donor] for donor in donor_order]
+    features = np.array(
+        [[_finite_float(row[c], c) for c in feature_columns]
+         for rs in donor_rows for row in rs], dtype=np.float64)
+    embeddings = None
+    if operation == "direct_embedding_comparison":
+        embeddings = np.array(
+            [[_finite_float(row[c], c) for c in embedding_columns]
+             for rs in donor_rows for row in rs], dtype=np.float64)
+    probabilities = None
+    if operation != "direct_embedding_comparison" \
+            and "transfer_pred" not in columns:
+        probabilities = np.array(
+            [[_finite_float(row[c], c) for c in probability_columns]
+             for rs in donor_rows for row in rs], dtype=np.float64)
+        if ((probabilities < 0.0) | (probabilities > 1.0)).any():
+            raise ValueError("probability values must lie in [0, 1]")
+    donor_index = {}
+    offset = 0
+    for donor, rs in zip(donor_order, donor_rows):
+        donor_index[donor] = (offset, offset + len(rs))
+        offset += len(rs)
 
-    def embeddings_of(rs):
-        return [[float(row[c]) for c in embedding_columns] for row in rs]
+    def slice_rows(matrix, donors):
+        parts = [matrix[donor_index[d][0]:donor_index[d][1]]
+                 for d in donors]
+        return np.vstack(parts) if parts else matrix[:0]
 
-    def saved_predictions(rs):
+    def saved_predictions(donor):
+        start, stop = donor_index[donor]
         if "transfer_pred" in columns:
-            return [row["transfer_pred"] for row in rs]
-        predictions = []
-        for row in rs:
-            # Ties go to the sorted-first label.
-            top = max(float(row[c]) for c in probability_columns)
-            best = next(c for c in probability_columns
-                        if float(row[c]) == top)
-            predictions.append(best[len("prob_"):])
-        return predictions
+            predictions = [row["transfer_pred"]
+                           for row in eligible[donor]]
+            if any(not isinstance(v, str) or not v.strip()
+                   for v in predictions):
+                raise ValueError(
+                    "transfer_pred must be a non-empty value")
+            return predictions
+        # argmax returns the first maximum. Probability columns
+        # are sorted by label, so ties go to the sorted-first label.
+        best = probabilities[start:stop].argmax(axis=1)
+        return [probability_columns[index][len("prob_"):]
+                for index in best]
 
     reference_pred: dict[str, list[str]] = {}
     transfer_pred: dict[str, list[str]] = {}
     majority_pred: dict[str, list[str]] = {}
     for fold in range(N_FOLDS):
-        train_donors = [d for d in eligible if folds[d] != fold]
-        test_donors = [d for d in eligible if folds[d] == fold]
-        train_rows = [row for d in train_donors for row in eligible[d]]
-        model = train_logistic(features_of(train_rows),
-                               [row["label"] for row in train_rows], classes)
-        majority = sorted(Counter(row["label"] for row in train_rows).items(),
+        train_donors = [d for d in donor_order if folds[d] != fold]
+        test_donors = [d for d in donor_order if folds[d] == fold]
+        train_labels = [row["label"] for d in train_donors
+                        for row in eligible[d]]
+        model = train_logistic(
+            slice_rows(features, train_donors), train_labels, classes)
+        majority = sorted(Counter(train_labels).items(),
                           key=lambda item: (-item[1], item[0]))[0][0]
         for donor in test_donors:
-            rs = eligible[donor]
+            start, stop = donor_index[donor]
             reference_pred[donor] = predict_logistic(
-                model, features_of(rs), classes)
-            majority_pred[donor] = [majority] * len(rs)
+                model, features[start:stop], classes)
+            majority_pred[donor] = [majority] * (stop - start)
             if operation == "direct_embedding_comparison":
                 transfer_pred[donor] = predict_centroid(
-                    embeddings_of(train_rows),
-                    [row["label"] for row in train_rows],
-                    embeddings_of(rs), classes)
+                    slice_rows(embeddings, train_donors), train_labels,
+                    embeddings[start:stop], classes)
             else:
-                transfer_pred[donor] = saved_predictions(rs)
+                transfer_pred[donor] = saved_predictions(donor)
 
     donor_reference = []
     donor_transfer = []
@@ -529,8 +667,10 @@ def measure(rows: list[dict], operation: str) -> dict:
             truth, reference_pred[donor], transfer_pred[donor]))
         donor_transfer.append(donor_macro_f1(
             truth, transfer_pred[donor], reference_pred[donor]))
+        # Majority pairing, stated in the protocol. Only true
+        # labels and the majority prediction enter its label set.
         donor_majority.append(donor_macro_f1(
-            truth, majority_pred[donor], reference_pred[donor]))
+            truth, majority_pred[donor], []))
 
     def mean(values):
         return sum(values) / len(values)
@@ -551,7 +691,10 @@ def measure(rows: list[dict], operation: str) -> dict:
     diluted_gap = None
     optimism_gap = None
     material_optimism = None
-    if clean_by_donor:
+    if clean_column_present:
+        # Complete flags were enforced above, so clean plus
+        # overlapping donors are all eligible donors and the
+        # fraction matches the validator identity exactly.
         overlap_fraction = len(overlap_donors) / len(donor_order)
     if len(clean_donors) >= MIN_CLEAN_DONORS:
         transfer_by_donor = dict(zip(donor_order, donor_transfer))
@@ -570,10 +713,32 @@ def measure(rows: list[dict], operation: str) -> dict:
             optimism_gap = diluted_gap / overlap_fraction
             material_optimism = optimism_gap >= MATERIALITY_THRESHOLD
 
+    if input_bytes is not None:
+        input_hash = "sha256:" + hashlib.sha256(input_bytes).hexdigest()
+    else:
+        canonical = json.dumps(rows, sort_keys=True,
+                               separators=(",", ":"), default=str)
+        input_hash = ("sha256:"
+                      + hashlib.sha256(canonical.encode("utf-8")).hexdigest())
+
     return {
         "metric": "donor_mean_macro_f1",
         "reference_method": "logistic_regression_cohort_features",
+        "reference_feature_route": REFERENCE_FEATURE_ROUTE,
+        "reference_feature_count": len(feature_columns),
+        "reference_feature_names_hash": _names_hash(feature_columns),
+        "embedding_dimension": (
+            len(embedding_columns)
+            if operation == "direct_embedding_comparison" else None),
+        "embedding_names_hash": (
+            _names_hash(embedding_columns)
+            if operation == "direct_embedding_comparison" else None),
+        "outcome_input_hash": input_hash,
+        "numeric_library_version": (
+            f"numpy-{np.__version__}+scipy-"
+            f"{_scipy_minimize()[1]}"),
         "label_set_rule": "union_true_and_both_predictions_per_donor",
+        "majority_label_set_rule": MAJORITY_LABEL_SET_RULE,
         "paired_heldout_donors": True,
         "n_folds": N_FOLDS,
         "n_donors": len(donor_order),
@@ -592,7 +757,7 @@ def measure(rows: list[dict], operation: str) -> dict:
         "material_failure": degradation >= MATERIALITY_THRESHOLD,
         "transfer_advantage": transfer - reference,
         "clean_transfer_performance": clean_transfer,
-        "clean_n_donors": len(clean_donors) if clean_by_donor else None,
+        "clean_n_donors": len(clean_donors) if clean_column_present else None,
         "overlap_donor_fraction": overlap_fraction,
         "overlap_transfer_performance": overlap_transfer,
         "diluted_optimism_gap": diluted_gap,
@@ -638,9 +803,10 @@ def main(argv: list[str] | None = None) -> int:
         print(script_hash())
         return 0
     try:
-        with open(args.input_csv, newline="", encoding="utf-8") as handle:
-            rows = list(csv.DictReader(handle))
-        core = measure(rows, args.operation)
+        input_bytes = Path(args.input_csv).read_bytes()
+        rows = list(csv.DictReader(
+            io.StringIO(input_bytes.decode("utf-8"))))
+        core = measure(rows, args.operation, input_bytes=input_bytes)
     except (OSError, ValueError, KeyError) as exc:
         print(f"invalid input: {exc}", file=sys.stderr)
         return 2
@@ -664,7 +830,8 @@ def main(argv: list[str] | None = None) -> int:
         # rehashes with the validator hash-outcome command. They are
         # present here so no field is invented later.
         "analysis_populations": {
-            "degradation": False, "optimism": False, "documentation": False},
+            "degradation": False, "optimism": False,
+            "documentation": False, "external_stage2": False},
         "primary_analysis_set": False,
         "primary_overflow_reason": None,
     }

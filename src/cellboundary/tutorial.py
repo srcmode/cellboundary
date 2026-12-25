@@ -3,16 +3,19 @@
 
 Run from a checkout, no network needed:
 
-    python3 scripts/tutorial_anndata.py --out-dir tutorial-out
+    python3 scripts/tutorial_anndata.py --cohort pbmc3k.h5ad \
+        --checkpoint scgpt-blood --out-dir tutorial-out
     python3 scripts/tutorial_anndata.py --cohort your.h5ad \\
         --checkpoint scgpt-blood --out-dir tutorial-out
 
 What happens, in order:
 
-1. If you supplied --cohort, that file is inspected. If not, and
-   h5py is installed, a tiny synthetic h5ad is created so the flow
-   runs end to end. Synthetic means synthetic: it shows the
-   mechanics and is not biological evidence.
+1. Pass --cohort with a real h5ad file, your own cohort or the
+   public PBMC3k file from docs/real_cohort_run.md. That is the
+   tutorial. Without --cohort, and with h5py installed, a labelled
+   synthetic mechanics fixture is created instead. It is a
+   secondary software check, not the lesson and not biological
+   evidence.
 2. `cellboundary inspect --redacted` runs against a known checkpoint
    contract. Inspect reads obs/var metadata only. X count values are
    never read, weights are never loaded, and no checkpoint vocabulary
@@ -47,6 +50,34 @@ from pathlib import Path
 
 from ._safe_output import check_output_paths, ensure_output_dir, safe_write_text
 from .transfer_preflight import GATE_NAMES, render_markdown, run_preflight
+
+def _h5ad_install_guidance() -> str:
+    """Install guidance that works where the user actually is.
+
+    Inside a CellBoundary checkout, installing the h5ad extra from
+    the current directory works. From an installed wheel it fails,
+    because there is no project in the current directory, and
+    there is no PyPI package yet to install the extra from. Say
+    which case the user is in instead of printing a command that
+    errors. Keep in step with the same helper in the other
+    first-run command.
+    """
+    pyproject = Path.cwd() / "pyproject.toml"
+    try:
+        in_checkout = pyproject.is_file() and \
+            'name = "cellboundary"' in pyproject.read_text(
+                encoding="utf-8", errors="ignore")
+    except OSError:
+        in_checkout = False
+    if in_checkout:
+        return ('Install the h5ad extra with '
+                'python3 -m pip install ".[h5ad]".')
+    return ("Install the h5ad extra from the same CellBoundary "
+            "source or wheel you installed from. There is no PyPI "
+            "package yet, so that extra cannot be fetched by name "
+            "today, and a current-directory install only works "
+            "inside a checkout.")
+
 
 CHECKPOINTS = ("scgpt-blood", "scgpt-human",
                "geneformer-v1-10m", "geneformer-v2-104m")
@@ -118,12 +149,12 @@ def print_gates(report: dict) -> None:
 def write_synthetic_h5ad(path: Path) -> None:
     """Tiny synthetic cohort metadata. Not biological evidence.
 
-    Mirrors the AnnData layout inspect reads: obs with donor, label,
-    batch, split and detected-genes columns, var gene symbols, an
-    allowlisted uns input_scale. One cell records 1500 detected
-    genes, above the scgpt-blood 1199 gene-token limit, so the
-    truncation gate has something real to say. X is zeros and is
-    never read by inspect.
+    Secondary mechanics fixture only. It is not the tutorial path
+    and it is not biological evidence. The panel holds 2000 genes
+    so the recorded detected gene counts are possible inside it.
+    One cell records 1500 detected genes, above the scgpt-blood
+    1199 gene-token limit and below the 2000 gene panel size. X is
+    zeros and is never read by inspect.
     """
     import h5py
     import numpy as np
@@ -156,12 +187,14 @@ def write_synthetic_h5ad(path: Path) -> None:
         var = root.create_group("var")
         var.attrs["_index"] = "_index"
         var.create_dataset(
-            "_index", data=np.array(["CD3D", "MS4A1", "LYZ"], dtype="S"))
+            "_index",
+            data=np.array([f"GENE{i}" for i in range(1, 2001)],
+                          dtype="S"))
         uns = root.create_group("uns")
         uns.create_dataset(
             "input_scale",
             data=np.array("quantile_binned_log1p", dtype="S"))
-        root.create_dataset("X", data=np.zeros((4, 3)))
+        root.create_dataset("X", data=np.zeros((4, 2000)))
     os.chmod(path, 0o600)
 
 
@@ -256,9 +289,12 @@ def _provenance(ref: str, sha256: str, kind: str, claims: dict) -> dict:
         "kind": kind,
         "subject_id": "tutorial-fixture",
         "claims": claims,
-        "field_sources": {"genes.ids": _GATE_REF,
-                          "pretraining_overlap.accessions_checked":
-                          _PRETRAINING_REF},
+        # Each record names only the field it sourced. Naming both
+        # fields on both records makes the two records point at
+        # each other, which proves nothing.
+        "field_sources": (
+            {"genes.ids": _GATE_REF} if kind == "gate_evidence"
+            else {"pretraining_overlap.accessions_checked": _PRETRAINING_REF}),
     }
 
 
@@ -280,7 +316,9 @@ def _complete_manifest() -> dict:
                     "assay": "scRNA-seq", "chemistry": "3prime",
                     "tissue": "blood", "accession": "FIXTURE-ACC-1",
                     "taxon_id": "NCBITaxon:9606", "genome_build": "GRCh38",
-                    "median_genes_per_cell": 2000},
+                    "median_genes_per_cell": 2000,
+                    "median_genes_per_cell_basis": "transcriptome_detected_genes",
+                    "release_date": "2019-06-01"},
         "cells": {
             "ids": [f"c{i}" for i in range(1, 1001)],
             "donor_ids": [f"d{i // 100 + 1}" for i in range(1000)],
@@ -295,18 +333,23 @@ def _complete_manifest() -> dict:
                 "clustering", "labels", "head", "calibration", "thresholds")},
             "donor_identity_basis": "recorded donor identifier column",
             "donor_identity_namespace": "fixture-donor-namespace",
+            "partition_by_label": {
+                "train": {"A": 250, "B": 250},
+                "test": {"A": 250, "B": 250}},
         },
         "genes": {"namespace": "ensembl", "vocabulary_version": "tutorial-v1",
                   "ids": [f"ENSG{i}" for i in range(1, 101)],
                   "unresolved_mappings": [],
                   "panel_provenance": "fixture panel record",
                   "panel_selection_scope": "frozen_external",
-                  "marker_coverage_fraction": 0.95,
-                  "marker_coverage_numerator": 95,
-                  "marker_coverage_denominator": 100,
-                  "expressed_coverage_fraction": 0.95,
-                  "expressed_coverage_numerator": 950,
-                  "expressed_coverage_denominator": 1000,
+                  "marker_coverage_fraction": 85 / 90,
+                  "marker_coverage_numerator": 85,
+                  "marker_coverage_denominator": 90,
+                  "marker_universe_size": 90,
+                  "expressed_coverage_fraction": 0.9,
+                  "expressed_coverage_numerator": 90,
+                  "expressed_coverage_denominator": 100,
+                  "expressed_universe_size": 100,
                   "min_candidate_coverage_fraction": 0.9,
                   "min_reference_coverage_fraction": 0.8,
                   "min_marker_coverage_fraction": 0.8,
@@ -319,7 +362,7 @@ def _complete_manifest() -> dict:
             "excluded": [],
             "unlisted": [],
             "ontology_ids": {"A": "CL:0000001", "B": "CL:0000002"},
-            "annotation_provenance": "fixture marker gating record",
+            "annotation_provenance": "marker_gating",
             "counts": {"A": 500, "B": 500},
             "rejection": {"supported": True, "method": "threshold",
                           "threshold": 0.5, "coverage_fraction": 0.95,
@@ -330,6 +373,10 @@ def _complete_manifest() -> dict:
                           "accepted_error_denominator": 950,
                           "accepted_error_counts_by_label": {"A": 5, "B": 4},
                           "accepted_counts_by_label": {"A": 475, "B": 475},
+                          "accepted_error_counts_by_donor": {"d1": 5, "d2": 4},
+                          "accepted_counts_by_donor": {f"d{i}": 95 for i in range(1, 11)},
+                          "accepted_error_counts_by_batch": {"b1": 5, "b2": 4},
+                          "accepted_counts_by_batch": {"b1": 475, "b2": 475},
                           "prespecified_max_error_rate": 0.05,
                           "prespecified_min_coverage_fraction": 0.9},
         },
@@ -347,6 +394,7 @@ def _complete_manifest() -> dict:
                        "rule": "top expressed genes by rank",
                        "truncated_cells": 0, "total_cells": 1000,
                        "label_flip_cells": 0, "excess_genes_median": 0,
+                       "excess_genes_p95": 0, "total_counts": 2000000,
                        "measurement_basis": "measured_after_vocabulary_mapping",
                        "prespecified_max_truncated_fraction": 0.05,
                        "prespecified_max_label_flip_fraction": 0.01,
@@ -356,14 +404,21 @@ def _complete_manifest() -> dict:
                        "prespecified_max_count_mass_lost_fraction": 0.05,
                        "marker_genes_lost_fraction": 0.0,
                        "marker_genes_lost_numerator": 0,
-                       "marker_genes_lost_denominator": 100,
+                       "marker_genes_lost_denominator": 90,
                        "prespecified_max_marker_genes_lost_fraction": 0.05},
         "pretraining_overlap": {
             "status": "evidence_no_overlap",
             "corpus_name": "fixture corpus", "corpus_version": "1",
+            "corpus_release_id": "fixture-corpus-2019.1",
+            "corpus_release_date": "2019-01-01",
             "accessions_checked": ["FIXTURE-ACC-1"],
             "cutoff_date": "2020-01-01", "checked_by": "fixture checker",
             "method": "accession list comparison", "overlap_level": "none",
+            "donor_comparison": {
+                "candidate_donors_checked": 10,
+                "corpus_donors_checked": 1000,
+                "overlapping_donors": 0,
+                "donor_identity_namespace": "fixture-donor-namespace"},
             "evidence_refs": [{"ref": _PRETRAINING_REF,
                                "sha256": _PRETRAINING_SHA}],
         },
@@ -374,6 +429,11 @@ def _complete_manifest() -> dict:
                   "batch_by_donor": {
                       "b1": {f"d{i}": 100 for i in range(1, 6)},
                       "b2": {f"d{i}": 100 for i in range(6, 11)}},
+                  "batch_by_label_by_group": {
+                      "b1": {"A": {"g1": 125, "g2": 125},
+                             "B": {"g1": 125, "g2": 125}},
+                      "b2": {"A": {"g1": 125, "g2": 125},
+                             "B": {"g1": 125, "g2": 125}}},
                   "batch_field": "batch", "group_field": "group",
                   "claim_scope": "cross_batch"},
         "stability": {"exact_equal": True,
@@ -381,6 +441,7 @@ def _complete_manifest() -> dict:
                       "embedding_scale": 1.0,
                       "label_flip_cells": 0, "replicates": 2,
                       "perturbation": "cell_order_permutation",
+                      "perturbation_magnitude": 0.0,
                       "prespecified_max_flip_rate": 0.01},
         "artifact": {"kind": "embedding", "shape": [1000, 2]},
         "provenance": {"source_refs": ["tutorial-fixture-source"]},
@@ -460,7 +521,7 @@ def run_synthetic_pair_fixtures(out_dir: Path, inputs=()) -> list[dict]:
             mutate(candidate)
         report = run_preflight(
             reference, candidate,
-            operation="direct_embedding_comparison",
+            operation="same_cells",
             evidence_base=fixture_dir)
         print(f"\n--- Synthetic scenario: {name} ---")
         print_gates(report)
@@ -539,9 +600,10 @@ def _run(parser, args) -> int:
     else:
         print("h5py is not installed yet, so this run cannot touch "
               "an h5ad file. For the AnnData lesson the tutorial "
-              "page describes, install the h5ad extra first with "
-              "python3 -m pip install \".[h5ad]\" and run the "
-              "tutorial again. AnnData itself is optional because "
+              "page describes, install the h5ad extra first. "
+              + _h5ad_install_guidance()
+              + " Then run the tutorial again. AnnData itself is "
+              "optional because "
               "inspect reads h5ad metadata through h5py. The "
               "synthetic fallback below still teaches the report "
               "shape.")
@@ -555,7 +617,8 @@ def _run(parser, args) -> int:
     elif args.cohort is None and have_h5py:
         cohort = args.out_dir / "synthetic_cohort.h5ad"
         write_synthetic_h5ad(cohort)
-        print("\nCreated a tiny synthetic cohort (4 cells, 3 genes). "
+        print("\nCreated a synthetic mechanics cohort (4 cells, "
+              "2000 genes). "
               "Synthetic data shows mechanics only, it is not "
               "biological evidence.")
         mode = "synthetic cohort inspect (redacted)"
@@ -563,13 +626,12 @@ def _run(parser, args) -> int:
     else:
         if args.cohort is not None:
             print("\nYou supplied a cohort, but h5py is not installed, so "
-                  "inspect cannot read h5ad metadata here. Install the "
-                  "h5ad extra (pip install '.[h5ad]') and re-run. "
-                  "Your cohort was not read.")
+                  "inspect cannot read h5ad metadata here. "
+                  + _h5ad_install_guidance()
+                  + " Then re-run. Your cohort was not read.")
         else:
             print("\nh5py is not installed, so the h5ad inspect path "
-                  "cannot run here. Install the h5ad extra "
-                  "(pip install '.[h5ad]') for that path.")
+                  "cannot run here. " + _h5ad_install_guidance())
         print("Falling back to the manifest-pair preflight path, which "
               "needs only the standard library.")
         mode = "synthetic manifest-pair fallback (h5py unavailable)"

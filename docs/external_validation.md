@@ -1,152 +1,164 @@
-# External validation
+# External usability protocol
 
-CellBoundary's internal validation is extensive: adversarial gate
-fixtures, privacy export tests, and Transfer Preflight run on real
-saved artifacts from CB-011, CB-014 and CB-024-R1, none of which
-earned a truthful overall PASS. That is internal validation. It does
-not show that an external researcher can install the tool, run it on
-their own cohort, and correctly interpret the result.
+CellBoundary has internal validation. It has no external users
+yet and no external tester report has been received. Internal
+runs do not show that an external researcher can install the
+tool, run it on a real cohort and correctly interpret the
+result. This protocol tests that. It is a usability protocol,
+not gate validation. Whether verdicts predict transfer failure
+is a separate prospective question and remains unproven.
 
-This document is the protocol for closing that gap. Success criteria
-are recorded here before testers are recruited, so the result cannot
-be redefined afterwards to match whatever happens.
+Success criteria are recorded here before testers are recruited,
+so the result cannot be redefined afterwards to match whatever
+happens.
 
-Status on 2026-12-25. External evaluation is prepared, not done.
-No external tester has run the kit yet. Internal runs, including
-the synthetic fixtures matching eighteen of eighteen, are not external
-validation and must not be described as such.
+Status on 2026-12-25. Prepared, not done. No external tester
+report has been received. Synthetic fixture matching is not
+external validation and must not be described as such.
 
 ## Who we need
 
-Three to five external testers who work with single-cell data or saved
-biological model artifacts, ideally including:
+Three to five external testers who work with single cell data or
+saved biological model artifacts, ideally including at least
+one person with their own h5ad cohort they can inspect locally,
+at least one person who has reused a foundation model
+checkpoint or saved embedding across cohorts, and at least one
+person who did not already know the project.
 
-- at least one person with their own h5ad cohort they can inspect
-  locally,
-- at least one person who has reused a foundation-model checkpoint or
-  saved embedding across cohorts,
-- at least one person who did not already know the project.
-
-Testers keep their data. The kit makes no network call, and the
-report it produces contains no gene, label, donor or file identity
-strings from a real cohort.
+Testers keep their data. Inspect runs locally and makes no
+network call. Redacted mode pseudonymizes gene, label, column
+name and source identity strings with keyed tokens. That is
+pseudonymization, not anonymization. Review any report before
+sharing it, and do not forward it on the strength of a privacy
+guarantee this page does not make.
 
 ## The task
 
-1. Install CellBoundary from a checkout and note how long it took and
-   where you got stuck. Python 3.11 or later. There is no PyPI
-   package yet, so install from the checkout. The planted kit needs
-   no third party package. Own cohort inspection needs the h5ad
-   extra.
+1. Install CellBoundary from a checkout and note how long it
+   took and where you got stuck. Python 3.12 on Ubuntu is the
+   proven setup. There is no PyPI package yet.
 
    ```bash
    git clone --depth 1 --filter=blob:none --sparse \
      https://github.com/srcmode/cellboundary.git
    cd cellboundary
-   git sparse-checkout set src docs samples schemas tests scripts configs .github
+   git sparse-checkout set src docs samples schemas .github
    python3 -m venv .venv
    . .venv/bin/activate
-   python3 -m pip install .
+   python3 -m pip install ".[h5ad]"
    cellboundary --help
    ```
 
-   That core install has no third party dependencies. It is all the
-   planted kit needs. Add the h5ad extra in step 3 only if you run
-   your own cohort.
-2. Run the planted-defect kit:
+   On Windows PowerShell, activate with
+   `.venv\Scripts\Activate.ps1` instead. Windows is unproven.
+   Say so in your report if that is where you ran it.
+
+2. Run the real cohort first. Download the exact public PBMC3k
+   file, check the checksum, inspect it and explain it.
 
    ```bash
-   cellboundary kit --out-dir external-validation-out
+   curl -L -o pbmc3k.h5ad https://raw.githubusercontent.com/chanzuckerberg/cellxgene/main/example-dataset/pbmc3k.h5ad
+   sha256sum pbmc3k.h5ad
+   cellboundary inspect pbmc3k.h5ad --checkpoint scgpt-blood \
+     --redacted --out-dir inspect-out
+   echo "inspect exit $?"
+   cellboundary explain inspect-out/report.json
+   echo "explain exit $?"
    ```
 
-   A good run ends with
+   The SHA-256 must be
+   `0db367b991dd95809732b218539ede489bea99113807f62ebd7ccc970025fe38`.
+   Inspect and explain should both exit 11. Overall UNKNOWN, one
+   gate passing, none failing, twelve unknown. Explain should
+   open with NOT APPROVED and should say that PASS is not
+   reachable from your side alone on this report. If your run
+   differs, that difference is the finding. Report it exactly.
+
+3. If you have your own cohort, inspect it the same way, in
+   redacted mode, and explain the report. This is the run that
+   matters most, because the project did not select your cohort.
+   Say in your own words what each non PASS gate means, who owns
+   supplying the missing evidence, and whether the result would
+   change a decision of yours. If it would not, say that plainly.
+   That answer is as useful as a yes.
+
+4. Optional, after the real runs. The synthetic kit is a
+   mechanics sanity check only.
+
+   ```bash
+   cellboundary kit --out-dir mechanics-out
+   ```
+
+   A good mechanics run ends with
    `Synthetic planted fixtures matched expected: 18/18` and exit
-   code 0. Eighteen synthetic manifest fixture pairs carry known
-   expected outcomes. Matching them is not biological proof. The
-   kit is a determinism and gate-behaviour check only. It covers a
-   planted FAIL for each of the 13 gates, one clean PASS, one benign
-   identical pair, one graded-severity truncation scenario, missing
-   genes (UNKNOWN), and tampered evidence (UNKNOWN, because overall
-   PASS requires VERIFIED evidence). Expectations were verified
-   against the engine before shipping, so a full match says the
-   software behaves as recorded on your machine. It says nothing
-   about sensitivity, specificity, or whether gate verdicts predict
-   transfer failure. That needs the prospective gate-validity
-   protocol, which is prepared and not registered.
-3. If you have a cohort, install the h5ad extra and run the kit
-   again with it:
+   code 0. Matching fixtures this project invented, with expected
+   outcomes recorded against the same engine, proves the software
+   behaves as recorded on your machine. It proves nothing about
+   your cohort. It is not biological evidence and says
+   nothing about gate
+   validity. A mismatch is a defect to file, not a tester
+   failure.
 
-   ```bash
-   python3 -m pip install ".[h5ad]"
-   ```
-
-   ```bash
-   cellboundary kit --out-dir external-validation-own \
-     --cohort your-cohort.h5ad \
-     --checkpoint scgpt-blood
-   ```
-
-   This runs `cellboundary inspect --redacted` locally and records
-   only the exit code, overall disposition and per-gate results.
-4. Answer the five feedback questions in `tester_report.md` and return
-   the report through the external-validation issue template at
+5. Return your report through the external validation issue
+   template at
    https://github.com/srcmode/cellboundary/issues/new?template=external-validation.yml
-   The sparse checkout above includes `.github`, so the template
-   is also in your checkout. Do not attach raw patient data.
-   Feedback is only for returning testers. If you ran the kit to
-   learn the tool, skip it and run your own cohort instead.
+   Include your operating system, Python version, install time,
+   where you got stuck, whether you needed maintainer help, the
+   PBMC3k exit codes and gate counts you saw, and your own cohort
+   interpretation if you ran one. Attach only a redacted report
+   you have reviewed. Do not attach raw patient data, your
+   cohort file or anything under a confidentiality agreement.
 
 ## Success criteria, recorded in advance
 
-External validation will be reported as it comes out, including
-failures. The predeclared bar for claiming external usability is:
+Results will be reported as they come out, including failures.
+The predeclared bar for claiming external usability is:
 
-- at least three testers complete the kit without maintainer help,
-- every planted scenario matches its expected outcome on every tester
-  machine, or each mismatch is filed as a defect with the tester
-  report attached,
-- at least two testers run their own cohort and can state, in their
-  own words, what each non-PASS gate means and what evidence would
-  change it,
-- no tester reads UNKNOWN as a soft pass after reading their report,
-- median install-plus-kit time is under 30 minutes.
+- at least three testers complete the PBMC3k inspect and explain
+  run without maintainer help, and their exit codes and gate
+  counts match this page or every mismatch is filed as a defect,
+- at least two testers run their own cohort and can state, in
+  their own words, what each non PASS gate means, who owns the
+  missing evidence and whether PASS was reachable from their
+  side alone,
+- no tester reads UNKNOWN as a soft pass after reading their
+  report,
+- at least one tester states whether the result would change a
+  real decision, yes or no, with a reason,
+- median install plus PBMC3k run time is under 30 minutes. No
+  shorter time is claimed before a tester measures it.
 
-Anything short of that is reported as short of that, with the
-limiting step named. A tester finding a false PASS is a successful
-validation exercise and a defect to fix, not a failed tester.
+Synthetic kit matching is not in the bar. It is a mechanics
+check that can only find defects. Anything short of the bar is
+reported as short of that, with the limiting step named. A
+tester finding a false PASS is a successful exercise and a
+defect to fix, not a failed tester.
 
 ## What this does not establish
 
-The planted scenarios are synthetic software checks, not biological
-evidence. Passing them on an external machine validates installation,
-determinism and gate behaviour, not a scientific claim. Own-cohort
-runs validate usability and interpretation on data the project did
-not select. Scientific external validation also needs a
-cohort and checkpoint the project did not choose, analysed under a
-preregistered protocol. That remains separate work.
+Own cohort runs validate usability and interpretation on data
+the project did not select. They do not validate the gates.
+Scientific external validation also needs a cohort and
+checkpoint the project did not choose, analysed under a
+preregistered protocol with verdicts frozen before outcomes are
+measured. That remains separate work and no result is claimed
+for it here.
 
 ## Attribution and consent
 
-Tester reports are quoted only with permission, with attribution or
-anonymously as the tester chooses in the feedback answers. Returned
-reports may be committed to the repository only in the redacted form
-the kit produces.
-
+Tester reports are quoted only with permission, with
+attribution or anonymously as the tester chooses. Returned
+reports may be committed to the repository only in the redacted
+form the tester reviewed and sent.
 
 ## Tester checklist
 
 Before starting, note the time. Record your operating system,
-Python version, and whether you needed maintainer help. Help is
-allowed, it just changes what the run proves, so record it plainly.
+Python version and whether you needed maintainer help. Help is
+allowed. It changes what the run proves, so record it plainly.
 
-On Windows, activate the virtual environment with
-`.venv\Scripts\Activate.ps1` in PowerShell instead of the POSIX
-command above. The kit itself is plain Python and makes no network
-call.
-
-Return only `tester_report.md` with the five feedback answers
-filled in, through the external validation issue template. Do not
-attach your cohort, raw patient data, or the scenarios directory.
-If a planted scenario mismatches, return the report exactly as
-produced and say which step you were on. A mismatch is useful
-evidence, not a tester failure.
+Return only the answers above and, if you choose, a reviewed
+redacted report. Do not attach your cohort or raw patient data.
+If a step fails, return what you saw exactly as produced and
+say which step you were on. A failure is useful evidence, not a
+tester failure.

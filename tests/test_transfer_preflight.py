@@ -85,7 +85,9 @@ def complete_manifest():
                     "provenance": "fixture source", "assay": "scRNA-seq",
                     "chemistry": "3prime", "tissue": "blood",
                     "accession": "FIXTURE-ACC-1", "taxon_id": "NCBITaxon:9606",
-                    "genome_build": "GRCh38", "median_genes_per_cell": 2000},
+                    "genome_build": "GRCh38", "median_genes_per_cell": 2000,
+                    "median_genes_per_cell_basis": "transcriptome_detected_genes",
+                    "release_date": "2019-06-01"},
         "cells": {
             "ids": [f"c{i}" for i in range(1, 1001)],
             "donor_ids": [f"d{i // 100 + 1}" for i in range(1000)],
@@ -100,18 +102,23 @@ def complete_manifest():
                 "clustering", "labels", "head", "calibration", "thresholds")},
             "donor_identity_basis": "recorded donor identifier column",
             "donor_identity_namespace": "fixture-donor-namespace",
+            "partition_by_label": {
+                "train": {"A": 250, "B": 250},
+                "test": {"A": 250, "B": 250}},
         },
         "genes": {"namespace": "ensembl", "vocabulary_version": "fixture-v1",
                   "ids": [f"ENSG{i}" for i in range(1, 101)],
                   "unresolved_mappings": [],
                   "panel_provenance": "fixture panel record",
                   "panel_selection_scope": "frozen_external",
-                  "marker_coverage_fraction": 0.95,
-                  "marker_coverage_numerator": 95,
-                  "marker_coverage_denominator": 100,
-                  "expressed_coverage_fraction": 0.95,
-                  "expressed_coverage_numerator": 950,
-                  "expressed_coverage_denominator": 1000,
+                  "marker_coverage_fraction": 85 / 90,
+                  "marker_coverage_numerator": 85,
+                  "marker_coverage_denominator": 90,
+                  "marker_universe_size": 90,
+                  "expressed_coverage_fraction": 0.9,
+                  "expressed_coverage_numerator": 90,
+                  "expressed_coverage_denominator": 100,
+                  "expressed_universe_size": 100,
                   "min_candidate_coverage_fraction": 0.9,
                   "min_reference_coverage_fraction": 0.8,
                   "min_marker_coverage_fraction": 0.8,
@@ -124,7 +131,7 @@ def complete_manifest():
             "excluded": [],
             "unlisted": [],
             "ontology_ids": {"A": "CL:0000001", "B": "CL:0000002"},
-            "annotation_provenance": "fixture marker gating record",
+            "annotation_provenance": "marker_gating",
             "counts": {"A": 500, "B": 500},
             "rejection": {"supported": True, "method": "threshold",
                           "threshold": 0.5, "coverage_fraction": 0.95,
@@ -135,6 +142,10 @@ def complete_manifest():
                           "accepted_error_denominator": 950,
                           "accepted_error_counts_by_label": {"A": 5, "B": 4},
                           "accepted_counts_by_label": {"A": 475, "B": 475},
+                          "accepted_error_counts_by_donor": {"d1": 5, "d2": 4},
+                          "accepted_counts_by_donor": {f"d{i}": 95 for i in range(1, 11)},
+                          "accepted_error_counts_by_batch": {"b1": 5, "b2": 4},
+                          "accepted_counts_by_batch": {"b1": 475, "b2": 475},
                           "prespecified_max_error_rate": 0.05,
                           "prespecified_min_coverage_fraction": 0.9},
         },
@@ -150,6 +161,7 @@ def complete_manifest():
                        "rule": "top expressed genes by rank",
                        "truncated_cells": 0, "total_cells": 1000,
                        "label_flip_cells": 0, "excess_genes_median": 0,
+                       "excess_genes_p95": 0, "total_counts": 2000000,
                        "measurement_basis": "measured_after_vocabulary_mapping",
                        "prespecified_max_truncated_fraction": 0.05,
                        "prespecified_max_label_flip_fraction": 0.01,
@@ -159,14 +171,21 @@ def complete_manifest():
                        "prespecified_max_count_mass_lost_fraction": 0.05,
                        "marker_genes_lost_fraction": 0.0,
                        "marker_genes_lost_numerator": 0,
-                       "marker_genes_lost_denominator": 100,
+                       "marker_genes_lost_denominator": 90,
                        "prespecified_max_marker_genes_lost_fraction": 0.05},
         "pretraining_overlap": {
             "status": "evidence_no_overlap",
             "corpus_name": "fixture corpus", "corpus_version": "1",
+            "corpus_release_id": "fixture-corpus-2019.1",
+            "corpus_release_date": "2019-01-01",
             "accessions_checked": ["FIXTURE-ACC-1"],
             "cutoff_date": "2020-01-01", "checked_by": "fixture checker",
             "method": "accession list comparison", "overlap_level": "none",
+            "donor_comparison": {
+                "candidate_donors_checked": 10,
+                "corpus_donors_checked": 1000,
+                "overlapping_donors": 0,
+                "donor_identity_namespace": "fixture-donor-namespace"},
             "evidence_refs": [{"ref": PRETRAINING_EVIDENCE_REF,
                                "sha256": _sha(PRETRAINING_EVIDENCE_TEXT)}],
         },
@@ -177,11 +196,17 @@ def complete_manifest():
                   "batch_by_donor": {
                       "b1": {f"d{i}": 100 for i in range(1, 6)},
                       "b2": {f"d{i}": 100 for i in range(6, 11)}},
+                  "batch_by_label_by_group": {
+                      "b1": {"A": {"g1": 125, "g2": 125},
+                             "B": {"g1": 125, "g2": 125}},
+                      "b2": {"A": {"g1": 125, "g2": 125},
+                             "B": {"g1": 125, "g2": 125}}},
                   "batch_field": "batch", "group_field": "group",
                   "claim_scope": "cross_batch"},
         "stability": {"exact_equal": True, "maximum_absolute_difference": 0.0,
                       "label_flip_cells": 0, "replicates": 2,
                       "perturbation": "cell_order_permutation",
+                      "perturbation_magnitude": 0.0,
                       "prespecified_max_flip_rate": 0.01},
         "artifact": {"kind": "embedding", "shape": [1000, 2]},
         "provenance": {"source_refs": ["fixture-source"]},
@@ -383,6 +408,12 @@ class TransferPreflightTests(unittest.TestCase):
                 manifest["batch"]["batch_by_label"] = {"b1": {"A": 500, "B": 500}}
                 manifest["batch"]["batch_by_donor"] = {
                     "b1": {f"d{i}": 100 for i in range(1, 11)}}
+                manifest["batch"]["batch_by_label_by_group"] = {
+                    "b1": {"A": {"g1": 250, "g2": 250},
+                           "B": {"g1": 250, "g2": 250}}}
+                manifest["labels"]["rejection"].update(
+                    accepted_error_counts_by_batch={"b1": 9},
+                    accepted_counts_by_batch={"b1": 950})
         self.assertEqual(gate(self.pair(mutate), "batch_confounders")["result"], "UNKNOWN")
 
 
@@ -473,7 +504,13 @@ class TransferPreflightTests(unittest.TestCase):
         for mutate in (
             lambda r, c: c["batch"].update(batch_field="other_batch"),
             lambda r, c: c["batch"].update(group_field="other_group"),
-            lambda r, c: c["batch"].update(batch_by_group={"b1": {"h1": 250, "h2": 250}, "b2": {"h1": 250, "h2": 250}}),
+            lambda r, c: c["batch"].update(
+                batch_by_group={"b1": {"h1": 250, "h2": 250},
+                                "b2": {"h1": 250, "h2": 250}},
+                batch_by_label_by_group={
+                    batch: {label: {"h1": 125, "h2": 125}
+                            for label in ("A", "B")}
+                    for batch in ("b1", "b2")}),
         ):
             report = self.pair(mutate)
             self.assertEqual(gate(report, "batch_confounders")["result"], "UNKNOWN")
@@ -516,6 +553,12 @@ class TransferPreflightTests(unittest.TestCase):
                     }
                     if extra:
                         manifest["cells"]["partitions"].update(copy.deepcopy(extra))
+                    manifest["cells"]["partition_by_label"] = {
+                        name: {"A": len(part["cell_ids"]) // 2,
+                               "B": len(part["cell_ids"])
+                               - len(part["cell_ids"]) // 2}
+                        for name, part in
+                        manifest["cells"]["partitions"].items()}
             return mutate
         cases = (
             # I55. Empty train and test, all cells in validation.

@@ -16,6 +16,31 @@ them and a matrix run is green.
 
 ### Added
 
+- Gate-validity protocol revision, still prepared and not
+  registered, with no pair sampled and no outcome measured. The
+  reference feature route is fixed as log1p normalisation, 2000
+  highest variance genes and 50 principal components, recorded
+  with feature and input hashes, and the outcome script fits the
+  stated logistic objective with a vectorised numpy and scipy
+  trainer that finishes realistic cohort sizes. It rejects
+  non-finite values and partial clean donor flags. Stage 2
+  external pairs live in their own capped registry section,
+  outside the frame, quotas and primary analysis set. Registration
+  fields now record venue, identifier, URL and the deposited
+  bundle, all null until a real deposit happens. Dose bands mark
+  incomplete severity records instead of calling them low, and
+  the majority baseline label set pairing is named. The sdist
+  now carries the outcome script, frame template and `.gitignore`
+  so the shipped protocol and its tests run from an unpacked
+  sdist. Citation metadata names an author and no release date,
+  because no release exists, and package classifiers name only
+  the CI-proven Python 3.12. Kit and tutorial install guidance
+  detects a checkout instead of printing a current-directory
+  install command to wheel users. The prepared CI workflow now
+  installs the built wheel into a clean venv and runs the kit
+  and tutorial outside the checkout. It remains owner-copy only, not
+  active, and no CI matrix is claimed.
+
 - The validation kit and tutorial clean pairs are now invented
   1000 cell fixtures with 10 donors, 100 genes and recorded
   numerators, denominators and bounds throughout. A 12 cell pair
@@ -48,10 +73,14 @@ them and a matrix run is green.
   object is refused. The validation kit clean pair is labelled
   synthetic mechanics only, not biological.
 - `cellboundary kit` and `cellboundary tutorial` installed
-  commands. The external validation kit and AnnData tutorial now
-  live in the package, so a locally built wheel carries the whole
-  first run with no checkout. The checkout scripts run the same
-  code. This is release readiness. No wheel is published yet.
+  commands. They live in the package, so a locally built wheel
+  carries the commands and packaged schemas with no checkout. It
+  does not carry the docs, sample report or audit page. The
+  checkout scripts run the same code. This is release readiness.
+  No wheel is published yet. The first run is now the real
+  PBMC3k inspect and explain path in the README. The kit and the
+  synthetic tutorial fixture are secondary mechanics checks, not
+  the first run and not product proof.
 - Kit success output now ends with the own cohort command, the
   explain command, both tester report files, what the scenarios
   folder holds, and the exact issue template address for
@@ -68,12 +97,21 @@ them and a matrix run is green.
   and the `explain` output. Blocked reason first, at most three
   next actions with one owner each, then what the remaining
   UNKNOWN gates mean. The full evidence work queue follows below
-  it as one grouped queue, not a second ranking.
-  fixable from your cohort file at all.
+  it as one grouped queue, not a second ranking. The immediate
+  decision now also says when completing the three actions will
+  not by itself approve reuse, names the reference side, third
+  party and producer fields that are not fixable from the cohort
+  file, and states whether PASS is reachable from the reader
+  side alone. Default text explain is a compact queue with each
+  missing field named once. Full rationale is behind verbose
+  text, markdown and JSON.
 - Prepared CI matrix and PyPI publish workflows at
   `docs/prepared_workflows/` for the owner to copy into
   `.github/workflows/`. They are not active, no CI matrix is
-  claimed, and no PyPI package has been published yet.
+  claimed. No PyPI package has been published yet. The publish
+  workflow is release only, OIDC, tag checked against the
+  package version, build before publish. Owner setup is in
+  the release checklist.
 - Buyable reuse audit pilot at `docs/reuse_audit.md`, for one
   buyer, a client side scientist accepting a contested CRO
   deliverable. One artifact, one cohort, one operation, report,
@@ -86,49 +124,56 @@ them and a matrix run is green.
   strict comparison for every use, so a genuinely new donor
   disjoint cohort with a subset panel can PASS on complete
   evidence. Legacy operation names keep their meaning.
-- UNKNOWN waiver disposition records in `explain`. Waiver owner,
-  waiver status, reason and expiry per gate, stated separately
-  from the evidence owner. A waiver never turns UNKNOWN into
-  PASS.
+- UNKNOWN waiver disposition records in `explain`. A JSON
+  sidecar per gate with owner, requester, approver, waiver
+  status, reason, decision date, expiry, artifact, cohort,
+  operation and report, stated separately from the evidence
+  owner. Owner, requester and approver must all differ and the
+  scope must match the report, or the gate stays blocking. A
+  waiver never turns UNKNOWN into PASS and never changes the
+  exit code. The sidecar is not in the report schema, not
+  hashed and not signed.
 - `cellboundary explain report.json` (alias `remediation`) groups
   UNKNOWN gates by evidence category and names what is missing,
   why it is not inferred, the exact evidence input needed, and
   the next action. UNKNOWN stays blocking. The same section
   appears in Markdown reports with UNKNOWN gates.
-- Five minute first run in the README. Light checkout including
-  `.github`, virtual environment, core install with no third
-  party dependencies, then the synthetic validation kit ending
-  in the recorded 18/18 line. The result is labelled software
-  mechanics only. The learn the report next step installs the
-  h5ad extra before the tutorial, the same journey the tutorial
-  page describes, so the first tutorial run touches an h5ad.
+- First run on a real cohort in the README. Light checkout,
+  virtual environment, h5ad extra, exact PBMC3k download with
+  checksum, inspect and explain ending UNKNOWN with exit 11. No
+  time is claimed for it, because no external tester has timed
+  it. The synthetic kit and tutorial fixture moved out of the
+  first user path and are labelled secondary mechanics checks.
+  The star prompt was removed.
 - Real cohort run record at `docs/real_cohort_run.md`, with copy
   paste download, checksum, expected exit codes and expected
   immediate decision lines to compare against. Current inspect,
   preflight, explain and verify on the public PBMC3k file give
   UNKNOWN overall, one gate passing, none failing, twelve
-  unknown. Supplying sourced label and genes per cell columns
-  shrank the missing field list and did not move the verdict.
+  unknown. Verify-report on the unsigned report is
+  CONSISTENT_UNAUTHENTICATED with exit 12. Supplying sourced
+  label and genes per cell columns shrank the missing field
+  list and did not move the verdict. Candidate side manifest
+  completeness fields fell from 15 to 14 and candidate side
+  label compatibility fields fell from 8 to 6.
   This is a real metadata run, not gate validation and not an
   external user result.
-- External validation kit and protocol. The eighteen planted
-  scenarios are synthetic software fixtures with known expected
-  outcomes. They check installation and gate behaviour only.
-  They are not biological evidence, and no external tester has
-  run the kit yet.
-- AnnData tutorial. Without a user cohort it uses clearly
-  labelled synthetic fixtures to show the mechanics. Synthetic
-  output is not a cohort verdict and validates no scientific
-  claim.
-- Single receiving side audit offer at `docs/reuse_audit.md`.
-  Proposed only. No customers, no published price.
-- UNKNOWN disposition records in `explain`. A JSON sidecar per
-  gate with owner, requester, approver, waiver status, reason,
-  decision date, expiry, artifact, cohort, operation and report.
-  Requester and approver must differ and the scope must match the
-  report, or the gate stays blocking. A waiver never turns UNKNOWN
-  into PASS and never changes the exit code. The sidecar is not in
-  the report schema, not hashed and not signed.
+- External usability protocol. The centre is a real PBMC3k run
+  and own cohort runs the project did not select. The eighteen
+  planted kit scenarios are a secondary mechanics check only.
+  They are not biological evidence, and no external tester
+  report has been received yet.
+- AnnData tutorial on a real cohort, the public PBMC3k file or
+  the reader cohort. Without a cohort it runs a labelled
+  synthetic mechanics fixture only. That fixture panel now holds
+  2000 genes, so its recorded detected gene counts are possible
+  inside the panel. The earlier 1500 detected genes in a 3 gene
+  panel could not exist and has been fixed.
+- Single receiving side audit offer at `docs/reuse_audit.md`,
+  with private email first contact, signatory named in written
+  terms before data moves, and payment and contracting route
+  stated in those terms. No customers, no revenue, no paid
+  pilot. The 2,500 dollar figure is a published test ask.
 - Gate validity protocol rebuilt. Degradation, optimism and
   documentation families are never pooled, power is exact
   Fisher, and the registry validator rejects mutated
@@ -146,13 +191,6 @@ them and a matrix run is green.
   each of the 13 gates, a benign identical pair and a graded
   truncation scenario. It is labelled a determinism check
   only, with no sensitivity or specificity meaning.
-- Prepared CI matrix and PyPI publish workflows at
-  `docs/prepared_workflows/` for the owner to copy into
-  `.github/workflows/`. They are not active, no CI matrix is
-  claimed, and no PyPI package has been published yet. The
-  publish workflow is release only, OIDC, tag checked against
-  the package version, build before publish. Owner setup is in
-  the release checklist.
 - Release checklist covering version bump, tagging, PyPI pending
   publisher setup, and Bioconda and scverse listing
   prerequisites.
@@ -174,12 +212,14 @@ them and a matrix run is green.
   carriage stated as readiness rather than a user benefit, and
   the reproduce and experiment archive links fixed for the
   sparse checkout.
-- Commercial positioning in the README and synthetic use case
-  examples at `docs/use_cases.md` for CRO, biotech platform and
-  biobank or atlas workflows. Examples are labelled synthetic.
-  No customer, user, revenue or market claim is made. UNKNOWN
-  is explained as the work queue with decision risk and
-  resolution source per gate. UNKNOWN semantics are unchanged.
+- Commercial positioning in the README and one buyer workflow
+  at `docs/use_cases.md`, the receiving side CRO audit decision.
+  The three synthetic producer examples with invented outcomes
+  were removed. No customer, user, revenue or market claim is
+  made. UNKNOWN is explained as the work queue with decision
+  risk and resolution source per gate. UNKNOWN semantics are
+  unchanged. Waiver records now require owner, requester and
+  approver to all differ.
 - Parquet range capped at `pyarrow>=14,<28` in the extra and the
   requirements file, matching the newest major verified
   locally. The dead `six` pin left the preflight requirements.
@@ -190,6 +230,50 @@ them and a matrix run is green.
 
 ### Fixed
 
+- Fourth review, random inputs lane. The CI summary script now
+  applies the same strict report contract as explain and
+  verify-report, so a tampered report no longer prints an all
+  PASS gate table in CI. The real cohort run page now expects
+  verify-report exit 12, CONSISTENT_UNAUTHENTICATED, for its
+  unsigned report. A JSON checkpoint vocabulary saved without a
+  .json name is rejected by content instead of matching nothing
+  and failing the cohort. Invalid waiver disposition records are
+  named in explain output instead of dropped in silence. A blank
+  gene identifier produces a report with a FAIL gene vocabulary
+  gate naming the blank entries, instead of no report at all.
+  Directory and existing file path errors read in plain words,
+  with no errno text or descriptor number. The kit validates the
+  checkpoint name before running synthetic fixtures, so a bad
+  name no longer prints a synthetic PASS summary first.
+- Fourth review, biology lane. The joint harm budget now counts
+  rejection coverage loss, marker and expressed coverage loss,
+  batch association and prevalence movement beside the harm
+  fractions, and caps PASS when the summed share of caps reaches
+  the budget even if no three fractions cross the old trigger.
+  Harm summed inside one label across truncation, stability and
+  accepted error caps at UNKNOWN. A stability perturbation below
+  a material magnitude, and a tolerance that is large against the
+  recorded embedding scale, no longer carry PASS. The manifest
+  builder records the median genes per cell basis, the batch by
+  label by group table and donor comparison namespace, and hashes
+  donor, batch and label breakdown keys with the same domains as
+  the identity and vocabulary tables. Provenance and field
+  identity strings are recognised by exact vocabulary, so a
+  string that merely contains a recognised word, or negates it,
+  stays UNKNOWN.
+- Fourth review, security lane. HDF5 metadata reads refuse
+  virtual datasets, external storage datasets and non built in
+  filters, and refuse scalar variable length strings whose length
+  cannot be bounded before reading. Parquet metadata size checks
+  fail closed. Supplied strings in a redacted manifest are
+  tokenised in every free text field, with recognised enum values
+  and schema field names kept so the gates can still judge them.
+  Evidence must measure values the manifest records, provenance
+  field sources that form a cycle are invalid, and a record with
+  no claims does not verify. Waiver identities compare after
+  normalisation, so spacing, zero width characters and confusable
+  letters do not turn one person into two, and a waiver reason
+  must state the reason in at least 20 characters.
 - Second security review findings. HDF5 hard links are checked by
   object address against X, raw, layers, obsp and obsm, so metadata
   cannot alias count data. `verify-report` no longer calls an
@@ -233,72 +317,12 @@ them and a matrix run is green.
   an evidence sidecar so a PASSable manifest can be built from
   real data. The floors are unvalidated judgement calls.
 
-### Changed
-
-- Sample PBMC3k report markdown regenerated from the recorded
-  JSON with the current renderer, decision first, UNKNOWN owners
-  named, truncation caveat stated. Recorded verdicts unchanged.
-- README trimmed. Decision, first run, output and limits first,
-  buyer positioning below the run, limits stated once, redacted
-  mode in the shareable inspect example.
-
-### Added
-
-- Immediate decision section at the top of the report markdown
-  and the `explain` output. Blocked reason first, at most three
-  next actions, then what the remaining UNKNOWN gates mean.
-  The full evidence work queue follows below it.
-- Copy paste download command and checksum check for the public
-  PBMC3k cohort in `docs/real_cohort_run.md`.
-
-- Commercial positioning in the README and synthetic use case
-  examples at `docs/use_cases.md` for CRO, biotech platform and
-  biobank or atlas workflows. Examples are labelled synthetic. No
-  customer, user, revenue or market claim is made. UNKNOWN is
-  explained as the work queue, and `explain` now adds a compact
-  highest priority action list with decision risk and resolution
-  source per gate. UNKNOWN semantics are unchanged.
-
-- Five minute first run in the README. Light checkout, virtual
-  environment, core install with no third party dependencies, then
-  the synthetic validation kit ending in the recorded 18/18 line.
-  The result is labelled software mechanics only, with tutorial,
-  own cohort and CI as the three next steps. Installation,
-  tutorial and external validation docs now follow the same order.
-- Real cohort run record at `docs/real_cohort_run.md`. Current
-  inspect, preflight, explain and verify on the public PBMC3k
-  file gave FAIL on truncation with twelve UNKNOWN gates.
-  Supplying sourced label, genes per cell and organism evidence
-  shrank the missing field list and did not move the verdict.
-  This is a real metadata run, not gate validation and not an
-  external user result.
-
-- `cellboundary explain report.json` (alias `remediation`) groups
-  UNKNOWN gates by evidence category and names what is missing,
-  why it is not inferred, the exact evidence input needed, and the
-  next action. UNKNOWN stays blocking. The same section appears in
-  Markdown reports with UNKNOWN gates.
-- PyPI Trusted Publisher workflow prepared at
-  `.github/workflows/publish.yml`, prepared locally for the owner
-  to add. Release-only, OIDC, tag checked against the package
-  version, build before publish. No PyPI package has been
-  published yet, and no CI matrix beyond Ubuntu Python 3.12 is
-  shipped. Owner setup is in the release
-  checklist.
-
-### Fixed
-
-- Tutorial fallback without h5py now writes the documented
-  `tutorial-out/report.json` and `report.md`, labelled synthetic
-  inside the report, so the documented CI summary command works
-  on every tutorial path. Its summary now points at the clean
-  PASS pair and at a report with an UNKNOWN queue instead of
-  sending the reader to explain a planted FAIL.
 - Packaging licence metadata moved to the SPDX form
   (`license = "MIT"`) with setuptools 77 or newer, removing the
   deprecated table-style licence and licence classifier
   warnings. Empty gate details no longer print in report
-  markdown.
+  markdown. Classifiers now name only Python 3.12, the one
+  version proven by CI today.
 - Parquet export privacy, defect D15, verified locally on
   2026-12-25 with pyarrow 27.0.0 on Python 3.12.3. The test now
   also plants a sensitive unselected column name. GitHub CI

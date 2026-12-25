@@ -224,9 +224,11 @@ class BuilderGeneCoverageTests(unittest.TestCase):
                     marker_coverage_fraction=0.95,
                     marker_coverage_numerator=95,
                     marker_coverage_denominator=100,
+                    marker_universe_size=100,
                     expressed_coverage_fraction=0.95,
-                    expressed_coverage_numerator=950,
-                    expressed_coverage_denominator=1000,
+                    expressed_coverage_numerator=95,
+                    expressed_coverage_denominator=100,
+                    expressed_universe_size=100,
                     min_marker_coverage_fraction=0.8,
                     min_expressed_coverage_fraction=0.8,
                     min_candidate_coverage_fraction=0.9,
@@ -246,7 +248,7 @@ class BuilderGeneCoverageTests(unittest.TestCase):
                 candidate["genes"]["marker_coverage_numerator"], 95)
             self.assertEqual(
                 candidate["genes"]["expressed_coverage_denominator"],
-                1000)
+                100)
             self.assertNotIn("panel coverage", record["unknown_fields"])
             report = run_preflight(
                 reference, candidate, operation="cohort_to_cohort")

@@ -42,6 +42,19 @@ verdicts with scripts/regenerate_sample_report.py --cohort
 pbmc3k.h5ad after any engine change, and the Markdown alone with
 no arguments after a rendering change.
 
+This sample supports explain only. The evidence manifests the
+report references are not shipped in samples/, so verify-report
+on this JSON alone reports that evidence as missing. That is a
+limit of the sample bundle, not corruption. Verify needs a fresh
+inspect run with its evidence directory. The real cohort run
+page gives that sequence. Inside the report, evidence integrity
+reads VERIFIED, meaning the evidence files present at run time
+matched the digests recorded in the report. Verify-report on an
+unsigned report says CONSISTENT_UNAUTHENTICATED with exit 12,
+because consistency inside an unsigned report does not
+authenticate the report itself. Both are true on their own
+basis.
+
 Operation checkpoint_to_cohort means the cohort was checked
 against the built in scgpt-blood checkpoint contract, which is
 the reference side below. The older sample used

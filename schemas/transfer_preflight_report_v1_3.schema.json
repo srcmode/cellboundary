@@ -483,6 +483,7 @@
         "verification_basis": {
           "enum": [
             "independent_recomputation",
+            "framework_generated",
             "self_reported",
             "none"
           ]
@@ -556,6 +557,7 @@
               "verification_basis": {
                 "enum": [
                   "independent_recomputation",
+                  "framework_generated",
                   "self_reported",
                   "none"
                 ]
@@ -869,6 +871,7 @@
         "evidence_verification_basis": {
           "enum": [
             "independent_recomputation",
+            "framework_generated",
             "self_reported",
             "none"
           ]

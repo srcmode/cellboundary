@@ -16,11 +16,15 @@ those fields are shown back to the caller.
 from __future__ import annotations
 
 import json
+import re
+import unicodedata
 from collections.abc import Mapping
 from datetime import date
 from typing import Any
 
-from .evidence_integrity import COMPATIBLE_SCOPE, PASS_SCOPE, VERIFIED_SCOPE
+from .evidence_integrity import (
+    COMPATIBLE_SCOPE, PASS_SCOPE, VERIFIED_SCOPE,
+    _is_placeholder_identity, _normalise_identity)
 
 # Category order is fixed so output is deterministic.
 CATEGORIES = (
@@ -466,13 +470,17 @@ _PLACEHOLDER_IDENTITIES = {
 
 
 def _identity_error(name: str, value: str | None) -> str | None:
-    """Error text when a waiver identity is trivial or placeholder."""
+    """Error text when a waiver identity is trivial or placeholder.
+
+    Spelling variants do not rescue a placeholder. Test1, admin2,
+    a zero width space inside the name, or a confusable letter
+    standing in for a Latin one all normalise to the placeholder.
+    """
     if value is None:
         return None
     text = value.strip()
-    if len(text) < 3 or not any(char.isalpha() for char in text) \
-            or len(set(text.casefold())) == 1 \
-            or text.casefold() in _PLACEHOLDER_IDENTITIES:
+    if not any(char.isalpha() for char in text) \
+            or _is_placeholder_identity(text):
         return f"{name} identity is trivial or a placeholder"
     return None
 
@@ -486,8 +494,9 @@ def unknown_disposition(gate: str, dispositions: Any = None,
     A waiver never turns UNKNOWN into PASS and never changes the
     exit code. It records who asked to accept the gap, who approved
     that, why, when, and until when, for one named artifact, cohort,
-    operation and report. The requester and approver must differ,
-    and owner, requester, and approver must be non trivial identity
+    operation and report. Owner, requester and approver must all
+    differ from each other. The person who owns the gap cannot
+    approve accepting it. All three must be non trivial identity
     strings, not placeholders such as test, admin, or x. The
     decision date must not be in the future and expiry must be at
     most 180 days after it. The gate must be a known gate, and a
@@ -503,15 +512,34 @@ def unknown_disposition(gate: str, dispositions: Any = None,
     who those people are.
     """
     record = {}
-    if isinstance(dispositions, Mapping):
+    record_supplied = False
+    record_invalid = False
+    if isinstance(dispositions, Mapping) and gate in dispositions:
+        record_supplied = True
         value = dispositions.get(gate)
         if isinstance(value, Mapping):
             record = value
+        else:
+            record_invalid = True
     fields = {name: _clean_text(record.get(name))
               for name in WAIVER_RECORD_FIELDS}
     waiver_status = _clean_text(record.get("waiver_status")) or "none"
     current = today or date.today()
     errors: list[str] = []
+    if record_invalid:
+        # A bare string such as "waived" used to be dropped in
+        # silence, so the user who filed it saw only unassigned
+        # and blocking with no sign the record was rejected.
+        errors.append(
+            "disposition record is not an object. A waiver record "
+            "needs owner, requester, approver, waiver_status, "
+            "waiver_reason, decided_on, expiry, artifact_id, "
+            "cohort_id, operation and report_run_id")
+    elif record_supplied and waiver_status not in ("none", "approved"):
+        errors.append(
+            f"waiver_status {waiver_status!r} is not recognised. "
+            "Use approved for a waiver record, with the full "
+            "record fields, or omit the record")
     expired = False
     expiry_date = None
     if fields["expiry"] is not None:
@@ -544,9 +572,24 @@ def unknown_disposition(gate: str, dispositions: Any = None,
                 errors.append(identity_error)
         requester = fields["requester"]
         approver = fields["approver"]
-        if requester and approver and \
-                requester.casefold() == approver.casefold():
+        owner = fields["owner"]
+        # Identities compare after normalisation. Extra spaces, a
+        # zero width character, or a confusable letter do not make
+        # one person into two for separation of duties.
+        if requester and approver and _normalise_identity(requester) \
+                == _normalise_identity(approver):
             errors.append("requester and approver must differ")
+        if owner and requester and _normalise_identity(owner) \
+                == _normalise_identity(requester):
+            errors.append("owner and requester must differ")
+        if owner and approver and _normalise_identity(owner) \
+                == _normalise_identity(approver):
+            errors.append("owner and approver must differ")
+        reason = fields["waiver_reason"]
+        if reason is not None and len(reason.strip()) < 20:
+            errors.append(
+                "waiver_reason must state the reason in at least "
+                "20 characters")
         decided = None
         if fields["decided_on"] is not None:
             try:
@@ -602,6 +645,37 @@ def unknown_disposition(gate: str, dispositions: Any = None,
     }
 
 
+def invalid_disposition_records(report: Mapping[str, Any],
+                                dispositions: Any = None,
+                                ) -> list[str]:
+    """Disposition records that cannot cover any gate, named plainly.
+
+    A record filed under a gate name that does not exist, a record
+    that is not an object, and a record with an unrecognised
+    waiver_status are all rejected. Naming them matters because
+    the person who filed one otherwise sees only unassigned and
+    blocking, with no sign their record was refused. A waiver
+    never changes the exit code either way.
+    """
+    if dispositions is None:
+        dispositions = report.get("unknown_dispositions")
+    if not isinstance(dispositions, Mapping):
+        return []
+    problems = []
+    for gate in sorted(str(name) for name in dispositions):
+        if gate not in GATE_GUIDANCE:
+            problems.append(
+                f"{gate}: not a known gate name, record ignored")
+            continue
+        disposition = unknown_disposition(gate, dispositions,
+                                          report=report)
+        for error in disposition["waiver_errors"]:
+            if error.startswith(("disposition record",
+                                 "waiver_status")):
+                problems.append(f"{gate}: {error}")
+    return problems
+
+
 def remediation_items(report: Mapping[str, Any],
                       dispositions: Any = None) -> list[dict[str, Any]]:
     """Grouped UNKNOWN remediation items from a report, in fixed order.
@@ -611,7 +685,8 @@ def remediation_items(report: Mapping[str, Any],
     waiver record carries owner, requester, approver, waiver_status,
     waiver_reason, decided_on, expiry, artifact_id, cohort_id,
     operation and report_run_id. The requester and approver must
-    differ, and the scope fields must match this report.
+    differ from each other, and the scope fields must match this
+    report.
     """
     if dispositions is None:
         dispositions = report.get("unknown_dispositions")
@@ -780,6 +855,7 @@ def immediate_decision(report):
         if action not in actions:
             actions.append(action)
     actions = actions[:3]
+    reachability = ""
     if failed:
         status = "BLOCKED"
         headline = "Do not claim checkpoint reuse until these are resolved."
@@ -797,6 +873,50 @@ def immediate_decision(report):
             f"{len(items)} UNKNOWN gates are provenance gaps. "
             "They are the blocker. Supplying the named evidence "
             "is what moves this decision.")
+        # Say plainly when the three actions cannot approve reuse.
+        # Reference side fields on a built in contract belong to
+        # the maintainer and are treated as permanent until the
+        # contract is updated. Pretraining evidence may not exist
+        # at all. A user who does the three actions and stays NOT
+        # APPROVED must have been told that here, at the top.
+        by_owner = {entry["owner"]: entry["missing_fields"]
+                    for entry in owner_summary(items)}
+        outside = [(owner, by_owner[owner]) for owner in
+                   (OWNER_REFERENCE, OWNER_THIRD_PARTY,
+                    OWNER_PRODUCER) if by_owner.get(owner)]
+        if outside:
+            parts = []
+            labels = {
+                OWNER_REFERENCE: "reference side",
+                OWNER_THIRD_PARTY: "third party",
+                OWNER_PRODUCER: "artifact producer",
+            }
+            for owner, count in outside:
+                parts.append(
+                    f"{count} {labels[owner]} field(s)")
+            remaining += (
+                " Completing the actions above will not by itself "
+                "approve reuse. " + ", ".join(parts) + " in this "
+                "queue are not fixable from your cohort file. "
+                "Reference side fields on a built in contract are "
+                "a maintainer limit with no date promised, and "
+                "pretraining evidence may stay UNKNOWN permanently "
+                "if no training record exists. PASS is not "
+                "reachable from your side alone on this report. "
+                "The deliverable today is the work queue and the "
+                "risk record, not approval.")
+            reachability = (
+                "PASS is not reachable from your side alone on "
+                "this report.")
+        else:
+            remaining += (
+                " Every missing field in this queue is yours to "
+                "supply from source records. Supplying all of it "
+                "may move the decision, but PASS still needs every "
+                "gate to pass on the evidence supplied.")
+            reachability = (
+                "PASS may become reachable if all named evidence "
+                "is supplied and every gate passes.")
     else:
         status = "APPROVED FOR THE NAMED OPERATION"
         headline = ("Every gate passed on the recorded evidence. "
@@ -814,6 +934,7 @@ def immediate_decision(report):
         "unknown_gates": [item["gate"] for item in items],
         "unknown_owners": owner_summary(items),
         "remaining_unknown": remaining,
+        "approval_reachability": reachability,
     }
 
 
@@ -821,6 +942,15 @@ def render_immediate_decision(report, fmt="text"):
     """Render the immediate decision section on its own."""
     decision = immediate_decision(report)
     markdown = fmt == "markdown"
+    decision = {
+        **decision,
+        "blocked_reasons": [
+            _escape_rendered(reason, markdown)
+            for reason in decision["blocked_reasons"]],
+        "next_actions": [
+            _escape_rendered(action, markdown)
+            for action in decision["next_actions"]],
+    }
     lines = ["## Immediate decision" if markdown
              else "Immediate decision", ""]
     if decision["blocked_reasons"]:
@@ -846,9 +976,32 @@ def render_immediate_decision(report, fmt="text"):
     return "\n".join(lines)
 
 
+def _escape_rendered(value: Any, markdown: bool) -> str:
+    """Untrusted text made safe for terminal and markdown output.
+
+    Control characters, including ANSI escape sequences, are
+    stripped. Newlines collapse so waiver text cannot inject a
+    markdown heading claiming a different disposition, and
+    markdown punctuation is escaped in markdown mode.
+    """
+    text = "" if value is None else str(value)
+    text = unicodedata.normalize("NFKC", text)
+    text = "".join(
+        char for char in text
+        if unicodedata.category(char) not in {"Cc", "Cf"}
+        or char in "\n\t")
+    text = " ".join(text.split())
+    if markdown:
+        text = re.sub(r"([\\`*\[\]<|])", r"\\\1", text)
+        if text.startswith("#"):
+            text = "\\" + text
+    return text
+
+
 def render_remediation(report: Mapping[str, Any],
                        fmt: str = "text",
-                       include_immediate: bool = True) -> str:
+                       include_immediate: bool = True,
+                       verbose: bool = False) -> str:
     """Render UNKNOWN remediation as text, markdown, or JSON."""
     overall = str(report.get("overall_disposition", "UNKNOWN"))
     items = remediation_items(report)
@@ -859,11 +1012,17 @@ def render_remediation(report: Mapping[str, Any],
             "verified_scope": VERIFIED_SCOPE,
             "compatible_scope": COMPATIBLE_SCOPE,
             "immediate_decision": immediate_decision(report),
+            "invalid_disposition_records":
+                invalid_disposition_records(report),
             "unknown_blocks_pass": True,
             "unknown_owners": owner_summary(items),
             "remediation": items,
         }, indent=2, sort_keys=True) + "\n"
     markdown = fmt == "markdown"
+
+    def esc(value: Any) -> str:
+        return _escape_rendered(value, markdown)
+
     lines: list[str] = []
     if include_immediate:
         lines.append(render_immediate_decision(report, fmt).rstrip())
@@ -875,7 +1034,7 @@ def render_remediation(report: Mapping[str, Any],
                  + COMPATIBLE_SCOPE)
     lines.append("")
     lines.append(
-        f"Overall disposition {overall}. UNKNOWN means the proof is "
+        f"Overall disposition {esc(overall)}. UNKNOWN means the proof is "
         "not there. It is not a soft pass, and it blocks PASS until "
         "the named evidence is supplied from source records. "
         "Nothing below is inferred or auto-filled. UNKNOWN is the "
@@ -901,6 +1060,12 @@ def render_remediation(report: Mapping[str, Any],
         "are not fixable from your cohort file. They stay UNKNOWN "
         "until that owner supplies the record, and some may stay "
         "UNKNOWN permanently if no source record exists.")
+    invalid_records = invalid_disposition_records(report)
+    if invalid_records:
+        lines.append(
+            "Invalid disposition records were supplied and do not "
+            "cover any gate. " + "; ".join(invalid_records) + ".")
+        lines.append("")
     lines.append(
         "If this report used a built in checkpoint contract, the "
         "reference side fields are a known limit of that contract "
@@ -913,20 +1078,82 @@ def render_remediation(report: Mapping[str, Any],
         "decision at the top of this output. The full queue below "
         "is grouped by evidence type. It is not a second ranking.")
     lines.append("")
+    if not verbose and not markdown:
+        # Default text explain is the working queue, not the full
+        # rationale. Each missing field is named once, with every
+        # gate it blocks and who owns supplying it. Per gate
+        # rationale, decision risk and waiver disposition are in
+        # the markdown format, in --verbose text, and in JSON.
+        lines.append(
+            "Missing fields, each named once. A field can block "
+            "several gates.")
+        field_gates: dict[str, list[str]] = {}
+        field_owner: dict[str, str] = {}
+        for item in items:
+            for entry in item["owners"]:
+                for field in entry["missing"]:
+                    field_gates.setdefault(field, [])
+                    if item["gate"] not in field_gates[field]:
+                        field_gates[field].append(item["gate"])
+                    field_owner[field] = entry["owner"]
+        for field in sorted(field_gates):
+            lines.append(
+                f"- {field}. Blocks "
+                f"{', '.join(field_gates[field])}. "
+                f"Owner: {field_owner[field]}.")
+        lines.append("")
+        lines.append("Gate queue:")
+        for item in items:
+            lines.append(
+                f"- {item['gate']}: UNKNOWN, "
+                f"{len(item['missing'])} missing field(s) named "
+                f"above. Next: {item['priority_action']}")
+            disposition = item["disposition"]
+            if disposition["waived"] or disposition["waiver_errors"] \
+                    or disposition["waiver_status"] != "none":
+                lines.append(
+                    f"  Waiver disposition: waiver owner "
+                    f"{disposition['owner']}, requester "
+                    f"{disposition['requester'] or 'none'}, approver "
+                    f"{disposition['approver'] or 'none'}, waiver "
+                    f"{disposition['waiver_status']}, expiry "
+                    f"{disposition['expiry'] or 'none'}, "
+                    f"{'waived until expiry, still UNKNOWN' if disposition['waived'] else 'blocking'}.")
+            if disposition["waiver_reason"]:
+                lines.append(
+                    f"  Waiver reason: "
+                    f"{disposition['waiver_reason']}")
+            if disposition["waiver_errors"]:
+                lines.append(
+                    "  Waiver record does not cover this gate: "
+                    + ", ".join(disposition["waiver_errors"]) + ".")
+        lines.append("")
+        lines.append(
+            "Full per gate rationale, decision risk, evidence "
+            "needed and waiver disposition are in "
+            "`cellboundary explain report.json --format markdown`, "
+            "in `--verbose` text, and in `--format json`.")
+        lines.append("")
+        lines.append(
+            "After supplying evidence, re-run inspect or preflight "
+            "and check the new report. Supplying a value you cannot "
+            "source does not resolve UNKNOWN honestly.")
+        lines.append("")
+        return "\n".join(lines)
     current = None
     for item in items:
         if item["category"] != current:
             current = item["category"]
-            lines.append(f"### {current}" if markdown else current)
+            lines.append(f"### {esc(current)}" if markdown else esc(current))
             lines.append("")
-        lines.append(f"- Gate `{item['gate']}` is UNKNOWN."
-                     if markdown else f"  {item['gate']}: UNKNOWN")
-        missing = ", ".join(item["missing"]) or "not named in report"
+        lines.append(f"- Gate `{esc(item['gate'])}` is UNKNOWN."
+                     if markdown else f"  {esc(item['gate'])}: UNKNOWN")
+        missing = ", ".join(esc(name) for name in item["missing"]) or "not named in report"
         lines.append(f"  Missing: {missing}")
         for entry in item["owners"]:
             lines.append(
-                f"  Owner: {entry['owner']} "
-                f"({', '.join(entry['missing'])}). "
+                f"  Owner: {esc(entry['owner'])} "
+                f"({', '.join(esc(name) for name in entry['missing'])}). "
                 f"Resolvability: {entry['resolvability']}.")
         lines.append(f"  Why not inferred: {item['why_not_inferred']}")
         lines.append(f"  Decision risk: {item['decision_risk']}")
@@ -937,24 +1164,26 @@ def render_remediation(report: Mapping[str, Any],
         disposition = item["disposition"]
         lines.append(
             f"  Waiver disposition: waiver owner "
-            f"{disposition['owner']}, "
-            f"requester {disposition['requester'] or 'none'}, "
-            f"approver {disposition['approver'] or 'none'}, "
-            f"waiver {disposition['waiver_status']}, "
-            f"expiry {disposition['expiry'] or 'none'}, "
+            f"{esc(disposition['owner'])}, "
+            f"requester {esc(disposition['requester'] or 'none')}, "
+            f"approver {esc(disposition['approver'] or 'none')}, "
+            f"waiver {esc(disposition['waiver_status'])}, "
+            f"expiry {esc(disposition['expiry'] or 'none')}, "
             f"{'waived until expiry, still UNKNOWN' if disposition['waived'] else 'blocking'}. "
             "The evidence owner above is who can supply the proof. "
             "A waiver owner is a person who accepts the gap, and "
-            "unassigned means nobody has.")
+            "unassigned means nobody has. Waiver names are free "
+            "text supplied by the caller. Nothing here verifies "
+            "who those people are.")
         if disposition["waiver_reason"]:
             lines.append(
-                f"  Waiver reason: {disposition['waiver_reason']}")
+                f"  Waiver reason: {esc(disposition['waiver_reason'])}")
         if disposition["waiver_errors"]:
             lines.append(
                 "  Waiver record does not cover this gate: "
-                + ", ".join(disposition["waiver_errors"]) + ".")
+                + ", ".join(esc(error) for error in disposition["waiver_errors"]) + ".")
         for action in item["corrective_actions"]:
-            lines.append(f"  Report corrective action: {action}")
+            lines.append(f"  Report corrective action: {esc(action)}")
         lines.append("")
     lines.append(
         "After supplying evidence, re-run inspect or preflight and "

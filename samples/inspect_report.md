@@ -15,6 +15,19 @@ verdicts with scripts/regenerate_sample_report.py --cohort
 pbmc3k.h5ad after any engine change, and the Markdown alone with
 no arguments after a rendering change.
 
+This sample supports explain only. The evidence manifests the
+report references are not shipped in samples/, so verify-report
+on this JSON alone reports that evidence as missing. That is a
+limit of the sample bundle, not corruption. Verify needs a fresh
+inspect run with its evidence directory. The real cohort run
+page gives that sequence. Inside the report, evidence integrity
+reads VERIFIED, meaning the evidence files present at run time
+matched the digests recorded in the report. Verify-report on an
+unsigned report says CONSISTENT_UNAUTHENTICATED with exit 12,
+because consistency inside an unsigned report does not
+authenticate the report itself. Both are true on their own
+basis.
+
 Operation checkpoint_to_cohort means the cohort was checked
 against the built in scgpt-blood checkpoint contract, which is
 the reference side below. The older sample used
@@ -46,7 +59,7 @@ Do these three things next:
 2. Record the cohort input scale from preprocessing provenance. Owner: you, the candidate cohort or artifact holder.
 3. Add checkpoint identity evidence from your own copy of the model. Owner: you, the candidate cohort or artifact holder.
 
-12 UNKNOWN gates are provenance gaps. They are the blocker. Supplying the named evidence is what moves this decision.
+12 UNKNOWN gates are provenance gaps. They are the blocker. Supplying the named evidence is what moves this decision. Completing the actions above will not by itself approve reuse. 5 reference side field(s), 1 third party field(s), 1 artifact producer field(s) in this queue are not fixable from your cohort file. Reference side fields on a built in contract are a maintainer limit with no date promised, and pretraining evidence may stay UNKNOWN permanently if no training record exists. PASS is not reachable from your side alone on this report. The deliverable today is the work queue and the risk record, not approval.
 
 ## Executive summary
 
@@ -62,7 +75,7 @@ Reason codes ARCHITECTURE_UNVERIFIED, ARTIFACT_COMPATIBILITY_PASS, BATCH_CONFOUN
 ## Scope of PASS, VERIFIED, and COMPATIBLE
 
 - PASS covers the recorded fields only. It is not biological safety, it does not prove the gates predict transfer failure, and gate validity is unproven.
-- VERIFIED means the evidence files present locally match the recorded hashes and their parsed measured values match the recorded claims. The report itself is unsigned unless a trusted digest supplied out of band matches it.
+- VERIFIED means the evidence files present locally match the recorded hashes, their parsed measured values match the recorded claims, and, where a manifest binding was supplied at issuance, the measured values match that manifest. Evidence that measures nothing the manifest records does not verify. The report itself is unsigned unless a trusted digest supplied out of band matches it.
 - COMPATIBLE covers recorded metadata only. It is not proof that the checkpoint and cohort are biologically compatible.
 
 ## Inputs inspected
@@ -301,7 +314,7 @@ Missing critical information candidate.batch.batch\_by\_donor, candidate.batch.b
 
 ## How to resolve UNKNOWN
 
-PASS covers the recorded fields only. It is not biological safety, it does not prove the gates predict transfer failure, and gate validity is unproven. VERIFIED means the evidence files present locally match the recorded hashes and their parsed measured values match the recorded claims. The report itself is unsigned unless a trusted digest supplied out of band matches it. COMPATIBLE covers recorded metadata only. It is not proof that the checkpoint and cohort are biologically compatible.
+PASS covers the recorded fields only. It is not biological safety, it does not prove the gates predict transfer failure, and gate validity is unproven. VERIFIED means the evidence files present locally match the recorded hashes, their parsed measured values match the recorded claims, and, where a manifest binding was supplied at issuance, the measured values match that manifest. Evidence that measures nothing the manifest records does not verify. The report itself is unsigned unless a trusted digest supplied out of band matches it. COMPATIBLE covers recorded metadata only. It is not proof that the checkpoint and cohort are biologically compatible.
 
 Overall disposition UNKNOWN. UNKNOWN means the proof is not there. It is not a soft pass, and it blocks PASS until the named evidence is supplied from source records. Nothing below is inferred or auto-filled. UNKNOWN is the work queue. It tells you exactly what evidence must be supplied before the artifact can be approved for reuse.
 
@@ -327,7 +340,7 @@ The three actions to do first are ranked in the immediate decision at the top of
   Evidence needed: Recorded cell identifiers for both artifacts in the manifest `cells.ids` field. Hashed identifiers are fine.
   Resolvable from: metadata
   Next action: Record cell identifiers from the source artifacts (hashed if needed) and re-run preflight.
-  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record verified cell and donor identifiers for both artifacts and align artifacts by that identity before reuse.
 
 - Gate `manifest_completeness` is UNKNOWN.
@@ -339,7 +352,7 @@ The three actions to do first are ranked in the immediate decision at the top of
   Evidence needed: The missing fields named below, recorded in the manifest from source records (dataset, organism, provenance, artifact identity).
   Resolvable from: source manifest
   Next action: Fill the named fields from source records, rebuild the manifest with `cellboundary manifest` or `cellboundary auto`, then re-run preflight.
-  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Supply the missing fields from source evidence before claiming compatibility.
 
 ### Checkpoint identity
@@ -353,7 +366,7 @@ The three actions to do first are ranked in the immediate decision at the top of
   Evidence needed: Checkpoint config, vocabulary, or file evidence from your own copy of the model. Files are hashed as bytes, weights and code are never loaded.
   Resolvable from: evidence file
   Next action: Re-run inspect with `--checkpoint-config config.json`, `--checkpoint-vocab vocab.json`, or `--checkpoint-file <local checkpoint file>` as available, then re-check this gate.
-  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record the full checkpoint contract from source evidence and use the same verified checkpoint contract for direct comparison or state a bounded pipeline comparison.
 
 ### Gene vocabulary
@@ -367,7 +380,7 @@ The three actions to do first are ranked in the immediate decision at the top of
   Evidence needed: The checkpoint vocabulary file from your own copy of the model, plus the cohort gene identifiers and namespace in the manifest `genes` fields.
   Resolvable from: evidence file
   Next action: Re-run inspect with `--checkpoint-vocab vocab.json` (add `--vocabulary-version` and `--checkpoint-vocab-complete` only when source evidence supports them), or record both vocabularies in the manifests and re-run preflight.
-  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record namespace, vocabulary version, panel provenance and recorded coverage bound from source evidence.
 
 ### Preprocessing and input scale
@@ -380,7 +393,7 @@ The three actions to do first are ranked in the immediate decision at the top of
   Evidence needed: The documented cohort input scale from preprocessing records, in the manifest `preprocessing.input_scale` field.
   Resolvable from: source manifest
   Next action: Re-run inspect with `--input-scale <documented scale>` and `--preprocessing-step` for each recorded step, or record them in the manifest and re-run preflight.
-  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record the exact input scale and preprocessing steps from source evidence.
 
 - Gate `truncation` is UNKNOWN.
@@ -391,7 +404,7 @@ The three actions to do first are ranked in the immediate decision at the top of
   Evidence needed: Detected genes per cell metadata, the checkpoint sequence limit, truncated cell count, and label-flip evidence in the manifest `truncation` fields.
   Resolvable from: metadata
   Next action: Record a detected-genes column (inspect auto-detects common names, or pass `--genes-per-cell-column`) and the truncation record, then re-run.
-  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record sequence limit, truncation rule, truncated cells, total cells and label flip cells from source evidence, or restrict conclusions for truncation burden.
 
 ### Labels and label definitions
@@ -405,7 +418,7 @@ The three actions to do first are ranked in the immediate decision at the top of
   Evidence needed: Label vocabulary, definitions, and mapping version for both sides in the manifest `labels` fields.
   Resolvable from: source manifest
   Next action: Record label definitions and the mapping version from source annotation records for both artifacts, then re-run preflight.
-  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record label vocabulary, definitions, mapping version, excluded and unlisted labels, and use a versioned complete label map.
 
 - Gate `label_rejection` is UNKNOWN.
@@ -416,7 +429,7 @@ The three actions to do first are ranked in the immediate decision at the top of
   Evidence needed: The rejection record in the manifest `labels.rejection` fields: supported or not, and the method.
   Resolvable from: source manifest
   Next action: Record the rejection behaviour from the artifact documentation or evaluation record, then re-run preflight.
-  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record whether rejection or abstention is supported and the method used, or state that novel and unsupported states are forced into known classes.
 
 ### Donor partitions
@@ -429,7 +442,7 @@ The three actions to do first are ranked in the immediate decision at the top of
   Evidence needed: Donor identifiers and train/test partitions in the manifest `cells.donor_ids` and `cells.partitions` fields. Hashed identifiers are fine.
   Resolvable from: metadata
   Next action: Record donor and partition columns (inspect auto-detects common names, or pass `--donor-column` and `--partition-column`), then re-run.
-  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record cell, donor and train and test partition identifiers and rebuild partitions with donor separation before claiming held out evaluation.
 
 ### Batch structure
@@ -442,7 +455,7 @@ The three actions to do first are ranked in the immediate decision at the top of
   Evidence needed: Batch and group structure in the manifest `batch` fields, recorded before correction.
   Resolvable from: metadata
   Next action: Record the batch column (inspect auto-detects common names, or pass `--batch-column`) and group structure, then re-run.
-  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record batch and group fields with crossed batch by group counts, or restrict claims to descriptive association.
 
 ### Stability evidence
@@ -455,7 +468,7 @@ The three actions to do first are ranked in the immediate decision at the top of
   Evidence needed: Replicate or stability evidence in the manifest `stability` fields: exact equality, maximum absolute difference, label flips, replicate count.
   Resolvable from: new analysis
   Next action: Record stability evidence from replicate runs of the saved artifact, then re-run preflight.
-  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record repeat stability evidence across at least two replicates with exact equality or a recorded tolerance and basis, and report instability.
 
 ### Pretraining-overlap evidence
@@ -468,7 +481,7 @@ The three actions to do first are ranked in the immediate decision at the top of
   Evidence needed: Cohort-specific pretraining-overlap evidence with a provenance record, in the manifest `pretraining_overlap` fields.
   Resolvable from: evidence file
   Next action: Supply overlap evidence from the checkpoint training record or a documented cohort check. Without it, this gate stays UNKNOWN and blocks PASS.
-  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has.
+  Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record pretraining overlap status with evidence files inside the evidence base and matching digests, or do not present the result as clean unseen cohort generalisation.
 
 After supplying evidence, re-run inspect or preflight and check the new report. Supplying a value you cannot source does not resolve UNKNOWN honestly.

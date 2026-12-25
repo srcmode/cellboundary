@@ -30,6 +30,8 @@ the repository, an issue, or a chat.
    replacing the current CI file. Add both workflow files to the
    `MANIFEST.in` workflow include line. Confirm the first matrix
    run is green before claiming CI coverage on any Python or OS.
+   Only then restore the Python 3.11 and 3.13 classifiers in
+   `pyproject.toml`, which today name only the CI-proven 3.12.
 2. Create a PyPI account if needed and enable two-factor
    authentication.
 3. Check that the project name `cellboundary` is available on PyPI.
@@ -64,7 +66,9 @@ is safe: nothing is uploaded.
 2. Bump the version in all three places, which must agree:
    `pyproject.toml` (`project.version`),
    `src/cellboundary/__init__.py` (`__version__`), and
-   `CITATION.cff` (`version`, plus `date-released`).
+   `CITATION.cff` (`version`, and add `date-released` only when
+   the release actually exists. It is absent today because no
+   release has been cut).
    `tests/test_release_readiness.py` fails if they drift.
 3. Move the `Unreleased` entries in `CHANGELOG.md` under a new
    heading with the version and date, and update the compare
@@ -87,17 +91,19 @@ is safe: nothing is uploaded.
    ```
 
    The wheel holds the `cellboundary` package, including the
-   `kit` and `tutorial` commands and the packaged schemas, so the
-   first run needs no checkout. The sdist
+   `kit` and `tutorial` commands and the packaged schemas. It
+   does not hold the docs, sample report or audit page, so do
+   not describe a wheel install as carrying the guided first
+   run. The sdist
    also holds README, licence, citation, changelog,
    requirements files, installation and release docs, schemas,
    samples and tests. Experiments, results and raw data stay out
    (`MANIFEST.in` prunes them). Install the wheel into a fresh
    virtual environment and run `cellboundary --help`,
-   `cellboundary kit --out-dir first-run-out`,
+   `cellboundary kit --out-dir mechanics-out`,
    `cellboundary tutorial --out-dir tutorial-out` and
    `cellboundary schemas` from outside the checkout, with no
-   `scripts/` directory available. The kit must end 18/18.
+   `scripts/` directory available. The kit is a synthetic mechanics check and must end 18/18. It is not the first run.
 6. Commit the version bump, tag it `vX.Y.Z` exactly matching the
    package version, and push the tag. `publish.yml` verifies the tag against `pyproject.toml`
    and fails on mismatch. Do not tag a PyPI release before the owner setup above is done.
@@ -107,7 +113,7 @@ is safe: nothing is uploaded.
    reviewers are configured.
 8. After publication, verify from a clean environment:
    `pip install cellboundary`, `cellboundary --version`,
-   `cellboundary kit --out-dir first-run-out` and
+   `cellboundary kit --out-dir mechanics-out` and
    `cellboundary tutorial --out-dir tutorial-out`, from outside
    any checkout. Only then update the README and installation
    docs, which today say there is no PyPI package yet. Record

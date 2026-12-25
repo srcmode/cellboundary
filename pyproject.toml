@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Metadata only preflight checks before reusing biological AI artifacts on a new cohort"
 keywords = ["single-cell", "foundation-models", "data-leakage", "reproducibility", "validation"]
 readme = "README.md"
+authors = [{name = "srcmode"}]
 license = "MIT"
 requires-python = ">=3.11"
 # Core Transfer Preflight and the cellboundary CLI use only the standard
@@ -17,11 +18,13 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
-    "Operating System :: OS Independent",
+    # Only Python 3.12 on Ubuntu is proven by active CI today.
+    # The 3.11 and 3.13 and macOS classifiers return only after
+    # the owner activates the prepared matrix workflow and a run
+    # passes. requires-python below is a compatibility floor, not
+    # a CI claim.
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
 ]
 
 [project.urls]
