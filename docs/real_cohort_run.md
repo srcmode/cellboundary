@@ -24,7 +24,12 @@ are keyed tokens. Pseudonymization is not anonymization.
 
 ## Commands
 
+Download the exact file used here, then check it against the
+SHA-256 above before running anything.
+
 ```bash
+curl -L -o pbmc3k.h5ad https://raw.githubusercontent.com/chanzuckerberg/cellxgene/main/example-dataset/pbmc3k.h5ad
+sha256sum pbmc3k.h5ad
 pip install ".[h5ad]"
 cellboundary inspect pbmc3k.h5ad --checkpoint scgpt-blood \
   --redacted --out-dir inspect-out
@@ -46,6 +51,12 @@ Overall FAIL, exit code 10 from inspect, preflight and explain.
 Zero gates passed. One gate failed. Twelve gates were UNKNOWN.
 Evidence integrity was VERIFIED by independent recomputation, and
 verify-report exited 0. Checkpoint compatibility stayed UNKNOWN.
+
+The report and the explain output open with an immediate
+decision section. It states the blocked reason, the three things
+to do next, and that the remaining UNKNOWN gates are provenance
+gaps that block PASS without changing the immediate decision.
+The full evidence work queue follows below it.
 
 The failing gate was truncation. 240 of 2638 cells record more
 detected genes than the 1199 gene token limit in the scGPT blood

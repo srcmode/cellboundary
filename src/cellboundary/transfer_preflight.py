@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from .checkpoint_verification import verify_checkpoint_compatibility
-from .remediation import render_remediation
+from .remediation import render_immediate_decision, render_remediation
 from .evidence_integrity import (
     assess_evidence,
     provenance_missing_fields,
@@ -2085,6 +2085,8 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     lines = [
         "# CellBoundary Transfer Preflight report",
         "",
+        render_immediate_decision(report, "markdown").rstrip(),
+        "",
         "## Executive summary",
         "",
         f"Operation {report['operation']}. Overall disposition {report['overall_disposition']}.",
@@ -2178,7 +2180,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         for warning in quality["warnings"]:
             lines.append(f"- Warning {_markdown_text(warning)}")
     if unknown:
-        lines.extend(["", render_remediation(report, "markdown").rstrip(), ""])
+        lines.extend(["", render_remediation(report, "markdown", include_immediate=False).rstrip(), ""])
     lines.extend([
         "", "## Confounders and limitations", "",
         "- Recorded compatibility is not proof of biological validity.",

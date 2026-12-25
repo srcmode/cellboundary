@@ -385,19 +385,188 @@ def remediation_items(report: Mapping[str, Any]) -> list[dict[str, Any]]:
     return items
 
 
+
+# Order for the three actions a first user should take first.
+# Checkpoint vocabulary and input scale come before completeness
+# fields because they can change the decision, not just the record.
+PRIORITY_ORDER = (
+    "gene_vocabulary", "input_scale", "checkpoint",
+    "donor_leakage", "pretraining_overlap", "label_compatibility",
+    "cell_identity", "batch_confounders", "artifact_compatibility",
+    "label_rejection", "stability", "manifest_completeness",
+    "truncation",
+)
+
+# What to do about a failed gate, in plain words. Template text
+# only, so nothing recorded in a report is echoed back here.
+FAIL_ACTIONS = {
+    "manifest_completeness": "Correct the manifest record where it contradicts itself, then re-run.",
+    "cell_identity": "Align the cell identifiers between the artifacts, or stop comparing them row by row.",
+    "gene_vocabulary": "Use a checkpoint whose vocabulary covers this cohort, or restrict conclusions to the covered genes.",
+    "input_scale": "Rebuild the cohort input on the documented scale the artifact expects, then re-run.",
+    "checkpoint": "Use the checkpoint the record names, or correct the record from checkpoint evidence.",
+    "truncation": "Reduce or separately process cells above the token limit, or use a validated longer context route.",
+    "label_compatibility": "Fix the label mapping from source definitions, or stop comparing labels across the two sides.",
+    "label_rejection": "Add a recorded rejection route for unlisted labels, or restrict the cohort to supported labels.",
+    "donor_leakage": "Rebuild the partitions so no donor sits on both sides, then re-run.",
+    "pretraining_overlap": "Treat results as contaminated by pretraining overlap, or use a cohort with recorded separation.",
+    "batch_confounders": "Rebuild the comparison so batch does not line up with the groups, or restrict conclusions.",
+    "stability": "Stabilise the saved artifact and record replicate evidence before approving reuse.",
+    "artifact_compatibility": "Use an artifact kind that supports the named operation, or name the operation it does support.",
+}
+
+
+def _truncation_reason(gate):
+    """Blocked reason from numeric truncation details only."""
+    details = gate.get("details")
+    if not isinstance(details, Mapping):
+        return None
+    for side in ("candidate", "reference"):
+        part = details.get(side)
+        if not isinstance(part, Mapping):
+            continue
+        values = [part.get(key) for key in
+                  ("truncated_cells", "total_cells", "sequence_limit")]
+        if all(isinstance(v, int) and not isinstance(v, bool)
+               for v in values) and values[0] > 0:
+            return (f"{values[0]} of {values[1]} cells exceed the "
+                    f"checkpoint token limit of {values[2]} detected "
+                    "genes.")
+    return None
+
+
+def immediate_decision(report):
+    """The decision a first user needs in thirty seconds.
+
+    Blocked reason first, then at most three next actions, then
+    what the remaining UNKNOWN gates mean. Gate names and numeric
+    truncation counts only. Findings, details text and evidence
+    references are never echoed, so a redacted report stays
+    redacted.
+    """
+    gates = report.get("gates")
+    if not isinstance(gates, list):
+        raise ValueError("report gates must be a list")
+    overall = str(report.get("overall_disposition", "UNKNOWN"))
+    failed = [g for g in gates if isinstance(g, Mapping)
+              and g.get("result") == "FAIL"]
+    items = remediation_items(report)
+    reasons = []
+    actions = []
+    for gate in failed:
+        name = str(gate.get("gate", ""))
+        reason = (_truncation_reason(gate) if name == "truncation"
+                  else None)
+        reasons.append(reason or
+                       f"Gate {name} failed on the recorded evidence.")
+        action = FAIL_ACTIONS.get(
+            name, "Resolve the recorded failure, then re-run.")
+        if name == "truncation":
+            limit = None
+            details = gate.get("details")
+            if isinstance(details, Mapping):
+                for side in ("candidate", "reference"):
+                    part = details.get(side)
+                    if isinstance(part, Mapping) and isinstance(
+                            part.get("sequence_limit"), int):
+                        limit = part["sequence_limit"]
+            if limit:
+                action = (f"Reduce or separately process cells above "
+                          f"{limit} detected genes, or use a "
+                          "validated longer context route.")
+        if action not in actions:
+            actions.append(action)
+    ranked = sorted(items, key=lambda item: (
+        PRIORITY_ORDER.index(item["gate"])
+        if item["gate"] in PRIORITY_ORDER else len(PRIORITY_ORDER),
+        item["gate"]))
+    for item in ranked:
+        if len(actions) >= 3:
+            break
+        if item["priority_action"] not in actions:
+            actions.append(item["priority_action"])
+    actions = actions[:3]
+    if failed:
+        status = "BLOCKED"
+        headline = "Do not claim checkpoint reuse until these are resolved."
+        remaining = (
+            f"The remaining {len(items)} UNKNOWN gates are "
+            "provenance gaps. They block PASS, but they do not "
+            "change the immediate blocked decision above."
+            if items else
+            "No UNKNOWN gates remain behind the failure above.")
+    elif items:
+        status = "NOT APPROVED"
+        headline = ("Proof is missing. UNKNOWN is not a soft pass, "
+                    "so reuse is not approved yet.")
+        remaining = (
+            f"{len(items)} UNKNOWN gates are provenance gaps. "
+            "They are the blocker. Supplying the named evidence "
+            "is what moves this decision.")
+    else:
+        status = "APPROVED FOR THE NAMED OPERATION"
+        headline = ("Every gate passed on the recorded evidence. "
+                    "This covers the named operation only, not "
+                    "biological or clinical truth.")
+        remaining = "No UNKNOWN gates remain."
+    return {
+        "status": status,
+        "overall_disposition": overall,
+        "blocked_reasons": reasons,
+        "headline": headline,
+        "next_actions": actions,
+        "unknown_gates": [item["gate"] for item in items],
+        "remaining_unknown": remaining,
+    }
+
+
+def render_immediate_decision(report, fmt="text"):
+    """Render the immediate decision section on its own."""
+    decision = immediate_decision(report)
+    markdown = fmt == "markdown"
+    lines = ["## Immediate decision" if markdown
+             else "Immediate decision", ""]
+    if decision["blocked_reasons"]:
+        for reason in decision["blocked_reasons"]:
+            lines.append(f"{decision['status']}: {reason}")
+    else:
+        lines.append(f"{decision['status']}. "
+                     f"{decision['headline']}")
+    lines.append("")
+    if decision["next_actions"]:
+        lines.append("Do these three things next:"
+                     if len(decision["next_actions"]) == 3
+                     else "Do this next:")
+        for number, action in enumerate(
+                decision["next_actions"], 1):
+            lines.append(f"{number}. {action}")
+        lines.append("")
+    if decision["blocked_reasons"]:
+        lines.append(decision["headline"])
+        lines.append("")
+    lines.append(decision["remaining_unknown"])
+    lines.append("")
+    return "\n".join(lines)
+
+
 def render_remediation(report: Mapping[str, Any],
-                       fmt: str = "text") -> str:
+                       fmt: str = "text",
+                       include_immediate: bool = True) -> str:
     """Render UNKNOWN remediation as text, markdown, or JSON."""
     overall = str(report.get("overall_disposition", "UNKNOWN"))
     items = remediation_items(report)
     if fmt == "json":
         return json.dumps({
             "overall_disposition": overall,
+            "immediate_decision": immediate_decision(report),
             "unknown_blocks_pass": True,
             "remediation": items,
         }, indent=2, sort_keys=True) + "\n"
     markdown = fmt == "markdown"
     lines: list[str] = []
+    if include_immediate:
+        lines.append(render_immediate_decision(report, fmt).rstrip())
+        lines.append("")
     title = "How to resolve UNKNOWN"
     lines.append(f"## {title}" if markdown else title)
     lines.append("")

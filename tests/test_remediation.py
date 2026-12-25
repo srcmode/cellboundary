@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from cellboundary.remediation import (  # noqa: E402
-    GATE_GUIDANCE, GATE_RISK, remediation_items, render_remediation)
+    GATE_GUIDANCE, GATE_RISK, immediate_decision,
+    remediation_items, render_immediate_decision,
+    render_remediation)
 from cellboundary.transfer_preflight import GATE_NAMES  # noqa: E402
 
 ENV = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
@@ -77,6 +79,59 @@ class RemediationTests(unittest.TestCase):
             gate["details"] = {"note": secret}
         for fmt in ("text", "markdown", "json"):
             self.assertNotIn(secret, render_remediation(report, fmt))
+
+    def test_immediate_decision_top_three_and_remaining(self):
+        report = sample_report()
+        decision = immediate_decision(report)
+        self.assertLessEqual(len(decision["next_actions"]), 3)
+        self.assertTrue(decision["next_actions"])
+        text = render_remediation(report)
+        self.assertTrue(text.startswith("Immediate decision"))
+        self.assertLess(text.index("Immediate decision"),
+                        text.index("How to resolve UNKNOWN"))
+        payload = json.loads(render_remediation(report, "json"))
+        self.assertEqual(payload["immediate_decision"], decision)
+        markdown = render_immediate_decision(report, "markdown")
+        self.assertTrue(markdown.startswith("## Immediate decision"))
+
+    def test_immediate_decision_real_truncation_shape(self):
+        report = sample_report()
+        for gate in report["gates"]:
+            gate["result"] = "UNKNOWN"
+            if gate["gate"] == "truncation":
+                gate["result"] = "FAIL"
+                gate["details"] = {"candidate": {
+                    "truncated_cells": 240, "total_cells": 2638,
+                    "sequence_limit": 1199}}
+        decision = immediate_decision(report)
+        self.assertEqual(decision["status"], "BLOCKED")
+        self.assertIn("240 of 2638", decision["blocked_reasons"][0])
+        self.assertIn("1199", decision["next_actions"][0])
+        self.assertIn("checkpoint vocabulary",
+                      decision["next_actions"][1])
+        self.assertIn("input scale", decision["next_actions"][2])
+        self.assertIn("provenance gaps",
+                      decision["remaining_unknown"])
+        self.assertIn("do not change the immediate blocked",
+                      decision["remaining_unknown"])
+
+    def test_report_markdown_opens_with_immediate_decision(self):
+        from cellboundary.transfer_preflight import render_markdown
+        markdown = render_markdown(sample_report())
+        self.assertLess(markdown.index("## Immediate decision"),
+                        markdown.index("## Executive summary"))
+        self.assertEqual(markdown.count("## Immediate decision"), 1)
+
+    def test_pbmc3k_download_command_documented(self):
+        doc = (ROOT / "docs" / "real_cohort_run.md").read_text()
+        self.assertIn(
+            "curl -L -o pbmc3k.h5ad https://raw.githubusercontent.com/"
+            "chanzuckerberg/cellxgene/main/example-dataset/"
+            "pbmc3k.h5ad", doc)
+        self.assertIn("sha256sum pbmc3k.h5ad", doc)
+        self.assertIn(
+            "0db367b991dd95809732b218539ede489bea99113807f62ebd7ccc"
+            "970025fe38", doc)
 
     def test_cli_explain_exit_codes(self):
         with tempfile.TemporaryDirectory() as tmp:

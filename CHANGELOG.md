@@ -9,6 +9,13 @@ issues and preregistrations, not here.
 
 ### Added
 
+- Immediate decision section at the top of the report markdown
+  and the `explain` output. Blocked reason first, at most three
+  next actions, then what the remaining UNKNOWN gates mean.
+  The full evidence work queue follows below it.
+- Copy paste download command and checksum check for the public
+  PBMC3k cohort in `docs/real_cohort_run.md`.
+
 - Commercial positioning in the README and synthetic use case
   examples at `docs/use_cases.md` for CRO, biotech platform and
   biobank or atlas workflows. Examples are labelled synthetic. No
