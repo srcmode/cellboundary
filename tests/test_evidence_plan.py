@@ -50,3 +50,36 @@ class EvidencePlanTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LegacyCategoryTests(unittest.TestCase):
+    def test_legacy_uns_categories_decode_integer_codes(self):
+        import tempfile
+        from pathlib import Path
+        try:
+            import h5py
+            import numpy as np
+        except ImportError:
+            self.skipTest("h5py not installed")
+        from cellboundary.manifest_builder import BuilderOptions, build_manifest
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "legacy.h5ad"
+            with h5py.File(path, "w") as root:
+                obs_dtype = np.dtype([("index", "S4"), ("louvain", "i1")])
+                obs = np.array([(b"c1", 0), (b"c2", 1), (b"c3", 0)],
+                               dtype=obs_dtype)
+                root.create_dataset("obs", data=obs)
+                var_dtype = np.dtype([("index", "S4")])
+                root.create_dataset(
+                    "var", data=np.array([(b"G1",), (b"G2",)], dtype=var_dtype))
+                root.create_dataset("X", data=np.zeros((3, 2), dtype="f4"))
+                uns = root.create_group("uns")
+                uns.create_dataset(
+                    "louvain_categories",
+                    data=np.array([b"B cells", b"T cells"]))
+            manifest, _record = build_manifest(
+                path, BuilderOptions(label_column="louvain"))
+            self.assertEqual(manifest["labels"]["vocabulary"],
+                             ["B cells", "T cells"])
+            self.assertEqual(manifest["labels"]["counts"],
+                             {"B cells": 2, "T cells": 1})

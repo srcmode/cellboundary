@@ -4145,7 +4145,13 @@ def _artifact_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], operation: s
     elif kind == "cohort_to_cohort":
         if ref_kind and cand_kind and ref_kind != cand_kind:
             findings.append("Artifact kinds differ across cohorts for the named operation.")
-        if (isinstance(ref_shape, list) and isinstance(cand_shape, list)
+        # Expression width is each cohort's own gene panel, checked
+        # against that panel above. Different panels are a gene
+        # vocabulary question, not an artifact defect. Fixed width
+        # representations must match to be comparable.
+        if (ref_kind in ("embedding", "probabilities")
+                and isinstance(ref_shape, list)
+                and isinstance(cand_shape, list)
                 and len(ref_shape) == 2 and len(cand_shape) == 2
                 and ref_shape[1] != cand_shape[1]):
             findings.append("Artifact widths differ across cohorts, so the recorded representation is not comparable.")

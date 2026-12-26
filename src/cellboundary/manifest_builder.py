@@ -865,7 +865,8 @@ class _H5Metadata:
                 raise ManifestBuildError(f"{name} column not found")
             self._check_size(obj)
             self.read_paths.append(f"{name}/{column}")
-            return self._read_values(obj.fields(column))
+            values = self._read_values(obj.fields(column))
+            return self._legacy_categories(name, column, values)
         path = f"{name}/{column}"
         obj = self._object(path, self._VALUE_ROOTS)
         if obj is None:
@@ -881,6 +882,9 @@ class _H5Metadata:
                 return [categories[int(code)] if int(code) >= 0 else "" for code in codes]
             raise ManifestBuildError("unsupported categorical metadata")
         values = self.values(path)
+        legacy = self._legacy_categories(name, column, values)
+        if legacy is not values:
+            return legacy
         categories_path = f"{name}/__categories/{column}"
         if (
             self._object(categories_path, self._VALUE_ROOTS) is not None
@@ -890,6 +894,31 @@ class _H5Metadata:
             categories = self.values(categories_path)
             return [categories[int(value)] if int(value) >= 0 else "" for value in values]
         return values
+
+    def _legacy_categories(self, name, column, values):
+        """Decode legacy AnnData categorical codes.
+
+        Old writers stored integer codes in obs and the labels in
+        uns/<column>_categories. Exporting the codes would silently
+        rename cell types to numbers, so decode when the stored
+        categories cover every code. Out of range codes stay as
+        recorded rather than guessing.
+        """
+        if name != "obs" or not values:
+            return values
+        if not all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                   for v in values):
+            return values
+        path = f"uns/{column}_categories"
+        if self._object(path, self._VALUE_ROOTS) is None:
+            return values
+        categories = self.values(path)
+        if not categories or not all(
+                isinstance(c, str) for c in categories):
+            return values
+        if any(int(v) < -1 or int(v) >= len(categories) for v in values):
+            return values
+        return [categories[int(v)] if int(v) >= 0 else "" for v in values]
 
 
 def _extract_h5ad(path: Path, options: BuilderOptions) -> Extracted:
