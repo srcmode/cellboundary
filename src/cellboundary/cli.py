@@ -146,6 +146,17 @@ def _discover_local_evidence_records(
         path = path if path.is_absolute() else evidence_base / path
         if not path.is_file():
             continue
+        dataset_id = None
+        checkpoint_id = None
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            payload = None
+        if isinstance(payload, dict) and isinstance(
+                payload.get("provenance"), dict):
+            provenance = payload["provenance"]
+            dataset_id = provenance.get("dataset_id")
+            checkpoint_id = provenance.get("checkpoint_id")
         records.append(make_provenance_record(
             ref,
             path=path,
@@ -153,6 +164,8 @@ def _discover_local_evidence_records(
             source_identity="local evidence file supplied to cellboundary preflight",
             software_name="cellboundary.cli",
             software_version=__version__,
+            dataset_id=dataset_id,
+            checkpoint_id=checkpoint_id,
             evidence_id=ref,
             kind="evidence_record",
         ))

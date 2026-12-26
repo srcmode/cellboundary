@@ -12,6 +12,7 @@ from cellboundary.evidence_integrity import (
     validate_provenance_record,
     verify_report_evidence,
 )
+from cellboundary.cli import _discover_local_evidence_records
 
 
 def complete_record(path, ref="evidence.txt", **overrides):
@@ -29,6 +30,24 @@ def complete_record(path, ref="evidence.txt", **overrides):
 
 
 class EvidenceIntegrityTests(unittest.TestCase):
+    def test_discovered_build_record_preserves_nested_provenance_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "build-record.json").write_text(json.dumps({
+                "provenance": {
+                    "dataset_id": "dataset-from-record",
+                    "checkpoint_id": "checkpoint-from-record",
+                },
+            }) + "\n")
+            records = _discover_local_evidence_records(
+                ({"evidence_refs": ["build-record.json"],
+                  "evidence_provenance": []}, {}), base)
+            self.assertEqual(len(records), 1)
+            self.assertEqual(records[0]["dataset_id"],
+                             "dataset-from-record")
+            self.assertEqual(records[0]["checkpoint_id"],
+                             "checkpoint-from-record")
+
     def test_verified_requires_independent_recomputation(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "evidence.json"
