@@ -454,6 +454,22 @@ class InspectAcceptanceTests(unittest.TestCase):
                        GENE_SECRET, "999999"):
             self.assertNotIn(secret, combined)
 
+    def test_auto_accepts_per_side_column_options(self):
+        # Two cohorts from different studies rarely share metadata
+        # schemas. A stranger's first guess, per side columns,
+        # must parse instead of erroring.
+        result = run(
+            [sys.executable, "-m", "cellboundary", "auto",
+             "--reference", str(self.cohort),
+             "--candidate", str(self.cohort),
+             "--reference-label-column", "cell_type",
+             "--candidate-donor-column", "donor_id",
+             "--candidate-label-column", "cell_type",
+             "--out-dir", str(self.dir / "auto-sides")],
+            cwd=self.dir)
+        self.assertIn(result.returncode, (0, 10, 11), result.stderr)
+        self.assertNotIn("unrecognized arguments", result.stderr)
+
     def test_auto_pair_missing_artifact_no_report(self):
         out = self.dir / "auto-out"
         result = run(

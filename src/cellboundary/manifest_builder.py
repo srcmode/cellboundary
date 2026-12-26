@@ -132,6 +132,11 @@ class BuilderOptions:
     gene_id_column: str | None = None
     genes_per_cell_column: str | None = None
     sequence_limit: int | None = None
+    # Checkpoint vocabulary genes, when supplied, let the builder
+    # derive a lower bound on truncated cells: detected genes minus
+    # every unmatched panel gene still above the limit must enter
+    # the sequence and be cut.
+    checkpoint_vocabulary_genes: tuple[str, ...] | None = None
     embedding_key: str | None = None
     identity_mode: str = "hashed"
     redact_genes_and_labels: bool = False
@@ -359,9 +364,13 @@ def detect_gene_namespace(gene_ids: Sequence[str]) -> tuple[str, dict[str, int]]
         else:
             counts["other"] += 1
     total = len(gene_ids)
-    if total and counts["ensembl"] == total:
+    # A handful of atypical identifiers, such as 7SK.2 in a symbol
+    # panel, does not change the namespace of the panel. One
+    # namespace at 99 percent or more with none of the other is
+    # that namespace; the counts stay recorded beside it.
+    if total and not counts["symbol_like"] and counts["ensembl"] / total >= 0.99:
         namespace = "ensembl"
-    elif total and counts["symbol_like"] == total:
+    elif total and not counts["ensembl"] and counts["symbol_like"] / total >= 0.99:
         namespace = "symbol"
     elif total and counts["ensembl"] and counts["symbol_like"]:
         namespace = "mixed_ensembl_and_symbol"
@@ -1924,6 +1933,13 @@ def build_manifest(path: str | Path, options: BuilderOptions | None = None) -> t
             # truncation gate caps it at UNKNOWN, never FAIL.
             "measurement_basis": "upper_bound_pre_vocabulary",
         }
+        if options.checkpoint_vocabulary_genes is not None and data.gene_ids:
+            unmatched = len(set(data.gene_ids)
+                            - set(options.checkpoint_vocabulary_genes))
+            manifest["truncation"]["unmatched_panel_genes"] = unmatched
+            manifest["truncation"]["truncated_cells_lower_bound"] = sum(
+                value - unmatched > options.sequence_limit
+                for value in data.genes_per_cell)
     if data.batch_values is not None and data.group_values is not None:
         def _batch_table(values, domain, redact_values):
             table: dict[str, Counter[str]] = defaultdict(Counter)
@@ -3300,6 +3316,65 @@ def add_builder_arguments(parser: Any) -> None:
                         help="Local JSON object with BuilderOptions field names for gate evidence that cannot be derived from the artifact, such as fit_scope, ontology_ids, rejection, truncation_record, pretraining_record and stability_record.")
 
 
+def load_evidence_sidecar(sidecar_path: Any) -> dict[str, Any]:
+    # Same discipline as every other JSON input. Capped,
+    # regular file only so a FIFO cannot hang the build,
+    # duplicate keys and non standard constants refused.
+    import os as _os
+    import stat as _stat
+
+    max_sidecar_bytes = 10 * 1024 * 1024
+    try:
+        fd = _os.open(
+            Path(sidecar_path),
+            _os.O_RDONLY | getattr(_os, "O_NONBLOCK", 0))
+    except OSError as error:
+        raise ManifestBuildError(
+            "evidence sidecar could not be read as JSON") from error
+    try:
+        with _os.fdopen(fd, "rb") as handle:
+            if not _stat.S_ISREG(_os.fstat(handle.fileno()).st_mode):
+                raise ManifestBuildError(
+                    "evidence sidecar is not a regular file")
+            raw_sidecar = handle.read(max_sidecar_bytes + 1)
+    except ManifestBuildError:
+        raise
+    except OSError as error:
+        raise ManifestBuildError(
+            "evidence sidecar is not a regular file") from error
+    if len(raw_sidecar) > max_sidecar_bytes:
+        raise ManifestBuildError(
+            "evidence sidecar exceeds the size cap")
+    if json_element_cap_exceeded(raw_sidecar):
+        raise ManifestBuildError(
+            "evidence sidecar exceeds the element cap")
+
+    def _reject_sidecar_duplicates(pairs):
+        data = {}
+        for name, value in pairs:
+            if name in data:
+                raise ValueError("duplicate evidence sidecar key")
+            data[name] = value
+        return data
+
+    def _reject_sidecar_constant(value):
+        raise ValueError("non standard JSON constant in evidence sidecar")
+
+    try:
+        sidecar = json.loads(
+            raw_sidecar.decode("utf-8"),
+            object_pairs_hook=_reject_sidecar_duplicates,
+            parse_constant=_reject_sidecar_constant)
+    except RecursionError as error:
+        raise ManifestBuildError(
+            "evidence sidecar JSON is nested too deeply") from error
+    except (ValueError, UnicodeDecodeError) as error:
+        raise ManifestBuildError("evidence sidecar could not be read as JSON") from error
+    if not isinstance(sidecar, dict):
+        raise ManifestBuildError("evidence sidecar must be a JSON object")
+    return sidecar
+
+
 def options_from_args(args: Any, **overrides: Any) -> BuilderOptions:
     values = dict(
         donor_column=args.donor_column, label_column=args.label_column,
@@ -3349,61 +3424,6 @@ def options_from_args(args: Any, **overrides: Any) -> BuilderOptions:
     )
     sidecar_path = getattr(args, "evidence_sidecar", None)
     if sidecar_path is not None:
-        # Same discipline as every other JSON input. Capped,
-        # regular file only so a FIFO cannot hang the build,
-        # duplicate keys and non standard constants refused.
-        import os as _os
-        import stat as _stat
-
-        max_sidecar_bytes = 10 * 1024 * 1024
-        try:
-            fd = _os.open(
-                Path(sidecar_path),
-                _os.O_RDONLY | getattr(_os, "O_NONBLOCK", 0))
-        except OSError as error:
-            raise ManifestBuildError(
-                "evidence sidecar could not be read as JSON") from error
-        try:
-            with _os.fdopen(fd, "rb") as handle:
-                if not _stat.S_ISREG(_os.fstat(handle.fileno()).st_mode):
-                    raise ManifestBuildError(
-                        "evidence sidecar is not a regular file")
-                raw_sidecar = handle.read(max_sidecar_bytes + 1)
-        except ManifestBuildError:
-            raise
-        except OSError as error:
-            raise ManifestBuildError(
-                "evidence sidecar is not a regular file") from error
-        if len(raw_sidecar) > max_sidecar_bytes:
-            raise ManifestBuildError(
-                "evidence sidecar exceeds the size cap")
-        if json_element_cap_exceeded(raw_sidecar):
-            raise ManifestBuildError(
-                "evidence sidecar exceeds the element cap")
-
-        def _reject_sidecar_duplicates(pairs):
-            data = {}
-            for name, value in pairs:
-                if name in data:
-                    raise ValueError("duplicate evidence sidecar key")
-                data[name] = value
-            return data
-
-        def _reject_sidecar_constant(value):
-            raise ValueError("non standard JSON constant in evidence sidecar")
-
-        try:
-            sidecar = json.loads(
-                raw_sidecar.decode("utf-8"),
-                object_pairs_hook=_reject_sidecar_duplicates,
-                parse_constant=_reject_sidecar_constant)
-        except RecursionError as error:
-            raise ManifestBuildError(
-                "evidence sidecar JSON is nested too deeply") from error
-        except (ValueError, UnicodeDecodeError) as error:
-            raise ManifestBuildError("evidence sidecar could not be read as JSON") from error
-        if not isinstance(sidecar, dict):
-            raise ManifestBuildError("evidence sidecar must be a JSON object")
-        values["evidence_sidecar"] = sidecar
+        values["evidence_sidecar"] = load_evidence_sidecar(sidecar_path)
     values.update(overrides)
     return BuilderOptions(**values)
