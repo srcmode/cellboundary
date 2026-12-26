@@ -145,6 +145,16 @@ class EvidenceContentTests(unittest.TestCase):
         result = assess_evidence([record], evidence_base=self.base)
         self.assertEqual(result["status"], "VERIFIED")
 
+    def test_pickle_container_checkpoint_is_verified_without_loading(self):
+        path = self.write("checkpoint.joblib",
+                          b"\x80\x04\x95\x03\x00\x00\x00\x00\x00\x00\x00.")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        record = record_for(path, ref="checkpoint.joblib",
+                            kind="checkpoint_file",
+                            claims={"checkpoint_sha256": digest})
+        result = assess_evidence([record], evidence_base=self.base)
+        self.assertEqual(result["status"], "VERIFIED")
+
     def test_absent_evidence_stays_missing(self):
         record = record_for(self.write("evidence.json", structured()))
         (self.base / "evidence.json").unlink()

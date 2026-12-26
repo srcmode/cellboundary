@@ -728,12 +728,16 @@ def _checkpoint_signature(head: bytes, size: int | None) -> bool:
     """Recognised checkpoint container signatures only.
 
     Arbitrary bytes containing a NUL are not a checkpoint. Zip
-    based torch checkpoints, HDF5, GGUF and safetensors carry a
-    recognisable head. A raw weights file with no signature can
-    still be hashed for identity, but it cannot verify as a
-    checkpoint file on content grounds.
+    based torch checkpoints, HDF5, GGUF, safetensors and pickle
+    protocol containers carry a recognisable head. A raw weights
+    file with no signature can still be hashed for identity, but it
+    cannot verify as a checkpoint file on content grounds. Pickle
+    headers are checked only as a container signature; the payload
+    is never deserialized here.
     """
     if head.startswith((b"PK\x03\x04", b"\x89HDF\r\n\x1a\n", b"GGUF")):
+        return True
+    if len(head) >= 2 and head[0] == 0x80 and 2 <= head[1] <= 5:
         return True
     if len(head) >= 9:
         header_len = int.from_bytes(head[:8], "little")
