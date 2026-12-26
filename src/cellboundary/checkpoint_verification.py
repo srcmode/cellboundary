@@ -59,6 +59,15 @@ _CONFIG_SCALAR_FIELDS = (
     "n_layer",
     "num_attention_heads",
     "n_head",
+    # scGPT args.json names. The real blood checkpoint config uses
+    # these, so a supplied config must not read as no config.
+    "embsize",
+    "ntoken",
+    "max_seq_len",
+    "nlayers",
+    "nheads",
+    "d_hid",
+    "n_bins",
 )
 _MAX_METADATA_BYTES = 10 * 1024 * 1024
 _MAX_VOCABULARY_ENTRIES = 1_000_000
@@ -748,13 +757,14 @@ def verify_checkpoint_compatibility(
         "hidden_size": _positive_int(contract.get("embedding_dimension")),
     }
     config_observed = {
-        "vocab_size": _positive_int(config_fields.get("vocab_size") or config_fields.get("vocabulary_size")),
+        "vocab_size": _positive_int(config_fields.get("vocab_size") or config_fields.get("vocabulary_size") or config_fields.get("ntoken")),
         "max_sequence_length": _positive_int(
-            config_fields.get("max_position_embeddings") or config_fields.get("max_sequence_length") or config_fields.get("max_len")
+            config_fields.get("max_position_embeddings") or config_fields.get("max_sequence_length") or config_fields.get("max_len") or config_fields.get("max_seq_len")
         ),
         "hidden_size": _positive_int(
             config_fields.get("hidden_size") or config_fields.get("hidden_dim")
             or config_fields.get("embedding_dimension") or config_fields.get("d_model")
+            or config_fields.get("embsize")
         ),
     }
     config_mismatches = {
@@ -790,7 +800,11 @@ def verify_checkpoint_compatibility(
     checks.append(_check(
         "architecture_config", architecture_outcome, architecture_codes, architecture_findings,
         missing=architecture_missing,
-        actions=["Supply local checkpoint config JSON metadata. Weights and code are not loaded."] if architecture_outcome != "COMPATIBLE" else [],
+        actions=(
+            ["Supply local checkpoint config JSON metadata. Weights and code are not loaded."]
+            if not config_fields else
+            ["Record the checkpoint architecture description and any config fields named as missing, from your own copy of the model."]
+        ) if architecture_outcome != "COMPATIBLE" else [],
         details={
             "architecture_basis": architecture_basis,
             "contract_architecture": contract_architecture,
@@ -835,7 +849,11 @@ def verify_checkpoint_compatibility(
             ["EMBEDDING_DIMENSION_UNESTABLISHED"],
             ["Dimensionality compatibility cannot be established from contract metadata alone."],
             missing=missing,
-            actions=["Supply checkpoint config metadata or the declared embedding dimension from source evidence."],
+            actions=[
+                "Supply checkpoint config metadata or the declared embedding dimension from source evidence."
+                if not config_fields else
+                "Record the embedding dimension from your own copy of the model, the supplied config does not state it in a comparable field."
+            ],
             details={"contract_dimension": contract_dimension, "observed_dimension": observed_dimension},
         ))
 

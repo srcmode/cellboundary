@@ -240,6 +240,50 @@ class RemediationTests(unittest.TestCase):
             self.assertGreaterEqual(entry["field_mentions"],
                                     entry["missing_fields"])
 
+    def test_supplied_checkpoint_evidence_actions_are_not_stale(self):
+        # Real run shape. Vocabulary and config were supplied and
+        # exact overlap was measured, so explain must not tell
+        # the user to supply them again.
+        report = sample_report()
+        supplied = {
+            "gene_vocabulary": [
+                "candidate.genes.expressed_coverage_fraction",
+                "candidate.genes.marker_coverage_fraction",
+                "candidate.genes.panel_provenance",
+                "candidate.genes.panel_selection_scope",
+                "candidate.genes.unmatched_policy",
+                "candidate.genes.unresolved_mappings",
+                "candidate.genes.vocabulary_version"],
+            "checkpoint": [
+                "candidate.preprocessing.parameters",
+                "candidate.preprocessing.steps",
+                "reference.model.label_vocabulary",
+                "reference.preprocessing.parameters"],
+            "cell_identity": ["candidate.cells.donor_ids"],
+        }
+        for gate in report["gates"]:
+            if gate["gate"] in supplied:
+                gate["missing_information"] = supplied[gate["gate"]]
+        for check in report["checkpoint_compatibility"]["checks"]:
+            if check["check"] == "vocabulary_availability":
+                check["outcome"] = "COMPATIBLE"
+        decision = immediate_decision(report)
+        joined = " ".join(decision["next_actions"])
+        self.assertNotIn("Supply the checkpoint vocabulary", joined)
+        self.assertNotIn("Add checkpoint identity evidence", joined)
+        self.assertIn("candidate gene vocabulary fields",
+                      decision["next_actions"][0])
+        items = {item["gate"]: item
+                 for item in remediation_items(report)}
+        self.assertIn("already recorded",
+                      items["gene_vocabulary"]["evidence_input"])
+        self.assertIn("donor identifiers",
+                      items["cell_identity"]["priority_action"])
+        text = render_remediation(report, verbose=True)
+        self.assertNotIn(
+            "Supply the checkpoint vocabulary file", text)
+
+
     def test_waiver_owner_cannot_approve_own_gap(self):
         from cellboundary.remediation import unknown_disposition
         record = {
