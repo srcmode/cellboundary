@@ -77,7 +77,7 @@ them and a matrix run is green.
   line, and malformed evidence references and deeply nested
   inputs fail closed with a plain message instead of a crash.
 - A real evidence check on PBMC3k against scGPT blood is recorded
-  in docs/real_evidence_pbmc3k_scgpt.md. Exact vocabulary overlap
+  in docs/pbmc3k_scgpt.md. Exact vocabulary overlap
   is 1,686 of 1,838 candidate genes. Donor, partition, label
   provenance, input scale, pretraining overlap and stability
   evidence were not found and stay UNKNOWN. Two semantic defects

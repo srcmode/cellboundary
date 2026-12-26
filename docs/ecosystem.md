@@ -1,4 +1,4 @@
-# Ecosystem readiness drafts
+# Ecosystem drafts
 
 Status on 2026-12-25. Nothing on this page has been submitted.
 There is no PyPI package yet, no Bioconda recipe has been opened

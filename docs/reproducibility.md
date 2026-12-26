@@ -243,7 +243,7 @@ parity on 32 cells is supported. Official preprocessing equivalence
 is UNVERIFIED. Pretraining overlap is probable for Wilk and probable
 exclusion for Kang. Neither is confirmed. The Wilk scGPT gain must
 not be called clean unseen cohort generalisation. See
-`docs/provenance_reconciliation.md` for hashes.
+`docs/provenance_notes.md` for hashes.
 
 ### 10. Empty, bytecode only and schema limited artifacts
 

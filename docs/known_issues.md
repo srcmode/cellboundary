@@ -1,6 +1,6 @@
-# Defect register. Privacy and acceptance testing
+# Known issues. Privacy and external use
 
-## Fix run status
+## Status
 
 The repository owner approved hardening this repository. The
 implementation fixes below were applied without weakening the
@@ -47,7 +47,7 @@ D15 because pyarrow is not installed.
 
 Neighbouring suites ran 86 tests with all 86 passing and none
 failing. Exact commands and results are in
-docs/acceptance_test_report.md.
+docs/test_report.md.
 
 Installed wheel verification was run outside the test suite. A wheel
 built offline was installed into a fresh virtual environment with no
@@ -71,7 +71,7 @@ Baseline was commit c1da0c7 with 416 tests passing in the project
 virtual environment. Testing ran against the working tree while the
 evidence integrity, checkpoint verification, report schema 1.3 and
 packaging changes were landing. Results below are from the final
-targeted run recorded in docs/acceptance_test_report.md.
+targeted run recorded in docs/test_report.md.
 
 A failing test in this register is deliberate. It encodes the contract
 an external user relies on. Do not weaken the assertion to make the
@@ -315,7 +315,7 @@ logs.
 
 Actual. Exit 2 with a usage error saying a command is required.
 
-Test. tests/test_acceptance_external.py
+Test. tests/test_external_use.py
 test_help_exit_0_and_version_available.
 
 ## D14. Manifest pair script uses exit 1 for invalid input
@@ -331,7 +331,7 @@ CI needs one invalid input code apart from FAIL 10 and UNKNOWN 11.
 
 Actual. Exit 1 with an invalid input message and no traceback.
 
-Test. tests/test_acceptance_external.py
+Test. tests/test_external_use.py
 test_invalid_and_missing_inputs_exit_2_without_traceback.
 
 ## D15. Parquet export privacy
@@ -378,7 +378,7 @@ migrate-report. Manifest pair preflight and automatic pair building
 exist only as scripts in a checkout. A valid PASS pair flow therefore
 cannot be reproduced from the installed artifact alone.
 
-Evidence. tests/test_acceptance_external.py
+Evidence. tests/test_external_use.py
 test_wheel_installs_and_console_command_runs_elsewhere checks wheel
 contents and the installed command from another directory. The pair
 flow is tested through the installed preflight subcommand in

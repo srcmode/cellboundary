@@ -74,7 +74,7 @@ jobs:
           tests.test_packaging tests.test_remediation
           tests.test_external_validation_kit
           tests.test_tutorial_anndata tests.test_onboarding_docs
-          tests.test_release_readiness
+          tests.test_release
   science:
     # Pinned science stack plus the package installed from this
     # checkout. The test suite runs against the installed package

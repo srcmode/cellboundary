@@ -1,4 +1,4 @@
-"""Security hardening tests.
+"""Security tests.
 
 Software fixtures only. These are not biological evidence.
 """

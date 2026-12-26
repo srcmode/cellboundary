@@ -12,7 +12,7 @@ body:
         pseudonymizes identity strings with keyed tokens. That is
         pseudonymization, not anonymization. Protocol and predeclared
         success criteria: docs/external_validation.md. The same fields
-        as a copyable template: docs/external_evaluator_feedback.md
+        as a copyable template: docs/evaluator_feedback.md
   - type: textarea
     id: setup
     attributes:

@@ -98,7 +98,7 @@ is safe. Nothing is uploaded.
    `CITATION.cff` (`version`, and add `date-released` only when
    the release actually exists. It is absent today because no
    release has been cut).
-   `tests/test_release_readiness.py` fails if they drift.
+   `tests/test_release.py` fails if they drift.
 3. Move the `Unreleased` entries in `CHANGELOG.md` under a new
    heading with the version and date, and update the compare
    links. Entries describe what shipped, not what is planned.
@@ -116,7 +116,7 @@ is safe. Nothing is uploaded.
    no pyarrow and no foundation stack, so it proves neither the
    parquet path nor the torch encoder path. When the parquet job
    passes with its pyarrow import assertion in the log, record
-   that run in `docs/defect_register.md` and only then call D15
+   that run in `docs/known_issues.md` and only then call D15
    CI confirmed. Do not claim CI coverage before the run is
    green.
 5. Build locally and inspect the artifacts before tagging:
@@ -218,4 +218,4 @@ requirements to satisfy before opening the listing pull request:
   or validation.
 - Do not claim D15 is CI confirmed until the parquet CI job has
   actually run green with pyarrow installed. Local resolution is
-  already recorded in `docs/defect_register.md`.
+  already recorded in `docs/known_issues.md`.

@@ -1,4 +1,4 @@
-# Acceptance test report. Privacy and external user testing
+# Test report. Privacy and external use
 
 ## Scope and ownership
 
@@ -6,8 +6,8 @@ This work added three test files and two documents and changed no
 implementation code.
 
 New tests live in tests/test_gate_edge_cases.py,
-tests/test_privacy_exports.py and tests/test_acceptance_external.py.
-Defects are recorded in docs/defect_register.md. This report records
+tests/test_privacy_exports.py and tests/test_external_use.py.
+Defects are recorded in docs/known_issues.md. This report records
 what was actually run and what actually happened.
 
 Baseline was commit c1da0c7 with 416 tests passing in the project
@@ -32,7 +32,7 @@ UNKNOWN.
 
 Targeted suite, from the repository root.
 
-PYTHONPATH=src .venv/bin/python -m unittest tests.test_gate_edge_cases tests.test_privacy_exports tests.test_acceptance_external -v
+PYTHONPATH=src .venv/bin/python -m unittest tests.test_gate_edge_cases tests.test_privacy_exports tests.test_external_use -v
 
 Existing neighbouring suites, for integration context.
 
@@ -45,7 +45,7 @@ Targeted suite. 115 tests ran in about 20 seconds. 99 passed.
 
 By file. test_gate_edge_cases ran 83 tests with 7 failures.
 test_privacy_exports ran 15 tests with 6 failures and 1 skip.
-test_acceptance_external ran 17 tests with 2 failures.
+test_external_use ran 17 tests with 2 failures.
 
 Neighbouring existing suites. 65 tests ran and all passed.
 
@@ -259,7 +259,7 @@ COMPATIBLE and evidence integrity VERIFIED.
 
 Targeted command after fixes.
 
-PYTHONPATH=src .venv/bin/python -m unittest tests.test_gate_edge_cases tests.test_privacy_exports tests.test_acceptance_external
+PYTHONPATH=src .venv/bin/python -m unittest tests.test_gate_edge_cases tests.test_privacy_exports tests.test_external_use
 
 Actual result after fixture updates. 115 tests ran. 114 passed.
 None failed. 1 skipped. The skip is parquet under D15 because

@@ -38,7 +38,7 @@ engine in package version {version}, not re-rendered from an older
 verdict. Overall {overall}, {passing} gates passing, {failing}
 failing, {unknown} unknown. That is output format only, not gate
 validation, and no external user result is claimed. Regenerate the
-verdicts with scripts/regenerate_sample_report.py --cohort
+verdicts with scripts/sample_report.py --cohort
 pbmc3k.h5ad after any engine change, and the Markdown alone with
 no arguments after a rendering change.
 

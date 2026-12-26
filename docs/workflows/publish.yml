@@ -32,7 +32,7 @@ jobs:
       - name: Version sync and packaging tests must pass before any build
         run: >-
           PYTHONPATH=src python -m unittest
-          tests.test_release_readiness tests.test_packaging
+          tests.test_release tests.test_packaging
       - run: python -m build
       - name: Wheel carries kit, tutorial and schemas
         run: |

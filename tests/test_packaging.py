@@ -396,11 +396,11 @@ class DistributionTests(unittest.TestCase):
                            # reader who unpacks it does not hit a
                            # missing file. The experiment archive
                            # stays out on purpose.
-                           "docs/provenance_reconciliation.md",
-                           "docs/acceptance_test_report.md",
+                           "docs/provenance_notes.md",
+                           "docs/test_report.md",
                            "docs/research_program.md",
-                           "docs/scientific_reproducibility_audit.md",
-                           "docs/defect_register.md",
+                           "docs/reproducibility.md",
+                           "docs/known_issues.md",
                            "docs/foundation_model_feasibility.md",
                            "docs/cb010_pretraining_overlap.md",
                            "docs/unseen_cohort_candidates.md",
