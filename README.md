@@ -225,32 +225,9 @@ about a real cohort, and neither is the first run above.
 
 ## Who this is for
 
-The free tool is for a single cell researcher checking their own
-cohort against a checkpoint before reuse. That is a user, not a
-buyer, and the distinction matters.
-
-The possible paid use, still untested, has one buyer. A client side
-scientist accepting a contested CRO deliverable that reuses a saved
-artifact on a new cohort. The fixed fee pilot for that buyer is one
-fixed scope [independent reuse audit](docs/reuse_audit.md). One
-artifact, one cohort, one operation, a report, the explain output
-and a written disposition, for a fixed fee of 2,500 dollars as a
-first price. It has no customers, no revenue and no paid pilot yet.
-
-Independent there means the auditor is not the producer, is not
-paid by the producer, and is not paid more for a PASS. Signed means
-a named person signs the disposition and stands behind it. It is
-not a cryptographic signature, not a certification, and there is no
-institution or track record behind it yet. PASS is never sold and
-gate validity is still unproven. The audit page states the full
-terms and limits.
-
-That receiving side audit is described in
-[docs/use_cases.md](docs/use_cases.md) as a hypothetical
-workflow with no invented outcome and no customer claim. No
-organization is claimed as a user today.
-Academia is an adoption and validation audience, not the primary
-paying market.
+The tool is for a single cell researcher checking their own
+cohort against a checkpoint before reuse. No organization is
+claimed as a user today.
 
 ## Start here
 
