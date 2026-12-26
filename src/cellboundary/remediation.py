@@ -730,6 +730,106 @@ def invalid_disposition_records(report: Mapping[str, Any],
     return problems
 
 
+def _checkpoint_evidence_supplied(report):
+    """True only when the report records supplied checkpoint files.
+
+    The checkpoint gate missing list alone does not prove this.
+    A baseline report with no vocabulary or config supplied has
+    the same preprocessing and label fields missing, and telling
+    that user evidence was supplied would be false.
+    """
+    if not isinstance(report, Mapping):
+        return False
+    compat = report.get("checkpoint_compatibility")
+    if isinstance(compat, Mapping):
+        for check in compat.get("checks") or []:
+            if not isinstance(check, Mapping):
+                continue
+            if check.get("check") == "vocabulary_availability" \
+                    and check.get("outcome") == "COMPATIBLE":
+                return True
+            details = check.get("details")
+            if check.get("check") == "architecture_config" \
+                    and isinstance(details, Mapping):
+                observed = details.get("config_observed")
+                if isinstance(observed, Mapping) and any(
+                        value is not None
+                        for value in observed.values()):
+                    return True
+    return False
+
+
+
+def _field_aware_actions(name, missing, guidance, risk, report=None):
+    """Actions that name only evidence still missing.
+
+    Static gate text told a user to supply the checkpoint
+    vocabulary file after they had supplied it and exact overlap
+    was measured, and to add checkpoint identity evidence when
+    only preprocessing and label fields remained. The missing
+    field list is the record of what is still absent, so the
+    action follows it.
+    """
+    priority = risk.get("priority_action", "Supply the named evidence and re-run.")
+    next_action = guidance["next_action"]
+    evidence = guidance["evidence_input"]
+    fields = set(missing)
+    if name == "gene_vocabulary" and not any(
+            field.endswith(".genes.ids") for field in fields):
+        priority = (
+            "Record the candidate gene vocabulary fields named "
+            "below from source records.")
+        next_action = (
+            "The checkpoint vocabulary was supplied and overlap "
+            "was measured. Record the named candidate fields, "
+            "coverage, panel provenance and selection scope, "
+            "unmatched policy and vocabulary version, from "
+            "source records, then re-run.")
+        evidence = (
+            "The candidate gene vocabulary fields named below, "
+            "recorded from source records. The checkpoint "
+            "vocabulary itself is already recorded.")
+    elif name == "checkpoint" and _checkpoint_evidence_supplied(report) and not any(
+            "checkpoint" in field or "sha256" in field
+            or field.endswith((".model.version", ".model.id",
+                               ".model.sha256"))
+            for field in fields):
+        priority = (
+            "Record the preprocessing and label fields named "
+            "below from source records.")
+        next_action = (
+            "Checkpoint evidence was supplied. Record the named "
+            "preprocessing and label fields from source records, "
+            "then re-run.")
+        evidence = (
+            "The preprocessing and label fields named below, "
+            "recorded from source records.")
+    elif name == "cell_identity" and not any(
+            field.endswith(".cells.ids") for field in fields):
+        priority = (
+            "Record donor identifiers for the candidate cells, "
+            "hashed if needed.")
+        next_action = (
+            "Cell identifiers are recorded. Record donor "
+            "identifiers from the source cohort, hashed if "
+            "needed, and re-run.")
+        evidence = (
+            "Recorded donor identifiers for the candidate cells "
+            "in the manifest cells fields. Hashed identifiers "
+            "are fine.")
+    elif name == "truncation" and fields and all(
+            ".truncation." in field for field in fields):
+        priority = (
+            "Record the truncation measurement fields named "
+            "below.")
+        next_action = (
+            "Record the named truncation measurement fields "
+            "from a measurement made after vocabulary mapping, "
+            "then re-run.")
+    return priority, next_action, evidence
+
+
+
 def remediation_items(report: Mapping[str, Any],
                       dispositions: Any = None) -> list[dict[str, Any]]:
     """Grouped UNKNOWN remediation items from a report, in fixed order.
@@ -761,14 +861,18 @@ def remediation_items(report: Mapping[str, Any],
             "evidence_input": "The missing information named below.",
             "next_action": "Supply the named evidence and re-run.",
         })
+        missing = [str(item) for item in
+                   gate.get("missing_information") or []]
+        risk = GATE_RISK.get(name, {})
+        priority, next_action, evidence = _field_aware_actions(
+            name, missing, guidance, risk, report)
         items.append({
             "gate": name,
             "category": guidance["category"],
-            "missing": [str(item) for item in
-                        gate.get("missing_information") or []],
+            "missing": missing,
             "why_not_inferred": guidance["why_not_inferred"],
-            "evidence_input": guidance["evidence_input"],
-            "next_action": guidance["next_action"],
+            "evidence_input": evidence,
+            "next_action": next_action,
             "corrective_actions": [str(action) for action in
                                    gate.get("corrective_actions") or []],
             "decision_risk": GATE_RISK.get(name, {}).get(
@@ -777,9 +881,7 @@ def remediation_items(report: Mapping[str, Any],
                 "decision on an unrecorded assumption."),
             "resolution_source": GATE_RISK.get(name, {}).get(
                 "resolution_source", "evidence file"),
-            "priority_action": GATE_RISK.get(name, {}).get(
-                "priority_action",
-                "Supply the named evidence and re-run."),
+            "priority_action": priority,
             "disposition": unknown_disposition(
                 name, dispositions, report=report),
             "owners": gate_owners(

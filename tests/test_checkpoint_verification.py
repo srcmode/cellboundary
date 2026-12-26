@@ -230,6 +230,45 @@ class CheckpointVerificationTests(unittest.TestCase):
                 hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
             )
 
+    def test_scgpt_config_field_names_are_comparable(self):
+        # The real scGPT blood args.json uses embsize, ntoken and
+        # max_seq_len. A supplied config in those names must not
+        # read as no config supplied.
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "args.json"
+            config.write_text(json.dumps({
+                "embsize": 512, "ntoken": 36574,
+                "max_seq_len": 1200, "nlayers": 12, "nheads": 8,
+                "d_hid": 512, "n_bins": 51,
+                "data_source": "/private/path/not/recorded"}))
+            loaded = load_checkpoint_config_metadata(config)
+        self.assertEqual(loaded["fields"]["embsize"], 512)
+        self.assertEqual(loaded["fields"]["ntoken"], 36574)
+        self.assertNotIn("data_source", loaded["fields"])
+        result = verify_checkpoint_compatibility(
+            contract(vocabulary_size=36574,
+                     max_sequence_length=1200,
+                     embedding_dimension=512,
+                     architecture="12 transformer layers"),
+            candidate(),
+            observed={"config": loaded})
+        arch = check(result, "architecture_config")
+        self.assertEqual(
+            arch["details"]["config_observed"],
+            {"vocab_size": 36574, "max_sequence_length": 1200,
+             "hidden_size": 512})
+        self.assertIn("CHECKPOINT_CONFIG_VALUES_MATCH",
+                      arch["reason_codes"])
+        self.assertNotIn("observed_checkpoint_config",
+                         arch["missing_information"])
+        self.assertEqual(
+            check(result, "dimensionality")["outcome"],
+            "COMPATIBLE")
+        for action in arch["corrective_actions"]:
+            self.assertNotIn("Supply local checkpoint config",
+                             action)
+
+
     def test_registry_contracts_are_structurally_valid(self):
         self.assertEqual(validate_registry(), [])
 

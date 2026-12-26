@@ -14,6 +14,19 @@ The workflow files in `docs/workflows/` are not in
 `.github/workflows/` and claim nothing until the owner copies
 them and a matrix run is green.
 
+### Fixed
+
+- Explain actions follow the missing fields in the report. After
+  checkpoint vocabulary and config evidence is supplied and exact
+  overlap is measured, the top actions no longer tell the user to
+  supply that evidence again. They name the candidate gene
+  vocabulary, preprocessing and label fields still missing.
+- Checkpoint config reading recognises scGPT field names
+  embsize, ntoken and max_seq_len, with nlayers, nheads, d_hid
+  and n_bins recorded. A real scGPT args.json now compares
+  against the contract instead of reading as no config supplied,
+  and dimensionality can pass on the recorded embedding size.
+
 ### Added
 
 - Pretraining overlap status no_pretraining records a model

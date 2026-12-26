@@ -362,9 +362,9 @@ Source records to supply, largest first. One record supplies every field under i
   Owner: you, the candidate cohort or artifact holder (candidate.cells.donor_ids). Resolvability: resolvable from your source records.
   Why not inferred: Cell identity cannot be inferred from cell counts or row order. Two artifacts with the same shape may hold different cells.
   Decision risk: Rows may be compared across different cells, so agreement or disagreement may be an artifact of misalignment.
-  Evidence needed: Recorded cell identifiers for both artifacts in the manifest `cells.ids` field. Hashed identifiers are fine.
+  Evidence needed: Recorded donor identifiers for the candidate cells in the manifest cells fields. Hashed identifiers are fine.
   Resolvable from: metadata
-  Next action: Record cell identifiers from the source artifacts (hashed if needed) and re-run preflight.
+  Next action: Cell identifiers are recorded. Record donor identifiers from the source cohort, hashed if needed, and re-run.
   Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record verified cell and donor identifiers for both artifacts and align artifacts by that identity before reuse.
 
@@ -428,7 +428,7 @@ Source records to supply, largest first. One record supplies every field under i
   Decision risk: Cells above the token limit may lose genes before embedding, so part of the cohort may be represented by truncated inputs.
   Evidence needed: Detected genes per cell metadata, the checkpoint sequence limit, truncated cell count, and label-flip evidence in the manifest `truncation` fields.
   Resolvable from: metadata
-  Next action: Record a detected-genes column (inspect auto-detects common names, or pass `--genes-per-cell-column`) and the truncation record, then re-run.
+  Next action: Record the named truncation measurement fields from a measurement made after vocabulary mapping, then re-run.
   Waiver disposition: waiver owner unassigned, requester none, approver none, waiver none, expiry none, blocking. The evidence owner above is who can supply the proof. A waiver owner is a person who accepts the gap, and unassigned means nobody has. Waiver names are free text supplied by the caller. Nothing here verifies who those people are.
   Report corrective action: Record sequence limit, truncation rule, truncated cells, total cells and label flip cells from source evidence, or restrict conclusions for truncation burden.
 
