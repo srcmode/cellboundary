@@ -205,26 +205,17 @@ class StartHereTest(unittest.TestCase):
 
 
 class PositioningTest(unittest.TestCase):
-    def test_readme_names_buyer_decision_and_limits(self):
+    def test_readme_names_user_and_limits(self):
         readme = read("README.md")
         for phrase in (
             "transfer readiness and evidence gate for single",
             "Four checkpoint",
             "contracts are built in, two scGPT and two Geneformer",
             "wider\nbiomedical AI or omics coverage is not claimed",
-            "client side\nscientist accepting a contested CRO deliverable",
-            "independent reuse audit",
-            "docs/reuse_audit.md",
-            "2,500 dollars as a\nfirst price",
-            "no customers, no revenue and no paid pilot yet",
-            "PASS is never sold",
-            "not a cryptographic signature, not a certification",
-            "adoption and validation audience",
             "Can this saved artifact be reused",
             "UNKNOWN is the work queue",
             "does not prove biological truth",
             "no external users",
-            "docs/use_cases.md",
             "no PyPI package yet",
             "cellboundary tutorial",
         ):
@@ -232,6 +223,8 @@ class PositioningTest(unittest.TestCase):
         # The broad headline claim is gone. Coverage is single cell.
         self.assertNotIn("evidence gate for\nbiomedical AI", readme)
         self.assertNotIn("no published price", readme)
+        self.assertNotIn("buyer", readme.lower())
+        self.assertNotIn("2,500", readme)
 
     def test_use_cases_one_buyer_no_invented_outcome(self):
         text = read("docs/use_cases.md")
@@ -267,7 +260,6 @@ class PositioningTest(unittest.TestCase):
             "how the\nfee is invoiced and paid",
             "signatory is not named on\nthis public page",
             "No data moves until written terms are agreed",
-            "PASS is never sold",
             "Gate validity is unproven",
             "not a cryptographic signature, not a professional\n"
             "certification",
