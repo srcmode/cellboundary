@@ -38,6 +38,7 @@ from .evidence_integrity import (
     verify_report_evidence,
 )
 from ._safe_output import check_output_paths, ensure_output_dir, safe_write_bytes, safe_write_text
+from .evidence_plan import render_evidence_plan
 from .gate_families import render_family_view
 from .inspect import inspect_cohort, inspect_summary_lines
 from .remediation import _escape_rendered, render_remediation
@@ -327,8 +328,8 @@ def run_auto_pair(args: argparse.Namespace) -> int:
     output_names = [
         "reference_manifest.json", "candidate_manifest.json", record_name,
     ] + (
-        ["report.redacted.json", "report.redacted.md"]
-        if args.redacted else ["report.json", "report.md"])
+        ["report.redacted.json", "report.redacted.md", "evidence_plan.md"]
+        if args.redacted else ["report.json", "report.md", "evidence_plan.md"])
     input_paths = [
         args.reference, args.candidate, args.gene_mapping,
         args.label_definitions, args.checkpoint_file,
@@ -436,6 +437,10 @@ def run_auto_pair(args: argparse.Namespace) -> int:
             out / "report.redacted.md",
             render_markdown(redacted),
             inputs=input_paths)
+        safe_write_text(
+            out / "evidence_plan.md",
+            render_evidence_plan(redacted),
+            inputs=input_paths)
     else:
         safe_write_text(
             out / "report.json",
@@ -444,6 +449,10 @@ def run_auto_pair(args: argparse.Namespace) -> int:
         safe_write_text(
             out / "report.md",
             render_markdown(report),
+            inputs=input_paths)
+        safe_write_text(
+            out / "evidence_plan.md",
+            render_evidence_plan(report),
             inputs=input_paths)
     print("\n".join(gate_summary_lines(report)))
     if args.redacted:
@@ -723,6 +732,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     families.add_argument("report", type=Path, help="Saved Transfer Preflight or inspect report JSON.")
 
+    plan = sub.add_parser(
+        "plan",
+        help="Print a compact evidence plan for a saved report: measured failures first, missing evidence grouped by owner, shortest path first. Reads the report only and changes no verdict.",
+    )
+    plan.add_argument("report", type=Path, help="Saved Transfer Preflight or inspect report JSON.")
+
     schemas = sub.add_parser(
         "schemas",
         help="List packaged JSON schemas, or export them with --out-dir.",
@@ -788,6 +803,13 @@ def main(argv: list[str] | None = None) -> int:
             if errors:
                 raise ValueError("invalid report: " + "; ".join(errors))
             print(render_family_view(report), end="")
+            return EXIT_CODES[report["overall_disposition"]]
+        if command == "plan":
+            report = load_report(args.report)
+            errors = validate_report(report)
+            if errors:
+                raise ValueError("invalid report: " + "; ".join(errors))
+            print(render_evidence_plan(report), end="")
             return EXIT_CODES[report["overall_disposition"]]
         if command == "kit":
             from .validation_kit import main as kit_main

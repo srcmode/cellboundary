@@ -348,7 +348,8 @@ class InspectAcceptanceTests(unittest.TestCase):
         self.assertEqual(
             {path.name for path in out.iterdir()},
             {"candidate_manifest.json", "checkpoint_contract_manifest.json",
-             "evidence_integrity.json", "inspect_record.json",
+             "evidence_integrity.json", "evidence_plan.md",
+             "inspect_record.json",
              "report.json", "report.md"})
         report = json.loads((out / "report.json").read_text())
         record = json.loads((out / "inspect_record.json").read_text())
