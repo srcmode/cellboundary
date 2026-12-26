@@ -27,6 +27,7 @@ from .checkpoint_verification import (
     normalize_gene_id,
     verify_checkpoint_compatibility,
 )
+from .evidence_plan import render_evidence_plan
 from .evidence_integrity import (
     COMPATIBLE_SCOPE,
     PASS_SCOPE,
@@ -296,7 +297,7 @@ def inspect_cohort(
             "Choose a directory path for --out-dir.")
     output_names = (
         "candidate_manifest.json", "checkpoint_contract_manifest.json",
-        "report.json", "report.md", "inspect_record.json",
+        "report.json", "report.md", "evidence_plan.md", "inspect_record.json",
         "evidence_integrity.json",
     )
     input_paths = [
@@ -799,6 +800,10 @@ def inspect_cohort(
         out / "report.md",
         render_markdown(report),
         inputs=input_paths)
+    safe_write_text(
+        out / "evidence_plan.md",
+        render_evidence_plan(report),
+        inputs=input_paths)
     # Independent after write recomputation. This is the check that
     # later detects evidence modified or removed after the report.
     evidence_verification = verify_report_evidence(report, evidence_bases)
@@ -1006,5 +1011,5 @@ def inspect_summary_lines(report: Mapping[str, Any], record: Mapping[str, Any], 
     lines.append(PASS_SCOPE)
     lines.append(VERIFIED_SCOPE)
     lines.append(COMPATIBLE_SCOPE)
-    lines.append(f"Wrote candidate_manifest.json checkpoint_contract_manifest.json inspect_record.json report.json report.md evidence_integrity.json to {_display_text(out)}.")
+    lines.append(f"Wrote candidate_manifest.json checkpoint_contract_manifest.json inspect_record.json report.json report.md evidence_plan.md evidence_integrity.json to {_display_text(out)}.")
     return lines

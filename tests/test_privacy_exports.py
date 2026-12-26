@@ -212,7 +212,8 @@ class H5adPrivacyTests(unittest.TestCase):
         self.assertEqual(
             {path.name for path in files},
             {"candidate_manifest.json", "checkpoint_contract_manifest.json",
-             "evidence_integrity.json", "inspect_record.json",
+             "evidence_integrity.json", "evidence_plan.md",
+             "inspect_record.json",
              "report.json", "report.md"})
         text = combined_text(files)
         self.assert_absent(text, [
@@ -553,7 +554,7 @@ class SensitiveColumnNameTests(unittest.TestCase):
                 vocabulary_version="SECRETVERSION",
                 preprocessing_steps=["SECRETSTEP"])
             files = sorted(out.iterdir())
-            self.assertEqual(len(files), 6)
+            self.assertEqual(len(files), 7)
             for path in files:
                 text = path.read_text()
                 for secret in self.SECRETS + (str(base),):
