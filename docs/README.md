@@ -25,10 +25,10 @@ using CellBoundary does not require reading the research record first.
   tester protocol built on a real PBMC3k run and own cohort runs.
   The synthetic kit is a secondary mechanics check only. It is
   not biological proof.
-- [External evaluator feedback template](external_evaluator_feedback.md),
+- [Evaluator feedback template](evaluator_feedback.md),
   the questions a tester answers when returning a run. The same
   fields are in the GitHub issue template.
-- [Ecosystem readiness drafts](ecosystem_readiness.md), the conda
+- [Ecosystem drafts](ecosystem.md), the conda
   recipe draft and scverse listing text. Neither has been
   submitted and there is no PyPI package yet.
 - [PBMC3k pilot inspect report](../samples/inspect_report.md), output format only, not gate validation, what a report
@@ -51,7 +51,7 @@ using CellBoundary does not require reading the research record first.
 - [scGPT and Geneformer compatibility](transfer_preflight/scgpt_geneformer_compatibility.md)
 - [Runtime validation](transfer_preflight/runtime_validation.md)
 - [Review notes](transfer_preflight/review_notes.md)
-- [Acceptance test report](acceptance_test_report.md)
+- [Test report](test_report.md)
 - [Gate validity protocol](gate_validity_protocol.md), the prospective
   test of whether gate verdicts predict transfer failure. No result is
   claimed yet.
@@ -72,11 +72,11 @@ below and prunes the archive on purpose.
   experiment, including negative, flawed and corrected results.
   Repository only.
 - [Research program](research_program.md)
-- [Scientific reproducibility audit](scientific_reproducibility_audit.md)
-- [Provenance reconciliation](provenance_reconciliation.md), hash
+- [Reproducibility](reproducibility.md)
+- [Provenance notes](provenance_notes.md), hash
   mismatches, the CB-024-R1 Brier definition, split verdicts and the
   AIDA recomputation, each classified
-- [Defect register](defect_register.md)
+- [Known issues](known_issues.md)
 - [Foundation model feasibility](foundation_model_feasibility.md)
 - [CB-010 pretraining overlap](cb010_pretraining_overlap.md)
 - [Unseen cohort candidates](unseen_cohort_candidates.md)

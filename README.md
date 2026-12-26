@@ -261,7 +261,7 @@ that with its limits. Singapore donors were 46.8 percent of the
 allocation, country results are descriptive, and 37 library
 identifiers are shared with the earlier pilot, so this is new
 donor evidence inside the same asset, not an independent cohort.
-See the [provenance reconciliation](docs/provenance_reconciliation.md).
+See the [provenance notes](docs/provenance_notes.md).
 
 A foundation model embedding is not
 automatically better than a simple count baseline, and a saved

@@ -16,14 +16,14 @@ prune .venv
 prune .git
 include CHANGELOG.md docs/release_checklist.md
 include docs/tutorial_anndata.md docs/external_validation.md docs/use_cases.md docs/reuse_audit.md
-include docs/external_evaluator_feedback.md docs/ecosystem_readiness.md
-include docs/provenance_reconciliation.md docs/acceptance_test_report.md docs/research_program.md
-include docs/scientific_reproducibility_audit.md docs/defect_register.md
+include docs/evaluator_feedback.md docs/ecosystem.md
+include docs/provenance_notes.md docs/test_report.md docs/research_program.md
+include docs/reproducibility.md docs/known_issues.md
 include docs/foundation_model_feasibility.md docs/cb010_pretraining_overlap.md
 include docs/unseen_cohort_candidates.md
 include docs/workflows/ci.yml docs/workflows/publish.yml
 include docs/gate_validity_protocol.md docs/gate_validity_pairs_template.json docs/gate_validity_frame_template.json
-include scripts/external_validation_kit.py scripts/tutorial_anndata.py scripts/regenerate_sample_report.py
+include scripts/external_validation_kit.py scripts/tutorial_anndata.py scripts/sample_report.py
 include scripts/preflight_ci_summary.py scripts/gate_validity_registry.py scripts/gate_validity_outcome.py scripts/performance_evidence.py
 recursive-include docs/transfer_preflight *.md
 recursive-include .github/ISSUE_TEMPLATE *.yml

@@ -57,7 +57,7 @@ finding about coverage.
 Reports come back as text. Inspect writes report.json and
 report.md, explain prints the decision and the UNKNOWN work
 queue, and the feedback template in
-[external_evaluator_feedback.md](external_evaluator_feedback.md)
+[evaluator_feedback.md](evaluator_feedback.md)
 holds the questions to answer. Nothing needs to be uploaded
 except the answers and, if you choose, a redacted report you
 have reviewed.
@@ -133,7 +133,7 @@ have reviewed.
    template at
    https://github.com/srcmode/cellboundary/issues/new?template=external-validation.yml
    The template fields match the feedback template in
-   [external_evaluator_feedback.md](external_evaluator_feedback.md),
+   [evaluator_feedback.md](evaluator_feedback.md),
    which also works by email if you would rather not use a
    public issue. Include your operating system, Python version,
    install time, where you got stuck, whether you needed

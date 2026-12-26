@@ -138,7 +138,7 @@ class StartHereTest(unittest.TestCase):
         self.assertIn("Synthetic kit matching is not in the bar",
                       text)
 
-    def test_external_evaluator_package_is_complete(self):
+    def test_evaluator_package_is_complete(self):
         protocol = read("docs/external_validation.md")
         for heading in ("## Prerequisites and formats",
                         "## Reading the report and UNKNOWN",
@@ -146,8 +146,8 @@ class StartHereTest(unittest.TestCase):
                         "## Limitations of this protocol",
                         "## Contact"):
             self.assertIn(heading, protocol)
-        self.assertIn("external_evaluator_feedback.md", protocol)
-        feedback = read("docs/external_evaluator_feedback.md")
+        self.assertIn("evaluator_feedback.md", protocol)
+        feedback = read("docs/evaluator_feedback.md")
         template = read(".github/ISSUE_TEMPLATE/external-validation.yml")
         # Every field the success criteria need exists in both the
         # copyable feedback template and the issue template, so a
@@ -170,11 +170,11 @@ class StartHereTest(unittest.TestCase):
         self.assertIn("pseudonymization, not anonymization", template)
         self.assertIn("do not attach raw patient data", template)
         index = read("docs/README.md")
-        self.assertIn("external_evaluator_feedback.md", index)
-        self.assertIn("ecosystem_readiness.md", index)
+        self.assertIn("evaluator_feedback.md", index)
+        self.assertIn("ecosystem.md", index)
 
     def test_ecosystem_drafts_are_labelled_not_submitted(self):
-        text = read("docs/ecosystem_readiness.md")
+        text = read("docs/ecosystem.md")
         self.assertIn("Nothing on this page has been submitted", text)
         self.assertIn("Conda recipe draft, not submitted", text)
         self.assertIn("scverse listing text draft, not submitted", text)

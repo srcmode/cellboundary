@@ -10,7 +10,7 @@ preserved. Missing proof must never become PASS.
 
 Tests marked as desired behaviour encode the contract an external user
 relies on. Where current code does not meet it the test fails on purpose
-and docs/defect_register.md records the defect. Do not weaken those
+and docs/known_issues.md records the defect. Do not weaken those
 assertions to make the suite green. Fix the implementation instead.
 """
 

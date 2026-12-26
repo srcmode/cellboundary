@@ -9,7 +9,7 @@ Documented exposures are asserted as documented. Gene and label strings
 are exported by the default builder and hashed only in redacted mode.
 Raw identity mode exports raw identifiers by explicit request. Anything
 beyond the documented exposure is a defect and the test fails on
-purpose. See docs/defect_register.md.
+purpose. See docs/known_issues.md.
 """
 
 import copy
