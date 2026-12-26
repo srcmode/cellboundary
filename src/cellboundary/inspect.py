@@ -893,6 +893,7 @@ def inspect_cohort(
             "status": scale if scale else "UNKNOWN",
             "source": scale_source,
             "expected_by_checkpoint": contract["expected_input_scale"],
+            "evidence_basis": "declared_scalar_metadata_only",
             "note": "Expression scale is never inferred from count values because X is not read. Total counts metadata distribution does not prove scale.",
             "total_counts_metadata": total_distribution,
         },

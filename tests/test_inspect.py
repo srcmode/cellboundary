@@ -67,6 +67,10 @@ class InspectTests(unittest.TestCase):
             self.assertEqual(record["hgnc_alias_mapping"]["status"], "UNKNOWN")
             self.assertEqual(record["truncation"]["truncated_cells"], 1)
             self.assertEqual(record["expression_scale"]["status"], "quantile_binned_log1p")
+            self.assertEqual(
+                record["expression_scale"]["evidence_basis"],
+                "declared_scalar_metadata_only",
+            )
             self.assertFalse(record["x_values_read"])
             combined = "".join(
                 (out / name).read_text()
