@@ -787,6 +787,15 @@ def remediation_items(report: Mapping[str, Any],
                 [str(item) for item in
                  gate.get("missing_information") or []]),
         })
+        item = items[-1]
+        item["resolution"] = {
+            "evidence_type": item["resolution_source"],
+            "why_required": item["decision_risk"],
+            "required_input": item["evidence_input"],
+            "next_action": item["next_action"],
+            "owners": item["owners"],
+            "remains_unknown_without_evidence": True,
+        }
     items.sort(key=lambda item: (
         CATEGORIES.index(item["category"])
         if item["category"] in CATEGORIES else len(CATEGORIES),

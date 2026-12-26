@@ -83,6 +83,21 @@ class RemediationTests(unittest.TestCase):
         self.assertTrue(payload["unknown_blocks_pass"])
         self.assertEqual(payload["remediation"], first)
 
+    def test_unknown_items_expose_structured_resolution(self):
+        for item in remediation_items(sample_report()):
+            resolution = item["resolution"]
+            self.assertEqual(resolution["evidence_type"],
+                             item["resolution_source"])
+            self.assertEqual(resolution["why_required"],
+                             item["decision_risk"])
+            self.assertEqual(resolution["required_input"],
+                             item["evidence_input"])
+            self.assertEqual(resolution["next_action"],
+                             item["next_action"])
+            self.assertEqual(resolution["owners"], item["owners"])
+            self.assertTrue(
+                resolution["remains_unknown_without_evidence"])
+
     def test_no_findings_or_evidence_refs_echoed(self):
         report = sample_report()
         secret = "restricted_donor_identifier_xyz"
