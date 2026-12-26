@@ -114,6 +114,41 @@ class InspectTests(unittest.TestCase):
             # the vocabulary does not fail the gate on its own.
             self.assertEqual(gates["gene_vocabulary"], "UNKNOWN")
 
+    def test_gene_gate_passes_with_vocab_and_evidence_sidecar(self):
+        # A complete user submission can pass: exact vocabulary,
+        # panel provenance and coverage evidence in the sidecar,
+        # redacted output. Nothing is bundled or guessed.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cohort.h5ad"
+            vocab = Path(tmp) / "vocab.json"
+            out = Path(tmp) / "out"
+            genes = tuple(f"GENE{i}" for i in range(1200))
+            write_cohort(path, genes=genes, n_genes=(100, 200, 200, 300))
+            vocab.write_text(json.dumps(list(genes)))
+            sidecar = {
+                "panel_provenance": "frozen panel from source record",
+                "panel_selection_scope": "frozen_external",
+                "marker_coverage_fraction": 1.0,
+                "marker_coverage_numerator": 1200,
+                "marker_coverage_denominator": 1200,
+                "marker_universe_size": 1200,
+                "min_marker_coverage_fraction": 0.8,
+                "expressed_coverage_fraction": 1.0,
+                "expressed_coverage_numerator": 1200,
+                "expressed_coverage_denominator": 1200,
+                "expressed_universe_size": 1200,
+                "min_expressed_coverage_fraction": 0.8,
+            }
+            report, _, _ = inspect_cohort(
+                path, "scgpt-blood", out, checkpoint_vocab=vocab,
+                checkpoint_vocab_complete=True, redacted=True,
+                evidence_sidecar=sidecar)
+            gates = {gate["gate"]: gate["result"] for gate in report["gates"]}
+            self.assertEqual(gates["gene_vocabulary"], "PASS")
+            candidate = json.loads((out / "candidate_manifest.json").read_text())
+            self.assertEqual(candidate["genes"]["unresolved_mappings"], [])
+            self.assertIn("vocabulary_version", candidate["genes"])
+
     def test_supplied_preprocessing_steps_survive_into_candidate_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "cohort.h5ad"

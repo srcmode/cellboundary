@@ -276,6 +276,18 @@ class TransferPreflightTests(unittest.TestCase):
         report = self.pair(lambda r, c: c["cells"].update(ids=["c1", "c1"] + [f"c{i}" for i in range(3, 1001)]))
         self.assertEqual(gate(report, "cell_identity")["result"], "FAIL")
 
+    def test_duplicate_ids_fail_even_without_donor_ids(self):
+        # A measured defect is not hidden behind missing evidence:
+        # duplicated barcodes fail identity even when donor
+        # identifiers were never recorded.
+        def mutate(r, c):
+            c["cells"].update(ids=["c1", "c1"] + [f"c{i}" for i in range(3, 1001)])
+            c["cells"].pop("donor_ids", None)
+        report = self.pair(mutate)
+        result = gate(report, "cell_identity")
+        self.assertEqual(result["result"], "FAIL")
+        self.assertEqual(result["details"]["candidate_duplicate_ids"], 1)
+
     def test_vocabulary_namespace_and_order_mismatch_fail(self):
         def mutate(r, c):
             c["genes"]["namespace"] = "symbol"
@@ -300,6 +312,22 @@ class TransferPreflightTests(unittest.TestCase):
                 excess_genes_median=10,
                 truncated_counts_by_label={"A": 50, "B": 50},
                 flip_counts_by_label={"A": 10, "B": 10})
+        report = self.pair(mutate)
+        self.assertEqual(gate(report, "truncation")["result"], "FAIL")
+
+    def test_truncation_lower_bound_above_cap_fails(self):
+        # Cells still above the limit after removing every
+        # unmatched panel gene must be truncated. That minimum
+        # burden is measured, not exposure, and FAILs above the cap.
+        def mutate(r, c):
+            c["truncation"] = {
+                "sequence_limit": 1199,
+                "rule": "detected genes per cell above sequence limit",
+                "truncated_cells": 400, "total_cells": 1000,
+                "truncated_cells_lower_bound": 200,
+                "unmatched_panel_genes": 0,
+                "measurement_basis": "upper_bound_pre_vocabulary",
+            }
         report = self.pair(mutate)
         self.assertEqual(gate(report, "truncation")["result"], "FAIL")
 

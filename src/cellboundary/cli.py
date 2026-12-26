@@ -38,6 +38,7 @@ from .evidence_integrity import (
     verify_report_evidence,
 )
 from ._safe_output import check_output_paths, ensure_output_dir, safe_write_bytes, safe_write_text
+from .gate_families import render_family_view
 from .inspect import inspect_cohort, inspect_summary_lines
 from .remediation import _escape_rendered, render_remediation
 from .manifest_builder import (
@@ -45,6 +46,7 @@ from .manifest_builder import (
     add_builder_arguments,
     build_manifest,
     gate_summary_lines,
+    load_evidence_sidecar,
     options_from_args,
     redact_report,
 )
@@ -340,10 +342,23 @@ def run_auto_pair(args: argparse.Namespace) -> int:
     check_output_paths([out / name for name in output_names], input_paths)
     key = secrets.token_bytes(32)
     # Build before creating outputs so a missing artifact writes no report.
+    def side_overrides(side: str) -> dict[str, Any]:
+        overrides: dict[str, Any] = {}
+        for column in ("donor", "label", "batch", "partition",
+                       "gene_id", "genes_per_cell"):
+            value = getattr(args, f"{side}_{column}_column", None)
+            if value is not None:
+                overrides[f"{column}_column"] = value
+        return overrides
+
     reference, reference_record = build_manifest(
-        args.reference, options_from_args(args, evidence_ref=record_name, hash_key=key))
+        args.reference, options_from_args(
+            args, evidence_ref=record_name, hash_key=key,
+            **side_overrides("reference")))
     candidate, candidate_record = build_manifest(
-        args.candidate, options_from_args(args, evidence_ref=record_name, hash_key=key))
+        args.candidate, options_from_args(
+            args, evidence_ref=record_name, hash_key=key,
+            **side_overrides("candidate")))
     ensure_output_dir(out)
     reference_bytes = (json.dumps(reference, indent=2, sort_keys=True) + "\n").encode()
     candidate_bytes = (json.dumps(candidate, indent=2, sort_keys=True) + "\n").encode()
@@ -572,6 +587,7 @@ def build_parser() -> argparse.ArgumentParser:
     inspect.add_argument("--organism", help="Organism name recorded as supplied evidence.")
     inspect.add_argument("--redacted", action="store_true", help="Pseudonymize gene, label, column name and source identity strings in every output with keyed tokens. Pseudonymization is not anonymization.")
     inspect.add_argument("--pseudonym-key-file", type=Path, help="Holder secret file of at least 32 bytes. Redacted tokens then match across runs made with the same key. The key is never written to outputs. Keep it private and outside the output directory.")
+    inspect.add_argument("--evidence-sidecar", type=Path, help="Local JSON object with manifest evidence fields that cannot be derived from the cohort, such as panel provenance and coverage fractions. Same format as the manifest command sidecar.")
 
     preflight = sub.add_parser(
         "preflight",
@@ -593,6 +609,15 @@ def build_parser() -> argparse.ArgumentParser:
     auto.add_argument("--out-dir", type=Path, default=Path("preflight-out"), help="Output directory. Default preflight-out.")
     auto.add_argument("--operation", default="cohort_to_cohort", choices=OPERATIONS, help="Named reuse operation. Default cohort_to_cohort. The lower-level preflight command requires an explicit operation.")
     auto.add_argument("--redacted", action="store_true", help="Write only a redacted report (no unredacted report.json) and pseudonymize gene, label, column name and source identity strings with keyed tokens. Only report.redacted.json and report.redacted.md are the shareable export. Manifests and the build record stay local only pseudonymised detail. Pseudonymization is not anonymization.")
+    # Two cohorts from different studies rarely share metadata
+    # schemas. Per side column options override the shared builder
+    # column options for that side only.
+    for side in ("reference", "candidate"):
+        for column in ("donor", "label", "batch", "partition",
+                       "gene-id", "genes-per-cell"):
+            auto.add_argument(
+                f"--{side}-{column}-column",
+                help=f"{column.replace('-', ' ')} column in the {side} file. Overrides the shared --{column}-column for the {side} only.")
     add_builder_arguments(auto)
 
     manifest = sub.add_parser(
@@ -692,6 +717,12 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Reuse --out-dir even if a tutorial "
                                "summary already exists there.")
 
+    families = sub.add_parser(
+        "families",
+        help="Show a saved report as four gate families: identity and leakage, vocabulary and scale, labels and batches, provenance and stability. Reads the report only and changes no verdict.",
+    )
+    families.add_argument("report", type=Path, help="Saved Transfer Preflight or inspect report JSON.")
+
     schemas = sub.add_parser(
         "schemas",
         help="List packaged JSON schemas, or export them with --out-dir.",
@@ -729,6 +760,9 @@ def main(argv: list[str] | None = None) -> int:
                 allow_unmatched_genes=args.allow_unmatched_genes,
                 require_verified_evidence=args.require_verified_evidence,
                 pseudonym_key_file=args.pseudonym_key_file,
+                evidence_sidecar=(
+                    load_evidence_sidecar(args.evidence_sidecar)
+                    if args.evidence_sidecar else None),
             )
             print("\n".join(inspect_summary_lines(report, record, out)))
             return int(record["exit_code"])
@@ -747,6 +781,13 @@ def main(argv: list[str] | None = None) -> int:
                 dispositions = _load_dispositions(args.dispositions)
                 report = {**report, "unknown_dispositions": dispositions}
             print(render_remediation(report, args.format, verbose=args.verbose), end="")
+            return EXIT_CODES[report["overall_disposition"]]
+        if command == "families":
+            report = load_report(args.report)
+            errors = validate_report(report)
+            if errors:
+                raise ValueError("invalid report: " + "; ".join(errors))
+            print(render_family_view(report), end="")
             return EXIT_CODES[report["overall_disposition"]]
         if command == "kit":
             from .validation_kit import main as kit_main

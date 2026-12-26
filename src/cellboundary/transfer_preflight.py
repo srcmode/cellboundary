@@ -818,7 +818,7 @@ def validate_manifest(manifest: Mapping[str, Any]) -> list[str]:
         "labels": {"vocabulary", "definitions", "mapping_version", "excluded", "unlisted", "rejection", "ontology_ids", "annotation_provenance", "counts", "excluded_scope", "label_mapping"},
         "preprocessing": {"input_scale", "scale_detail", "steps", "parameters"},
         "model": {"id", "version", "architecture", "checkpoint_sha256", "training_vocabulary", "input_dimension", "label_vocabulary"},
-        "truncation": {"sequence_limit", "rule", "truncated_cells", "total_cells", "label_flip_cells", "measurement_basis", "prespecified_max_truncated_fraction", "prespecified_max_label_flip_fraction", "excess_genes_median", "excess_genes_p95", "total_counts", "count_mass_lost_fraction", "marker_genes_lost_fraction", "count_mass_lost_numerator", "count_mass_lost_denominator", "marker_genes_lost_numerator", "marker_genes_lost_denominator", "prespecified_max_count_mass_lost_fraction", "prespecified_max_marker_genes_lost_fraction", "flip_counts_by_label", "truncated_counts_by_label", "flip_counts_by_donor", "truncated_counts_by_donor", "flip_counts_by_batch", "truncated_counts_by_batch"},
+        "truncation": {"sequence_limit", "rule", "truncated_cells", "total_cells", "label_flip_cells", "measurement_basis", "prespecified_max_truncated_fraction", "prespecified_max_label_flip_fraction", "excess_genes_median", "excess_genes_p95", "total_counts", "count_mass_lost_fraction", "marker_genes_lost_fraction", "count_mass_lost_numerator", "count_mass_lost_denominator", "marker_genes_lost_numerator", "marker_genes_lost_denominator", "prespecified_max_count_mass_lost_fraction", "prespecified_max_marker_genes_lost_fraction", "flip_counts_by_label", "truncated_counts_by_label", "flip_counts_by_donor", "truncated_counts_by_donor", "flip_counts_by_batch", "truncated_counts_by_batch", "truncated_cells_lower_bound", "unmatched_panel_genes"},
         "pretraining_overlap": {"status", "evidence_refs", "corpus_name", "corpus_version", "corpus_release_id", "corpus_release_date", "accessions_checked", "cutoff_date", "checked_by", "method", "overlap_level", "donor_comparison"},
         "batch": {"batch_by_group", "batch_by_label", "batch_by_donor", "batch_by_label_by_group", "batch_field", "group_field", "claim_scope"},
         "stability": {"exact_equal", "maximum_absolute_difference", "tolerance", "tolerance_basis", "cosine_threshold", "label_flip_cells", "replicates", "median_cosine", "minimum_cosine", "any_replicate_flip_rate", "perturbation", "perturbation_magnitude", "prespecified_max_flip_rate", "prespecified_max_tolerance", "flip_counts_by_label", "flip_counts_by_donor", "flip_counts_by_batch", "embedding_scale", "embedding_scale_basis"},
@@ -1594,6 +1594,26 @@ def _identity_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str = 
             missing.append(f"{side}.cells.ids")
         if _as_list(_get(manifests[side], "cells.donor_ids")) is None:
             missing.append(f"{side}.cells.donor_ids")
+    # Duplicate identifiers fail on whichever side carries them,
+    # even when donor identifiers are missing, as in inspect of a
+    # cohort whose barcodes were duplicated. A measured defect is
+    # not hidden behind missing evidence.
+    duplicate_findings = []
+    duplicate_details: dict[str, Any] = {"operation_kind": kind}
+    for side in _sides(kind):
+        ids = _as_list(_get(manifests[side], "cells.ids"))
+        if not ids:
+            continue
+        duplicates = len(ids) - len(set(map(str, ids)))
+        duplicate_details[f"{side}_cells"] = len(ids)
+        duplicate_details[f"{side}_duplicate_ids"] = duplicates
+        if duplicates:
+            duplicate_findings.append(
+                f"Duplicate {side} cell identifiers are present.")
+    if duplicate_findings:
+        return _gate("cell_identity", "FAIL", duplicate_findings,
+                     _refs(ref, cand), missing, details=duplicate_details,
+                     actions=["Align artifacts by verified cell identity before reuse."])
     if missing:
         return _gate("cell_identity", "UNKNOWN", ["Cell identity cannot be established."], _refs(ref, cand), missing)
     ref_ids = _as_list(_get(ref, "cells.ids")) or []
@@ -2341,6 +2361,25 @@ def _truncation_gate(ref: Mapping[str, Any], cand: Mapping[str, Any], kind: str 
             continue
         if basis != "measured_after_vocabulary_mapping":
             # Exposure, not measured loss. This is the PBMC3k case.
+            # A recorded lower bound is different: cells still above
+            # the limit after removing every unmatched panel gene
+            # must be truncated, so a lower bound above the
+            # materiality cap is measured burden and FAILs.
+            lower = trunc.get("truncated_cells_lower_bound")
+            if _is_int(lower):
+                details[side]["truncated_cells_lower_bound"] = lower
+                if lower > truncated:
+                    findings.append(
+                        f"{side} records a truncation lower bound of "
+                        f"{lower} cells above its upper bound of "
+                        f"{truncated} cells, which contradicts itself.")
+                elif lower / total > MAX_TRUNCATED_FRACTION_CAP:
+                    findings.append(
+                        f"{side} truncation lower bound is {lower} of "
+                        f"{total} cells ({lower / total:.1%}) still "
+                        "above the sequence limit after removing every "
+                        "unmatched panel gene. That minimum burden "
+                        "exceeds the materiality cap.")
             missing.append(f"{side}.truncation.measured_after_vocabulary_mapping")
             exposure.append(
                 f"{side} truncation exposure is {truncated} of {total} cells above the sequence limit "

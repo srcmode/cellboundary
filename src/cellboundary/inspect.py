@@ -278,6 +278,7 @@ def inspect_cohort(
     require_verified_evidence: bool = False,
     generated_at: str | None = None,
     pseudonym_key_file: str | Path | None = None,
+    evidence_sidecar: Mapping[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], Path]:
     """Inspect one h5ad file and write manifest, contract, and reports.
 
@@ -374,6 +375,14 @@ def inspect_cohort(
         total_distribution = {"column": total_column_label, "distribution": None, "values_retained": False}
 
     source_label = token(source.name) if redacted else source.name
+    vocab_genes: list[str] | None = None
+    vocab_metadata: dict[str, Any] | None = None
+    if checkpoint_vocab:
+        try:
+            vocab_metadata = load_vocabulary_metadata(Path(checkpoint_vocab))
+        except (OSError, ValueError) as error:
+            raise ManifestBuildError(str(error)) from error
+        vocab_genes = list(vocab_metadata["genes"])
     options = BuilderOptions(
         hash_key=run_key,
         artifact_id=token(source.stem) if redacted else source.stem,
@@ -386,6 +395,7 @@ def inspect_cohort(
         gene_id_column=gene_id_column,
         genes_per_cell_column=n_genes,
         sequence_limit=int(contract["max_gene_tokens"]) if n_genes else None,
+        checkpoint_vocabulary_genes=tuple(vocab_genes) if vocab_genes else None,
         redact_genes_and_labels=redacted,
         gene_mapping=Path(gene_mapping) if gene_mapping else None,
         organism=organism,
@@ -398,6 +408,7 @@ def inspect_cohort(
         training_vocabulary=contract["training_vocabulary"],
         model_input_dimension=int(contract["embedding_dimension"]),
         gene_vocabulary_version=None,
+        evidence_sidecar=evidence_sidecar,
         evidence_ref="inspect_record.json",
         evidence_source_identity="cellboundary inspect metadata only",
         evidence_created_at=timestamp,
@@ -413,15 +424,8 @@ def inspect_cohort(
         raw_genes = list(raw_manifest.get("genes", {}).get("ids", []))
     namespace, namespace_counts = detect_gene_namespace(raw_genes)
 
-    vocab_genes: list[str] | None = None
-    vocab_metadata: dict[str, Any] | None = None
     overlap: dict[str, Any]
     if checkpoint_vocab:
-        try:
-            vocab_metadata = load_vocabulary_metadata(Path(checkpoint_vocab))
-        except (OSError, ValueError) as error:
-            raise ManifestBuildError(str(error)) from error
-        vocab_genes = list(vocab_metadata["genes"])
         # Special tokens are not cohort genes. Overlap is reported both
         # exactly and after namespace normalization so an Ensembl
         # version suffix or human symbol case difference is visible
@@ -478,8 +482,13 @@ def inspect_cohort(
             "duplicate_json_keys": vocab_metadata["duplicate_json_keys"],
             "normalization": "Ensembl version suffix removed. Human symbols upper cased.",
         }
-        if not redacted:
-            candidate["genes"]["unresolved_mappings"] = sorted(set(unmatched_raw))
+        # Recorded in both modes. Redacted entries use the same
+        # keyed gene domain as the candidate gene list, so the
+        # gate sees the same facts without raw symbols leaving.
+        candidate["genes"]["unresolved_mappings"] = (
+            sorted({_hash_value(run_key, "gene", gene)
+                    for gene in unmatched_raw})
+            if redacted else sorted(set(unmatched_raw)))
     else:
         overlap = {
             "status": "UNKNOWN",
@@ -576,9 +585,12 @@ def inspect_cohort(
                 {_hash_value(run_key, "gene", gene) for gene in reference_gene_ids})
         reference["genes"]["ids"] = reference_gene_ids
         reference["genes"]["unresolved_mappings"] = []
-        if contract["vocabulary_version"] is None:
-            reference["genes"]["vocabulary_version"] = "supplied local checkpoint vocabulary file"
-            candidate["genes"]["vocabulary_version"] = "supplied local checkpoint vocabulary file"
+        # The candidate was measured against this vocabulary, so
+        # it carries the same recorded version as the contract.
+        version = (contract["vocabulary_version"] or vocabulary_version
+                   or "supplied local checkpoint vocabulary file")
+        reference["genes"]["vocabulary_version"] = version
+        candidate["genes"]["vocabulary_version"] = version
     # Candidate preprocessing steps describe the cohort as found. They
     # are not copied from the checkpoint contract. Candidate model
     # fields are likewise not copied from the contract, because the

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cellboundary.manifest_builder import BuilderOptions, build_manifest, redact_report
+from cellboundary.manifest_builder import BuilderOptions, build_manifest, detect_gene_namespace, redact_report
 from cellboundary.transfer_preflight import run_preflight, validate_manifest, validate_report
 
 try:
@@ -334,6 +334,22 @@ class BuilderGeneCoverageTests(unittest.TestCase):
             bare_gates = {gate["gate"]: gate["result"]
                           for gate in bare["gates"]}
             self.assertEqual(bare_gates["gene_vocabulary"], "UNKNOWN")
+
+
+class NamespaceDetectionTests(unittest.TestCase):
+    def test_atypical_identifier_does_not_flip_panel_namespace(self):
+        # Kang 2018 carries 7SK.2 among 15,705 symbol identifiers.
+        # One atypical name must not make the panel unrecognised.
+        genes = [f"GENE{i}" for i in range(1000)] + ["7SK.2"]
+        namespace, counts = detect_gene_namespace(genes)
+        self.assertEqual(namespace, "symbol")
+        self.assertEqual(counts["other"], 1)
+
+    def test_mixed_panel_stays_mixed(self):
+        genes = [f"GENE{i}" for i in range(500)] + [
+            f"ENSG{i:011d}" for i in range(500)]
+        namespace, _ = detect_gene_namespace(genes)
+        self.assertEqual(namespace, "mixed_ensembl_and_symbol")
 
 
 if __name__ == "__main__":
